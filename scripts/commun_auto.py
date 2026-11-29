@@ -5,6 +5,7 @@ Appelé par delta-ia-commun.service depuis le dépôt principal après fusion, u
 1. import dans les racines de l'installation historique (magasin personnel et génération commune hors du dépôt) ;
    extraction de la base sans filtre de système depuis `raw/kb/`, traductions dans `kb-traductions/fr.json` au plus
    `production.budget_traduction` textes nouveaux (0 par défaut : cache seul) ;
+   Pour le dépôt de l’équipe, le même import alimente son miroir et ses seuls conseils, impacts et versions ;
 2. publication dans la route versionnée `docs/commun/v1/` (génération active et précédente, `index.json`) ;
 3. validation de la route, commit des seuls chemins `docs/commun/v1/` et `kb-traductions/fr.json`, push.
 Les routes actuelles (`docs/data`) ne sont ni lues autrement qu'en entrée ni modifiées. Une erreur laisse les fichiers
@@ -24,6 +25,8 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import organisation
+from deltalib import profil as mod_profil
 from deltalib.couches import config as mod_config
 from deltalib.couches import publication
 from deltalib.couches import racines as mod_racines
@@ -75,7 +78,14 @@ def publier(racine: Path, maintenant: datetime) -> str:
     conf = mod_config.charger(racines)
     budget = conf["production"]["budget_traduction"]
     redacteur = RedacteurClaude(conf["production"]["modele_traduction"]) if budget > 0 else None
-    res = importer(racine, racines, traductions=racine / CACHE, redacteur=redacteur, budget=budget)
+    equipe = None
+    installation = organisation.INSTANCE_EQUIPE
+    depot_equipe = (installation / "projets/delta-ia").resolve() == racine.resolve()
+    debut = mod_profil.charger(racine).get("debut_equipe") if depot_equipe else None
+    if debut:
+        equipe = mod_racines.depuis_profil(installation / "configuration/instance.json")
+    res = importer(racine, racines, traductions=racine / CACHE, redacteur=redacteur, budget=budget, equipe=equipe,
+                   debut_equipe=debut)
     pub = publication.publier(racines, racine / ROUTE, maintenant, conf["production"]["cycle_attendu_h"])
     erreurs = publication.valider_route(racine / ROUTE)
     if erreurs:

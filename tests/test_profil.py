@@ -29,11 +29,16 @@ def test_defauts_fichier_vide_ou_partiel(tmp_path):
     assert p["releves_machine"] is True and p["priorites"] == [] and p["base"]["exclure_systemes"] == ["windows", "macos"]
 
 
-def test_profil_de_sylvain():
+def test_profil_de_l_equipe():
     p = profil.charger(RACINE)
-    assert p["progression"] == "PROGRESSION.md" and p["releves_machine"] is True
+    assert p["progression"] is None and p["releves_machine"] is True
     assert p["base"]["exclure_systemes"] == ["windows", "macos"]
-    assert p["priorites"][0] == "trading-sim d'abord" and len(p["priorites"]) == 4
+    assert p["priorites"] == [
+        "Fiabilité des files de fusion et des bancs distants",
+        "Coût du tic et mémoire d’OPÉRER",
+        "Modèles, efforts et limites de Claude et Codex pour l’équipe",
+        "Développement d’Univers 3D",
+    ]
 
 
 @pytest.mark.parametrize("texte", [

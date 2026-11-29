@@ -924,7 +924,8 @@ def base_kb(racine, statut):
 
 def progression(racine, ids):
     lignes = "\n".join(f"| `{i}` | note |" for i in ids)
-    (racine / "PROGRESSION.md").write_text(f"# Progression\n\n## Adoptions\n\n| Id de l'entrée | Note |\n|---|---|\n{lignes}\n\n## Autre\n", encoding="utf-8")
+    (racine / "profil.yaml").write_text("progression: adoptions.md\n", encoding="utf-8")
+    (racine / "adoptions.md").write_text(f"# Progression\n\n## Adoptions\n\n| Id de l'entrée | Note |\n|---|---|\n{lignes}\n\n## Autre\n", encoding="utf-8")
 
 
 def test_adoption_declaree_en_attente_compte_comme_lot_du(tmp_path):
@@ -933,6 +934,8 @@ def test_adoption_declaree_en_attente_compte_comme_lot_du(tmp_path):
     progression(tmp_path, ["claude-code-commandes-foo"])
     assert orc.lots_dus(tmp_path, "claude") == 1, "adoption déclarée, pas encore appliquée : l'étape kb doit partir"
     assert orc.adoptions_en_attente(tmp_path, "openai", {}) == 0, "une adoption d'un autre périmètre ne compte pas"
+    (tmp_path / "profil.yaml").write_text("progression: null\n", encoding="utf-8")
+    assert orc.lots_dus(tmp_path, "claude") == 0, "le document conservé en archive ne déclenche aucune adoption"
 
 
 def test_adoption_deja_appliquee_ou_id_inconnu_ne_compte_pas(tmp_path):

@@ -41,6 +41,32 @@ def test_detecter_sans_outils_ni_source(tmp_path, monkeypatch):
     cli = lignes["Codex CLI (terminal)"]
     assert cli["derniere_publiee"] is None and cli["statut"] == "inconnu", "pas de source : pas de comparaison, jamais d'alerte inventée"
     assert "Aucune stable publiée connue" in cli["note"]
+    assert all(ligne["ecart"] is None for ligne in lignes.values())
+
+
+def test_ecart_avec_ids_des_publications_groupees_et_ordre_numerique(tmp_path, monkeypatch):
+    racine = tmp_path / "docs/data/openai"
+    racine.mkdir(parents=True)
+    (racine / "2026-11-01.json").write_text(json.dumps({"elements": [
+        {"id": "deja-installee", "ids_bruts": ["rust-v0.9.0"]},
+        {"id": "publication", "ids_bruts": ["rust-v0.10.0", "rust-v0.11.0"]},
+        {"id": "seconde", "ids_bruts": ["rust-v0.10.0", "rust-v0.12.0-alpha.1"]}]}))
+    monkeypatch.setattr(v, "claude_code", lambda: (None, "claude --version", "absent"))
+    monkeypatch.setattr(v, "codex_terminal", lambda: ("0.9.0", "codex --version", None))
+    assert v.detecter(tmp_path)[1]["ecart"] == [
+        {"version": "0.10.0", "ids_nouveautes": ["publication", "seconde"]},
+        {"version": "0.11.0", "ids_nouveautes": ["publication"]}]
+
+
+def test_sortie_cli_inattendue_ne_devient_pas_une_version_ni_une_raison_publique(monkeypatch):
+    monkeypatch.setattr(v.shutil, "which", lambda nom: "outil-prive")
+    monkeypatch.setattr(v, "_executer", lambda cmd: ("donnee-privee 2.1.300", None))
+    assert v.claude_code() == (None, "claude --version", "sortie non reconnue")
+    assert v._version_codex("outil-prive") == (None, "codex --version", "sortie non reconnue")
+    monkeypatch.setattr(v, "_executer", lambda cmd: ("codex-cli 1.2.3-lancementInterne", None))
+    assert v._version_codex("outil-prive") == (None, "codex --version", "sortie non reconnue")
+    monkeypatch.setattr(v, "_executer", lambda cmd: ("codex-cli 1.2.3-alpha.12", None))
+    assert v._version_codex("outil-prive") == ("1.2.3-alpha.12", "codex --version", None)
 
 
 def test_main_ecrit_versions_json_valide(tmp_path, monkeypatch, capsys):
@@ -93,7 +119,8 @@ def test_cli_codex_suivie_normalement(tmp_path, monkeypatch):
     lignes = {l["outil"]: l for l in v.detecter(tmp_path)}
     cli = lignes["Codex CLI (terminal)"]
     assert cli["statut"] == "en_retard" and cli["derniere_publiee"] == "0.156.1" and cli["source_derniere"] == "codex-cli-releases", "D75 : alerte de retard"
-    assert "utilisée par Sylvain [déclaré]" in cli["note"] and "dernière stable publiée 0.156.1" in cli["note"] and "un retard ne se rattrape pas tout seul" in cli["note"]
+    assert "CLI autonome de l’équipe" in cli["note"] and "dernière stable publiée 0.156.1" in cli["note"]
+    assert cli["ecart"] == [{"version": "0.156.1", "ids_nouveautes": None}]
     assert "non_utilise" not in {l["statut"] for l in v.detecter(tmp_path)}
     assert [l["outil"] for l in v.detecter(tmp_path)] == list(OUTILS_SUIVIS)
     # CLI absente : inconnu, avec raison
@@ -127,7 +154,7 @@ def test_codex_terminal_nvm_current_sans_app_ni_path(tmp_path, monkeypatch):
     codex.write_text("#!/bin/sh\necho codex-cli 9.9.9\n")
     codex.chmod(0o755)
     version, methode, erreur = v.codex_terminal()
-    assert version == "9.9.9" and str(codex) in methode and erreur is None
+    assert (version, methode, erreur) == ("9.9.9", "codex --version", None)
 
 
 @pytest.mark.parametrize("modif, attendu", [

@@ -32,25 +32,23 @@ def test_skill_verify_lance_pytest_et_valider():
     assert ".venv/bin/python scripts/verifier.py" in texte
 
 
-def test_skill_verify_applique_ci_preuve():
-    """D94 : ciblé local, push de branche, CI verte sur le hash exact, contrôle machine, fusion --ff-only, repli."""
+def test_skill_verify_preuve_exacte_au_banc_et_relecture():
     texte = SKILL.read_text(encoding="utf-8")
-    ordre = ["verifier.py --cible", "git push origin operer/", "verifier.py --ci operer/", "verifier.py --local", "git merge --ff-only"]
+    for motif in ("banc distant", "Aucun test au K8", "hash exact", "headSha", "voie protégée"):
+        assert motif in texte
+    ordre = ["preuve du banc", "relecteur indépendant", "chef d’intégration", "git merge --ff-only"]
     positions = [texte.index(motif) for motif in ordre]
     assert positions == sorted(positions)
-    assert "headSha" in texte and "hash exact" in texte
     assert "jamais `--force`" in texte
-    assert "Repli" in texte and "suite complète locale" in texte
     assert "ne lance jamais la suite complète" in texte
 
 
-def test_skill_verify_fusionne_sans_pull_rebase_avant_le_push():
+def test_skill_verify_fusionne_sans_rebase_apres_la_preuve():
     texte = SKILL.read_text(encoding="utf-8")
-    assert "git fetch origin && git merge --ff-only operer/<nom> && git push origin main" in texte
-    # un `pull --rebase` entre la fusion et le push changerait le hash testé par la CI : seulement cité pour l'interdire
+    assert "vérifie `origin/main`" in texte
+    assert "preuve sur la nouvelle tête" in texte
     assert "Pas de `git pull --rebase` entre la fusion et le push" in texte
     assert "git pull --rebase && git push" not in texte
-    assert "git rebase --abort" in texte
 
 
 def test_skill_verify_passe_par_le_verrou_commun():

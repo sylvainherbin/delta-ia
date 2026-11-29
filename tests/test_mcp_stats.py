@@ -154,7 +154,7 @@ def test_main_refuse_une_semaine_mal_formee(capsys):
     assert e.value.code == 2
 
 
-def test_audit_six_outils_et_causes_historiques_inconnues():
+def test_audit_outils_et_causes_historiques_inconnues():
     stats = {"statut": "ok", "genere_le": "2026-10-26T10:13:53.907Z", "jours": [
         {"jour": "2026-10-25", "outils": {"chercher_reference": 186}, "erreurs": {"chercher_reference": 32},
          "zero": {"chercher_reference": 11}, "causes_erreurs": {"chercher_reference/param.produit": 2}}

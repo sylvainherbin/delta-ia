@@ -19,7 +19,8 @@ import { ErreurTexte, t } from "./textes.js";
 const COMPOSANT = "delta-ia";
 const DEFAUTS_K1 = { configuration: ".config/delta", etat: ".local/state/delta", cache: ".cache/delta", runtime: ".local/run/delta" };
 const CHAMPS_K1 = new Set(["schema", "version", "identite", "mode", "home", "racines", "executables", "path", "venv",
-  "prefixe_node", "superviseur", "composants", "projets", "hote", "installation"]);
+  "prefixe_node", "superviseur", "composants", "projets", "hote", "installation", "mobile",
+  "type_installation", "compte", "github_compte", "preparation_desktop", "codex_natif_wsl"]);
 const RACINES_K1 = new Set(["code", "configuration", "etat", "cache", "runtime", "lanceurs"]);
 const XDG = { configuration: ["XDG_CONFIG_HOME", ".config"], etat: ["XDG_STATE_HOME", ".local/state"],
   cache: ["XDG_CACHE_HOME", ".cache"], runtime: ["XDG_RUNTIME_DIR", ".local/run"] };
@@ -49,6 +50,8 @@ export function resoudreRacines({ instance, historique = false, env = process.en
     // P1 : hôte et identité d'installation n'existent qu'en version 2, qui porte toujours son profil d'hôte
     if (d.version === 1 && ("hote" in d || "installation" in d)) throw new ErreurTexte("local.profil_forme");
     if (d.version === 2 && (!d.hote || typeof d.hote !== "object" || Array.isArray(d.hote))) throw new ErreurTexte("local.profil_forme");
+    if (("compte" in d && !["vierge", "habite"].includes(d.compte)) ||
+        ("type_installation" in d && !["personnelle", "tierce"].includes(d.type_installation))) throw new ErreurTexte("local.profil_forme");
     if (typeof d.identite !== "string" || !/^[a-z][a-z0-9-]{0,47}$/.test(d.identite)) throw new ErreurTexte("local.profil_forme");
     const h = absolu(d.home, "home");
     const declarees = d.racines ?? {};
@@ -82,7 +85,7 @@ export const emplacements = (r) => ({
   commun_actif: path.join(r.etat, COMPOSANT, "commun-actif.json"), synchro: path.join(r.etat, COMPOSANT, "synchro.json") });
 
 const sha256 = (b) => createHash("sha256").update(b).digest("hex");
-const signature = (f) => { try { const s = fs.statSync(f); return `${s.mtimeMs}:${s.size}`; } catch { return null; } };
+const signature = (f) => { try { const s = fs.statSync(f); return `${s.ino}:${s.ctimeMs}:${s.mtimeMs}:${s.size}`; } catch { return null; } };
 const lireJsonFichier = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
 const age = (iso, maintenant) => { const t = Date.parse(iso ?? ""); return Number.isNaN(t) ? null : (maintenant - t) / 36e5; };
 
@@ -101,6 +104,17 @@ function importe(o, champ, fichier) {
   let v;
   for (const h of o?.historique_importe || []) if ((!fichier || h.fichier === fichier) && h.champs && Object.hasOwn(h.champs, champ)) v = h.champs[champ];
   return v;
+}
+
+// Même sélection que projection.champs_suivi_equipe : le retrait d'une valeur dans le suivi courant
+// retire aussi cette valeur des imports antérieurs à la lecture. Les essais et réglages locaux sont conservés.
+function champsSuiviEquipe(id) {
+  if (id === "fichier:etat.json") return ["conseils_roles"];
+  if (id === "fichier:kb/a-tester.json") return ["debut_equipe"];
+  if (id.startsWith("version:")) return ["version", "ecart", "detectee_le", "methode", "statut"];
+  if (id.startsWith("veille:")) return ["impact_equipe", "impact", "action", "pour_toi", "projets_concernes"];
+  if (id.startsWith("kb:")) return ["impact_equipe", "recommandation", "statut_usage", "pour_toi", "action", "exemple_local"];
+  return [];
 }
 
 // Id d'origine d'une identité de fiche : `kb:claude:<id>` → `<id>`, `kb:delta:modeles:<id>` → `<id>`.
@@ -175,7 +189,9 @@ export class LecteurLocal {
     const f = { overlay: path.join(this.e.personnel, "overlay.json"), couples: path.join(this.e.personnel, "modeles-efforts.json"),
       bilan: path.join(this.e.personnel, "reglages-bilan.json"), essais: path.join(this.e.personnel, "essais-operer.json"),
       instance: path.join(this.e.personnel, "instance.json") };
-    const s = Object.values(f).map(signature).join("|");
+    const generation = this.generation().generation;
+    const suivi = generation ? path.join(this.e.personnel, "equipe", generation + ".json") : null;
+    const s = Object.values(f).map(signature).join("|") + "|" + (suivi ? suivi + ":" + signature(suivi) : "");
     if (this.sig.personnel === s && this.p) return this.p;
     this.sig.personnel = s;
     const p = { statut: "absent", objets: null, couples: null, essais: null, bilan: null, instance: null, signature: s };
@@ -185,6 +201,35 @@ export class LecteurLocal {
         p.statut = "disponible"; p.objets = d.objets; p.commun_generation = d.commun_generation ?? null;
       } else p.statut = "invalide";
     } catch (e) { p.statut = e.code === "ENOENT" ? "absent" : "illisible"; }
+    if (suivi && ["absent", "disponible"].includes(p.statut)) {
+      try {
+        const d = lireJsonFichier(suivi);
+        if (d.schema === "delta.personnel" && d.schema_version === 1 && d.vue === "overlay" &&
+            d.commun_generation === generation && d.objets && typeof d.objets === "object" && !Array.isArray(d.objets)) {
+          const objets = { ...d.objets };
+          for (const [id, propre] of Object.entries(p.objets ?? {})) {
+            const cles = champsSuiviEquipe(id);
+            if (!cles.length) { objets[id] = propre; continue; }
+            const courant = d.objets[id];
+            const fusion = { ...propre };
+            if (id.startsWith("kb:")) {
+              for (const cle of cles) if (cle in fusion || (courant && cle in courant)) fusion[cle] = courant?.[cle] ?? null;
+            }
+            if (courant) { fusion.statut = courant.statut; fusion.commun_empreinte = courant.commun_empreinte; }
+            const hist = [];
+            for (const ligne of propre.historique_importe ?? []) {
+              const champs = Object.fromEntries(Object.entries(ligne.champs).filter(([k]) => !cles.includes(k)));
+              if (Object.keys(champs).length) hist.push({ ...ligne, champs });
+            }
+            objets[id] = { ...fusion, historique_importe: [...hist, ...(courant?.historique_importe ?? [])] };
+          }
+          p.objets = objets;
+          p.statut = "disponible";
+          p.commun_generation = generation;
+          p.conseils_roles = importe(d.objets["fichier:etat.json"], "conseils_roles") ?? [];
+        } else p.statut = "invalide";
+      } catch (e) { if (e.code !== "ENOENT") p.statut = "illisible"; }
+    }
     try {
       const d = lireJsonFichier(f.couples);
       if (d?.vue === "modeles_efforts" && d.schema_version === 1 && d.objets) p.couples = d;
@@ -253,6 +298,10 @@ export class LecteurLocal {
     return [...base, ...operer];
   }
 
+  essaisCourants(essais, debut = this.debutEquipe()) {
+    return debut ? essais.filter(e => e.source === "operer" || (e.date && e.date >= debut)) : essais;
+  }
+
   // Statut courant d'un avis (même règle que Lecteur.bloc_personnel) : commun indisponible, fait commun modifié, fiche
   // absente, commun très ancien. Seul `importe` est un conseil courant ; il vaut pour les fiches comme pour la veille.
   statutAvis(o, fiche) {
@@ -279,6 +328,7 @@ export class LecteurLocal {
     const evalue_le = o.evalue_le ?? reev.at(-1) ?? null;
     const avis = { statut_usage: o.statut_usage ?? null, verdict: rec?.verdict ?? null, pourquoi: rec?.pourquoi ?? null,
       pour_toi: o.pour_toi ?? null, action: o.action ?? null, exemple_local: o.exemple_local ?? null };
+    if (o.impact_equipe) avis.impact_equipe = o.impact_equipe;
     const courant = statut === "importe";
     const b = { couche: "personnel", statut, ...(motif ? { motif } : {}), observe_le: o.observe_le ?? null, evalue_le,
       evalue_le_origine: o.evalue_le ? "avis" : reev.length ? "reevaluation" : null, commun_empreinte_avis: o.commun_empreinte ?? null,
@@ -309,7 +359,19 @@ export class LecteurLocal {
     if (typeof version !== "string" || !version) return null;
     const perime = entree?.empreinte && o.commun_empreinte && entree.empreinte !== o.commun_empreinte;
     return { installee: version, releve_le: importe(o, "detectee_le") ?? null, methode: importe(o, "methode") ?? null,
-      statut: perime ? "a_revoir" : importe(o, "statut") ?? "inconnu" };
+      statut: perime ? "a_revoir" : importe(o, "statut") ?? "inconnu",
+      ecart: entree?.empreinte && entree.empreinte === o.commun_empreinte ? importe(o, "ecart") ?? null : null };
+  }
+
+  conseilsRoles() {
+    const g = this.generation();
+    const p = this.personnel();
+    if (g.statut !== "disponible" || g.fraicheur === "tres_ancienne" || p.statut !== "disponible" || p.commun_generation !== g.generation) return [];
+    return p.conseils_roles ?? importe(this.objet("fichier:etat.json"), "conseils_roles") ?? [];
+  }
+
+  debutEquipe() {
+    return importe(this.objet("fichier:kb/a-tester.json"), "debut_equipe") ?? null;
   }
 
   // Avis du jour d'un élément de veille (impact, pour_toi, action importés de ce quotidien), validé comme l'avis d'une
@@ -319,9 +381,11 @@ export class LecteurLocal {
     if (!o) return null;
     const fichier = `docs/data/${perimetre}/${jour}.json`;
     const impact = importe(o, "impact", fichier);
-    if (impact === undefined) return null;
+    const impactEquipe = importe(o, "impact_equipe", fichier);
+    if (impact === undefined && !impactEquipe) return null;
     const avis = { impact: impact ?? null, pour_toi: importe(o, "pour_toi", fichier) ?? null, action: importe(o, "action", fichier) ?? null,
       projets_concernes: importe(o, "projets_concernes", fichier) ?? [] };
+    if (impactEquipe) avis.impact_equipe = impactEquipe;
     const { statut, motif } = this.statutAvis(o, entree ?? null);
     if (statut === "importe") return { statut, ...avis, observe_le: jour };
     return { statut, motif, impact: null, pour_toi: null, action: null, projets_concernes: [], observe_le: jour, avis_precedent: avis };
@@ -371,14 +435,17 @@ export class LecteurLocal {
         bilan_empreinte: c.bilan_empreinte, source: "personnel:bilan" });
     }
     const bloc = this.blocPersonnel(identite, fiche);
-    if (bloc.essais?.length) raisons.push({ type: "essais", total: bloc.essais.length,
-      derniere_date: bloc.essais.map((e) => e.date ?? e.clos_le).filter((d) => typeof d === "string").sort().at(-1) ?? null, source: "personnel:essais" });
+    const essais = this.essaisCourants(bloc.essais ?? []);
+    if (essais.length) raisons.push({ type: "essais", total: essais.length,
+      derniere_date: essais.map((e) => e.date ?? e.clos_le).filter((d) => typeof d === "string").sort().at(-1) ?? null, source: "personnel:essais" });
     const a = bloc.avis;
     const recommandation = a && (a.verdict || a.pour_toi || a.action)
       ? { verdict: a.verdict, pourquoi: a.pourquoi, pour_toi: a.pour_toi, action: a.action, evalue_le: bloc.evalue_le ?? null, source: "personnel:avis" } : null;
     // pourquoi il n'y a pas de recommandation : magasin absent, avis à revoir (précédent gardé à part), ou aucun avis
     const sans = recommandation ? null : p.statut !== "disponible" ? "magasin_absent" : bloc.avis_precedent ? "avis_a_revoir" : "aucun_avis";
-    return { vue: "utile_pour_instance", identite: identite ?? null, instance: this.resumeInstance(), concerne: raisons.length > 0, raisons,
+    const impact = a?.impact_equipe;
+    return { vue: "utile_pour_instance", identite: identite ?? null, instance: this.resumeInstance(), concerne: raisons.length > 0 || Boolean(impact && impact.niveau !== "sans_objet"), raisons,
+      ...(impact ? { impact_equipe: impact } : {}),
       recommandation, sans_recommandation: sans, ...(bloc.avis_precedent ? { statut_avis: bloc.statut, motif_avis: bloc.motif ?? null } : {}),
       effet: "aucun" };
   }
@@ -390,9 +457,10 @@ export class LecteurLocal {
     const p = this.personnel();
     if (p.statut !== "disponible") return [];
     const out = [];
+    const debut = this.debutEquipe();
     for (const identite of Object.keys(p.objets)) {
       if (!/^kb:(claude|openai):/.test(identite)) continue;
-      const id = idCourt(identite), essais = this.essais(identite, id);
+      const id = idCourt(identite), essais = this.essaisCourants(this.essais(identite, id), debut);
       if (!essais.length) continue;
       const dates = essais.map((e) => e.date ?? e.clos_le).filter((d) => typeof d === "string").sort();
       out.push({ identite, id, essais: essais.length, derniere_date: dates.at(-1) ?? null, sources: [...new Set(essais.map((e) => e.source))].sort() });
@@ -414,6 +482,7 @@ export class LecteurLocal {
     const p = this.personnel();
     if (p.statut !== "disponible") return [];
     const out = [];
+    const debut = this.debutEquipe();
     for (const [identite, o] of Object.entries(p.objets)) {
       // fiches de la documentation des éditeurs seulement : l'avis d'un couple modèle × effort est une recommandation de
       // routage, pas un essai à proposer (comme kb/a-tester.json)
@@ -421,9 +490,9 @@ export class LecteurLocal {
       const verdict = o.recommandation?.verdict;
       if (!VERDICTS_A_TESTER.includes(verdict) || o.statut_usage === "utilise") continue;
       const id = idCourt(identite);
-      if (this.essais(identite, id).length) continue;  // D119 : un essai déclaré n'est plus proposé
+      if (this.essaisCourants(this.essais(identite, id), debut).length) continue;
       if (this.blocPersonnel(identite, fiches.get(identite) ?? null).statut !== "importe") continue;
-      out.push({ identite, id, verdict });
+      out.push({ identite, id, verdict, ...(o.impact_equipe ? { impact_equipe: o.impact_equipe } : {}) });
     }
     return out.sort((a, b) => VERDICTS_A_TESTER.indexOf(a.verdict) - VERDICTS_A_TESTER.indexOf(b.verdict) || a.id.localeCompare(b.id));
   }

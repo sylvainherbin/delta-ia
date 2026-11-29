@@ -33,11 +33,17 @@ def _profil_v2(tmp_path, **autres):
 
 
 def test_profil_v2_de_p1_accepte_et_retenu(tmp_path):
-    profil = _profil_v2(tmp_path)
+    profil = _profil_v2(tmp_path, compte="vierge", type_installation="tierce", github_compte="compte-exemple")
     r = mod_racines.resoudre(profil=profil, env={})
+    assert "compte-exemple" not in repr(r)
+    assert "compte-exemple" not in json.dumps(mod_instance.lire_profil(profil))
     assert r.origine == "instance" and r.profil == profil and r.etat == tmp_path / "home/.local/state/delta/essai-lot2"
     # hôte et installation n'existent qu'en v2 ; un v2 porte toujours son profil d'hôte
     d = json.loads(profil.read_text())
+    for invalide in ({"compte": None}, {"type_installation": "inconnu"}, {"champ_inconnu": True}):
+        _json(profil, {**d, **invalide})
+        with pytest.raises(mod_racines.RacinesInvalides):
+            mod_racines.resoudre(profil=profil, env={})
     _json(profil, {**d, "version": 1})
     with pytest.raises(mod_racines.RacinesInvalides, match="version 2"):
         mod_racines.resoudre(profil=profil, env={})

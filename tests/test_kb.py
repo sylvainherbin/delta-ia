@@ -732,7 +732,7 @@ def test_d64bis_page_skills_et_etat():
         t = (racine / f).read_text(encoding="utf-8")
         assert "D64-bis" in t and "ctx-id" in t and "(D64)" not in t, f
     import etat
-    assert "~/projets/trading-sim" in etat.DOSSIERS_MCP
+    assert set(etat.DOSSIERS_MCP) == {"discipline", "delta-desktop", "delta-ia", "orqyra-mobile", "work-methods"}
 
 
 # --- D67 : PROGRESSION.md -----------------------------------------------------------------------------------------
@@ -765,13 +765,16 @@ def test_d67_adoptions(tmp_path, capsys):
     cat.ecrire(tmp_path, "claude", ent)
     assert cat.adoptions(tmp_path) == [], "sans PROGRESSION.md : rien"
     (tmp_path / "PROGRESSION.md").write_text(PROGRESSION, encoding="utf-8")
+    assert cat.adoptions(tmp_path) == [], "le profil sans document de formation ignore aussi une archive présente"
+    (tmp_path / "profil.yaml").write_text("progression: suivi-adoptions.md\n", encoding="utf-8")
+    (tmp_path / "suivi-adoptions.md").write_text(PROGRESSION, encoding="utf-8")
     assert cat.adoptions(tmp_path) == ["claude-code-commandes-a", "codex-commandes-zz", "claude-code-commandes-fantome"], "seule la section Adoptions compte"
     assert cli.main(["adoptions", "--perimetre", "claude", "--racine", str(tmp_path)]) == 1, "id absent de la base signalé"
     sortie = capsys.readouterr()
     assert "claude-code-commandes-fantome" in sortie.err and "codex-commandes-zz" not in sortie.err, "un id openai ne concerne pas la base claude"
     lu = cat.charger(tmp_path, "claude")
     a = lu["claude-code-commandes-a"]
-    assert a["statut_usage"] == "utilise" and a["historique"][-1]["changement"] == "statut_usage : utilise (adoption déclarée, PROGRESSION.md)"
+    assert a["statut_usage"] == "utilise" and a["historique"][-1]["changement"] == "statut_usage : utilise (adoption déclarée)"
     assert a["commentee"] is False and a["recommandation"] is None, "rien d'autre ne change"
     assert lu["claude-code-commandes-b"]["statut_usage"] == "inconnu" and lu["claude-code-commandes-c"]["statut_usage"] == "inconnu"
     # idempotent : aucune nouvelle ligne d'historique
@@ -779,9 +782,77 @@ def test_d67_adoptions(tmp_path, capsys):
     cli.main(["adoptions", "--perimetre", "claude", "--racine", str(tmp_path)])
     assert len(cat.charger(tmp_path, "claude")["claude-code-commandes-a"]["historique"]) == n
     # --dry-run n'écrit rien
-    (tmp_path / "PROGRESSION.md").write_text(PROGRESSION.replace("`claude-code-commandes-a`", "claude-code-commandes-b"), encoding="utf-8")
+    (tmp_path / "suivi-adoptions.md").write_text(PROGRESSION.replace("`claude-code-commandes-a`", "claude-code-commandes-b"), encoding="utf-8")
     cli.main(["adoptions", "--perimetre", "claude", "--dry-run", "--racine", str(tmp_path)])
     assert cat.charger(tmp_path, "claude")["claude-code-commandes-b"]["statut_usage"] == "inconnu"
+
+
+def test_changement_de_profil_conserve_les_faits_et_ignore_un_retrait_deja_applique(tmp_path):
+    import catalogue as cli
+    ent, _ = cat.fusionner({}, [x("/a", "/a"), x("/b", "/b")], {"doc-a"})
+    ancien = "a" * 40
+    for e in ent.values():
+        e.update(commentee=True, statut_usage="utilise", contexte_empreinte=ancien, contexte_sections={},
+                 recommandation={"verdict": "tester", "pourquoi": "Avis du premier profil."},
+                 exemple="/a", exemple_origine="compose", provenance=[{"source": "contexte:profil"}])
+    ids = list(ent)
+    ent[ids[1]]["commentee"] = False
+    cat.ecrire(tmp_path, "claude", ent)
+    ancienne = {k: {"contexte_empreinte": ancien, "retirer": ["exemple"] if k == ids[0] else []} for k in ids}
+    fichier = tmp_path / "avis.json"
+    args = ["retirer-avis", "--perimetre", "claude", "--fichier", str(fichier), "--racine", str(tmp_path)]
+    fichier.write_text(json.dumps({**ancienne, "inconnue": ancienne[ids[0]]}))
+    assert cli.main(args) == 1
+    assert [cat.charger(tmp_path, "claude")[k]["commentee"] for k in ids] == [True, False]
+    fichier.write_text(json.dumps(ancienne))
+    assert cli.main(args) == 0
+    relu = cat.charger(tmp_path, "claude")
+    assert all(e["recommandation"] is None and e["statut_usage"] == "inconnu" and "provenance" not in e for e in relu.values())
+    assert relu[ids[0]]["exemple"] is None and relu[ids[1]]["exemple"] == "/a"
+    assert relu[ids[0]]["sources"] == ent[ids[0]]["sources"] and relu[ids[0]]["usage"] == ent[ids[0]]["usage"]
+    assert [relu[k]["historique"][-1]["technique_valide"] for k in ids] == [True, False]
+    assert cli.main(args) == 0 and cat.charger(tmp_path, "claude") == relu
+
+
+def test_impact_equipe_persiste_uniquement_avec_source_et_usage_a_jour():
+    ent, _ = cat.fusionner({}, [x("/diff", "/diff")], {"doc-a"})
+    ident, fiche = next(iter(ent.items()))
+    assert fiche["impact_equipe"] is None
+    url = fiche["sources"][0]["url"]
+    impact = {"roles": ["dev-claude"], "outil": "Claude Code", "niveau": "agir",
+              "action": "Examiner les changements de la branche avant livraison.", "commande": "/diff", "url": url}
+    avis = {"description": "Affiche les changements du répertoire de travail.", "statut_usage": "inconnu",
+            "recommandation": {"verdict": "tester", "pourquoi": "Préparer la livraison de la branche."},
+            "impact_equipe": {**impact, "url": "https://example.org/autre-source"}}
+    assert cat.appliquer_commentaires(ent, {ident: avis}) and not fiche["commentee"]
+    avis["impact_equipe"] = impact
+    assert cat.appliquer_commentaires(ent, {ident: avis}) == [] and fiche["impact_equipe"] == impact
+    stables, _ = cat.fusionner(ent, [x("/diff", "/diff")], {"doc-a"})
+    assert stables[ident]["impact_equipe"] == impact
+    modifiees, _ = cat.fusionner(stables, [x("/diff", "/diff <chemin>")], {"doc-a"})
+    assert modifiees[ident]["impact_equipe"] is None
+
+
+def test_date_de_categorie_suit_uniquement_les_faits_documentaires(tmp_path, monkeypatch):
+    dates = iter(["2026-10-01", "2026-10-02", "2026-10-03", "2026-10-04"])
+    ent, _ = cat.fusionner({}, [x("/a", "/a")], {"doc-a"}, jour="2026-09-30")
+    e = next(iter(ent.values()))
+    fichier = cat.dossier(tmp_path, "claude") / "commandes.json"
+
+    def enregistrer():
+        jour = next(dates)
+        monkeypatch.setattr(cat, "maintenant_iso", lambda: jour + "T12:00:00Z")
+        cat.ecrire(tmp_path, "claude", ent)
+        return json.loads(fichier.read_text(encoding="utf-8"))
+
+    assert enregistrer()["maj_le"] == "2026-10-01"
+    e.update(maj_le="2026-10-02", statut_usage="utilise", recommandation={"verdict": "utiliser", "pourquoi": "Avis."})
+    relu = enregistrer()
+    assert relu["maj_le"] == "2026-10-01" and relu["entrees"][0]["maj_le"] == "2026-10-02"
+    e["sources"][0]["libelle"] = "Nouveau nom de la documentation"
+    assert enregistrer()["maj_le"] == "2026-10-03"
+    ent.clear()
+    assert enregistrer()["maj_le"] == "2026-10-04"
 
 
 def test_d67_regles_et_skills():
@@ -789,10 +860,10 @@ def test_d67_regles_et_skills():
     assert "`PROGRESSION.md` sont en lecture seule" in (racine / "REGLES.md").read_text(encoding="utf-8")
     for f in (".claude/skills/delta/SKILL.md", "prompts/codex-delta.md", ".agents/skills/delta/SKILL.md"):
         t = (racine / f).read_text(encoding="utf-8")
-        assert "PROGRESSION.md (D67)" in t and "n'agit ni sur `impact`" in t and "pas d'empreinte" in t, f
+        assert "progression" in t and "Si la valeur est nulle" in t and "n'agit ni sur `impact`" in t and "pas d'empreinte" in t, f
     for f in (".claude/skills/delta-kb/SKILL.md", "prompts/codex-delta-kb.md", ".agents/skills/delta-kb/SKILL.md"):
         t = (racine / f).read_text(encoding="utf-8")
-        assert "catalogue.py adoptions" in t and "adoption déclarée, PROGRESSION.md" in t, f
+        assert "catalogue.py adoptions" in t and "progression: null" in t and "aucune adoption" in t, f
     assert "| D67 |" in (racine / "SPEC.md").read_text(encoding="utf-8")
 
 

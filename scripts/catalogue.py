@@ -27,10 +27,12 @@ Usage :
                                                                inconnus, active ; plafond effectif ; passages restants (estimation,
                                                                ceil(dues du lot perimees / plafond), sections D64-bis comprises)
   catalogue.py adoptions --perimetre P [--dry-run]            D67 : statut_usage `utilise` pour les id de la section
-                                                               « Adoptions » de PROGRESSION.md, consigné dans historique
+                                                               « Adoptions » du fichier désigné par le profil, si présent
+  catalogue.py retirer-avis --perimetre P --fichier avis.json  changement de profil : {id: {contexte_empreinte, retirer: [...]}}
+                                                               remet le jugement en attente et retire les champs locaux relus
   catalogue.py appliquer --perimetre P --fichier commentaires.json
       commentaires = {id: {description, statut_usage, recommandation: {verdict, pourquoi},
-                           contexte_sections: {ctx-id: "pourquoi, une ligne, 160 car. max"}, exemple?, exemple_origine?, disponibilite?}}
+                           contexte_sections: {ctx-id: "pourquoi, une ligne, 160 car. max"}, impact_equipe?, exemple?, exemple_origine?, disponibilite?}}
       exemple non nul : exemple_origine = source (recopié de la documentation) ou compose (D91) ; {id: {exemple, exemple_origine}}
       seuls, sur une entrée déjà commentée, ajoutent l'exemple (lot exemples) ; {id: {exemple_impossible: "raison courte"}} seul,
       retire l'entrée du lot exemples quand aucun exemple honnête n'est possible (D116, 160 car. max)
@@ -74,7 +76,7 @@ def ids_essais(racine: Path) -> set[str] | None:
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="catalogue.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("commande", choices=["maj", "inventaire", "lots", "a-commenter", "appliquer", "reevaluations", "adoptions", "rejugements", "methodes", "modeles"])
+    p.add_argument("commande", choices=["maj", "inventaire", "lots", "a-commenter", "appliquer", "retirer-avis", "reevaluations", "adoptions", "rejugements", "methodes", "modeles"])
     p.add_argument("--depuis", help="avec reevaluations : AAAA-MM-JJ (défaut : aujourd'hui)")
     p.add_argument("--perimetre", choices=["claude", "openai"])
     p.add_argument("--lot")
@@ -151,6 +153,19 @@ def main(argv=None) -> int:
     if not a.perimetre:
         p.error("--perimetre est obligatoire pour cette commande")
     entrees = cat.charger(a.racine, a.perimetre)
+    if a.commande == "retirer-avis":
+        if not a.fichier:
+            p.error("--fichier requis")
+        try:
+            demandes = json.loads(a.fichier.read_text(encoding="utf-8"))
+            nombre = cat.retirer_avis(entrees, demandes, date.today().isoformat())
+        except (OSError, ValueError) as err:
+            print(f"! {err}", file=sys.stderr)
+            return 1
+        if nombre and not a.dry_run:
+            cat.ecrire(a.racine, a.perimetre, entrees)
+        print(f"{a.perimetre} : {nombre} avis détachés de leur ancien profil")
+        return 0
     contexte = empreinte_contexte(a.racine)
     try:
         rejugements = cat.charger_rejugements(a.racine) if a.commande in ("lots", "a-commenter", "appliquer") else {}
@@ -205,7 +220,7 @@ def main(argv=None) -> int:
             p.error(f"lot inconnu : {a.lot!r} (voir `catalogue.py lots`)")
         champs = ["id", "produit", "categorie", "nom", "gabarit", "usage", "usage_nature", "description_source", "sources", "groupe",
                   "description", "statut_usage", "recommandation", "exemple", "exemple_origine", "exemple_impossible",
-                  "contexte_empreinte", "contexte_sections", "provenance"]
+                  "contexte_empreinte", "contexte_sections", "provenance", "impact_equipe"]
         sortie = [{**{k: entrees[i].get(k) for k in champs}, **({"motif": motifs[i]} if i in motifs else {})}
                   for i in lot["ids"] if a.tout or not entrees[i].get("commentee")]
         json.dump(sortie, sys.stdout, ensure_ascii=False, indent=1)

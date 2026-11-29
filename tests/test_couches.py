@@ -28,6 +28,8 @@ CHEMIN = "/home/" + "sentinelle/projets/secret"
 MISSION = "m-" + "0123456789ab"
 PROJET = "projet-sentinelle"
 ID_URL = "https://exemple.org/2026/oct/billet"  # id de veille actu : une URL, qui contient « : »
+IMPACT_EQUIPE = {"roles": ["dev-claude"], "outil": "Claude Code", "niveau": "surveiller",
+                 "action": "Relire le changement de syntaxe.", "commande": None, "url": "https://code.claude.com/docs/en/commands"}
 MAINTENANT_FIXTURE = datetime(2026, 10, 22, 12, tzinfo=timezone.utc)  # données du 21 octobre
 
 
@@ -56,7 +58,7 @@ def depot(tmp_path):
     _json(data / "kb" / "claude" / "commandes.json", {
         "perimetre": "claude", "categorie": "commandes", "maj_le": "2026-10-20", "total": 3, "commentees": 3,
         "contexte_empreinte": "0" * 40, "entrees": [
-            _fiche_kb("claude-code-commandes-a", "/a"),
+            _fiche_kb("claude-code-commandes-a", "/a", impact_equipe=IMPACT_EQUIPE),
             _fiche_kb("claude-code-commandes-b", "/b", description=f"Utile pour {PROJET} dans {CHEMIN}"),
             _fiche_kb("claude-code-commandes-c", "/c", champ_futur="valeur nouvelle",
                       description_source=f"Contact {COURRIEL}"),
@@ -169,6 +171,7 @@ def test_classement_chemins_et_heritage():
     assert cl.classer("kb_catalogue", "entrees[].description") == cl.SCINDER
     assert cl.classer("kb_catalogue", "entrees[].recommandation.nouveau") == cl.PERSONNEL  # sous un conteneur P
     assert cl.classer("kb_catalogue", "entrees[].champ_futur") == cl.INCONNU
+    assert cl.classer("versions", "[].ecart") == cl.PERSONNEL
     assert cl.classer("modeles", "modeles.*.prix_api.entree_usd") == cl.COMMUN
     assert cl.classer("modeles", "modeles.*.prix_api.note") == cl.SCINDER  # texte libre en attente en L1
     assert cl.classer("modeles", "modeles.*.constats_internes[].constat") == cl.PERSONNEL
@@ -211,6 +214,7 @@ def test_import_retrouve_avis_et_essais(depot, instance):
     bloc = Lecteur(instance, maintenant=MAINTENANT_FIXTURE).fiche("claude-code-commandes-a")["personnel"]
     assert bloc["statut"] == "importe"
     assert bloc["avis"]["recommandation"] == {"verdict": "tester", "pourquoi": "Pour ton projet."}
+    assert bloc["avis"]["impact_equipe"] == IMPACT_EQUIPE
     assert bloc["essais"] == [{"date": "2026-10-21", "par": MISSION, "rapport": "rapports/x.md", "source": "kb-essais.yaml"}]
     assert bloc["reevaluations"][0]["verdict_apres"] == "utiliser"
     assert any(h["fichier"] == "docs/data/kb/a-tester.json" and h["champs"]["essai"]["par"] == MISSION
@@ -346,6 +350,9 @@ def test_termes_instance_lus_a_l_execution(tmp_path):
     (tmp_path / "CONTEXTE.md").write_text("# Contexte\n", encoding="utf-8")
     termes = termes_instance(None, home=tmp_path / "quelquun", contexte=tmp_path / "CONTEXTE.md")
     assert termes == ["quelquun"]
+    (tmp_path / "CONTEXTE.md").write_text(
+        "# Contexte\n<!-- ctx-id: profil -->\n<!-- ctx-id-deprecie: projet.exemple-retire -->\n", encoding="utf-8")
+    assert "exemple-retire" in termes_instance(None, home=tmp_path / "quelquun", contexte=tmp_path / "CONTEXTE.md")
     d = Detecteur(["quelquun"])
     assert d.motif("voir /Users/me/.codex et /Users/my-project/src") is None  # exemples de documentation
     assert d.motif("chemin " + CHEMIN) == "chemin personnel"

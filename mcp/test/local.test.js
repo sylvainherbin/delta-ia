@@ -36,6 +36,8 @@ const GROUPE = { nature: "code", executant: "codex", modele: "gpt-6.1-sol", effo
   jetons: { statut: "partiel", total_mesure: 1000, missions_mesurees: 9, missions_inconnues: 3 },
   quota: { statut: "inconnu", moyenne_pct: null, missions_estimees: 0, missions_inconnues: 12, jauges: [] } };
 
+const IMPACT_EQUIPE = { roles: ["dev-claude"], outil: "Claude Code", niveau: "surveiller",
+  action: "Examiner la documentation avant la mission.", commande: null, url: "https://code.claude.com/docs/en/commands" };
 const objet = (identite, champs = {}) => ({ objet: identite, commun_empreinte: empreinteDe(identite), statut: "importe", langue: "fr",
   observe_le: null, evalue_le: null, statut_usage: "inconnu", recommandation: null, pour_toi: null, action: null, exemple_local: null,
   essais: [], reevaluations: [], rejugements: [], historique_importe: [], ...champs });
@@ -55,15 +57,19 @@ function instance({ personnel = true } = {}) {
   if (personnel) {
     const p = path.join(etat, "personnel");
     ecrire(path.join(p, "overlay.json"), { schema: "delta.personnel", schema_version: 1, vue: "overlay", commun_generation: GEN, profil_empreinte: null, objets: {
-      [ADD_DIR]: objet(ADD_DIR, { recommandation: { verdict: "tester", pourquoi: `Essayer ${SENTINELLE} dans le dossier du projet.` },
+      [ADD_DIR]: objet(ADD_DIR, { impact_equipe: IMPACT_EQUIPE, recommandation: { verdict: "tester", pourquoi: `Essayer ${SENTINELLE} dans le dossier du projet.` },
         reevaluations: [{ date: "2026-10-13", id: "claude-code-commandes-add-dir", motif: "contexte" }],
         essais: [{ date: "2026-10-21", par: "m-000000000000", rapport: "rapports/essai.md", source: "kb-essais.yaml" }] }),
       [AGENTS]: objet(AGENTS, { recommandation: { verdict: "tester", pourquoi: "à essayer" } }),
       [ADVISOR]: objet(ADVISOR, { recommandation: { verdict: "utiliser", pourquoi: "utile" } }),
       [ELEMENT.identite]: objet(ELEMENT.identite, { historique_importe: [{ fichier: `docs/data/claude/${JOUR}.json`,
-        champs: { impact: "fort", pour_toi: `Change ${SENTINELLE}.`, action: "Mettre à jour.", projets_concernes: [] } }] }),
+        champs: { impact: "fort", impact_equipe: IMPACT_EQUIPE, pour_toi: `Change ${SENTINELLE}.`, action: "Mettre à jour.", projets_concernes: [] } }] }),
       "version:claude-code": objet("version:claude-code", { historique_importe: [{ fichier: "docs/data/versions.json",
-        champs: { version: "2.1.300", detectee_le: "2026-10-24T02:00:00+00:00", statut: "en_retard", methode: "claude --version" } }] }),
+        champs: { version: "2.1.300", detectee_le: "2026-10-24T02:00:00+00:00", statut: "en_retard", methode: "claude --version",
+          ecart: [{ version: "2.1.301", ids_nouveautes: ["publication-exemple"] }] } }] }),
+      "fichier:etat.json": { historique_importe: [{ fichier: "docs/data/etat.json", champs: { conseils_roles: [{
+        role: "mission-codex", tache: "mission-code", modele: "gpt-6.1-sol", effort: "high", fiche: COUPLE.split(":").at(-1),
+        url: "https://developers.openai.com/codex/models/", pratique: "methode.modeles-equipe" }] } }] },
       [COUPLE]: objet(COUPLE, { recommandation: { verdict: "utiliser", pourquoi: "avis importé" } }),
     } });
     const bilan = { version: 1, vue: "reglages_bilan", groupes: [{ ...GROUPE, details: [{ mission: "m-000000000001" }] }] };
@@ -113,6 +119,8 @@ test("une requête retrouve la syntaxe commune et l'avis personnel, étiquetés 
   assert.equal(f.personnel.couche, "personnel");
   assert.equal(f.personnel.statut, "importe");
   assert.equal(f.personnel.avis.verdict, "tester");
+  assert.deepEqual(f.personnel.avis.impact_equipe, IMPACT_EQUIPE);
+  assert.equal(Object.hasOwn(f, "impact_equipe"), false);
   assert.equal(f.personnel.evalue_le, "2026-10-13");
   assert.equal(f.personnel.evalue_le_origine, "reevaluation");
   assert.notEqual(f.personnel.evalue_le, r.donnees.commun.publie_le);
@@ -122,6 +130,7 @@ test("une requête retrouve la syntaxe commune et l'avis personnel, étiquetés 
   assert.deepEqual(s.resultats[0].trouve_dans, ["personnel"]);
   // fiche complète : bloc commun inchangé, bloc personnel distinct avec ses essais et sa provenance
   const fi = (await donnees("fiche_reference", { id: "claude-code-commandes-add-dir" }, ctx)).fiche;
+  assert.deepEqual(fi.utile_pour_instance.impact_equipe, IMPACT_EQUIPE);
   assert.equal(fi.personnel.essais[0].source, "kb-essais.yaml");
   assert.deepEqual(fi.personnel.reevaluations.map((x) => x.date), ["2026-10-13"]);
   // statut filtre sur l'usage de cette instance
@@ -151,6 +160,32 @@ const proposees = async (ctx) => (await donnees("a_tester", { limite: 20 }, ctx)
 const actionsProposees = async (ctx) => (await donnees("a_tester", { limite: 20 }, ctx)).actions.map((a) => a.identite);
 const avisDuJour = async (ctx) => (await donnees("resume_du_jour", { date: JOUR }, ctx)).perimetres.find((x) => x.perimetre === "claude");
 
+test("la recherche locale lit le magasin sans sonder chaque fiche", async () => {
+  const ctx = ctxLocal(inst);
+  let sondes = 0;
+  const objet = ctx.local.objet.bind(ctx.local);
+  ctx.local.objet = id => { sondes++; return objet(id); };
+  const resultat = await donnees("chercher_reference", { requete: "zzqxywkkzz" }, ctx);
+  assert.equal(resultat.total, 0);
+  assert.equal(sondes, 0);
+});
+
+test("changement de profil : l'avis retiré quitte la file, l'essai ancien reste consultable", async () => {
+  const i = instance();
+  try {
+    const ctx = ctxLocal(i), chemin = path.join(i.etat, "personnel/overlay.json");
+    assert.deepEqual(await proposees(ctx), [ADVISOR]);
+    const overlay = JSON.parse(fs.readFileSync(chemin, "utf8"));
+    overlay.objets[ADVISOR].recommandation = null;
+    overlay.objets["fichier:kb/a-tester.json"] = { historique_importe: [{ fichier: "docs/data/kb/a-tester.json", champs: { debut_equipe: "2026-11-29" } }] };
+    ecrire(chemin, overlay);
+    assert.deepEqual(await proposees(ctx), [ADD_DIR]);
+    const fiche = (await donnees("fiche_reference", { id: "claude-code-commandes-add-dir" }, ctx)).fiche;
+    assert.equal(fiche.personnel.essais[0].date, "2026-10-21");
+    assert.equal(ctx.local.faits().some(e => e.identite === ADD_DIR), false);
+  } finally { fs.rmSync(i.home, { recursive: true, force: true }); }
+});
+
 test("avis périmé signalé après un changement commun : nouvelle génération, avis à revoir et jamais courant", async () => {
   const i = instance();
   try {
@@ -177,16 +212,65 @@ test("avis périmé signalé après un changement commun : nouvelle génération
   } finally { fs.rmSync(i.home, { recursive: true, force: true }); }
 });
 
+test("le raccord du producteur lit le conseil de la génération active et conserve les essais du lecteur", async () => {
+  const i = instance();
+  try {
+    const dossier = path.join(i.etat, "personnel");
+    const fichier = path.join(dossier, "overlay.json");
+    const manuel = JSON.parse(fs.readFileSync(fichier, "utf8"));
+    const conseils = manuel.objets["fichier:etat.json"];
+    const avis = { ...manuel.objets[ADD_DIR], impact_equipe: IMPACT_EQUIPE, essais: [], reevaluations: [], rejugements: [] };
+    delete manuel.objets["fichier:etat.json"];
+    ecrire(fichier, manuel);
+    const ctx = ctxLocal(i, "fr");
+    const demander = () => donnees("conseil_role", { role: "mission-codex", tache: "mission-code" }, ctx);
+    assert.equal((await demander()).statut, "inconnu");
+    const document = { schema: "delta.personnel", schema_version: 1, vue: "overlay", commun_generation: GEN,
+      profil_empreinte: null, objets: { "fichier:etat.json": conseils, [ADD_DIR]: avis } };
+    ecrire(path.join(dossier, "equipe", GEN + ".json"), document);
+    assert.equal((await demander()).statut, "documente");
+    assert.deepEqual(ctx.local.objet(ADD_DIR).essais, manuel.objets[ADD_DIR].essais);
+    assert.deepEqual(ctx.local.objet(ADD_DIR).impact_equipe, IMPACT_EQUIPE);
+    manuel.objets["fichier:etat.json"] = conseils;
+    ecrire(fichier, manuel);
+    const chemin = path.join(dossier, "equipe", GEN + ".json");
+    const remplacement = chemin + ".nouveau";
+    const initial = fs.statSync(chemin);
+    const recopie = JSON.parse(fs.readFileSync(chemin, "utf8"));
+    recopie.objets["fichier:etat.json"].historique_importe[0].champs.conseils_roles[0].modele = "gpt-6.2-sol";
+    ecrire(remplacement, recopie);
+    fs.utimesSync(remplacement, initial.atime, initial.mtime);
+    fs.renameSync(remplacement, chemin);
+    assert.equal((await demander()).modele, "gpt-6.2-sol");
+    const mesures = manuel.objets["version:claude-code"];
+    const version = { ...mesures, historique_importe: [{ fichier: "docs/data/versions.json", champs: { version: "2.1.301" } }] };
+    ecrire(chemin, { ...document, objets: { "version:claude-code": version } });
+    assert.equal((await demander()).statut, "inconnu");
+    assert.equal(ctx.local.objet(ADD_DIR).impact_equipe ?? null, null);
+    assert.deepEqual(ctx.local.objet(ADD_DIR).essais, manuel.objets[ADD_DIR].essais);
+    assert.equal((await donnees("etat_versions", {}, ctx)).outils.find(o => o.identite === "version:claude-code").ecart, null);
+    ecrire(chemin, document);
+    fs.unlinkSync(fichier);
+    assert.equal((await demander()).statut, "documente");
+    fs.unlinkSync(path.join(dossier, "equipe", GEN + ".json"));
+    assert.equal((await demander()).statut, "inconnu");
+  } finally { fs.rmSync(i.home, { recursive: true, force: true }); }
+});
+
 test("fraîcheur recalculée à chaque lecture : un serveur qui dure voit le commun vieillir et ses avis passer à revoir", async () => {
   const lecteur = new local.LecteurLocal(local.resoudreRacines({ instance: inst.profil, env: {} }), { maintenant: Date.now() });
   const ctx = { langue: "en", source: "local", local: lecteur };
   assert.equal((await donnees("fiche_reference", { id: "claude-code-commandes-advisor" }, ctx)).donnees.commun.fraicheur, "recente");
   assert.deepEqual(await proposees(ctx), [ADVISOR]);
+  const conseil = () => donnees("conseil_role", { role: "mission-codex", tache: "mission-code" }, ctx);
+  assert.equal((await conseil()).modele, "gpt-6.1-sol");
   lecteur.maintenant += 2 * 864e5;  // même lecteur, deux jours plus tard, sans nouvelle synchronisation
   assert.equal((await donnees("fiche_reference", { id: "claude-code-commandes-advisor" }, ctx)).donnees.commun.fraicheur, "ancienne");
   lecteur.maintenant += 6 * 864e5;  // huit jours
   const r = await donnees("fiche_reference", { id: "claude-code-commandes-advisor" }, ctx);
   assert.equal(r.donnees.commun.fraicheur, "tres_ancienne");
+  const perime = await conseil();
+  assert.deepEqual([perime.modele, perime.statut], [null, "inconnu"]);
   assert.equal(r.fiche.personnel.statut, "a_revoir");
   assert.equal(r.fiche.personnel.motif, "commun_tres_ancien");
   assert.deepEqual(await proposees(ctx), []);
@@ -198,6 +282,8 @@ test("fraîcheur recalculée à chaque lecture : un serveur qui dure voit le com
   const el = jour.elements.find((e) => e.identite === ELEMENT.identite);
   assert.deepEqual([el.personnel.statut, el.personnel.motif, el.personnel.impact, el.personnel.action], ["a_revoir", "commun_tres_ancien", null, null]);
   assert.equal(el.personnel.avis_precedent.impact, "fort");
+  assert.deepEqual(el.personnel.avis_precedent.impact_equipe, IMPACT_EQUIPE);
+  assert.equal(Object.hasOwn(el.personnel, "impact_equipe"), false);
   assert.equal(jour.compte.fort, 0);
 });
 
@@ -236,7 +322,7 @@ test("miroir commun indisponible : la couche personnelle reste consultable, avis
     const agents = (await donnees("fiche_reference", { id: "claude-code-commandes-agents" }, ctx)).fiches_personnelles[0].personnel;
     assert.deepEqual(agents.essais.map((e) => e.source), ["operer"]);
     const v = await donnees("etat_versions", {}, ctx);
-    assert.deepEqual(v.outils.map((o) => [o.identite, o.installee, o.statut, o.derniere_publiee]), [["version:claude-code", "2.1.300", "inconnu", null]]);
+    assert.deepEqual(v.outils.map((o) => [o.identite, o.installee, o.statut, o.derniere_publiee, o.ecart]), [["version:claude-code", "2.1.300", "inconnu", null, null]]);
     // les outils qui ne vivent que du commun le disent, sans liste vide
     const c = await appeler("chercher_reference", { requete: "/add-dir" }, ctx);
     assert.equal(c.isError, false);
@@ -341,6 +427,7 @@ test("veille, versions et essais : bloc personnel du jour, version de l'instance
   const v = (await donnees("etat_versions", {}, ctx)).outils.find((o) => o.identite === "version:claude-code");
   assert.equal(v.installee, "2.1.300");
   assert.equal(v.couche_installee, "personnel");
+  assert.deepEqual(v.ecart, [{ version: "2.1.301", ids_nouveautes: ["publication-exemple"] }]);
   assert.equal(v.releve_le, "2026-10-24T02:00:00+00:00");
   const agents = (await donnees("fiche_reference", { id: "claude-code-commandes-agents" }, ctx)).fiche.personnel;
   assert.deepEqual(agents.essais.map((e) => [e.source, e.statut, e.lecon_apprendre]), [["operer", "adopte", "lec_1"]]);
@@ -361,7 +448,8 @@ test("MCP stdio : protocole ligne à ligne, outils décrits pour la couche perso
   const lignes = p.stdout.trim().split("\n").map((l) => JSON.parse(l));
   assert.deepEqual(lignes.map((l) => l.id), [1, 2, 3, 4, 5, null]);
   assert.match(lignes[0].result.instructions, /bloc `personnel` distinct/);
-  assert.equal(lignes[1].result.tools.length, 6);
+  assert.equal(lignes[1].result.tools.length, 7);
+  assert.ok(lignes[1].result.tools.some(o => o.name === "conseil_role"));
   assert.ok(lignes[1].result.tools.every((o) => /Serveur local/.test(o.description)));
   assert.equal(lignes[2].result.structuredContent.fiche.personnel.avis.verdict, "tester");
   // `params: null` : réponse d'erreur, le serveur continue (relecture L4) ; puis ping, puis JSON illisible
@@ -441,10 +529,17 @@ const empreinteDossier = (d) => sha(fs.readdirSync(d).sort().map((f) => f + sha(
 test("lot 2 — profil v2 de P1 : accepté avec son profil d'hôte, v1 avec hôte refusé, profil installé lu de l'environnement", () => {
   const v2 = path.join(inst.home, "instance-v2.json");
   ecrire(v2, { schema: "delta.instance", version: 2, identite: "essai-l4", mode: "essai", home: inst.home, hote: HOTE,
-    installation: "0f6d3c5e-8a1b-4c2d-9e7f-123456789abc", executables: { claude: path.join(inst.home, ".local/bin/claude") } });
+    installation: "0f6d3c5e-8a1b-4c2d-9e7f-123456789abc", executables: { claude: path.join(inst.home, ".local/bin/claude") },
+    compte: "vierge", type_installation: "tierce", github_compte: "compte-exemple" });
   const r = local.resoudreRacines({ instance: v2 });
   assert.equal(r.profil, v2);
   assert.equal(r.etat, path.join(inst.home, ".local/state/delta/essai-l4"));
+  assert.ok(!JSON.stringify(r).includes("compte-exemple"));
+  const profil = JSON.parse(fs.readFileSync(v2, "utf8"));
+  for (const invalide of [{ compte: null }, { type_installation: "inconnu" }, { champ_inconnu: true }]) {
+    ecrire(v2, { ...profil, ...invalide });
+    assert.throws(() => local.resoudreRacines({ instance: v2 }), (e) => e.cle === "local.profil_forme");
+  }
   const v1 = path.join(inst.home, "instance-v1-hote.json");
   ecrire(v1, { schema: "delta.instance", version: 1, identite: "essai-l4", mode: "essai", home: inst.home, hote: HOTE });
   assert.throws(() => local.resoudreRacines({ instance: v1 }), (e) => e.cle === "local.profil_forme");

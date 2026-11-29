@@ -58,11 +58,12 @@ def termes_instance(depot: Path | None, home: Path | None = None, contexte: Path
     if contexte is not None and contexte.is_file():
         from ..contexte import ContexteInvalide, analyser
         try:
-            sections = analyser(contexte.read_text(encoding="utf-8"))[0]
+            sections, deprecies = analyser(contexte.read_text(encoding="utf-8"))
         except (ContexteInvalide, OSError, UnicodeDecodeError):
-            sections = {}
-        termes.update(cle[len("projet."):] for cle, s in sections.items()
-                      if s.get("niveau") == 3 and cle.startswith("projet.") and "-" in cle[len("projet."):])
+            sections, deprecies = {}, set()
+        projets = {cle for cle, section in sections.items() if section.get("niveau") == 3} | deprecies
+        termes.update(cle.removeprefix("projet.") for cle in projets
+                      if cle.startswith("projet.") and "-" in cle.removeprefix("projet."))
     return sorted(termes)
 
 

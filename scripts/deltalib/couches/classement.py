@@ -21,7 +21,7 @@ _TABLE = {
         "C": "agent date elements[].certitude elements[].date_publication elements[].id elements[].ids_bruts "
              "elements[].kb_refs elements[].produit elements[].revision elements[].sources elements[].sources[].libelle "
              "elements[].sources[].officielle elements[].sources[].url elements[].type elements[].version genere_le perimetre",
-        "P": "contexte_empreinte elements[].action elements[].action.description elements[].action.effort "
+        "P": "contexte_empreinte elements[].impact_equipe elements[].action elements[].action.description elements[].action.effort "
              "elements[].action.etapes elements[].contexte_sections elements[].contexte_sections.* "
              "elements[].contexte_sections.*.pourquoi elements[].contexte_sections.*.sha1 elements[].impact "
              "elements[].pour_toi elements[].projets_concernes",
@@ -35,12 +35,12 @@ _TABLE = {
     },
     "etat": {
         # Fichier entier P : ses conteneurs de premier niveau suffisent, leurs descendants héritent.
-        "P": "comptes instructions_globales mcp_claude_code outils pertinent_pour_profil releve_le",
+        "P": "conseils_roles comptes instructions_globales mcp_claude_code outils pertinent_pour_profil releve_le",
     },
     "a_tester": {
         "C": "entrees[].categorie entrees[].date_ajout entrees[].id entrees[].nom entrees[].produit entrees[].usage "
              "entrees[].usage_nature",
-        "P": "entrees entrees[].essai entrees[].pourquoi entrees[].verdict genere_le total tronque",
+        "P": "debut_equipe entrees entrees[].impact_equipe entrees[].essai entrees[].pourquoi entrees[].verdict genere_le total tronque",
         "S": "entrees[].exemple",
     },
     "kb_catalogue": {
@@ -48,7 +48,7 @@ _TABLE = {
              "entrees[].nom entrees[].origine entrees[].produit entrees[].retiree entrees[].sources entrees[].sources[].libelle "
              "entrees[].sources[].officielle entrees[].sources[].url entrees[].systemes entrees[].usage entrees[].usage_nature "
              "maj_le perimetre total",
-        "P": "contexte_deprecies contexte_empreinte contexte_sections contexte_sections.* entrees[].contexte_empreinte "
+        "P": "entrees[].impact_equipe contexte_deprecies contexte_empreinte contexte_sections contexte_sections.* entrees[].contexte_empreinte "
              "entrees[].contexte_sections entrees[].contexte_sections.* entrees[].contexte_sections.*.pourquoi "
              "entrees[].contexte_sections.*.sha1 entrees[].recommandation entrees[].recommandation.pourquoi "
              "entrees[].recommandation.verdict entrees[].statut_usage",
@@ -58,7 +58,7 @@ _TABLE = {
              "entrees[].historique[].avant[].affirmation entrees[].historique[].avant[].caduc_si "
              "entrees[].historique[].avant[].releve_le entrees[].historique[].avant[].revoir_le "
              "entrees[].historique[].avant[].source entrees[].historique[].changement "
-             "entrees[].historique[].date entrees[].historique[].raison entrees[].maj_le entrees[].provenance "
+             "entrees[].historique[].date entrees[].historique[].raison entrees[].historique[].technique_valide entrees[].maj_le entrees[].provenance "
              "entrees[].provenance[].affirmation entrees[].provenance[].caduc_si entrees[].provenance[].releve_le "
              "entrees[].provenance[].revoir_le entrees[].provenance[].source",
     },
@@ -71,7 +71,7 @@ _TABLE = {
              "entrees[].sources[].libelle entrees[].sources[].officielle entrees[].sources[].url entrees[].usage "
              "entrees[].usage_nature entrees[].verifie_le entrees[].versions entrees[].versions.claude-code "
              "entrees[].versions.codex maj_le origine total",
-        "P": "entrees[].recommandation entrees[].statut_usage",
+        "P": "entrees[].impact_equipe entrees[].recommandation entrees[].statut_usage",
         "S": "entrees entrees[].commentee entrees[].description entrees[].description_source entrees[].disponibilite "
              "entrees[].exemple entrees[].fichier_source",
     },
@@ -105,7 +105,7 @@ _TABLE = {
              "modeles.*.tarifs_credits.entree modeles.*.tarifs_credits.extrait modeles.*.tarifs_credits.note "
              "modeles.*.tarifs_credits.sortie modeles.*.tarifs_credits.unite modeles.*.tarifs_credits.url "
              "modeles.*.usage_nature modeles.*.verifie_le origine schema_version total total_modeles",
-        "P": "entrees[].recommandation entrees[].recommandation.natures_adaptees entrees[].recommandation.natures_deconseillees "
+        "P": "entrees[].impact_equipe entrees[].recommandation entrees[].recommandation.natures_adaptees entrees[].recommandation.natures_deconseillees "
              "entrees[].recommandation.pourquoi entrees[].recommandation.verdict entrees[].recommandation.verdict_operer "
              "entrees[].recommandation_operer entrees[].recommandation_operer.natures_adaptees "
              "entrees[].recommandation_operer.natures_deconseillees entrees[].recommandation_operer.pourquoi "
@@ -141,7 +141,7 @@ _TABLE = {
     "recent": {
         "C": "entrees entrees[].categorie entrees[].date_ajout entrees[].id entrees[].nom entrees[].produit entrees[].usage "
              "entrees[].usage_nature fenetre_jours genere_le plus_ancienne total tronque",
-        "P": "entrees[].verdict",
+        "P": "entrees[].impact_equipe entrees[].verdict",
         "S": "entrees[].exemple",
     },
     "recherche": {
@@ -170,7 +170,7 @@ _TABLE = {
     },
     "versions": {
         "C": "[].derniere_publiee [].outil [].source_derniere",
-        "P": "[].detectee_le [].methode [].pertinent_pour_profil [].statut [].version",
+        "P": "[].detectee_le [].methode [].pertinent_pour_profil [].statut [].version [].ecart",
         "S": "[].note",
     },
 }

@@ -977,7 +977,7 @@ def garde(racine: Path, etape: Etape, jour: date, env: dict) -> tuple[int, str]:
 
 
 def adoptions_en_attente(racine: Path, perimetre: str, entrees: dict) -> int:
-    """D67 : entrées de ce périmètre citées dans la section « Adoptions » de PROGRESSION.md et pas encore passées en `utilise`
+    """D67 : entrées de ce périmètre adoptées dans le document du profil et pas encore passées en `utilise`
     (équivalent, sans rien écrire, de `catalogue.py adoptions --dry-run`)."""
     from deltalib.kb import catalogue as cat
     from deltalib.kb.modeles import PRODUITS_PAR_PERIMETRE
@@ -987,7 +987,7 @@ def adoptions_en_attente(racine: Path, perimetre: str, entrees: dict) -> int:
 
 
 def lots_dus(racine: Path, perimetre: str) -> int:
-    """Nombre d'éléments dus pour une étape kb : adoptions déclarées dans PROGRESSION.md pas encore appliquées (le signal le
+    """Nombre d'éléments dus pour une étape kb : adoptions déclarées par le profil pas encore appliquées (le signal le
     plus fiable), lot `perimees` (D64-bis), lot `exemples` (D91), lot `provenance` (D127) et entrées à commenter des lots ordinaires."""
     sys.path.insert(0, str(racine / "scripts"))
     from deltalib.contexte import deprecies as deprecies_contexte, empreintes as empreintes_sections

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 
 import yaml
@@ -45,9 +46,18 @@ def charger(racine: Path | str) -> dict:
         return profil
     if not isinstance(brut, dict):
         raise ProfilInvalide("profil.yaml : un dictionnaire est attendu à la racine")
-    inconnues = set(brut) - set(DEFAUTS)
+    inconnues = set(brut) - set(DEFAUTS) - {"debut_equipe"}
     if inconnues:
         raise ProfilInvalide(f"profil.yaml : clés inconnues {sorted(map(str, inconnues))}")
+    if "debut_equipe" in brut:
+        valeur = brut["debut_equipe"]
+        try:
+            jour = date.fromisoformat(str(valeur))
+            if str(valeur) != jour.isoformat():
+                raise ValueError
+        except ValueError as erreur:
+            raise ProfilInvalide("profil.yaml : debut_equipe doit être une date AAAA-MM-JJ") from erreur
+        profil["debut_equipe"] = jour.isoformat()
     if "priorites" in brut:
         profil["priorites"] = _liste_de_textes(brut["priorites"], "priorites")
     if "progression" in brut:

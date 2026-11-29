@@ -28,6 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from deltalib import equipe, profil
 from deltalib.etat import DOSSIERS  # noqa: E402
 from deltalib.contexte import (SHA1_VIDE, ContexteInvalide, analyser as analyser_contexte, erreurs_pourquoi,  # noqa: E402
                                termes_ancrage, termes_nommes)
@@ -147,7 +148,7 @@ def verifier_element(e: dict, i: int, perimetre: str, projets: set[str], r: Rapp
     manquants = [c for c in obligatoires if c not in e]
     if manquants:
         r.erreur(ou, f"champs manquants : {manquants}")
-    inconnus = set(e) - set(obligatoires) - {"revision", "contexte_sections"}
+    inconnus = set(e) - set(obligatoires) - {"revision", "contexte_sections", "impact_equipe"}
     if inconnus:
         r.erreur(ou, f"champs inconnus : {sorted(inconnus)}")
     if not isinstance(e.get("id"), str) or not e.get("id"):
@@ -177,6 +178,9 @@ def verifier_element(e: dict, i: int, perimetre: str, projets: set[str], r: Rapp
     if not isinstance(sources, list) or not sources:
         r.erreur(ou, "`sources` doit contenir au moins une source")
         sources = []
+    err = equipe.erreur_impact(e.get("impact_equipe"), [s.get("url") for s in sources if isinstance(s, dict)])
+    if err:
+        r.erreur(ou, err)
     for j, s in enumerate(sources):
         if not isinstance(s, dict) or set(s) != {"url", "libelle", "officielle"}:
             r.erreur(ou, f"sources[{j}] doit avoir exactement les champs url, libelle, officielle")
@@ -414,7 +418,8 @@ def verifier_ids_kb(e: dict, ou: str, r: Rapport, connus: set[str] | None) -> No
 
 
 def verifier_quotidien(chemin: Path, perimetre: str, projets: set[str], r: Rapport,
-                       ctx_disparu_permis: bool = False, ancrage: dict | None = None) -> dict | None:
+                       ctx_disparu_permis: bool = False, ancrage: dict | None = None,
+                       debut_equipe: str | None = None) -> dict | None:
     ou = chemin.name
     texte = chemin.read_text(encoding="utf-8")
     verifier_secrets(texte, ou, r)
@@ -466,6 +471,8 @@ def verifier_quotidien(chemin: Path, perimetre: str, projets: set[str], r: Rappo
     bruts: list[str] = []
     for i, e in enumerate(elements):
         verifier_element(e, i, perimetre, projets, r, ou, ctx_disparu_permis)
+        if debut_equipe and chemin.stem >= debut_equipe and isinstance(e, dict) and "impact_equipe" not in e:
+            r.erreur(f"{ou} elements[{i}]", "impact_equipe absent (null si inconnu)")
         avertir_element(e, i, r, ou, ancrage if isinstance(q.get("date"), str) and q["date"] > DATE_D64 else None,
                         chemin.stem)
         if isinstance(e, dict) and "contexte_sections" not in e and isinstance(q.get("date"), str) and q["date"] > DATE_D64:
@@ -633,7 +640,7 @@ def verifier_index(dossier: Path, perimetre: str, quotidiens: dict[str, dict], r
 CHAMPS_KB = {"id", "produit", "categorie", "nom", "gabarit", "description", "description_source", "usage", "usage_nature", "exemple",
              "disponibilite", "statut_usage", "recommandation", "sources", "commentee", "contexte_empreinte", "contexte_sections", "retiree",
              "origine", "groupe", "maj_le", "historique"}
-CHAMPS_KB_FACULTATIFS = {"exemple_origine", "exemple_impossible", "provenance"}  # D91 : présent seulement quand un exemple a été écrit sous la règle de provenance ; D116 : raison courte d'une entrée sans exemple possible ; D127 : provenance des fiches qui recommandent
+CHAMPS_KB_FACULTATIFS = {"impact_equipe", "exemple_origine", "exemple_impossible", "provenance"}  # D91 : présent seulement quand un exemple a été écrit sous la règle de provenance ; D116 : raison courte d'une entrée sans exemple possible ; D127 : provenance des fiches qui recommandent
 MOTS_FR = {"le", "la", "les", "des", "du", "une", "un", "et", "pour", "est", "dans", "qui", "sur", "avec", "pas", "ton", "tes", "tu", "au", "aux", "ce", "cette"}
 MOTS_EN = {"the", "and", "to", "of", "is", "for", "with", "this", "that", "you", "your", "when", "are", "it"}
 LONGUEURS = {"complet": {"description": 900, "pourquoi": 450}, "court": {"description": 350, "pourquoi": 300}}
@@ -653,6 +660,7 @@ def verifier_kb(racine: Path, perimetre: str, r: Rapport) -> set[str]:
         r.erreur("kb", f"pas de base de référence pour le périmètre {perimetre!r}")
         return set()
     dossier = racine / "docs" / "data" / "kb" / perimetre
+    profil_equipe = profil.charger(racine).get("debut_equipe")
     ids: set[str] = set()
     sans_exemple = 0
     sans_provenance: list[str] = []  # D127 : fiches qui recommandent sans provenance (avertissement)
@@ -686,7 +694,12 @@ def verifier_kb(racine: Path, perimetre: str, r: Rapport) -> set[str]:
             if not isinstance(e, dict):
                 r.erreur(o, "n'est pas un objet")
                 continue
-            manquants = CHAMPS_KB - set(e)
+            manquants = (CHAMPS_KB | ({"impact_equipe"} if profil_equipe else set())) - set(e)
+            src = e.get("sources")
+            urls = [s.get("url") for s in src if isinstance(s, dict)] if isinstance(src, list) else []
+            err = equipe.erreur_impact(e.get("impact_equipe"), urls)
+            if err:
+                r.erreur(o, err)
             if manquants:
                 r.erreur(o, f"champs manquants : {sorted(manquants)}")
                 continue
@@ -831,7 +844,7 @@ def verifier_recent(racine: Path, perimetre: str, ids: set[str], r: Rapport) -> 
         if not isinstance(e, dict):
             r.erreur(o, "objet attendu")
             continue
-        if set(e) != {"id", "produit", "categorie", "nom", "usage", "usage_nature", "exemple", "verdict", "date_ajout"}:
+        if set(e) - {"impact_equipe"} != {"id", "produit", "categorie", "nom", "usage", "usage_nature", "exemple", "verdict", "date_ajout"}:
             r.erreur(o, f"champs inattendus ou manquants : {sorted(e)}")
             continue
         if not isinstance(e["id"], str) or e["id"] in vus:
@@ -890,6 +903,8 @@ def verifier_a_tester(racine: Path, perimetre: str, ids: set[str], r: Rapport) -
         r.erreur(ou, "`total` (entrées retenues avant coupe) doit être un entier au moins égal à la longueur de `entrees`")
     if not isinstance(doc.get("tronque"), bool) or doc.get("tronque") != (isinstance(doc.get("total"), int) and doc["total"] > len(liste)):
         r.erreur(ou, "`tronque` doit être un booléen vrai exactement quand `total` dépasse la longueur de `entrees`")
+    if "debut_equipe" in doc and not _date_valide(doc["debut_equipe"]):
+        r.erreur(ou, "debut_equipe doit être une date AAAA-MM-JJ")
     if len(liste) > A_TESTER_MAX:
         r.erreur(ou, f"{len(liste)} entrées, plafond {A_TESTER_MAX}")
     vus, precedente = set(), None  # precedente : (rang du verdict, date d'ajout) de l'entrée d'avant
@@ -899,7 +914,7 @@ def verifier_a_tester(racine: Path, perimetre: str, ids: set[str], r: Rapport) -
         if not isinstance(e, dict):
             r.erreur(o, "objet attendu")
             continue
-        if set(e) - {"essai"} != {"id", "produit", "categorie", "nom", "usage", "usage_nature", "exemple", "verdict", "pourquoi", "date_ajout"}:
+        if set(e) - {"essai", "impact_equipe"} != {"id", "produit", "categorie", "nom", "usage", "usage_nature", "exemple", "verdict", "pourquoi", "date_ajout"}:
             r.erreur(o, f"champs inattendus ou manquants : {sorted(e)}")
             continue
         if not isinstance(e["id"], str) or e["id"] in vus:
@@ -1114,6 +1129,37 @@ def verifier_journal(chemin: Path, ou: str, ids: set[str], r: Rapport) -> None:
             r.erreur(f"{ou}:{n}", f"date, id ou motif invalide : {l['date']!r}, {l['id']!r}, {l['motif']!r}")
 
 
+def verifier_ecart_versions(ligne: dict, ou: str, r: Rapport) -> None:
+    from deltalib.modeles import cle_version
+
+    ecart = ligne["ecart"]
+    if not ligne["version"] or not ligne["derniere_publiee"]:
+        if ecart is not None:
+            r.erreur(ou, "`ecart` doit être null sans version installée et publiée")
+        return
+    if not isinstance(ecart, list):
+        r.erreur(ou, "`ecart` doit être un tableau des versions stables manquantes")
+        return
+    if bool(ecart) != (ligne["statut"] == "en_retard"):
+        r.erreur(ou, "`ecart` incompatible avec le statut")
+    precedente = cle_version(ligne["version"])
+    for v in ecart:
+        if (not isinstance(v, dict) or set(v) != {"version", "ids_nouveautes"}
+                or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", str(v["version"]))):
+            r.erreur(ou, "`ecart` attend {version stable, ids_nouveautes}")
+            return
+        courante = cle_version(v["version"])
+        if courante <= precedente or courante > cle_version(ligne["derniere_publiee"]):
+            r.erreur(ou, "`ecart` doit énumérer les versions entre l’installée et la publiée, en ordre croissant")
+        precedente = courante
+        ids = v["ids_nouveautes"]
+        if ids is not None and (not isinstance(ids, list) or not ids or
+                                not all(isinstance(i, str) and i.strip() for i in ids) or ids != sorted(set(ids))):
+            r.erreur(ou, "`ids_nouveautes` attend des identifiants uniques triés ou null")
+    if ecart and ecart[-1]["version"] != ligne["derniere_publiee"]:
+        r.erreur(ou, "`ecart` doit couvrir la dernière version publiée")
+
+
 def verifier_versions(racine: Path, r: Rapport) -> None:
     """D55 : docs/data/versions.json, écrit par scripts/versions.py."""
     chemin = racine / "docs" / "data" / "versions.json"
@@ -1136,7 +1182,7 @@ def verifier_versions(racine: Path, r: Rapport) -> None:
         r.erreur(ou, f"outils suivis : exactement {list(OUTILS_SUIVIS)} attendus, trouvé {outils}")
     for i, l in enumerate(lignes):
         o = f"{ou}[{i}]"
-        if not isinstance(l, dict) or not attendus <= set(l) or set(l) - attendus - {"raison", "note", "pertinent_pour_profil"}:
+        if not isinstance(l, dict) or not attendus <= set(l) or set(l) - attendus - {"raison", "note", "pertinent_pour_profil", "ecart"}:
             r.erreur(o, f"champs attendus {sorted(attendus)} (+ raison, note, pertinent_pour_profil)")
             continue
         if "pertinent_pour_profil" in l and not isinstance(l["pertinent_pour_profil"], bool):
@@ -1155,6 +1201,11 @@ def verifier_versions(racine: Path, r: Rapport) -> None:
             r.erreur(o, "`derniere_publiee` sans `source_derniere`")
         if not isinstance(l["detectee_le"], str) or "T" not in l["detectee_le"]:
             r.erreur(o, "`detectee_le` doit être un horodatage ISO 8601")
+        if "ecart" in l:
+            if all(v is None or isinstance(v, str) for v in (l["version"], l["derniere_publiee"])):
+                verifier_ecart_versions(l, o, r)
+            else:
+                r.erreur(o, "versions textuelles ou null attendues")
 
 
 COMPTES_QUOTAS = ("claude_session_5h", "claude_semaine", "claude_semaine_fable", "chatgpt_semaine")
@@ -1274,6 +1325,9 @@ def verifier_etat(racine: Path, r: Rapport) -> None:
 
     if "comptes" in e:
         verifier_comptes(e["comptes"], ou, r)
+    if "conseils_roles" in e or profil.charger(racine).get("debut_equipe"):
+        if e.get("conseils_roles") != equipe.conseils(racine):
+            r.erreur(ou, "conseils_roles doit reproduire les pratiques déclarées rattachées aux fiches sourcées")
 
     def parcourir(n, chemin_):
         if isinstance(n, dict):
@@ -1519,11 +1573,13 @@ def valider(perimetre: str, racine: Path, jour: date | None, brut: Path | None, 
     if not contexte.exists():
         r.erreur("CONTEXTE.md", f"fichier introuvable : {contexte}")
     quotidiens: dict[str, dict] = {}
+    debut_equipe = profil.charger(racine).get("debut_equipe")
     jour_strict = (jour or date.today()).isoformat()
     for f in sorted(dossier.glob("????-??-??.json")):
         # Un ancien fichier du jour peut citer une section retirée depuis de CONTEXTE.md : il n'est pas réévalué
         # (D58 et D64-bis amendées le 29/09/2026). Seul le fichier du jour garde le refus strict.
-        q = verifier_quotidien(f, perimetre, projets, r, ctx_disparu_permis=f.stem != jour_strict, ancrage=ancrage)
+        q = verifier_quotidien(f, perimetre, projets, r, ctx_disparu_permis=f.stem != jour_strict,
+                               ancrage=ancrage, debut_equipe=debut_equipe)
         if q is not None:
             quotidiens[f.stem] = q
     if not quotidiens:

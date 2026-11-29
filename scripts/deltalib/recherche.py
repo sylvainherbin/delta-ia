@@ -11,6 +11,8 @@ import unicodedata
 from datetime import date
 from pathlib import Path
 
+from . import profil
+from .couches.sentinelles import Detecteur
 from .dates import maintenant_iso
 
 PERIMETRES = ("claude", "actu", "openai")
@@ -23,6 +25,8 @@ SEPARATEUR = " · "
 CHAMPS = {"genere_le", "statut", "raison", "sources", "total", "elements"}
 CHAMPS_ELEMENT = {"id", "date", "perimetre", "titre", "impact", "texte"}
 RE_JOUR = re.compile(r"\d{4}-\d{2}-\d{2}")
+DONNEES_PRIVEES = Detecteur()
+COMPTE_NOMME = re.compile(r"\b(?:compte|profil)(?: personnel)? d(?:e |['’])[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ'-]+\b")
 
 
 def _lire_json(chemin: Path):
@@ -48,11 +52,20 @@ def _description_action(action) -> str:
     return _propre(action.get("description") if isinstance(action, dict) else action)
 
 
-def ligne(perimetre: str, jour: str, e: dict) -> dict:
-    morceaux = [_coupe(_propre(e.get("resume")), MAX_RESUME), _coupe(_propre(e.get("pour_toi")), MAX_POUR_TOI),
-                _coupe(_description_action(e.get("action")), MAX_ACTION)]
-    impact = e.get("impact")
-    return {"id": e["id"], "date": jour, "perimetre": perimetre, "titre": _propre(e.get("titre")),
+def _publiable(texte: str, ancien_profil: bool) -> str:
+    """Garde les phrases consultables de la source ; l'index ne réexpose pas les données privées des archives."""
+    phrases = re.split(r"(?<=[.!?])\s+", texte)
+    return " ".join(s for s in phrases if not DONNEES_PRIVEES.motif(s) and not (ancien_profil and COMPTE_NOMME.search(s)))
+
+
+def ligne(perimetre: str, jour: str, e: dict, debut_equipe: str | None = None) -> dict:
+    ancien_profil = debut_equipe is not None and jour < debut_equipe
+    morceaux = [_coupe(_publiable(_propre(e.get("resume")), ancien_profil), MAX_RESUME)]
+    if not ancien_profil:
+        morceaux.extend((_coupe(_publiable(_propre(e.get("pour_toi")), False), MAX_POUR_TOI),
+                         _coupe(_publiable(_description_action(e.get("action")), False), MAX_ACTION)))
+    impact = None if ancien_profil else e.get("impact")
+    return {"id": e["id"], "date": jour, "perimetre": perimetre, "titre": _publiable(_propre(e.get("titre")), ancien_profil),
             "impact": impact if isinstance(impact, str) else None, "texte": SEPARATEUR.join(m for m in morceaux if m)}
 
 
@@ -61,6 +74,7 @@ def _cle(l: dict):
 
 
 def construire(racine: Path, maintenant: str | None = None) -> dict:
+    debut_equipe = profil.charger(racine).get("debut_equipe")
     sources = {p: {"statut": "ok", "raison": None, "jours": []} for p in PERIMETRES}
     lignes: list[dict] = []
     for p in PERIMETRES:
@@ -80,7 +94,7 @@ def construire(racine: Path, maintenant: str | None = None) -> dict:
                 s["raison"] = f"{s['raison']} ; {raison}" if s["raison"] else raison
                 continue
             s["jours"].append(f.stem)
-            lignes.extend(ligne(p, f.stem, e) for e in valides)
+            lignes.extend(ligne(p, f.stem, e, debut_equipe) for e in valides)
     lignes.sort(key=_cle, reverse=True)  # date décroissante, puis périmètre et id (ordre stable)
     pannes = [f"{nom} : {s['raison']}" for nom, s in sources.items() if s["statut"] != "ok"]
     return {"genere_le": maintenant or maintenant_iso(), "statut": "echec" if pannes else "ok",

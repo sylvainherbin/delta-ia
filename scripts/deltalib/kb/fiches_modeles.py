@@ -15,6 +15,7 @@ from pathlib import Path
 
 import yaml
 
+from ..equipe import erreur_impact
 from .modeles import PERIMETRE_DU_PRODUIT, STATUTS_USAGE, slug
 from ..versions_evenements import ajouter_evenements, lire_precedent
 
@@ -455,7 +456,12 @@ def lire_famille(chemin: Path, forfaits: dict[str, dict]) -> list[dict]:
                 raise FicheModeleInvalide(f"{ctx_e}:recommandation_operer : `verdict` parmi {VERDICTS_OPERER} et `pourquoi` obligatoires")
             if not isinstance(rec.get("natures_adaptees"), list) or not isinstance(rec.get("natures_deconseillees"), list):
                 raise FicheModeleInvalide(f"{ctx_e}:recommandation_operer : `natures_adaptees` et `natures_deconseillees` doivent être des listes")
+            impact = eff.get("impact_equipe")
+            erreur = erreur_impact(impact, [s["url"] for s in sources])
+            if erreur:
+                raise FicheModeleInvalide(f"{ctx_e} : {erreur}")
             efforts_valides.append({
+                "impact_equipe": impact,
                 "effort": nom_eff,
                 "defaut": est_defaut,
                 "usage": usage,
@@ -550,6 +556,7 @@ def lire_famille(chemin: Path, forfaits: dict[str, dict]) -> list[dict]:
                 "modele_operer": modele_operer,
                 "nom_modele": nom_modele,
                 "nom": nom_fiche,
+                "impact_equipe": eff["impact_equipe"],
                 "effort": eff["effort"],
                 "effort_defaut": eff["defaut"],
                 "effort_defaut_modele": effort_defaut,
@@ -623,7 +630,7 @@ def construire_modeles(racine: Path) -> dict:
         raise FicheModeleInvalide(f"identifiants de couple modèle × effort en double : {', '.join(doublons)}")
     modeles = {}
     couples = []
-    variables = {"id", "aliases", "nom", "effort", "effort_defaut", "effet_effort", "description",
+    variables = {"impact_equipe", "id", "aliases", "nom", "effort", "effort_defaut", "effet_effort", "description",
                  "description_source", "usage", "exemple", "cout_quota", "recommandation", "recommandation_operer", "aliases_modele"}
     for e in entrees:
         cle = e["modele"]

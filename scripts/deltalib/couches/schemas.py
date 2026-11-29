@@ -55,7 +55,7 @@ CLES_SYNCHRO = {"schema", "schema_version", "vue", "source", "verifie_le", "dern
                 "last_modified", "publie_le", "generation"}
 CLES_OBJET = {"objet", "commun_empreinte", "statut", "langue", "observe_le", "evalue_le", "statut_usage",
               "recommandation", "pour_toi", "action", "exemple_local", "essais", "reevaluations", "rejugements",
-              "historique_importe"}
+              "historique_importe", "impact_equipe"}
 CLES_PERSONNEL = {"overlay": {"schema", "schema_version", "vue", "commun_generation", "profil_empreinte", "objets"},
                   "en_attente": {"schema", "schema_version", "vue", "commun_generation", "objets", "refus"},
                   "import": {"schema", "schema_version", "vue", "commun_generation", "entrees", "comptes"},

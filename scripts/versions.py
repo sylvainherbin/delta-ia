@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Delta — versions installées des outils de Sylvain (D54 à D56) -> docs/data/versions.json.
+"""Delta — versions des CLI de développement (D54 à D56) -> docs/data/versions.json.
 
 Détection sur la machine, sans chemin supposé :
 - Claude Code : `claude --version` (exécutable trouvé dans le PATH ou via ~/.local/bin, emplacement de l'installateur natif) ;
 - Codex CLI autonome (terminal) : `codex` du PATH, sinon ~/.nvm/current/bin/codex, puis les installations globales npm de nvm
   (~/.nvm/versions/node/*/bin/codex, absentes du PATH des shells non interactifs), hors exécutable du paquet de bureau
-  `chatgpt` s'il est installé (ce n'est pas la CLI). Utilisée par
-  Sylvain depuis le 02/10/2026 (session tmux en remote control) [déclaré], D75 : suivi normal, comparée à la dernière
+  `chatgpt` s'il est installé (ce n'est pas la CLI). D75 : suivi normal, comparée à la dernière
   stable de codex-cli-releases (à jour ou en retard). Elle se met à jour par npm : un retard ne se rattrape pas tout
   seul, d'où l'alerte.
 ORQYRA n'utilise que les deux CLI : Claude Desktop, ChatGPT Desktop et le Codex embarqué dans l'app ChatGPT ne sont plus
@@ -37,28 +36,26 @@ from deltalib.modeles import OUTILS_SUIVIS, cle_version  # noqa: E402
 from deltalib.versions_evenements import ajouter_evenements, lire_precedent  # noqa: E402
 
 RACINE = Path(__file__).resolve().parent.parent
-_RE_SEMVER = re.compile(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?")
+_SEMVER = r"[0-9]+\.[0-9]+\.[0-9]+(?:-(?:alpha|beta|rc)(?:\.[0-9]+)*)?"
 
 
 def _executer(cmd: list[str], delai: int = 20) -> tuple[str | None, str | None]:
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=delai)
-    except (OSError, subprocess.TimeoutExpired) as e:
-        return None, f"{' '.join(cmd)} : {type(e).__name__}"
+    except (OSError, UnicodeError, subprocess.TimeoutExpired) as e:
+        return None, f"exécution impossible ({type(e).__name__})"
     if r.returncode != 0:
-        return None, f"{' '.join(cmd)} : code {r.returncode}"
+        return None, f"code de sortie {r.returncode}"
     return r.stdout.strip(), None
 
 
 def claude_code() -> tuple[str | None, str, str | None]:
     exe = shutil.which("claude") or next((p for p in [os.path.expanduser("~/.local/bin/claude")] if os.access(p, os.X_OK)), None)
     if not exe:
-        return None, "claude --version", "exécutable `claude` introuvable (PATH, ~/.local/bin)"
+        return None, "claude --version", "exécutable `claude` introuvable"
     sortie, err = _executer([exe, "--version"])
-    m = _RE_SEMVER.search(sortie or "")
-    if not m:
-        return None, f"{exe} --version", err or f"sortie non reconnue : {sortie!r}"
-    return m.group(0), f"`{exe} --version`", None
+    m = re.fullmatch(rf"({_SEMVER})(?: \(Claude Code\))?", sortie or "")
+    return (m[1], "claude --version", None) if m else (None, "claude --version", err or "sortie non reconnue")
 
 
 def _exe_codex_app() -> str | None:
@@ -68,16 +65,14 @@ def _exe_codex_app() -> str | None:
     return next((f for f in (fichiers or "").splitlines() if f.endswith("/codex") and os.access(f, os.X_OK)), None)
 
 
-def _version_codex(exe: str, origine: str) -> tuple[str | None, str, str | None]:
+def _version_codex(exe: str) -> tuple[str | None, str, str | None]:
     cmd = [exe, "--version"]
     voisin = os.path.join(os.path.dirname(exe), "node")  # script npm `#!/usr/bin/env node`, node de nvm hors du PATH
     if not shutil.which("node") and os.access(voisin, os.X_OK):
         cmd = [voisin, exe, "--version"]
     sortie, err = _executer(cmd)
-    m = _RE_SEMVER.search(sortie or "")
-    if not m:
-        return None, f"{exe} --version", err or f"sortie non reconnue : {sortie!r}"
-    return m.group(0), f"`{exe} --version` ({origine})", None
+    m = re.fullmatch(rf"codex-cli ({_SEMVER})", sortie or "")
+    return (m[1], "codex --version", None) if m else (None, "codex --version", err or "sortie non reconnue")
 
 
 def codex_terminal() -> tuple[str | None, str, str | None]:
@@ -86,8 +81,8 @@ def codex_terminal() -> tuple[str | None, str, str | None]:
     candidats = [du_path, os.path.expanduser("~/.nvm/current/bin/codex")] + sorted(glob.glob(os.path.expanduser("~/.nvm/versions/node/*/bin/codex")), reverse=True)
     for exe in candidats:
         if exe and os.access(exe, os.X_OK) and (not app or os.path.realpath(exe) != os.path.realpath(app)):
-            return _version_codex(exe, "PATH" if exe == du_path else "npm global, nvm")
-    return None, "codex --version", "CLI `codex` autonome introuvable (PATH, ~/.nvm/current/bin, ~/.nvm/versions/node/*/bin)"
+            return _version_codex(exe)
+    return None, "codex --version", "CLI `codex` autonome introuvable"
 
 
 # ----------------------------------------------------------------------------------------------- dernière version publiée
@@ -99,28 +94,32 @@ def _lire(p: Path):
         return None
 
 
-def versions_publiees(racine: Path, source_id: str, motif: str, perimetre: str) -> list[str]:
-    """Versions vues par Delta pour une source : identifiants de l'état, fichier brut, fichiers quotidiens."""
+def publications(racine: Path, source_id: str, motif: str, perimetre: str) -> dict[str, set[str]]:
+    """Versions stables vues dans la source, et identifiants publiés des éléments de veille qui les documentent."""
     rx = re.compile(motif)
-    res: set[str] = set()
+    par_version: dict[str, set[str]] = {}
     etat = _lire(racine / "state" / f"{perimetre}.json") or {}
     for ident, v in (etat.get("vus") or {}).items():
         m = rx.fullmatch(ident)
         if m and m.groups() and v.get("source_id") in (source_id, None):  # la version figure dans l'identifiant
-            res.add(m.group(1))
+            par_version.setdefault(m[1], set())
     brut = _lire(racine / "raw" / f"{perimetre}-nouveautes.json") or {}
     for n in brut.get("nouveautes", []):
-        if n.get("source_id") == source_id and n.get("version"):
-            res.add(n["version"])
+        if n.get("source_id") == source_id and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", n.get("version") or ""):
+            par_version.setdefault(n["version"], set())
     for f in glob.glob(str(racine / "docs" / "data" / perimetre / "????-??-??.json")):
         for e in (_lire(Path(f)) or {}).get("elements", []):
-            if e.get("version") and any(rx.fullmatch(i) for i in e.get("ids_bruts", [])):
-                res.add(e["version"])
-    return sorted(res, key=cle_version)
+            for ident in e.get("ids_bruts") or []:
+                m = rx.fullmatch(ident)
+                if m:
+                    ids = par_version.setdefault(m[1], set())
+                    if e.get("id"):
+                        ids.add(e["id"])
+    return dict(sorted(par_version.items(), key=lambda paire: cle_version(paire[0])))
 
 
-def _stables(vs: list[str]) -> list[str]:
-    return [v for v in vs if "-" not in v]
+def versions_publiees(racine: Path, source_id: str, motif: str, perimetre: str) -> list[str]:
+    return list(publications(racine, source_id, motif, perimetre))
 
 
 def comparer(installee: str | None, publiee: str | None, composantes: int | None = None) -> str:
@@ -137,14 +136,16 @@ def detecter(racine: Path, client=None) -> list[dict]:
     horodatage = maintenant_iso()
     res = []
 
-    def ligne(outil, trouve, publiees, source, composantes=None, note=None, raison_source=None, statut=None):
+    def ligne(outil, trouve, publiees, source, note=None):
         version, methode, raison = trouve
-        derniere = publiees[-1] if publiees else None
-        raison = "; ".join(x for x in (raison, None if derniere else raison_source) if x) or None
+        derniere = next(reversed(publiees), None)
+        ecart = None
+        if version and derniere:
+            ecart = [{"version": v, "ids_nouveautes": sorted(ids) or None} for v, ids in publiees.items()
+                     if cle_version(v) > cle_version(version)]
         d = {"outil": outil, "version": version, "detectee_le": horodatage, "methode": methode,
              "derniere_publiee": derniere, "source_derniere": source if derniere else None,
-             # `statut` imposé (embarque, non_utilise) : pas de comparaison ; sans version installée, inconnu
-             "statut": (statut if version else "inconnu") if statut else comparer(version, derniere, composantes)}
+             "statut": comparer(version, derniere), "ecart": ecart}
         if raison:
             d["raison"] = raison
         if note:
@@ -152,13 +153,12 @@ def detecter(racine: Path, client=None) -> list[dict]:
         res.append(d)
 
     ligne("Claude Code", claude_code(),
-          _stables(versions_publiees(racine, "claude-code-changelog", r"claude-code-(\d+\.\d+\.\d+)", "claude")),
+          publications(racine, "claude-code-changelog", r"claude-code-(\d+\.\d+\.\d+)", "claude"),
           "claude-code-changelog")
-    stables_cli = _stables(versions_publiees(racine, "codex-cli-releases", r"rust-v(\d+\.\d+\.\d+)", "openai"))
+    stables_cli = publications(racine, "codex-cli-releases", r"rust-v(\d+\.\d+\.\d+)", "openai")
     ligne("Codex CLI (terminal)", codex_terminal(), stables_cli, "codex-cli-releases",
-          note="CLI autonome utilisée par Sylvain [déclaré] (session tmux en remote control depuis le 02/10/2026), mise à jour par npm : "
-               "un retard ne se rattrape pas tout seul. "
-               + (f"Comparée à la dernière stable publiée {stables_cli[-1]}." if stables_cli else
+          note="CLI autonome de l’équipe. "
+               + (f"Comparée à la dernière stable publiée {next(reversed(stables_cli))}." if stables_cli else
                   "Aucune stable publiée connue d'ORQYRA AI : pas de comparaison."))
     return res
 

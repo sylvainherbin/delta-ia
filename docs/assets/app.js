@@ -276,9 +276,12 @@
       const choisi = ici || en;
       if (choisi) return { texte: choisi.texte, langue: ici ? LANGUE : "en", repli: !ici, statut: choisi.statut ?? null };
     }
-    if (e && e.commentee && texte(e.description)) return { texte: e.description, langue: "fr", repli: false, statut: "commentee" };
+    if (e && commentaireTechniqueCourant(e) && texte(e.description)) return { texte: e.description, langue: "fr", repli: false, statut: "commentee" };
     if (e && texte(e.description_source)) return { texte: e.description_source, langue: "en", repli: LANGUE !== "en", statut: "source" };
     return null;
+  }
+  function commentaireTechniqueCourant(e) {
+    return e.commentee || (!e.contexte_empreinte && e.historique?.at(-1)?.technique_valide === true);
   }
   // texte de recherche d'une fiche : toutes ses descriptions, des deux langues
   function texteRechercheKb(e) {
@@ -568,6 +571,18 @@
   function badge(classe, libelle) { return el("span", { class: `badge ${classe}`, text: libelle }); }
   // impact personnel déclaré, sinon null : aucun badge ni classe fabriqués quand il manque (couche commune, vue compatible)
   const impactDe = (e) => (IMPACTS.includes(e.impact) ? e.impact : null);
+  function afficherImpactEquipe(carte, e) {
+    const impact = e.impact_equipe;
+    if (enCommun() || !impact || !["agir", "surveiller", "sans_objet"].includes(impact.niveau)) return;
+    const roles = Array.isArray(impact.roles) ? impact.roles.map((role) => t(`equipe.role.${role}`)) : [];
+    const details = [impact.outil, ...roles].filter(Boolean).join(" · ");
+    carte.append(el("section", { class: "action impact-equipe" },
+      el("strong", { text: t("equipe.titre") }), badge("statut", t(`equipe.niveau.${impact.niveau}`)),
+      details ? el("p", { class: "meta", text: details }) : null,
+      impact.action ? el("p", { lang: langueDonnees(), text: impact.action }) : null,
+      impact.commande ? el("pre", { class: "usage" }, el("code", { text: impact.commande })) : null,
+      impact.url ? lienSur(impact.url, t("equipe.source")) : null));
+  }
   function carte(e, options) {
     options = options || {};
     const faits = lireFaits();
@@ -585,6 +600,7 @@
     c.append(el("div", { class: "meta", text: t("carte.meta", { publication: dateAffichee(e.date_publication), passage: dateAffichee(e._jour) }) }));
     if (texte(e.resume)) c.append(el("p", { class: "resume", lang: langueDonnees() }, ...enrichi(e.resume, e.produit)));
     if (texte(e.pour_toi)) c.append(el("div", { class: "pour-toi" }, el("strong", { text: t("carte.pour_toi") }), el("p", { lang: langueDonnees() }, ...enrichi(e.pour_toi, e.produit))));
+    afficherImpactEquipe(c, e);
     if (e.action && typeof e.action === "object") {
       const a = el("div", { class: "action" }, el("strong", { text: t("carte.action") }),
         e.action.effort ? el("span", { class: "effort", text: t("carte.effort", { effort: e.action.effort }) }) : null,
@@ -1044,6 +1060,7 @@
     c.append(el("div", { class: "meta", text: [e.verifie_le ? t("methode.verifiee", { date: dateAffichee(e.verifie_le) }) : null, ...versions].filter(Boolean).join(" · ") }));
     if (texte(e.description)) c.append(rendreMarkdownMethode(e.description));
     else if (enCommun()) c.append(notePersonnel("kb.texte_commun_attente"));
+    afficherImpactEquipe(c, e);
     if (Array.isArray(e.sources) && e.sources.length) c.append(listeSources(e.sources));
     return c;
   }
@@ -1067,6 +1084,7 @@
     c.append(el("pre", { class: "usage" }, el("code", { text: String(e.usage || "") })));
     if (texte(e.effet_effort) && !texte(e.description)) c.append(el("p", { class: "resume", lang: langueDonnees(), text: e.effet_effort }));
     if (texte(e.description)) c.append(rendreMarkdownMethode(e.description));
+    afficherImpactEquipe(c, e);
     if (Array.isArray(e.sources) && e.sources.length) c.append(listeSources(e.sources));
     return c;
   }
@@ -1075,6 +1093,7 @@
     if (e.categorie === "modeles") return carteModele(e);
     const c = el("li", { class: "carte kb" + (e.commentee ? "" : " attente") });
     const verdict = e.commentee && e.recommandation ? e.recommandation.verdict : null;
+    const contexte = badgeContexte(e);
     c.append(el("div", { class: "badges" },
       badge("produit", PRODUITS[e.produit] || String(e.produit || "?")),
       badge("type", KB_CATEGORIES[e.categorie] || String(e.categorie || "?")),
@@ -1082,7 +1101,7 @@
       e.commentee ? badge("statut", STATUTS[e.statut_usage] || String(e.statut_usage || "")) : null,
       e.retiree ? badge("revise", t("kb.retiree")) : null,
       Array.isArray(e.systemes) && e.systemes.length ? badge("statut", t("kb.systemes", { liste: e.systemes.join(", ") })) : null,
-      badgeContexte(e)));
+      contexte));
     c.append(el("h3", { text: texte(e.nom, t("kb.sans_nom")) }));
     const meta = [e.groupe, e._ajout ? t("kb.ajoutee_le", { date: dateAffichee(e._ajout) }) : null, typeof e.maj_le === "string" ? t("kb.maj_le", { date: dateAffichee(e.maj_le) }) : null].filter(Boolean);
     if (meta.length) c.append(el("div", { class: "meta", text: meta.join(" · ") }));
@@ -1093,8 +1112,9 @@
     }
     c.append(el("div", { class: "etiquette", text: e.usage_nature === "etapes" ? t("kb.acces") : t("kb.syntaxe") }));  // D49
     c.append(el("pre", { class: "usage" + (e.usage_nature === "etapes" ? " etapes" : "") }, el("code", { text: String(e.usage || "") })));
-    if (e.commentee && texte(e.exemple) && e.exemple !== e.usage) c.append(el("pre", { class: "usage exemple" }, el("code", { text: e.exemple })));
+    if (commentaireTechniqueCourant(e) && texte(e.exemple) && e.exemple !== e.usage) c.append(el("pre", { class: "usage exemple" }, el("code", { text: e.exemple })));
     if (verdict && texte(e.recommandation.pourquoi)) c.append(el("div", { class: "pour-toi" }, el("strong", { text: t("kb.pourquoi") }), el("p", { lang: langueDonnees(), text: e.recommandation.pourquoi })));
+    if (verdict && !contexte?.classList.contains("perime")) afficherImpactEquipe(c, e);
     if (texte(e.disponibilite)) c.append(el("p", { class: "projets", lang: langueDonnees(), text: t("kb.disponibilite", { texte: e.disponibilite }) }));
     if (Array.isArray(e.sources) && e.sources.length) c.append(listeSources(e.sources));
     c.append(blocEnvoi(e));
@@ -1492,6 +1512,7 @@
     }
     if (texte(e.exemple) && e.exemple !== e.usage) c.append(el("pre", { class: "usage exemple" }, el("code", { text: e.exemple })));
     if (texte(e.pourquoi)) c.append(el("div", { class: "pour-toi" }, el("strong", { text: t("kb.pourquoi") }), el("p", { lang: langueDonnees(), text: e.pourquoi })));
+    afficherImpactEquipe(c, e);
     if (declare) {  // cochée par la mission : la case ne se décoche pas, la provenance est dite
       const caseFait = el("input", { type: "checkbox", disabled: true });
       caseFait.checked = true;
@@ -1538,7 +1559,11 @@
     const frag = document.createDocumentFragment();
     frag.append(el("h2", { text: t("onglet.a_tester") }), el("p", { class: "sous-titre", text: t("atester.sous_titre") }), noteFenetre());
     let liste = [];
-    for (const p of PERIMETRES) liste = liste.concat(elementsDe(p, datesRecentes(p)).filter((e) => e.action && typeof e.action === "object"));
+    const debutEquipe = etat.kbATester?.debut_equipe;
+    for (const p of PERIMETRES) {
+      const jours = datesRecentes(p).filter(jour => !debutEquipe || jour >= debutEquipe);
+      liste = liste.concat(elementsDe(p, jours).filter((e) => e.action && typeof e.action === "object"));
+    }
     // audit du 25/09 : les actions ouvertes d'abord, avec leur nombre ; les faites à part, dans une section repliée
     const faits = lireFaits();
     const ouvertes = liste.filter((e) => !faits[String(e.id || "")]).sort(triImpact);
@@ -1837,13 +1862,13 @@
   }
 
   /* ---------- Aide (D112) : texte statique, une section par onglet ou fonction ; aucune donnée personnelle, aucune adresse de console.
-     Textes dans le dictionnaire : aide.<id>.titre, .sert, .geste, .limite et, pour le connecteur, aide.mcp.liste.1 à 6. ---------- */
+     Textes dans le dictionnaire : aide.<id>.titre, .sert, .geste, .limite et, pour le connecteur, aide.mcp.liste.1 à 7. ---------- */
   // sert : à quoi ça sert ; geste : comment s'en servir (bureau, iPhone) ; limite : ce que ça ne fait pas ; liste : lignes courtes (connecteur MCP)
   // les segments entre accents graves s'affichent en code ; les liens `[texte](#ancre)` ne mènent qu'à une ancre du site
   const AIDE = [
     { id: "etat" }, { id: "aujourdhui" }, { id: "quotas" }, { id: "outils" }, { id: "nouveau" }, { id: "semaine" }, { id: "changelogs" },
     { id: "actu" }, { id: "reference" }, { id: "liens" }, { id: "envoi" }, { id: "a-tester" }, { id: "archives" }, { id: "couches" },
-    { id: "langue" }, { id: "mcp", liste: 6 }, { id: "iphone" },
+    { id: "langue" }, { id: "mcp", liste: 7 }, { id: "iphone" },
   ];
   // adresses publiques interpolées dans l'aide, jamais écrites en dur
   const ADRESSES_AIDE = { mcp_url: CONFIG.mcp_public_url || "", site_url: CONFIG.site_public_url || "" };

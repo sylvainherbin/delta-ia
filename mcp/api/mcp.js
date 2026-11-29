@@ -5,7 +5,7 @@
 // anglais par défaut, en français sur demande (`?langue=fr` sur l'adresse du serveur, ou `langue` à chaque appel).
 // Il ne possède aucune donnée personnelle : sur la référence commune, avis, impacts, essais et versions installées sont
 // absents et dits indisponibles ; constats internes et recommandations OPÉRER ne sont jamais rendus (lib/modeles.js).
-// Lot L4 : les mêmes six outils servent le MCP stdio local (stdio.js) quand le contexte porte `source: "local"` et un
+// Lot L4 : les outils de consultation servent le MCP stdio local (stdio.js) quand le contexte porte `source: "local"` et un
 // lecteur local (lib/local.js, construit par stdio.js ou bureau.js seulement) : couche commune du miroir de l'instance et
 // bloc `personnel` distinct, avec ses dates. Le serveur HTTP ne construit jamais ce contexte (`?source=` n'admet que les
 // deux sources publiques) et ce fichier n'ouvre aucun fichier : la racine personnelle lui reste inaccessible.
@@ -90,7 +90,7 @@ async function resumeDuJour({ date, inclure_faibles = false } = {}, ctx) {
     const elements = (sansImpact ? [...tous].sort(parPublication) : tous.filter((e) => garder.has(e.impact))
       .sort((a, b) => ["fort", "moyen", "faible"].indexOf(a.impact) - ["fort", "moyen", "faible"].indexOf(b.impact)))
       .map((e) => ({ id: e.id ?? null, titre: e.titre ?? null, produit: e.produit, version: e.version ?? null, impact: IMPACTS.includes(e.impact) ? e.impact : null,
-                     certitude: e.certitude, resume: court(e.resume), pour_toi: court(e.pour_toi), action: e.action || null, sources: (e.sources || []).map((s) => s.url) }));
+                     certitude: e.certitude, resume: court(e.resume), pour_toi: court(e.pour_toi), action: e.action || null, impact_equipe: e.impact_equipe ?? null, sources: (e.sources || []).map((s) => s.url) }));
     const compte = { fort: 0, moyen: 0, faible: 0, nul: 0, inconnu: 0 };
     for (const e of tous) compte[IMPACTS.includes(e.impact) ? e.impact : "inconnu"] += 1;
     const r = { perimetre: p, date: d, agent: q.agent, genere_le: q.genere_le, synthese: q.synthese ?? null, tri: sansImpact ? "publication" : "impact", compte, elements,
@@ -224,6 +224,7 @@ function ficheModele(e, complete, ctx) {
 
 function fiche(e, ctx, complete = false) {
   const f = { ...contenuFiche(e, complete, ctx), ...(e._validite || validiteFiche(e)) };
+  if (!formatCommun(ctx)) f.impact_equipe = f.perimee ? null : e.impact_equipe ?? null;
   // local : identité, puis bloc personnel distinct (statut, dates, avis) ; la syntaxe reste celle de la fiche commune
   if (estLocal(ctx)) Object.assign(f, { identite: e.identite ?? null, personnel: ctx.local.blocPersonnel(e.identite, e, { complet: complete }) });
   return f;
@@ -232,9 +233,10 @@ function fiche(e, ctx, complete = false) {
 function contenuFiche(e, complete, ctx) {
   if (e.categorie === "methodes") return ficheMethode(e, complete);
   if (e.categorie === "modeles") return ficheModele(e, complete, ctx);
+  const descriptionCourante = e.commentee || (!e.contexte_empreinte && e.historique?.at(-1)?.technique_valide === true);
   const f = { id: e.id, nom: e.nom, produit: e.produit, categorie: e.categorie,
     syntaxe_ou_acces: e.usage_nature === "etapes" ? "acces" : "syntaxe", usage: court(e.usage, complete ? 2000 : 400),
-    description: e.commentee ? e.description : null,
+    description: descriptionCourante ? e.description || null : null,
     description_documentation: e.commentee && !complete ? undefined : court(e.description_source, complete ? 1500 : 400),
     verdict: e.commentee && e.recommandation ? e.recommandation.verdict : t(ctx.langue, "verdict.attente"),
     pourquoi: e.commentee && e.recommandation ? e.recommandation.pourquoi : null,
@@ -291,11 +293,13 @@ async function rechercher({ requete, produit, categorie, statut, limite, forme =
   const tete = await entete(ctx);
   const { entrees, categories_non_lues } = await toutesEntrees(ctx);
   const candidates = [];
+  const personnel = estLocal(ctx) ? ctx.local.personnel() : null;
+  const avisInstance = personnel?.statut === "disponible" ? personnel.objets : null;
   for (const e of entrees) {
     if (produit && !duProduit(e, produit)) continue;
     if (categorie && e.categorie !== categorie) continue;
     // local : le statut d'usage est celui de cette instance (bloc personnel)
-    const avisLocal = estLocal(ctx) ? ctx.local.objet(e.identite) : null;
+    const avisLocal = avisInstance?.[e.identite];
     if (statut && (estLocal(ctx) ? avisLocal?.statut_usage ?? "inconnu" : e.statut_usage) !== statut) continue;
     // D121 : le slug d’une méthode compte dans son nom ; les alias et efforts des modèles restent dans le texte indexé.
     const nom = e.categorie === "methodes"
@@ -408,6 +412,9 @@ function resumeConsultation(e, ctx) {
   if (estLocal(ctx)) {
     const p = ctx.local.blocPersonnel(e.identite, e);
     Object.assign(r, { trouve_dans: trouveDans(e), personnel: { statut: p.statut, verdict: p.avis?.verdict ?? null } });
+    if (p.avis?.impact_equipe) r.personnel.impact_equipe = p.avis.impact_equipe;
+  } else if (!formatCommun(ctx)) {
+    r.impact_equipe = v.perimee ? null : e.impact_equipe ?? null;
   }
   return r;
 }
@@ -489,7 +496,7 @@ async function etatVersions(args, ctx) {
   const tete = await entete(ctx);
   if (communLocalIndisponible(ctx)) return { ...tete, avis: t(ctx.langue, "local.personnel_seul"),
     outils: ctx.local.versionsPersonnelles().map((v) => ({ outil: null, identite: v.identite, derniere_publiee: null, source_derniere: null,
-      installee: v.installee, statut: "inconnu", releve_le: v.releve_le, methode: v.methode, note: null, couche_installee: "personnel" })) };
+      installee: v.installee, statut: "inconnu", releve_le: v.releve_le, methode: v.methode, note: null, ecart: null, couche_installee: "personnel" })) };
   const v = await lire("versions.json", ctx);
   if (formatCommun(ctx)) {
     if (!Array.isArray(v.entrees)) throw erreurFormat("versions.json");
@@ -497,8 +504,10 @@ async function etatVersions(args, ctx) {
       const commun = { outil: l.outil, identite: l.identite ?? null, derniere_publiee: l.derniere_publiee ?? null, source_derniere: l.source_derniere ?? null };
       // local : version relevée sur cette instance, comparée seulement à ce même fait commun ; sinon inconnue
       const i = estLocal(ctx) ? ctx.local.versionInstallee(l.identite, l) : null;
-      if (i) return { ...commun, installee: i.installee, statut: i.statut, releve_le: i.releve_le, methode: i.methode, note: null, couche_installee: "personnel" };
+      if (i) return { ...commun, installee: i.installee, statut: i.statut, releve_le: i.releve_le, methode: i.methode, note: null,
+        ecart: i.ecart ?? null, couche_installee: "personnel" };
       return { ...commun, installee: null, statut: "inconnu", releve_le: null,
+        ...(estLocal(ctx) ? { ecart: null } : {}),
         note: t(ctx.langue, estLocal(ctx) ? "versions.inconnue_local" : "versions.inconnue_commun") };
     }) };
   }
@@ -506,7 +515,8 @@ async function etatVersions(args, ctx) {
   return { ...tete, outils: v.map((l) => {
     const installee = typeof l.version === "string" && l.version ? l.version : null;
     return { outil: l.outil, installee, derniere_publiee: l.derniere_publiee ?? null, statut: installee ? l.statut ?? "inconnu" : "inconnu",
-      releve_le: installee ? l.detectee_le ?? null : null, note: l.note || l.raison || (installee ? null : t(ctx.langue, "versions.inconnue")) };
+      releve_le: installee ? l.detectee_le ?? null : null, ecart: installee ? l.ecart ?? null : null,
+      note: l.note || l.raison || (installee ? null : t(ctx.langue, "versions.inconnue")) };
   }) };
 }
 
@@ -525,6 +535,7 @@ const ligneBase = (e, ctx, avecPourquoi = false) => {
     syntaxe_ou_acces: e.usage_nature === "etapes" ? "acces" : "syntaxe", usage: court(e.usage, 400), exemple: court(e.exemple, 600),
     verdict: e.verdict ?? t(ctx.langue, "verdict.attente") };
   if (avecPourquoi) l.pourquoi = court(e.pourquoi);
+  if (!formatCommun(ctx) && e.impact_equipe) l.impact_equipe = e.impact_equipe;
   l.date_ajout = e.date_ajout ?? null;
   return l;
 };
@@ -563,25 +574,25 @@ async function aTester({ limite = LIMITE_ESSAIS, curseur, id } = {}, ctx) {
     return { ...tete, total: 0, affichees: 0, limite, curseur_suivant: null, actions_total: 0, actions: [],
       essais_base: { total: 0, affichees: 0, entrees: [] }, avis: t(ctx.langue, "a_tester.commun") };
   }
+  const base = await fichierLeger("kb/a-tester.json", ctx);
   const index = await derniersJours(ctx);
   const depuis = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
   const actions = [];
   for (const p of PERIMETRES) {
     if (index[p]?.erreur) throw index[p].exception ?? new Error(index[p].erreur);
-    const jours = (index[p]?.jours || []).map((j) => j.date).filter((d) => d >= depuis);
+    const jours = (index[p]?.jours || []).map((j) => j.date).filter((d) => d >= depuis && (!base.debut_equipe || d >= base.debut_equipe));
     for (const d of jours) {
       const q = await lire(`${p}/${d}.json`, ctx);
       for (const [position, e] of (q.elements || []).entries()) {
         if (!e.action) continue;
         const s = (e.sources || [])[0];
         actions.push({ id: `action:${p}:${d}:${position}`, id_element: e.id ?? null, date: d, produit: e.produit ?? null, date_publication: e.date_publication ?? null,
-          titre: e.titre, impact: e.impact, action: e.action,
+          titre: e.titre, impact: e.impact, action: e.action, ...(e.impact_equipe ? { impact_equipe: e.impact_equipe } : {}),
           source: s ? { url: s.url ?? null, libelle: s.libelle ?? null, officielle: s.officielle === true } : null });
       }
     }
   }
   actions.sort((a, b) => ["fort", "moyen", "faible", "nul"].indexOf(a.impact) - ["fort", "moyen", "faible", "nul"].indexOf(b.impact) || b.date.localeCompare(a.date));
-  const base = await fichierLeger("kb/a-tester.json", ctx);  // déjà triée : verdict `tester` d'abord, puis `utiliser` pas encore essayées
   const restants = base.entrees.filter((e) => !e.essai);  // D119 : un essai déclaré fait par une mission n'est plus proposé
   if (id !== undefined) {
     const action = actions.find(e => e.id === id);
@@ -599,7 +610,8 @@ async function aTester({ limite = LIMITE_ESSAIS, curseur, id } = {}, ctx) {
   const pageActions = actions.slice(debut, fin).map(({ action, titre, source, ...e }) => ({ ...e, titre: court(titre, 160),
       source: source ? { ...source, url: court(source.url, 500), libelle: court(source.libelle, 160) } : null }));
   const pageBase = restants.slice(Math.max(0, debut - actions.length), Math.max(0, fin - actions.length))
-    .map(e => ({ id: e.id, nom: court(e.nom, 160), produit: e.produit, categorie: e.categorie, verdict: e.verdict ?? null }));
+    .map(e => ({ id: e.id, nom: court(e.nom, 160), produit: e.produit, categorie: e.categorie, verdict: e.verdict ?? null,
+      ...(e.impact_equipe ? { impact_equipe: e.impact_equipe } : {}) }));
   const essais = { total: restants.length, affichees: pageBase.length, entrees: pageBase };
   if (base.tronque === true) essais.avis = t(ctx.langue, "avis.essais_tronque");
   return { ...tete, avertissement: tete.avertissement + t(ctx.langue, "avertissement.a_tester"),
@@ -610,18 +622,19 @@ async function aTester({ limite = LIMITE_ESSAIS, curseur, id } = {}, ctx) {
 // Local : actions personnelles des 30 derniers jours de veille et fiches à essayer selon l'avis de cette instance, sans
 // celles qui ont un essai déclaré (journal de la base ou essai OPÉRER). Même pagination liée au contenu que l'ancienne route.
 async function aTesterLocal({ limite, curseur, id }, ctx, tete) {
+  const debutEquipe = ctx.local.debutEquipe();
   const depuis = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
   const actions = [];
   for (const p of PERIMETRES) {
     const v = await lire(`veille/${p}.json`, ctx);
     if (!Array.isArray(v.entrees)) throw erreurFormat(`veille/${p}.json`);
     for (const e of v.entrees) for (const pub of e.publications || []) {
-      if (!pub || typeof pub.jour !== "string" || pub.jour < depuis) continue;
+      if (!pub || typeof pub.jour !== "string" || pub.jour < depuis || (debutEquipe && pub.jour < debutEquipe)) continue;
       const a = ctx.local.veille(e.identite, p, pub.jour, e);  // une action à revoir n'a plus d'action courante
       if (!a || !a.action) continue;
       const s = (pub.sources || [])[0];
       actions.push({ id: `action:${p}:${pub.jour}:${e.id}`, id_element: e.id, identite: e.identite, date: pub.jour, produit: pub.produit ?? null,
-        date_publication: pub.date_publication ?? null, impact: a.impact, action: a.action,
+        date_publication: pub.date_publication ?? null, impact: a.impact, action: a.action, ...(a.impact_equipe ? { impact_equipe: a.impact_equipe } : {}),
         source: s ? { url: s.url ?? null, libelle: s.libelle ?? null, officielle: s.officielle === true } : null });
     }
   }
@@ -643,11 +656,27 @@ async function aTesterLocal({ limite, curseur, id }, ctx, tete) {
   const pageActions = actions.slice(debut, fin).map(({ action, ...e }) => ({ ...e, action: court(action, 400) }));
   const pageBase = restants.slice(Math.max(0, debut - actions.length), Math.max(0, fin - actions.length)).map((x) => {
     const e = parIdentite.get(x.identite);
-    return { id: e.id, identite: x.identite, nom: court(e.nom, 160), produit: e.produit, categorie: e.categorie, couche_verdict: "personnel", verdict: x.verdict };
+    return { id: e.id, identite: x.identite, nom: court(e.nom, 160), produit: e.produit, categorie: e.categorie, couche_verdict: "personnel",
+      verdict: x.verdict, ...(x.impact_equipe ? { impact_equipe: x.impact_equipe } : {}) };
   });
   return { ...tete, avertissement: tete.avertissement + t(ctx.langue, "avertissement.a_tester_local"),
     total, affichees: fin - debut, limite, curseur_suivant: fin < total ? `v1:${empreinte}:${fin}` : null,
     actions_total: actions.length, actions: pageActions, essais_base: { total: restants.length, affichees: pageBase.length, entrees: pageBase } };
+}
+
+const ROLES_EQUIPE = ["superviseur", "chef-dev", "chef-desktop", "chef-banc", "chef-integration",
+  "design-univers-3d", "design-desktop-univers", "dev-claude", "mission-codex", "relecteur-sonnet", "relecteur-codex"];
+const TACHES_EQUIPE = ["relecture-diff", "mission-code", "inventaire", "audit-transversal"];
+
+async function conseilRole({ role, tache } = {}, ctx) {
+  if (!ROLES_EQUIPE.includes(role) || !TACHES_EQUIPE.includes(tache)) throw new ErreurParametre("param.conseil_role");
+  let pratiques = [];
+  if (estLocal(ctx)) pratiques = ctx.local.conseilsRoles();
+  else if (ctx.source === "ancienne_route") pratiques = (await lire("etat.json", ctx)).conseils_roles ?? [];
+  const c = pratiques.find(p => p.role === role && p.tache === tache && p.url && p.fiche && p.modele);
+  return { ...await entete(ctx), role, tache, modele: c?.modele ?? null, effort: c?.effort ?? null,
+    fiche: c?.fiche ?? null, url: c?.url ?? null, pratique: c?.pratique ?? null,
+    statut: c ? "documente" : "inconnu", nature: t(ctx.langue, "conseil_role.note") };
 }
 
 const LECTURE = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
@@ -656,7 +685,7 @@ const LECTURE = { readOnlyHint: true, destructiveHint: false, idempotentHint: tr
 const SURFACES = ["compatible", "service", "reference"];
 const REFERENCE = new Set(["chercher_reference", "fiche_reference", "etat_versions"]);
 const PREFIXE_SERVICE = "orqyra_ai_";
-// Schémas des six outils ; titres et descriptions viennent du dictionnaire de la langue demandée (lib/textes.js).
+// Schémas des outils ; titres et descriptions viennent du dictionnaire de la langue demandée (lib/textes.js).
 const SCHEMAS = {
   resume_du_jour: { f: resumeDuJour, proprietes: {
     date: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" }, inclure_faibles: { type: "boolean", default: false } } },
@@ -665,6 +694,8 @@ const SCHEMAS = {
     statut: { type: "string", enum: STATUTS }, limite: { type: "integer", minimum: 1, maximum: 20, default: 8 },
     forme: { type: "string", enum: FORMES, default: "liste" } } },
   fiche_reference: { f: ficheReference, requis: ["id"], proprietes: { id: { type: "string", pattern: RE_ID_FICHE.source } } },
+  conseil_role: { f: conseilRole, requis: ["role", "tache"], proprietes: {
+    role: { type: "string", enum: ROLES_EQUIPE }, tache: { type: "string", enum: TACHES_EQUIPE } } },
   etat_versions: { f: etatVersions, proprietes: {} },
   a_tester: { f: aTester, proprietes: {
     limite: { type: "integer", minimum: 1, maximum: MAX_ESSAIS, default: LIMITE_ESSAIS }, curseur: { type: "string", pattern: RE_CURSEUR.source },
@@ -684,9 +715,9 @@ const texteSurface = (ctx, cle, vars = {}) => t(ctx.langue,
   ? texte.replace(NOMS_DANS_TEXTE, (nom) => PREFIXE_SERVICE + nom) : texte);
 function outils(langue, source, surface = "compatible") {
   const prefixer = prefixee(surface), ctx = { langue, surface };
-  return Object.fromEntries(Object.entries(SCHEMAS).filter(([nom]) => surface !== "reference" || REFERENCE.has(nom)).map(([nom, o]) => {
+  return Object.fromEntries(Object.entries(SCHEMAS).filter(([nom]) => (surface !== "reference" || REFERENCE.has(nom)) && (source !== "commun" || nom !== "conseil_role")).map(([nom, o]) => {
     const properties = Object.fromEntries(Object.entries(o.proprietes).map(([p, s]) => [p, { ...s, description: texteSurface(ctx, `outil.${nom}.${p}`) }]));
-    // paramètre de langue commun aux six outils (décision du 22/10) : défaut = langue du serveur ou de son adresse
+    // paramètre de langue commun aux outils (décision du 22/10) : défaut = langue du serveur ou de son adresse
     properties.langue = { type: "string", enum: LANGUES, default: langue, description: t(langue, "outil.langue") };
     const inputSchema = { type: "object", ...(o.requis ? { required: o.requis } : {}), properties, additionalProperties: false };
     // local : la description dit ce que rend la couche personnelle de cette instance

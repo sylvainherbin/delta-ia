@@ -379,7 +379,7 @@ def test_skills_regles_d113():
     for chemin in (".claude/skills/delta-kb/SKILL.md", ".agents/skills/delta-kb/SKILL.md", "prompts/codex-delta-kb.md"):
         t = (RACINE / chemin).read_text(encoding="utf-8")
         item = next(l for l in t.splitlines() if "**Lot exemples (D91).**" in l)
-        for attendu in ("paramètres", "`source`", "`compose`", "/agents", "chemin absolu", "disponibilite", "`<…>`"):
+        for attendu in ("paramètres", "`source`", "`compose`", "/agents", "chemin relatif à sa racine", "disponibilite", "`<…>`"):
             assert attendu in item, (chemin, attendu)
         assert "settings.json" in t and "config.toml" in t and "extrait minimal" in t, chemin
 
