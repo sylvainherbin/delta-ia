@@ -88,14 +88,51 @@ class Lecteur:
         try:
             doc = json.loads(chemin.read_text(encoding="utf-8"))
         except FileNotFoundError:
-            return  # instance sans observations : statut `absent`
+            doc = None
         except (OSError, ValueError):
             self.personnel_statut = "illisible"
             return
-        if schemas.valider_personnel(doc, "overlay", "overlay.json"):
+        if doc is not None:
+            if schemas.valider_personnel(doc, "overlay", "overlay.json"):
+                self.personnel_statut = "invalide"
+                return
+            self.objets, self.personnel_statut = doc["objets"], "disponible"
+        if not self.generation:
+            return
+        chemin = self.racines.personnel / "equipe" / f"{self.generation}.json"
+        try:
+            suivi = json.loads(chemin.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return
+        except (OSError, ValueError):
+            self.personnel_statut = "illisible"
+            return
+        if schemas.valider_personnel(suivi, "overlay", chemin.name) or suivi.get("commun_generation") != self.generation:
             self.personnel_statut = "invalide"
             return
-        self.objets, self.personnel_statut = doc["objets"], "disponible"
+        from .projection import champs_suivi_equipe
+        objets = suivi["objets"]
+        for ident, propre in (self.objets or {}).items():
+            cles = champs_suivi_equipe(ident)
+            if not cles:
+                objets[ident] = propre
+                continue
+            courant = objets.get(ident, {})
+            fusion = dict(propre)
+            if ident.startswith("kb:"):
+                for cle in cles:
+                    if cle in fusion or cle in courant:
+                        fusion[cle] = courant.get(cle)
+            if courant:
+                fusion.update({k: courant[k] for k in ("statut", "commun_empreinte")})
+            hist = []
+            for ligne in propre["historique_importe"]:
+                restants = {k: v for k, v in ligne["champs"].items() if k not in cles}
+                if restants:
+                    hist.append({**ligne, "champs": restants})
+            fusion["historique_importe"] = hist + courant.get("historique_importe", [])
+            objets[ident] = fusion
+        self.objets, self.personnel_statut = objets, "disponible"
 
     # --- résolution ---
     def resoudre(self, ref: str) -> list[str]:
@@ -151,6 +188,8 @@ class Lecteur:
         elif statut == "importe" and self.fraicheur == "tres_ancienne":
             statut, motif = "a_revoir", "commun_tres_ancien"  # la compatibilité actuelle n'est plus établie par un commun récent
         avis = {"statut_usage": o["statut_usage"], "recommandation": o["recommandation"]}
+        if o.get("impact_equipe") is not None:
+            avis["impact_equipe"] = o["impact_equipe"]
         courant = statut == "importe"
         # comme LecteurLocal.blocPersonnel : un avis à revoir reste lisible comme précédent, jamais comme conseil courant
         return {"couche": "personnel", "statut": statut, **({"motif": motif} if motif else {}),

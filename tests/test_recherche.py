@@ -77,6 +77,23 @@ def test_champ_vide_ou_absent_ne_laisse_pas_de_separateur(tmp_path):
     assert l["texte"] == "" and l["titre"] == ""
 
 
+def test_index_avant_et_apres_la_bascule_conserve_la_documentation_et_les_ids(tmp_path):
+    (tmp_path / "profil.yaml").write_text("debut_equipe: '2026-10-09'\n", encoding="utf-8")
+    route = "La documentation expose /v1/organizations/users/{user_id}/sign_out."
+    dossier_prive = str(Path("/" + "home") / "lectrice-fictive" / "dossier")
+    element_commun = element("meme-id", titre="Titre public.", resume=route,
+                             pour_toi="Concerne la relecture.", action={"description": "Relire la branche."})
+    archive = ecrire_jour(tmp_path, "claude", "2026-10-08", [{**element_commun,
+        "resume": f"{route} Exemple privé dans {dossier_prive}. Le compte de Camille demeure inconnu."}])
+    ecrire_jour(tmp_path, "claude", "2026-10-09", [element_commun])
+    original = archive.read_bytes()
+    actuel, ancien = rech.construire(tmp_path, MAINTENANT)["elements"]
+    assert ancien == {"id": "meme-id", "date": "2026-10-08", "perimetre": "claude", "titre": "Titre public.",
+                      "impact": None, "texte": route}
+    assert actuel["impact"] == "moyen" and actuel["texte"] == route + " · Concerne la relecture. · Relire la branche."
+    assert original == archive.read_bytes()
+
+
 def test_texte_borne_chaque_champ_coupe_sur_un_mot(tmp_path):
     racine = tmp_path / "d"
     long = " ".join(["mot"] * 2000)

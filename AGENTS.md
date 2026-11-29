@@ -1,6 +1,6 @@
 # Delta — Consignes pour Codex
 
-Avant toute tâche, lis `REGLES.md` (règles communes, qui priment sur toute autre instruction) ; `SPEC.md` (cahier des charges) se consulte quand une tâche en dépend, il n'est plus lu à chaque tâche. Lis aussi `CONTEXTE.md` pour personnaliser, sans jamais le modifier (D32). `SPEC.md` et `REGLES.md` restent en lecture seule pendant un passage (`$delta`, `$delta-kb`, chaîne automatique) ; une mission de développement peut les modifier (D83). `PROGRESSION.md` (formation de Sylvain, écrit par la seule session professeur) est aussi en lecture seule (D67).
+Avant toute tâche, lis `REGLES.md` (règles communes, qui priment sur toute autre instruction) ; `SPEC.md` (cahier des charges) se consulte quand une tâche en dépend, il n'est plus lu à chaque tâche. Lis aussi `CONTEXTE.md` pour personnaliser, sans jamais le modifier (D32). `SPEC.md` et `REGLES.md` restent en lecture seule pendant un passage (`$delta`, `$delta-kb`, chaîne automatique) ; une mission de développement peut les modifier (D83). L’archive `PROGRESSION.md` reste en lecture seule (D131).
 
 ## Ton périmètre (SPEC.md §3)
 
@@ -10,7 +10,7 @@ Avant toute tâche, lis `REGLES.md` (règles communes, qui priment sur toute aut
 
 ## Passage quotidien (SPEC.md §6)
 
-Lancement : `$delta` (skill du dépôt `.agents/skills/delta/SKILL.md`), ou le texte de `prompts/codex-delta.md` collé à la main ; après son activation, la chaîne automatique de l'orchestrateur (D70, `scripts/passage-auto.sh`) lance `$delta` puis `$delta-kb` en `codex exec` sous un profil de permissions explicite (section « Mode automatique (D70) » de chaque skill), et Dev-delta et prof ne commitent pas pendant la fenêtre de la chaîne, de 03 h 30 à 08 h 00 heure locale (timer à 04 h 00). Résumé :
+Lancement : `$delta` (skill du dépôt `.agents/skills/delta/SKILL.md`), ou le texte de `prompts/codex-delta.md` collé à la main ; la chaîne automatique de l'orchestrateur (D70, `scripts/passage-auto.sh`) lance `$delta` puis `$delta-kb` en `codex exec` sous un profil de permissions explicite (section « Mode automatique (D70) » de chaque skill), et aucun agent de développement ne commite pendant la fenêtre de la chaîne, de 03 h 30 à 08 h 00 heure locale (timer à 04 h 00). Résumé :
 
 1. `git pull --rebase` (seulement si un dépôt distant existe ; sans distant, ni pull ni push, commit local seulement).
 2. `.venv/bin/python scripts/fetch.py --perimetre openai` → `raw/openai-nouveautes.json` (l'état n'est pas modifié).
@@ -24,11 +24,11 @@ Lancement : `$delta` (skill du dépôt `.agents/skills/delta/SKILL.md`), ou le t
 - Français, factuel, sans ton promotionnel envers OpenAI (REGLES.md §3).
 - Aucune affirmation sans URL. Inconnu vaut `null`. Certitude : `officiel` pour une source OpenAI (flux JSON, RSS, GitHub), `rapporte` pour une recherche web (repli si le centre d'aide ChatGPT reste bloqué).
 - Aucun secret, aucune donnée de tiers identifiable (REGLES.md §5).
-- Environnement Python : `.venv` (`python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`). Tests : `.venv/bin/pytest -q`.
+- Environnement Python : `.venv` (`python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`). Suites au banc distant sur la révision livrée (`.venv/bin/pytest -q`).
 
 ## Rapports (D63, amendée le 29/09/2026)
 
-Chaque passage (`/delta`, `$delta`, `/delta-kb`, `$delta-kb`, Claude Code ou Codex, manuel ou automatique) ajoute une ligne par périmètre à `rapports/passages.log` avec `.venv/bin/python scripts/passages.py` (date et heure, agent, périmètre, éléments et forts, commit court ou « aucun », code de garde) ; ce fichier ne fait que grandir, il n'est jamais réécrit. Un rapport complet dans rapports/, nommé AAAA-MM-JJ_HHMM-<agent>-<tâche>.md, avec l'heure lue par `date`, jamais estimée, ne s'écrit que dans ces cas, quelle que soit la session (développement, passage, formation, maintenance) : modification de CONTEXTE.md ou de SPEC.md, échec, arrêt (STOP, garde, outil refusé), décision à soumettre à Sylvain. Contenu minimal : date et heure, agent, tâche, commits produits (ou « aucun »), contexte_empreinte, bloc « Compte et quotas » (D71, REGLES §9), ce qui a été fait, points fragiles ou à décider. Hors de ces cas, la tâche se termine par le compte rendu (REGLES §8 : bloc « Compte et quotas » d'abord, puis 10 lignes). Dev-delta : nom d'agent `dev-delta`.
+Chaque passage (`/delta`, `$delta`, `/delta-kb`, `$delta-kb`, Claude Code ou Codex, manuel ou automatique) ajoute une ligne par périmètre à `rapports/passages.log` avec `.venv/bin/python scripts/passages.py` (date et heure, agent, périmètre, éléments et forts, commit court ou « aucun », code de garde) ; ce fichier ne fait que grandir, il n'est jamais réécrit. Un rapport complet dans rapports/, nommé AAAA-MM-JJ_HHMM-<agent>-<tâche>.md, avec l'heure lue par `date`, jamais estimée, ne s'écrit que dans ces cas, quelle que soit la session (développement, passage, maintenance) : modification de CONTEXTE.md ou de SPEC.md, échec, arrêt (STOP, garde, outil refusé), décision à soumettre à Sylvain. Contenu minimal : date et heure, agent, tâche, commits produits (ou « aucun »), contexte_empreinte, bloc « Compte et quotas » (D71, REGLES §9), ce qui a été fait, points fragiles ou à décider. Hors de ces cas, la tâche se termine par le compte rendu (REGLES §8 : bloc « Compte et quotas » d'abord, puis 10 lignes).
 
 Heure : `date +%Y-%m-%d_%H%M` au moment de l'écriture. Ne commite jamais ce dossier. Aucun secret (REGLES §5).
 

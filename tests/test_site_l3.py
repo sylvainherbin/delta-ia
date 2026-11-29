@@ -64,6 +64,8 @@ def test_cles_utilisees_par_app_js_presentes():
     assert not manquantes, manquantes
     # clés à variable : chaque valeur possible de la variable
     valeurs = {
+        "equipe.niveau": ["agir", "surveiller", "sans_objet"],
+        "equipe.role": ["superviseur","chef-dev","chef-desktop","chef-banc","chef-integration","design-univers-3d","design-desktop-univers","dev-claude","mission-codex","relecteur-sonnet","relecteur-codex"],
         "impact": ["fort", "moyen", "faible", "nul"], "certitude": ["officiel", "rapporte", "non_confirme"],
         "type": ["nouveaute", "amelioration", "correction", "changement_rupture", "depreciation", "actu"],
         "version": ["a_jour", "en_retard", "inconnu", "embarque", "non_utilise"],
@@ -442,6 +444,30 @@ def test_temoin_a_jour_reste_lu_dans_le_tableau_des_outils_et_pas_dans_le_texte_
         assert d["version.a_jour"] in tableau_outils(r["etapes"][0]["texte"], langue), "l'assertion de la vue compatible ne verrait plus « à jour »"
         libre = "x " + d["elements.titre"].replace("{n}", "1") + f" système {d['version.a_jour']}, hors des outils suivis"
         assert d["version.a_jour"] not in tableau_outils(libre, langue)
+
+
+def test_affichage_impact_equipe_sur_la_fiche_et_la_veille():
+    impact = {"roles": ["dev-claude"], "outil": "Claude Code", "niveau": "agir",
+              "action": "Vérifier le diff avant la remise.", "commande": "/diff", "url": "https://example.org/commands"}
+    base = json.loads((DOCS / "data/kb/claude/commandes.json").read_text(encoding="utf-8"))
+    fiche = next(e for e in base["entrees"] if e["nom"] == "/diff")
+    fiche.update(impact_equipe=impact, commentee=True, recommandation={"verdict": "tester", "pourquoi": "Relecture."})
+    remplacer = vue_compatible(vide=False)
+    remplacer["data/kb/claude/commandes.json"] = base
+    remplacer["data/claude/2026-11-02.json"]["elements"][0]["impact_equipe"] = impact
+    for etape in executer(langue="fr", ancres=["#aujourdhui", "#reference?id=" + fiche["id"]], remplacer=remplacer)["etapes"]:
+        assert FR["equipe.titre"] in etape["texte"] and FR["equipe.role.dev-claude"] in etape["texte"]
+        assert impact["action"] in etape["texte"] and "/diff" in etape["texte"]
+    del fiche["impact_equipe"]
+    ancien = executer(langue="fr", ancres=["#reference?id=" + fiche["id"]], remplacer=remplacer)
+    assert FR["equipe.titre"] not in ancien["etapes"][0]["texte"]
+    fiche.update(commentee=False, recommandation=None, contexte_empreinte=None, textes=None,
+                 description="Description technique française.", description_source="Current official description.")
+    for technique_valide in (False, True):
+        fiche["historique"] = [{"technique_valide": technique_valide}]
+        texte = executer(langue="fr", ancres=["#reference?id=" + fiche["id"]], remplacer=remplacer)["etapes"][0]["texte"]
+        assert (fiche["description"] in texte) == technique_valide
+        assert (fiche["description_source"] in texte) != technique_valide
 
 
 def test_textes_bilingues_d_une_fiche_suivent_la_langue_de_la_page():

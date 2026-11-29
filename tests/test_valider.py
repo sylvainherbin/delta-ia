@@ -103,6 +103,30 @@ def test_valider_py_fichier_valide(racine, capsys):
     assert "valide" in capsys.readouterr().out
 
 
+def test_impact_obligatoire_a_partir_du_changement_de_profil(racine):
+    item = {"id": "entree", "produit": "codex", "titre": "Nouveauté", "url": "https://example.org/notes"}
+    f = ecrire_quotidien(racine, "openai", {}, "2026-11-29", extra_elements=[element_depuis_brut(item, impact="nul")])
+
+    def erreurs(debut):
+        r = v.Rapport()
+        v.verifier_quotidien(f, "openai", set(), r, debut_equipe=debut)
+        return r.erreurs
+
+    assert not erreurs("2026-11-30")
+    assert any("impact_equipe absent" in e for e in erreurs("2026-11-29"))
+    doc = json.loads(f.read_text())
+    entree = doc["elements"][0]
+    for impact in (None, {"roles": ["chef-banc"], "outil": "Codex CLI", "niveau": "agir", "action": "Vérifier au banc.",
+                         "commande": None, "url": item["url"]}):
+        entree["impact_equipe"] = impact
+        f.write_text(json.dumps(doc))
+        assert not erreurs("2026-11-29")
+    for champ, valeur in (("url", "https://example.org/autre"), ("roles", ["role-inconnu"]), ("action", None)):
+        entree["impact_equipe"] = {**impact, champ: valeur}
+        f.write_text(json.dumps(doc))
+        assert any("impact_equipe" in e for e in erreurs("2026-11-29"))
+
+
 def test_valider_py_couverture_du_brut(racine, capsys):
     brut = brut_de(racine, "claude")
     ids = [n["id"] for n in brut["nouveautes"]]
@@ -126,8 +150,7 @@ def test_projets_du_contexte_depot_reel():
 def test_projets_du_contexte_reel():
     from pathlib import Path
     assert v.projets_du_contexte(Path(fetch.RACINE) / "CONTEXTE.md") == {
-        "carnet", "trading-sim", "chatgpt-trading-sim", "ceramist", "restoration-id",
-        "discipline", "delta-desktop", "veille-shopify", "marketing", "experimentations"}
+        "discipline", "delta-desktop", "delta-ia", "orqyra-mobile", "work-methods"}
 
 
 def test_projets_formats_varies_et_niveau_2(tmp_path):

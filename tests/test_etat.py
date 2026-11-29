@@ -12,22 +12,42 @@ import organisation
 import valider
 
 
+def test_conseil_role_exige_la_pratique_et_la_fiche_courante(tmp_path):
+    from deltalib import equipe
+
+    (tmp_path / "CONTEXTE.md").write_text(
+        "## Pratiques\n<!-- ctx-id: methode.modeles-equipe -->\n"
+        "| relecteur-codex | relecture-diff | modele-exemple | high | fiche-exemple |\n")
+    dossier = tmp_path / "docs/data/kb/openai"
+    dossier.mkdir(parents=True)
+    chemin = dossier / "fonctionnalites.json"
+    fiche = {"id": "fiche-exemple", "usage": "codex --model modele-exemple", "sources": [
+        {"url": "https://example.org/modeles", "officielle": True}]}
+    for entree in (fiche, {**fiche, "retiree": True}, {**fiche, "usage": "codex --model autre"},
+                   {**fiche, "sources": [{"url": "https://example.org/avis", "officielle": False}]}):
+        chemin.write_text(json.dumps({"entrees": [entree]}))
+        conseils = equipe.conseils(tmp_path)
+        assert conseils == ([{"role": "relecteur-codex", "tache": "relecture-diff", "modele": "modele-exemple",
+                              "effort": "high", "fiche": fiche["id"], "url": fiche["sources"][0]["url"],
+                              "pratique": equipe.SECTION}] if entree == fiche else [])
+
+
 def maison_factice(tmp_path):
-    (tmp_path / ".claude").mkdir(parents=True)
-    (tmp_path / ".codex").mkdir()
-    (tmp_path / ".claude" / "settings.json").write_text(json.dumps({"model": "opus", "env": {"SECRET": "x"}}))
-    (tmp_path / ".codex" / "config.toml").write_text(
+    (tmp_path / "claude").mkdir(parents=True)
+    (tmp_path / "codex").mkdir()
+    (tmp_path / "claude" / "settings.json").write_text(json.dumps({"model": "opus", "env": {"SECRET": "x"}}))
+    (tmp_path / "codex" / "config.toml").write_text(
         'model = "gpt-6-sol"\nmodel_reasoning_effort = "medium"\n\n[mcp_servers.node_repl]\ncommand = "/opt/app/node_repl"\n'
         'args = ["--token", "abc"]\nenv = { CLE = "sk-abcdefghijklmnopqrstuv" }\n\n[mcp_servers.distant]\nurl = "https://exemple.test/mcp?token=abc"\n')
-    (tmp_path / ".codex" / "audit.config.toml").write_text('model = "gpt-6-sol"\nmodel_reasoning_effort = "xhigh"\n')
-    (tmp_path / ".codex" / "casse.config.toml").write_text("model = \n")
-    (tmp_path / ".codex" / "AGENTS.md").write_text("règle\n")
+    (tmp_path / "codex" / "audit.config.toml").write_text('model = "gpt-6-sol"\nmodel_reasoning_effort = "xhigh"\n')
+    (tmp_path / "codex" / "casse.config.toml").write_text("model = \n")
+    (tmp_path / "codex" / "AGENTS.md").write_text("règle\n")
     return tmp_path
 
 
 def faux_mcp(dossier, exe):
     return {"elements": [{"nom": "delta-ia", "origine": "serveur local", "cible": "https://delta-mcp-ruddy.vercel.app/mcp",
-                          "transport": "http", "statut": "Connected"}], "source": f"claude mcp list (dans {dossier})", "raison": None}
+                          "transport": "http", "statut": "Connected"}], "source": "claude mcp list", "raison": None}
 
 
 def test_releve_sans_secret_et_raisons(tmp_path):
@@ -38,12 +58,12 @@ def test_releve_sans_secret_et_raisons(tmp_path):
     assert cx["modele_par_defaut"]["valeur"] == "gpt-6-sol" and cx["niveau_de_service"]["valeur"] is None
     profils = {p["nom"]: p for p in cx["profils"]["elements"]}
     assert profils["audit"]["effort"]["valeur"] == "xhigh"
-    assert profils["casse"]["modele"]["valeur"] is None and "TOML invalide" in profils["casse"]["modele"]["raison"]
+    assert profils["Profil 2"]["modele"]["valeur"] is None and "TOML invalide" in profils["Profil 2"]["modele"]["raison"]
     serveurs = {s["nom"]: s for s in cx["serveurs_mcp"]["elements"]}
     assert serveurs["node_repl"] == {"nom": "node_repl", "transport": "stdio", "cible": "node_repl"}
-    assert serveurs["distant"]["cible"] == "https://exemple.test/mcp"
+    assert serveurs["Serveur MCP 2"] == {"nom": "Serveur MCP 2", "transport": "http", "cible": None}
     texte = json.dumps(e)
-    assert "sk-" not in texte and "abc" not in texte and "SECRET" not in texte and "/opt/app" not in texte
+    assert all(prive not in texte for prive in ("sk-", "abc", "SECRET", "/opt/app", "exemple.test", str(tmp_path)))
     glob_ = {g["nom"]: g for g in e["instructions_globales"]}
     assert glob_["AGENTS.md global"]["present"] and not glob_["CLAUDE.md global"]["present"]
 
@@ -53,6 +73,15 @@ def test_ligne_claude_mcp_list():
     assert m and m.group("nom") == "delta-ia" and m.group("transport") == "HTTP"
     m = etat._RE_LIGNE_MCP.match("claude.ai Canva: https://mcp.canva.com/mcp - ! Needs authentication")
     assert m and m.group("nom") == "claude.ai Canva" and m.group("statut") == "! Needs authentication"
+
+
+def test_aucun_serveur_configure_dans_l_instance(tmp_path):
+    config = maison_factice(tmp_path)
+    (config / "codex/config.toml").write_text('model = "gpt-6-sol"')
+    e = etat.relever(config, lister_mcp=faux_mcp)
+    assert e["outils"]["Codex"]["serveurs_mcp"]["elements"] == []
+    assert e["outils"]["Codex"]["serveurs_mcp"]["raison"] == "aucun serveur MCP déclaré"
+    assert _valider(tmp_path, e) == []
 
 
 def _valider(tmp_path, contenu):
@@ -76,7 +105,7 @@ def test_valider_etat(tmp_path):
 def test_etat_dans_skill_et_spec():
     import fetch
     racine = Path(fetch.RACINE)
-    skill = (racine / ".claude" / "skills" / "delta" / "SKILL.md").read_text(encoding="utf-8")
+    skill = (racine / "claude" / "skills" / "delta" / "SKILL.md").read_text(encoding="utf-8")
     assert "scripts/etat.py" in skill and "docs/data/etat.json" in skill
     assert skill.index("scripts/versions.py") < skill.index("scripts/etat.py")
     assert "docs/data/etat.json" in (racine / "SPEC.md").read_text(encoding="utf-8")
@@ -107,7 +136,7 @@ def test_main_lit_organisation_apres_etat_sans_alterer_son_json(tmp_path, monkey
 
     def lancer(args, **options):
         assert chemin_etat.read_bytes() == attendu, "le relevé D65 doit être écrit avant la lecture OPÉRER"
-        assert args == ["operer", "--json", "qui" if not appels else "etat"]
+        assert args == [str(organisation.OPERER_EQUIPE), "--json", "qui" if not appels else "etat"]
         assert options == {"capture_output": True, "text": True, "encoding": "utf-8", "timeout": 120, "shell": False}
         appels.append(args[-1])
         if args[-1] == "qui":
@@ -154,7 +183,7 @@ def test_dry_run_ne_lit_pas_organisation_et_n_ecrit_rien(tmp_path, monkeypatch, 
 
 # ---------- D93, D120 : bloc `comptes` (quotas lus dans `observatory-lire --json`) ----------
 def _ind(valeur, releve, rz, statut="mesure", note=None):
-    return {"valeur": valeur, "statut": statut, "source": "usage.json (carnet-console)", "releve_le": releve, "unite": "%",
+    return {"valeur": valeur, "statut": statut, "source": "instantané de test", "releve_le": releve, "unite": "%",
             "note": note if note is not None else f"remise à zéro {rz}"}
 
 
@@ -209,7 +238,7 @@ def test_comptes_valeur_invalide_ou_non_mesuree_est_null_avec_raison():
     ind["quotas.chatgpt.semaine"]["releve_le"] = "hier"
     q = etat.comptes(_lire(i))["quotas"]
     assert q["claude_semaine"]["pct"] is None and "0 à 100" in q["claude_semaine"]["raison"]
-    assert q["claude_semaine_fable"]["pct"] is None and "absent de usage.json" in q["claude_semaine_fable"]["raison"]
+    assert q["claude_semaine_fable"]["pct"] is None and "source non mesurée" in q["claude_semaine_fable"]["raison"]
     assert q["claude_semaine_fable"]["releve_le"] is None and q["claude_semaine_fable"]["remise_a_zero"] is None
     assert q["claude_session_5h"]["pct"] == 12 and q["claude_session_5h"]["remise_a_zero"] is None
     assert q["chatgpt_semaine"]["pct"] == 33 and q["chatgpt_semaine"]["releve_le"] is None
@@ -235,11 +264,13 @@ def test_lire_observatory_appelle_le_lanceur_en_lecture_seule(monkeypatch):
     appels = _lanceur(monkeypatch, 3, {**INSTANTANE, "frais": False})
     assert etat.lire_observatory()["frais"] is False  # code 3 : périmé, rendu quand même
     (args, options), = appels
-    assert args == ["/bin/observatory-lire", "--json", "--cle", "quotas"] and options["shell"] is False
+    assert args == ["/bin/observatory-lire", "--json", "--instantane",
+                    str(organisation.INSTANCE_EQUIPE / "etat/observatory/instantane.json"), "--cle", "quotas"]
+    assert options["shell"] is False
 
 
 @pytest.mark.parametrize("code, sortie, attendu", [
-    (4, {**INSTANTANE, "indicateurs": {}, "erreur": "instantané absent : /x"}, "instantané absent"),
+    (4, {**INSTANTANE, "indicateurs": {}, "erreur": "instantané absent : /x"}, "instantané indisponible"),
     (4, {**INSTANTANE, "indicateurs": {}}, "code de sortie 4"),
     (0, "pas du json", "sortie illisible"),
     (0, "[]", "structure JSON invalide"),

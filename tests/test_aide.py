@@ -73,9 +73,10 @@ def test_geste_brave_du_bouton():
     assert "Optional — Brave: Settings → search localhost" in texte_section("envoi", "en")
 
 
-def test_connecteur_mcp_decrit_ses_six_outils():
+def test_connecteur_mcp_decrit_ses_sept_outils():
     outils = re.findall(r'^  (\w+): \{ f: ', MCP, re.M)
-    assert len(outils) == 6
+    assert len(outils) == 7
+    assert next(s["liste"] for s in sections() if s["id"] == "mcp") == len(outils)
     for langue in ("fr", "en"):
         section = texte_section("mcp", langue)
         for o in outils:

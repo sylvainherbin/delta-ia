@@ -294,3 +294,9 @@ rouges figés au commit `8a513c88` sur la base P15c, puis la suite MCP courante 
 l'identité octet par octet des textes et réponses de découverte à 3, et une mutation de
 description sans nom d'outil. L'instantané historique suivi reste inchangé. R172 reste PARTIEL :
 aucun déploiement ni client installé qualifié.
+
+## Conseil par rôle pour l’équipe
+
+`conseil_role` exige un rôle et une tâche parmi les valeurs annoncées dans son schéma. Une combinaison documentée rend le modèle, l’effort connu, la fiche source, son URL et la pratique déclarée. Une combinaison valide sans pratique renvoie le statut `inconnu`. Un rôle hors liste donne une erreur de paramètre. Le test `conseil_role joint la pratique à une fiche et garde un choix inconnu` couvre ces trois cas sur la route équipe.
+
+Le catalogue de service annonce son alias en français et en anglais. La découverte sur la référence commune conserve ses outils historiques. Les recettes P15 comparent noms, schémas et réponses des alias. Le test de fraîcheur du lecteur local vérifie aussi que la recommandation expire avec le miroir qui l’étaye. La télémétrie utilise le seul nom d’outil pour le compteur agrégé.

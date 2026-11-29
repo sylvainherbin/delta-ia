@@ -66,7 +66,7 @@ def simuler(monkeypatch, vues, panne=None, vue_en_echec="qui"):
     appels = []
 
     def lancer(args, **options):
-        assert args[:2] == ["operer", "--json"]
+        assert args[:2] == [str(organisation.OPERER_EQUIPE), "--json"]
         assert options == {"capture_output": True, "text": True, "encoding": "utf-8", "timeout": 120, "shell": False}
         vue = args[2]
         appels.append(vue)
@@ -87,7 +87,7 @@ def test_vue_reduite_correcte(monkeypatch, vues):
     assert appels == ["qui", "etat"]
     assert datetime.fromisoformat(releve.pop("releve_le")).tzinfo is not None
     assert releve == {
-        "statut": "ok",
+        "statut": "ok", "instance": "equipe",
         "roles": [
             {"role": "chef-exemple", "projet": "exemple", "modele": "opus", "effort": "medium", "presence": "présente"},
             {"role": "racine", "projet": None, "modele": "opus", "effort": "medium", "presence": "présente"},
@@ -205,9 +205,10 @@ def test_ecriture_atomique(tmp_path, monkeypatch, vues):
     assert list(chemin.parent.iterdir()) == [chemin]
 
 
-def test_cli_avec_faux_operer_dans_path(tmp_path, monkeypatch, vues):
-    binaires = tmp_path / "bin"
-    binaires.mkdir()
+def test_cli_avec_operer_instance_et_leurre_dans_path(tmp_path, monkeypatch, vues):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    binaires = tmp_path / ".local/share/delta/instances/equipe/bin"
+    binaires.mkdir(parents=True)
     appels = tmp_path / "appels.txt"
     executable = binaires / "operer"
     executable.write_text(
@@ -215,7 +216,10 @@ def test_cli_avec_faux_operer_dans_path(tmp_path, monkeypatch, vues):
         f"with Path({str(appels)!r}).open('a') as f: f.write(' '.join(sys.argv[1:]) + '\\n')\n"
         f"assert sys.argv[1] == '--json'\nprint(json.dumps({vues!r}[sys.argv[2]]))\n", encoding="utf-8")
     executable.chmod(0o755)
-    monkeypatch.setenv("PATH", str(binaires))
+    leurre = tmp_path / "operer"
+    leurre.write_text("#!/bin/sh\nexit 33\n")
+    leurre.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path))
     commande = [sys.executable, str(RACINE / "scripts" / "organisation.py"), "--racine", str(tmp_path / "releve")]
     resultat = subprocess.run(commande, capture_output=True, text=True, timeout=10)
     assert resultat.returncode == 0, resultat.stderr
@@ -284,7 +288,15 @@ def test_depot_reel_donnees_actuelles_passent(perimetre, options):
 def _releve_ok(jours):
     from datetime import timedelta
     date = (datetime.now().astimezone() - timedelta(days=jours)).isoformat(timespec="seconds")
-    return {"releve_le": date, "statut": "ok", "roles": [], "projets": {}, "totaux": {}}
+    return {"releve_le": date, "statut": "ok", "instance": "equipe", "roles": [], "projets": {}, "totaux": {}}
+
+
+def test_ancien_releve_du_path_ne_peut_pas_servir_de_repli(tmp_path):
+    ancien = _releve_ok(0)
+    del ancien["instance"]
+    chemin = tmp_path / "organisation.json"
+    chemin.write_text(json.dumps(ancien))
+    assert organisation.releve_conserve(chemin, "indisponible") is None
 
 
 def _delai_depasse(monkeypatch, vues):

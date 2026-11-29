@@ -346,6 +346,8 @@ def construire_personnel(p: Projection, communs: dict, reevaluations: list[tuple
                 if famille in AVIS:
                     o["statut_usage"] = perso.get("statut_usage", o["statut_usage"])
                     o["recommandation"] = perso.get("recommandation", o["recommandation"])
+                    if "impact_equipe" in perso:
+                        o["impact_equipe"] = perso["impact_equipe"]
             if s:
                 attente.setdefault(ident, []).append({"fichier": f"docs/data/{rel}", "champs": s})
     for rel, lignes in reevaluations:
@@ -438,7 +440,8 @@ def projeter(entrees: list[Entree], detecteur: Detecteur,
 
 
 def importer(depot: Path, racines: Racines, detecteur: Detecteur | None = None, brut: Path | None = None,
-             traductions: Path | None = None, redacteur=None, budget: int = 0) -> Resultat:
+             traductions: Path | None = None, redacteur=None, budget: int = 0, *,
+             equipe: Racines | None = None, debut_equipe: str | None = None) -> Resultat:
     """Import complet, sous le verrou du magasin. `ImportImpossible` si une règle de sûreté n'est pas tenue.
     `brut` : dépôt dont `raw/kb/` porte les pages de documentation (défaut : `depot`) ; `traductions` : cache de
     traductions (défaut : `<etat>/delta-ia/production/traductions-fr.json`) ; `budget` : unités au plus envoyées au
@@ -449,10 +452,14 @@ def importer(depot: Path, racines: Racines, detecteur: Detecteur | None = None, 
     except ValueError as exc:
         raise ImportImpossible(str(exc)) from exc
     depot = depot.resolve()
-    for nom in ("configuration", "etat", "cache", "runtime"):
-        p = getattr(racines, nom).resolve()
-        if p == depot or depot in p.parents:
-            raise ImportImpossible(f"racine {nom} dans le dépôt producteur : aucune écriture n'y est permise")
+    for destination in (racines, equipe) if equipe else (racines,):
+        for nom in ("configuration", "etat", "cache", "runtime"):
+            p = getattr(destination, nom).resolve()
+            if p == depot or depot in p.parents:
+                raise ImportImpossible(f"racine {nom} dans le dépôt producteur : aucune écriture n'y est permise")
+    if equipe and (not debut_equipe or any(getattr(equipe, k).resolve() == getattr(racines, k).resolve()
+                                          for k in ("etat", "cache", "runtime"))):
+        raise ImportImpossible("raccord équipe : date et magasins distincts requis")
     if not (depot / "docs" / "data").is_dir():
         raise ImportImpossible(f"{depot}: docs/data introuvable")
     detecteur = detecteur or Detecteur(termes_instance(depot))
@@ -461,7 +468,7 @@ def importer(depot: Path, racines: Racines, detecteur: Detecteur | None = None, 
         extraction = extraire_tous_systemes((brut or depot).resolve(), depot / SOURCES)
     traductions = traductions or racines.production / "traductions-fr.json"
     with verrou(racines.verrous, "couches-import"):
-        return _importer(depot, racines, detecteur, extraction, traductions, redacteur, budget)
+        return _importer(depot, racines, detecteur, extraction, traductions, redacteur, budget, equipe, debut_equipe)
 
 
 def _couverture_sources(extraction: Extraction | None, p: Projection) -> dict:
@@ -505,7 +512,7 @@ def _journaliser(racines: Racines, bilan, le: str) -> None:
 
 
 def _importer(depot: Path, racines: Racines, detecteur: Detecteur, extraction: Extraction | None, traductions: Path,
-              redacteur, budget: int) -> Resultat:
+              redacteur, budget: int, equipe: Racines | None = None, debut_equipe: str | None = None) -> Resultat:
     from datetime import datetime, timezone
     entrees = lire_entrees(depot)
     avant = {e.rel: e.sha256 for e in entrees}
@@ -556,11 +563,66 @@ def _importer(depot: Path, racines: Racines, detecteur: Detecteur, extraction: E
                                                                "vue": "sources", "fichiers": publique}):
         changements.append("production/sources-publiques.json")
     _activer(racines, generation, dossier, changements)
+    if equipe:
+        with verrou(equipe.verrous, "couches-import"):
+            miroir = _ecrire_generation(equipe, communs, manifest, detecteur, [])
+            suivi = _suivi_equipe(overlay, generation, debut_equipe)
+            if schemas.valider_personnel(suivi, "overlay", "suivi équipe"):
+                raise ImportImpossible("relevés de l’équipe invalides")
+            dossier_suivi = dossier_prive(dossier_prive(equipe.personnel) / "equipe")
+            ecrire(dossier_suivi / f"{generation}.json", suivi)
+            _activer(equipe, generation, miroir, [])
+            for ancien in dossier_suivi.glob("g-*.json"):
+                if schemas.RE_GENERATION.fullmatch(ancien.stem) and not (equipe.commun / ancien.stem).is_dir():
+                    ancien.unlink()
     if _empreintes(depot, avant) != avant:
         raise ImportImpossible("entrées modifiées pendant l'import : relancer l'import")
     return Resultat(generation, dossier, comptes, refus, changements, gen.bilan.resume() if gen.bilan.appels else None,
                     {"textes": gen.textes, "traduits_fr": gen.traduits, "cache_modifie": gen.cache_modifie,
                      "lectures_generateur": len(gen.lus)})
+
+
+def champs_suivi_equipe(ident: str) -> tuple:
+    if ident == "fichier:etat.json":
+        return ("conseils_roles",)
+    if ident == "fichier:kb/a-tester.json":
+        return ("debut_equipe",)
+    if ident.startswith("version:"):
+        return ("version", "ecart", "detectee_le", "methode", "statut")
+    if ident.startswith("veille:"):
+        return ("impact_equipe", "impact", "action", "pour_toi", "projets_concernes")
+    if ident.startswith("kb:"):
+        return ("impact_equipe", "recommandation", "statut_usage", "pour_toi", "action", "exemple_local")
+    return ()
+
+
+def _suivi_equipe(overlay: dict, generation: str, debut: str) -> dict:
+    """Seuls les constats du relevé équipe et ses avis courants traversent vers cette instance.
+    Listes fermées par source. Les journaux du producteur et les réglages de l'instance ne sont jamais copiés."""
+    objets = {}
+    for ident, source in overlay.items():
+        objet = nouvel_objet(ident, None)
+        objet.update(commun_empreinte=source["commun_empreinte"], statut=source["statut"])
+        for ligne in source["historique_importe"]:
+            fichier, champs = ligne["fichier"], ligne["champs"]
+            cles = champs_suivi_equipe(ident)
+            if ident.startswith("veille:"):
+                jour = Path(fichier).stem
+                if not champs.get("impact_equipe") or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", jour) or jour < debut:
+                    continue
+            elif ident.startswith("kb:"):
+                if not champs.get("impact_equipe") or not source.get("impact_equipe"):
+                    continue
+                cles = ("impact_equipe",)
+                objet.update(impact_equipe=source["impact_equipe"], recommandation=source["recommandation"],
+                             statut_usage=source["statut_usage"])
+            mesures = {k: champs[k] for k in cles if k in champs}
+            if mesures:
+                objet["historique_importe"].append({"fichier": fichier, "champs": mesures})
+        if objet["historique_importe"]:
+            objets[ident] = objet
+    return {"schema": schemas.PERSONNEL, "schema_version": schemas.VERSION, "vue": "overlay",
+            "commun_generation": generation, "profil_empreinte": None, "objets": objets}
 
 
 def _ecrire_generation(racines: Racines, communs: dict, manifest: dict, detecteur: Detecteur,

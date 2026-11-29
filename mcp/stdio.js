@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Delta — serveur MCP local (stdio), lecture seule, pour les agents qui tournent sur la machine de l'instance (lot L4).
-// Mêmes six outils que le serveur public (api/mcp.js), sur la source `local` : référence commune du miroir de l'instance
+// Mêmes outils de consultation que le serveur public (api/mcp.js), sur la source `local` : référence commune du miroir de l'instance
 // et bloc `personnel` distinct (avis, essais, constats OPÉRER), lus sur disque par lib/local.js. Aucune écriture, aucun
 // appel réseau ni de modèle, aucune télémétrie ; stdout ne porte que les réponses JSON-RPC (une par ligne).
 //

@@ -151,6 +151,13 @@ def test_essai_declare_porte_dans_a_tester_sans_toucher_la_fiche(tmp_path):
     assert r.erreurs == [], "D77 : ni l'id de mission ni le rapport ne passent dans docs/data"
     fiche = cat.charger(tmp_path, "claude")[a["id"]]
     assert fiche["statut_usage"] == "inconnu" and "essai" not in fiche, "D69 : un essai ne change ni la fiche ni statut_usage"
+    (tmp_path / "profil.yaml").write_text("debut_equipe: '2026-10-12'\n", encoding="utf-8")
+    declarer(tmp_path, (tmp_path / cat.ESSAIS_FICHIER).read_text() +
+             f"- {{date: '2026-10-12', id: {b['id']}, par: agent}}\n")
+    recentre = cat.ecrire_a_tester(tmp_path)
+    assert recentre["debut_equipe"] == "2026-10-12"
+    assert {e["nom"]: e["essai"] for e in recentre["entrees"]} == {"a": None, "b": "2026-10-12"}
+    assert cat.lire_essais(tmp_path)[a["id"]]["date"] == "2026-10-11"
 
 
 def test_declaration_mal_formee_n_arrete_pas_le_passage(tmp_path, capsys):

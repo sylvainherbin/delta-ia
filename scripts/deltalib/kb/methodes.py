@@ -14,6 +14,7 @@ from pathlib import Path
 
 import yaml
 
+from ..equipe import erreur_impact
 from .modeles import PERIMETRE_DU_PRODUIT, slug
 
 DOSSIER_SOURCE = "kb-methodes"
@@ -70,12 +71,16 @@ def lire_fiche(chemin: Path) -> dict:
         sources.append({"url": s["url"], "libelle": str(s["libelle"]).strip(), "officielle": entete["certitude"] == "officiel"})
     if not sources:
         raise FicheMethodeInvalide(f"{chemin.name} : `sources` vide")
+    impact = entete.get("impact_equipe")
+    erreur = erreur_impact(impact, [s["url"] for s in sources])
+    if erreur:
+        raise FicheMethodeInvalide(f"{chemin.name} : {erreur}")
     corps = m.group(2).strip()
     if not corps:
         raise FicheMethodeInvalide(f"{chemin.name} : corps vide")
     bloc = RE_BLOC.search(corps)
     return {
-        "id": f"methode-{ident}", "produit": produits[0], "produits": list(produits), "categorie": CATEGORIE,
+        "id": f"methode-{ident}", "impact_equipe": impact, "produit": produits[0], "produits": list(produits), "categorie": CATEGORIE,
         "nom": str(entete["nom"]).strip(), "gabarit": "complet", "description": corps, "description_source": None,
         "usage": bloc.group(1) if bloc else "", "usage_nature": "syntaxe", "exemple": None, "disponibilite": None,
         "statut_usage": "inconnu", "recommandation": None, "sources": sources, "commentee": True,

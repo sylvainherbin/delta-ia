@@ -26,6 +26,9 @@ from typing import Literal
 import yaml
 
 from ..dates import maintenant_iso
+from .. import profil
+from ..couches import classement
+from ..equipe import erreur_impact
 from ..contexte import deprecies as deprecies_contexte, empreintes as empreintes_sections, format_valide, sections_perimees
 from ..modeles import FormatInattendu, empreinte_contexte
 from .documentation import DocSource, lire_cache
@@ -50,6 +53,33 @@ def charger(racine: Path, perimetre: str) -> dict[str, dict]:
     return entrees
 
 
+_CHAMPS_DOCUMENTAIRES = {chemin.removeprefix("entrees[].").split(".", 1)[0].removesuffix("[]")
+                         for chemin, classe in classement.TABLE["kb_catalogue"].items()
+                         if classe == classement.COMMUN and chemin.startswith("entrees[].")}
+
+
+def _faits_documentaires(entree: dict) -> dict:
+    champs = {k: v for k, v in entree.items() if k in _CHAMPS_DOCUMENTAIRES}
+    return {tuple(chemin): valeur for norme, chemin, valeur in classement.feuilles("kb_catalogue", champs, "entrees[]")
+            if classement.classer("kb_catalogue", norme) == classement.COMMUN}
+
+
+def _date_documentation(fichier: Path, liste: list[dict], jour: str) -> str:
+    """Une catégorie garde sa date publiée quand seuls l'avis, l'exemple ou le profil ont changé."""
+    if not fichier.exists():
+        return jour
+    ancien = json.loads(fichier.read_text(encoding="utf-8"))
+    avant = {e["id"]: e for e in ancien.get("entrees", [])}
+    if avant.keys() != {e["id"] for e in liste}:
+        return jour
+    for e in liste:
+        precedente = avant[e["id"]]
+        if any((k in e) != (k in precedente) or e.get(k) != precedente.get(k) for k in _CHAMPS_DOCUMENTAIRES):
+            if _faits_documentaires(e) != _faits_documentaires(precedente):
+                return jour
+    return ancien.get("maj_le") or jour
+
+
 def ecrire(racine: Path, perimetre: str, entrees: dict[str, dict]) -> None:
     d = dossier(racine, perimetre)
     d.mkdir(parents=True, exist_ok=True)
@@ -59,29 +89,33 @@ def ecrire(racine: Path, perimetre: str, entrees: dict[str, dict]) -> None:
     for cat in CATEGORIES:
         liste = sorted((e for e in entrees.values() if e["categorie"] == cat), key=lambda e: e["id"])
         for e in liste:
+            e.setdefault("impact_equipe", None)
             e.setdefault("contexte_empreinte", None)
             # D64-bis : un format antérieur (liste ou {clé: sha1} de ae895e6) n'a pas de correspondance : null
             if e.get("contexte_sections") is not None and not format_valide(e["contexte_sections"]):
                 e["contexte_sections"] = None
             e.setdefault("contexte_sections", None)
-        doc = {"perimetre": perimetre, "categorie": cat, "maj_le": max((e["maj_le"] for e in liste), default=horodatage[:10]),
+        fichier = d / f"{cat}.json"
+        doc = {"perimetre": perimetre, "categorie": cat, "maj_le": _date_documentation(fichier, liste, horodatage[:10]),
                "contexte_empreinte": ctx, "contexte_sections": courantes, "contexte_deprecies": sorted(deprecies_contexte(racine)),
                "total": len(liste), "commentees": sum(1 for e in liste if e.get("commentee")), "entrees": liste}
         tmp = d / f"{cat}.json.tmp"
         tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        tmp.replace(d / f"{cat}.json")
+        tmp.replace(fichier)
     ecrire_recent(racine)  # D99 : vue légère des ajouts récents, des deux périmètres réunis
     ecrire_a_tester(racine)  # D103 : essais de la base (verdicts tester et utiliser) pour l'onglet « À tester »
     ecrire_noms(racine)  # D105 : index nom → id pour les liens de la veille vers les fiches
 
 
-MENTION_ADOPTION = "adoption déclarée, PROGRESSION.md"
+MENTION_ADOPTION = "adoption déclarée"
 
 
 def adoptions(racine: Path) -> list[str]:
-    """D67 : identifiants de la section « Adoptions » de PROGRESSION.md (première colonne du tableau).
-    Rien d'autre dans ce fichier n'agit sur la base."""
-    f = racine / "PROGRESSION.md"
+    """Identifiants déclarés dans la section Adoptions du document désigné par le profil."""
+    chemin = profil.charger(racine)["progression"]
+    if chemin is None:
+        return []
+    f = racine / chemin
     if not f.exists():
         return []
     ids, dedans = [], False
@@ -109,6 +143,41 @@ def appliquer_adoptions(entrees: dict[str, dict], ids: list[str], jour: str | No
         e["historique"] = e.get("historique", []) + [{"date": jour, "changement": f"statut_usage : utilise ({MENTION_ADOPTION})"}]
         changees.append(k)
     return changees
+
+
+def retirer_avis(entrees: dict[str, dict], demandes: dict, jour: str) -> int:
+    """Dissocie les avis relus de leur ancien profil. La syntaxe et les faits de l'éditeur restent présents."""
+    if not isinstance(demandes, dict):
+        raise ValueError("un objet indexé par identifiant de fiche est requis")
+    changements = 0
+    for ident, demande in demandes.items():
+        if ident not in entrees or not isinstance(demande, dict) or set(demande) != {"contexte_empreinte", "retirer"}:
+            raise ValueError(f"{ident} : fiche, empreinte du commentaire et champs locaux à retirer requis")
+        empreinte = demande["contexte_empreinte"]
+        champs = demande["retirer"]
+        if not isinstance(empreinte, str) or not re.fullmatch(r"[a-f0-9]{40}", empreinte):
+            raise ValueError(f"{ident} : empreinte du commentaire invalide")
+        if not isinstance(champs, list) or any(c not in ("exemple", "exemple_impossible", "description", "disponibilite") for c in champs):
+            raise ValueError(f"{ident} : champ local inconnu")
+        e = entrees[ident]
+        if not e.get("contexte_empreinte") and not e.get("commentee") and not e.get("recommandation"):
+            continue
+        if e.get("contexte_empreinte") != empreinte:
+            raise ValueError(f"{ident} : le profil du commentaire a changé")
+        technique_valide = bool(e.get("commentee"))
+        for champ in champs:
+            if champ == "exemple":
+                e.pop("exemple_origine", None)
+            if champ == "exemple_impossible":
+                e.pop(champ, None)
+            else:
+                e[champ] = None
+        e.pop("provenance", None)
+        e.update(commentee=False, statut_usage="inconnu", recommandation=None, impact_equipe=None,
+                 contexte_empreinte=None, contexte_sections=None, maj_le=jour)
+        e["historique"].append({"date": jour, "changement": "avis du profil précédent retiré", "technique_valide": technique_valide})
+        changements += 1
+    return changements
 
 
 def extraire(racine: Path, docs: list[DocSource], surcharge: dict | None = None, avertissements: list | None = None,
@@ -206,6 +275,8 @@ def construire_recent(entrees: list[dict], jour: str | None = None) -> dict:
         fenetre.append({"id": e["id"], "produit": e.get("produit"), "categorie": e.get("categorie"), "nom": e.get("nom"),
                         "usage": e.get("usage"), "usage_nature": e.get("usage_nature"), "exemple": e.get("exemple"),
                         "verdict": verdict, "date_ajout": d})
+        if e.get("impact_equipe") is not None:
+            fenetre[-1]["impact_equipe"] = e["impact_equipe"]
     fenetre.sort(key=lambda x: (str(x["nom"]), x["id"]))
     fenetre.sort(key=lambda x: x["date_ajout"], reverse=True)  # tri stable : nom puis id gardés à égalité de date
     gardees = fenetre[:RECENT_MAX]
@@ -283,7 +354,8 @@ def lire_essais(racine: Path) -> dict[str, dict]:
     return res
 
 
-def construire_a_tester(entrees: list[dict], jour: str | None = None, essais: dict[str, dict] | None = None) -> dict:
+def construire_a_tester(entrees: list[dict], jour: str | None = None, essais: dict[str, dict] | None = None,
+                       debut_equipe: str | None = None) -> dict:
     """D103 : essais de la base pour l'onglet « À tester ». Entrées commentées non retirées au verdict `tester`, puis au
     verdict `utiliser` quand l'usage n'est pas déjà `utilise` (pas encore essayées) ; verdict `tester` d'abord, puis date
     d'ajout décroissante (inconnue en dernier), nom puis id ; au plus A_TESTER_MAX. `total` = entrées retenues avant coupe.
@@ -291,6 +363,8 @@ def construire_a_tester(entrees: list[dict], jour: str | None = None, essais: di
     identifiant OPÉRER dans docs/data) ; la fiche n'en change pas."""
     jour = jour or date.today().isoformat()
     essais = essais or {}
+    if debut_equipe is not None:
+        essais = {ident: e for ident, e in essais.items() if e["date"] >= debut_equipe}
     retenues = []
     for e in entrees:
         reco = e.get("recommandation") if e.get("commentee") and not e.get("retiree") else None
@@ -301,11 +375,16 @@ def construire_a_tester(entrees: list[dict], jour: str | None = None, essais: di
                          "usage": e.get("usage"), "usage_nature": e.get("usage_nature"), "exemple": e.get("exemple"),
                          "verdict": verdict, "pourquoi": reco.get("pourquoi"), "date_ajout": date_ajout(e),
                          "essai": (essais.get(e["id"]) or {}).get("date")})
+        if e.get("impact_equipe") is not None:
+            retenues[-1]["impact_equipe"] = e["impact_equipe"]
     retenues.sort(key=lambda x: (str(x["nom"]), x["id"]))
     retenues.sort(key=lambda x: x["date_ajout"] or "", reverse=True)  # tri stable : nom puis id gardés à égalité de date
     retenues.sort(key=lambda x: A_TESTER_VERDICTS.index(x["verdict"]))
     gardees = retenues[:A_TESTER_MAX]
-    return {"genere_le": jour, "total": len(retenues), "tronque": len(retenues) > len(gardees), "entrees": gardees}
+    doc = {"genere_le": jour, "total": len(retenues), "tronque": len(retenues) > len(gardees), "entrees": gardees}
+    if debut_equipe is not None:
+        doc["debut_equipe"] = debut_equipe
+    return doc
 
 
 def ecrire_a_tester(racine: Path, jour: str | None = None) -> dict:
@@ -319,7 +398,7 @@ def ecrire_a_tester(racine: Path, jour: str | None = None) -> dict:
     inconnus = set(essais) - {e["id"] for e in entrees}
     if inconnus:
         print(f"! {ESSAIS_FICHIER} : id inconnus dans la base : {', '.join(sorted(inconnus))}", file=sys.stderr)
-    doc = construire_a_tester(entrees, jour, essais)
+    doc = construire_a_tester(entrees, jour, essais, profil.charger(racine).get("debut_equipe"))
     _ecrire_fichier_leger(chemin_a_tester(racine), doc)
     return doc
 
@@ -384,7 +463,7 @@ def nouvelle_entree(x: EntreeExtraite, jour: str) -> dict:
         "id": x.id, "produit": x.produit, "categorie": x.categorie, "nom": x.nom, "gabarit": gabarit_de(x.categorie),
         "description": None, "description_source": x.description_source, "usage": x.usage,
         "usage_nature": x.usage_nature, "exemple": None,
-        "disponibilite": None, "statut_usage": "inconnu", "recommandation": None,
+        "disponibilite": None, "statut_usage": "inconnu", "recommandation": None, "impact_equipe": None,
         "sources": [{"url": x.url, "libelle": x.libelle, "officielle": True}],
         "commentee": False, "contexte_empreinte": None, "contexte_sections": None, "retiree": False, "origine": x.origine, "groupe": x.groupe,
         "maj_le": jour, "historique": [{"date": jour, "changement": "ajoutée à l'inventaire"}],
@@ -455,6 +534,9 @@ def fusionner(existantes: dict[str, dict], extraites: list[EntreeExtraite], docs
             e["historique"] = e.get("historique", []) + [{"date": jour, "changement": "source désactivée (hors du périmètre suivi)"}]
             e["maj_le"] = jour
             modif["retirees"].append(k)
+        impact = e.get("impact_equipe")
+        if impact and (e.get("retiree") or not e.get("commentee") or impact["url"] not in {s["url"] for s in e["sources"]}):
+            e["impact_equipe"] = None
     return res, modif
 
 
@@ -1119,7 +1201,7 @@ def appliquer_commentaires(entrees: dict[str, dict], commentaires: dict, jour: s
         if e is None:
             erreurs.append(f"{k}: identifiant inconnu")
             continue
-        interdits = set(c) - {"description", "statut_usage", "recommandation", "exemple", "exemple_origine", "disponibilite",
+        interdits = set(c) - {"description", "statut_usage", "recommandation", "impact_equipe", "exemple", "exemple_origine", "disponibilite",
                               "contexte_sections", CHAMP_IMPOSSIBLE, *CHAMPS_PROVENANCE_SEULE}
         if interdits:
             erreurs.append(f"{k}: champs non modifiables par le commentaire : {sorted(interdits)}")
@@ -1168,6 +1250,11 @@ def appliquer_commentaires(entrees: dict[str, dict], commentaires: dict, jour: s
         if not isinstance(r, dict) or r.get("verdict") not in VERDICTS or not str(r.get("pourquoi", "")).strip():
             erreurs.append(f"{k}: recommandation {{verdict, pourquoi}} invalide")
             continue
+        if "impact_equipe" in c:
+            message = erreur_impact(c["impact_equipe"], {s["url"] for s in e.get("sources", [])})
+            if message:
+                erreurs.append(f"{k}: {message}")
+                continue
         if "exemple" in c or "exemple_origine" in c:
             message = verifier_exemple(vue_apres_commentaire(e, c), c.get("exemple"), c.get("exemple_origine"), exclure_systemes)
             if message:
@@ -1207,6 +1294,7 @@ def appliquer_commentaires(entrees: dict[str, dict], commentaires: dict, jour: s
         verdict_avant = (e.get("recommandation") or {}).get("verdict") if deja else None
         motif = motif_de(e) if (deja and motif_de) else None
         e.update({kk: c[kk] for kk in c if kk not in ("contexte_sections", "raison_correction")})
+        e["impact_equipe"] = c.get("impact_equipe")
         raison = str(c.get("raison_correction") or "").strip() or motif or "commentaire révisé"
         if r["verdict"] == "ignorer":
             if prov_avant:

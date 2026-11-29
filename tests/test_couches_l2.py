@@ -18,7 +18,7 @@ import yaml
 import commun_auto
 import valider
 from deltalib.couches import config as mod_config
-from deltalib.couches import publication, schemas, scission, traduction
+from deltalib.couches import projection, publication, racines as mod_racines, schemas, scission, traduction
 from deltalib.couches.controle import fidelite
 from deltalib.couches.generateur import LectureRefusee, LecteurBorne, generer
 from deltalib.couches.lecteur import Lecteur
@@ -522,7 +522,76 @@ def test_cli_surveiller_route(tmp_path, depot2, instance, capsys):
     assert cli.main(["surveiller", "--route", str(route)]) == 1
 
 
-def test_commun_auto_commit_limite_a_la_route(depot2, instance, monkeypatch):
+def test_raccord_local_reprise_conserve_le_miroir_les_essais_et_les_reglages(depot2, instance, tmp_path, monkeypatch):
+    home = tmp_path / "client"
+    profil = tmp_path / "client.json"
+    _json(profil, {"schema": "delta.instance", "version": 1, "identite": "lectrice", "home": str(home)})
+    equipe = mod_racines.depuis_profil(profil)
+    essai = {"source": "saisie locale", "date": "2026-10-22"}
+    obj = projection.nouvel_objet("version:claude-code", None)
+    obj["essais"] = [essai]
+    _json(equipe.personnel / "overlay.json", {"schema": "delta.personnel", "schema_version": 1, "vue": "overlay",
+          "commun_generation": None, "profil_empreinte": None, "objets": {"version:claude-code": obj}})
+    _json(equipe.config, {"reglage": "propre"})
+    origine = (equipe.personnel / "overlay.json").read_bytes()
+    avant = importer(depot2, instance, equipe=equipe, debut_equipe="2026-10-20")
+    assert SENTINELLE.encode() not in _octets(equipe.personnel / "equipe")
+    versions = depot2 / "docs/data/versions.json"
+    v = json.loads(versions.read_text())
+    v[0]["derniere_publiee"] = "2.1.401"
+    _json(versions, v)
+    activer = projection._activer
+
+    def interruption(destination, *args, **kwargs):
+        if destination == equipe:
+            raise OSError("interruption avant bascule")
+        return activer(destination, *args, **kwargs)
+
+    with monkeypatch.context() as mp:
+        mp.setattr(projection, "_activer", interruption)
+        with pytest.raises(OSError, match="interruption avant bascule"):
+            importer(depot2, instance, equipe=equipe, debut_equipe="2026-10-20")
+    assert _generation(equipe).name == avant.generation
+    apres = importer(depot2, instance, equipe=equipe, debut_equipe="2026-10-20")
+    assert _generation(equipe).name == apres.generation == _generation(instance).name != avant.generation
+    assert (equipe.personnel / "overlay.json").read_bytes() == origine
+    assert json.loads(equipe.config.read_text()) == {"reglage": "propre"}
+    assert Lecteur(equipe).objets["version:claude-code"]["essais"] == [essai]
+    obj["historique_importe"] = [{"fichier": "docs/data/versions.json", "champs": {"version": "1.0.0", "ecart": ["ancien"]}}]
+    manuel = json.loads(origine)
+    manuel["objets"][obj["objet"]] = obj
+    _json(equipe.personnel / "overlay.json", manuel)
+    suivi = equipe.personnel / "equipe" / f"{apres.generation}.json"
+    doc = json.loads(suivi.read_text())
+    del doc["objets"]["version:claude-code"]
+    _json(suivi, doc)
+    nettoye = Lecteur(equipe).objets["version:claude-code"]
+    assert nettoye["historique_importe"] == [] and nettoye["essais"] == [essai]
+
+
+@pytest.mark.parametrize("producteur_equipe", [False, True])
+def test_commun_auto_commit_limite_a_la_route(depot2, instance, monkeypatch, tmp_path, producteur_equipe):
+    installation = tmp_path / "installation"
+    profil_equipe = installation / "configuration/instance.json"
+    _json(profil_equipe, {"schema": "delta.instance", "version": 1, "identite": "equipe", "mode": "essai",
+                          "home": str(installation)})
+    (installation / "projets").mkdir()
+    if producteur_equipe:
+        (installation / "projets/delta-ia").symlink_to(depot2, target_is_directory=True)
+    monkeypatch.setattr(commun_auto.organisation, "INSTANCE_EQUIPE", installation)
+    profil = depot2 / "profil.yaml"
+    profil.write_text(yaml.safe_dump({"priorites": [SENTINELLE], "base": {"exclure_systemes": ["windows", "macos"]},
+                                     "debut_equipe": "2026-10-20"}), encoding="utf-8")
+    fichier = depot2 / "docs/data/etat.json"
+    _json(fichier, {**json.loads(fichier.read_text()), "conseils_roles": [{"role": "dev-claude"}]})
+    appels = []
+    producteur = projection.generer
+
+    def compter(*args, **kwargs):
+        appels.append(1)
+        return producteur(*args, **kwargs)
+
+    monkeypatch.setattr(projection, "generer", compter)
     import subprocess
 
     def g(*args):
@@ -538,6 +607,16 @@ def test_commun_auto_commit_limite_a_la_route(depot2, instance, monkeypatch):
     t0 = datetime(2026, 10, 24, 6, 45, tzinfo=timezone.utc)
     message = commun_auto.publier(depot2, t0)
     assert message.startswith("commun-auto : g-")
+    equipe = mod_racines.depuis_profil(profil_equipe)
+    if producteur_equipe:
+        assert _generation(equipe).name == _generation(instance).name
+        assert (equipe.personnel / "equipe" / f"{_generation(instance).name}.json").stat().st_mode & 0o777 == 0o600
+        donnees = Lecteur(equipe).objets["fichier:etat.json"]["historique_importe"]
+        assert donnees == [{"fichier": "docs/data/etat.json", "champs": {"conseils_roles": [{"role": "dev-claude"}]}}]
+        assert not (equipe.personnel / "overlay.json").exists()
+    else:
+        assert not equipe.commun_actif.exists() and not equipe.personnel.exists()
+    assert len(appels) == 1
     assert g("status", "--porcelain") == ""
     publies = g("show", "--name-only", "--format=%s", "HEAD").split("\n")
     assert publies[0].startswith("delta(commun): 2026-10-24 — génération g-")

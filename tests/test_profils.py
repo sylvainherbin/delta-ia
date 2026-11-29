@@ -17,7 +17,8 @@ from deltalib.contexte import analyser
 
 CAMILLE = FIXTURES_PROFILS / "camille"
 NEUTRE = FIXTURES_PROFILS / "neutre"
-PROJETS_DE_SYLVAIN = ("carnet", "trading-sim", "chatgpt-trading-sim", "ceramist", "restoration-id")
+PROJETS_HISTORIQUES = ("carnet", "trading-sim", "chatgpt-trading-sim", "ceramist", "restoration-id")
+PROJETS_EQUIPE = ("discipline", "delta-desktop", "delta-ia", "orqyra-mobile", "work-methods")
 
 
 def _projets_ctx(dossier) -> set[str]:
@@ -52,7 +53,7 @@ def test_contexte_py_liste_les_sections(dossier, attendu, capsys):
     assert contexte_cli.main(["--racine", str(dossier), "--json"]) == 0
     sections = json.loads(capsys.readouterr().out)["sections"]
     assert attendu <= set(sections)
-    assert not any(c.startswith("projet.") and c.removeprefix("projet.") in PROJETS_DE_SYLVAIN for c in sections)
+    assert not any(f"projet.{nom}" in sections for nom in (*PROJETS_HISTORIQUES, *PROJETS_EQUIPE))
 
 
 def test_besoins_camille():
@@ -98,7 +99,9 @@ def _fichiers_skills():
 
 
 @pytest.mark.parametrize("fichier", _fichiers_skills(), ids=lambda f: str(f.relative_to(RACINE)))
-def test_skills_sans_donnees_de_sylvain(fichier):
+def test_skills_sans_priorite_de_projet_en_dur(fichier):
     texte = fichier.read_text(encoding="utf-8").lower()
-    trouves = [m for m in (*PROJETS_DE_SYLVAIN, "tmux") if re.search(rf"(?<![\w-]){re.escape(m)}(?![\w-])", texte)]
+    # Les deux noms de dépôt des scripts et de la configuration D71 servent aussi de chemins de la chaîne.
+    prives = (*PROJETS_HISTORIQUES, "tmux", "delta-desktop", "orqyra-mobile", "work-methods")
+    trouves = [m for m in prives if re.search(rf"(?<![\w-]){re.escape(m)}(?![\w-])", texte)]
     assert not trouves, f"{fichier.relative_to(RACINE)} contient en dur : {trouves}"

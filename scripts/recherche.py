@@ -6,7 +6,8 @@ Usage :
 
 Recopie, pour chaque élément des fichiers quotidiens des trois périmètres (claude, actu, openai), son identifiant, sa date,
 son périmètre, son titre, son impact et un texte court (`resume`, `pour_toi`, `action`, coupés à 600, 400 et 300 caractères) :
-le site cherche dedans sans charger les jours. Aucune phrase n'est rédigée. Une source illisible donne `statut: echec` avec la
+le site cherche dedans sans charger les jours. Avant la date de début de l'équipe, seules les phrases documentaires sont
+indexées et l'impact est nul. Les phrases contenant des données privées sont écartées. Une source illisible donne `statut: echec` avec la
 raison, signalée par une ligne `! AVERTISSEMENT` (code de sortie 0 : le fichier est écrit). Un contenu identique à l'existant
 (hors `genere_le`) n'est pas réécrit. Code 1 : écriture impossible.
 """

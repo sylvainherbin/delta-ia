@@ -121,6 +121,7 @@ test("fiche commune : texte dans la langue demandée, repli anglais signalé, sy
   assert.deepEqual(fr.systemes, ["windows"]);
   assert.equal(fr.verdict, null);
   assert.equal(fr.statut_usage, null);
+  assert.equal(Object.hasOwn(fr, "impact_equipe"), false);
   assert.match(fr.avis_personnel, /avis personnel indisponible/);
   const en = (await donnees("fiche_reference", { id: "claude-code-commandes-add-dir" })).fiche;
   const source = lireJson(`commun/v1/${GEN}/kb/claude/commandes.json`).entrees.find((e) => e.id === "claude-code-commandes-add-dir");
@@ -150,7 +151,8 @@ test("référence commune : modèles sans constats ni recommandation OPÉRER, ve
   assert.equal(m.verdict, null);
   assert.equal(JSON.stringify(m).includes("verdict_operer"), false);
   const v = await donnees("etat_versions");
-  assert.equal(v.outils.length, 5);
+  assert.deepEqual(v.outils.map((outil) => outil.outil).sort(), ["Claude Code", "Codex CLI (terminal)"]);
+  assert.ok(v.outils.every((outil) => !Object.hasOwn(outil, "ecart")));
   for (const o of v.outils) { assert.equal(o.installee, null); assert.equal(o.statut, "inconnu"); assert.equal(o.releve_le, null); assert.match(o.note, /installed version unknown/); }
   assert.equal(v.outils.find((o) => o.outil === "Claude Code").derniere_publiee, lireJson(`commun/v1/${GEN}/versions.json`).entrees[0].derniere_publiee);
   const a = await donnees("a_tester");

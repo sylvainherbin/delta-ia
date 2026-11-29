@@ -28,7 +28,7 @@ DELAI = 20
 GROUPES = (("req", "Requêtes par méthode"), ("outils", "Appels par outil"),
            ("zero", "Recherches à zéro résultat"), ("erreurs", "Erreurs"), ("clients", "Clients (initialize)"),
            ("causes_erreurs", "Causes des erreurs d'outil (codes sans arguments)"))
-OUTILS = ("resume_du_jour", "chercher_reference", "fiche_reference", "etat_versions", "a_tester", "nouveautes_base")
+OUTILS = ("resume_du_jour", "chercher_reference", "fiche_reference", "etat_versions", "conseil_role", "a_tester", "nouveautes_base")
 # Champs `erreur:<nom>` qui sont la réponse -32601 du serveur à une méthode qu'il ne déclare pas (resources, prompts,
 # méthode inconnue) : pas une panne. `autre` vaut -32601 aussi pour les jours comptés avant 0.2.2, où une requête ou un
 # JSON invalide (-32600, -32700) y figurait ; depuis, ceux-ci sont comptés sous `invalide`.

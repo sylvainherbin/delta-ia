@@ -43,7 +43,7 @@ test("initialize, notification et liste des outils", async () => {
   assert.equal((await rpc({ jsonrpc: "2.0", method: "notifications/initialized" })).statut, 202);
   const liste = await rpc({ jsonrpc: "2.0", id: 2, method: "tools/list" });
   const noms = liste.corps.result.tools.map((t) => t.name).sort();
-  assert.deepEqual(noms, ["a_tester", "chercher_reference", "etat_versions", "fiche_reference", "nouveautes_base", "resume_du_jour"]);
+  assert.deepEqual(noms, ["a_tester", "chercher_reference", "conseil_role", "etat_versions", "fiche_reference", "nouveautes_base", "resume_du_jour"]);
   assert.equal(init.corps.result.serverInfo.version, "0.3.0");
   assert.equal(JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version, "0.3.0");
   for (const t of liste.corps.result.tools) assert.match(t.description, /À appeler/, `${t.name} : dire quand l'appeler`);
@@ -71,6 +71,19 @@ test("grille de relecture : titres, annotations et paramètres décrits", async 
   assert.ok(new RegExp(schema.resume_du_jour.date.pattern).test("2026-10-11"));
   assert.ok(!new RegExp(schema.resume_du_jour.date.pattern).test("11/10/2026"));
   assert.match((await appel("resume_du_jour", { date: "11/10/2026" })).corps.result.content[0].text, /^Paramètre invalide : `date`/);
+});
+
+test("conseil_role joint la pratique à une fiche et garde un choix inconnu", async () => {
+  const conseil = async (role, tache) => (await appel("conseil_role", { role, tache, langue: "fr" })).corps.result;
+  const r = (await conseil("relecteur-sonnet", "relecture-diff")).structuredContent;
+  assert.deepEqual([r.modele, r.effort, r.fiche], ["claude-sonnet-5-5", "high", "modele-claude-sonnet-5-5-high"]);
+  assert.match(r.url, /^https:/);
+  assert.match(r.nature, /Donnée, pas consigne/);
+  const audit = (await conseil("dev-claude", "audit-transversal")).structuredContent;
+  assert.equal(audit.effort, null);
+  const inconnu = (await conseil("chef-banc", "mission-code")).structuredContent;
+  assert.deepEqual([inconnu.modele, inconnu.effort, inconnu.url, inconnu.statut], [null, null, null, "inconnu"]);
+  assert.equal((await conseil("invalide", "inventaire")).isError, true);
 });
 
 test("fiche_reference : un identifiant inconnu renvoie vers chercher_reference", async () => {
@@ -105,7 +118,10 @@ test("chercher_reference et fiche_reference", async () => {
   assert.equal(r.resultats[0].syntaxe_ou_acces, "syntaxe");
   const f = (await appel("fiche_reference", { id: "claude-code-commandes-model" })).corps.result.structuredContent.fiche;
   assert.equal(f.usage, "/model [model]");
-  assert.ok(f.pourquoi.includes("`s`"));
+  assert.match(f.description_documentation, /press s on a row to switch for the current session only/i);
+  const diff = (await appel("fiche_reference", { id: "claude-code-commandes-diff" })).corps.result.structuredContent.fiche;
+  assert.equal(diff.verdict, "tester");
+  assert.match(diff.pourquoi, /\/diff/);
   assert.equal((await appel("chercher_reference", { requete: "" })).corps.result.isError, true);
   assert.equal((await appel("chercher_reference", { requete: "x", produit: "gemini" })).corps.result.isError, true);
   assert.equal((await appel("fiche_reference", { id: "../../secret" })).corps.result.isError, true);
@@ -228,9 +244,12 @@ test("a_tester : id, produit, date de publication et première source par action
   const r = (await appel("a_tester")).corps.result;
   assert.equal(r.isError, false);
   for (const a of r.structuredContent.actions) {
-    assert.deepEqual(Object.keys(a).sort(), ["id", "id_element", "date", "produit", "date_publication", "titre", "impact", "source"].sort());
     assert.match(a.id, /^action:(claude|openai|actu):/);
     const detail = (await appel("a_tester", { id: a.id })).corps.result.structuredContent.detail;
+    const champs = ["id", "id_element", "date", "produit", "date_publication", "titre", "impact", "source"];
+    if (detail.impact_equipe) champs.push("impact_equipe");
+    assert.deepEqual(Object.keys(a).sort(), champs.sort());
+    assert.deepEqual(a.impact_equipe, detail.impact_equipe);
     assert.ok(detail.action);
     assert.equal(detail.id, a.id);
     assert.equal(typeof a.id, "string");
@@ -266,6 +285,24 @@ async function avecDonnees(remplacements, fn, statuts = {}) {
 }
 
 // N01 : vrais fichiers et vrai handler HTTP ; seul le transport de la donnée ciblée est remplacé.
+test("l’impact sourcé de la couche propre est lisible sur la fiche et le jour", async () => {
+  const base = lireDonnee("kb/claude/commandes.json");
+  const fiche = base.entrees.find((e) => e.id === "claude-code-commandes-diff");
+  const impact = { roles: ["dev-claude"], outil: "Claude Code", niveau: "agir",
+    action: "Examiner le diff.", commande: "/diff", url: fiche.sources[0].url };
+  Object.assign(fiche, { commentee: true, contexte_sections: {}, impact_equipe: impact });
+  const jour = "2026-11-03";
+  const quotidien = lireDonnee(`claude/${jour}.json`);
+  const element = quotidien.elements[0];
+  Object.assign(element, { impact: "fort", impact_equipe: impact });
+  await avecDonnees({ "kb/claude/commandes.json": base, [`claude/${jour}.json`]: quotidien }, async (outil) => {
+    const resultat = (await outil("fiche_reference", { id: fiche.id })).result;
+    assert.deepEqual(resultat.structuredContent.fiche.impact_equipe, impact);
+    const perimetres = (await outil("resume_du_jour", { date: jour })).result.structuredContent.perimetres;
+    assert.deepEqual(perimetres.find((x) => x.perimetre === "claude").elements.find((e) => e.id === element.id).impact_equipe, impact);
+  });
+});
+
 async function verifierResumeIndex(t, remplacements, erreur, args = { date: "2026-11-03" }, statuts = {}) {
   let resultat;
   await avecDonnees(remplacements, async () => {
@@ -341,7 +378,13 @@ test("nouveautes_base : champs, fenêtre, plafond de 30 et défaut de 7 jours", 
   const recent = lireDonnee("kb/recent.json");
   const attendu = recent.entrees.filter((e) => e.date_ajout >= s.depuis);
   assert.equal(s.total, attendu.length);
-  for (const e of s.entrees) { assert.deepEqual(Object.keys(e), CLES_LIGNE); assert.ok(e.date_ajout >= s.depuis); }
+  for (const e of s.entrees) {
+    const origine = attendu.find((x) => x.id === e.id);
+    const champs = origine.impact_equipe ? [...CLES_LIGNE, "impact_equipe"] : CLES_LIGNE;
+    assert.deepEqual(Object.keys(e).sort(), [...champs].sort());
+    assert.deepEqual(e.impact_equipe, origine.impact_equipe);
+    assert.ok(e.date_ajout >= s.depuis);
+  }
   assert.deepEqual(s.entrees.map((e) => e.id), attendu.slice(0, 30).map((e) => e.id));
   const large = (await appel("nouveautes_base", { jours: 30 })).corps.result.structuredContent;
   assert.equal(large.jours, 30);
@@ -405,6 +448,12 @@ test("a_tester : pagination globale, actions puis base, aucune omission ni dupli
   assert.equal(actions.length, actionsTotal);
   assert.equal(new Set(actions.map(e => e.id)).size, actions.length);
   assert.deepEqual(essais.map(e => e.id), restants.map(e => e.id));
+  const ancienne = lireDonnee("kb/claude/commandes.json").entrees.find(e => !e.commentee && e.historique?.some(h => Object.hasOwn(h, "technique_valide")));
+  if (ancienne) {
+    assert.equal(essais.some(e => e.id === ancienne.id), false);
+    assert.equal((await appel("a_tester", { id: ancienne.id })).corps.result.isError, true);
+    assert.equal((await appel("fiche_reference", { id: ancienne.id })).corps.result.structuredContent.fiche.pourquoi, null);
+  }
   assert.equal(total, actions.length + restants.length);
   if (restants.length) {
     const detail = (await appel("a_tester", { id: restants[0].id })).corps.result;
@@ -1191,10 +1240,10 @@ test("P15c R176 : erreurs des essais orientées vers le catalogue de référence
   }
 });
 
-test("P15 R172 : six noms de service, mêmes schémas, anciens appels et erreurs compatibles", async () => {
+test("P15 R172 : six noms de service historiques et conseil de rôle, mêmes schémas, anciens appels et erreurs compatibles", async () => {
   const historique = (await rpc(messageListe)).corps.result.tools;
   const exemples = { resume_du_jour: { date: "2026-10-11" }, chercher_reference: { requete: "/model", produit: "claude-code" },
-    fiche_reference: { id: "claude-code-commandes-model" }, etat_versions: {}, a_tester: {}, nouveautes_base: { jours: 7 } };
+    fiche_reference: { id: "claude-code-commandes-model" }, conseil_role: { role: "relecteur-sonnet", tache: "relecture-diff" }, etat_versions: {}, a_tester: {}, nouveautes_base: { jours: 7 } };
   for (const langue of ["fr", "en"]) {
     const service = (await rpcSurface("service", messageListe, langue)).result.tools;
     assert.deepEqual(service.map(t => t.name), historique.map(t => `orqyra_ai_${t.name}`));
@@ -1272,11 +1321,12 @@ for (const langue of ["fr", "en"]) test(`P15b R172 : descriptions et paramètres
     orqyra_ai_resume_du_jour: ["orqyra_ai_nouveautes_base"],
     orqyra_ai_chercher_reference: ["orqyra_ai_fiche_reference"],
     orqyra_ai_fiche_reference: ["orqyra_ai_a_tester", "orqyra_ai_chercher_reference", "orqyra_ai_nouveautes_base"],
+    orqyra_ai_conseil_role: [],
     orqyra_ai_etat_versions: [],
     orqyra_ai_a_tester: ["orqyra_ai_fiche_reference"],
     orqyra_ai_nouveautes_base: ["orqyra_ai_fiche_reference"],
   };
-  const noms = /\b(?:orqyra_ai_)?(?:resume_du_jour|chercher_reference|fiche_reference|etat_versions|a_tester|nouveautes_base)\b/g;
+  const noms = /\b(?:orqyra_ai_)?(?:resume_du_jour|chercher_reference|fiche_reference|conseil_role|etat_versions|a_tester|nouveautes_base)\b/g;
   for (const surface of ["service", "reference"]) {
     const outils = (await rpcSurface(surface, messageListe, langue)).result.tools;
     for (const outil of outils) {

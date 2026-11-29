@@ -21,6 +21,8 @@ from deltalib.dates import maintenant_iso  # noqa: E402
 from deltalib.etat import ecrire_json  # noqa: E402
 
 RACINE = Path(__file__).resolve().parent.parent
+INSTANCE_EQUIPE = Path.home() / ".local/share/delta/instances/equipe"
+OPERER_EQUIPE = INSTANCE_EQUIPE / "bin/operer"
 DELAI = 120  # `operer --json qui` prend environ 40 s (mesure du 07/10/2026)
 AGE_MAX = timedelta(days=7)
 
@@ -32,7 +34,7 @@ class LectureImpossible(ValueError):
 def lire_vue(vue: str) -> dict:
     try:
         resultat = subprocess.run(
-            ["operer", "--json", vue], capture_output=True, text=True,
+            [str(OPERER_EQUIPE), "--json", vue], capture_output=True, text=True,
             encoding="utf-8", timeout=DELAI, shell=False,
         )
     except FileNotFoundError:
@@ -117,7 +119,7 @@ def relever(depot=None) -> dict:
     try:
         qui = lire_vue("qui")
         etat = lire_vue("etat")
-        vue = {"statut": "ok", **reduire(qui, etat, depot)}
+        vue = {"statut": "ok", "instance": "equipe", **reduire(qui, etat, depot)}
     except LectureImpossible as erreur:
         vue = {"statut": "echec", "raison": str(erreur)}
     return {"releve_le": maintenant_iso(), **vue}
@@ -128,7 +130,7 @@ def releve_conserve(chemin: Path, raison: str) -> dict | None:
     try:
         ancien = json.loads(chemin.read_text(encoding="utf-8"))
         date = datetime.fromisoformat(ancien["releve_le"])
-        if ancien.get("statut") != "ok" or date.tzinfo is None:
+        if ancien.get("statut") != "ok" or ancien.get("instance") != "equipe" or date.tzinfo is None:
             return None
         if timedelta(0) <= datetime.now(date.tzinfo) - date < AGE_MAX:
             return {**ancien, "perime": True, "raison": raison}

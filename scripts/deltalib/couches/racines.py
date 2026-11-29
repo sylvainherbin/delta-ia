@@ -26,7 +26,8 @@ COMPOSANT = "delta-ia"
 DEFAUTS_K1 = {"configuration": ".config/delta", "etat": ".local/state/delta", "cache": ".cache/delta",
               "runtime": ".local/run/delta"}
 CHAMPS_K1 = {"schema", "version", "identite", "mode", "home", "racines", "executables", "path", "venv",
-             "prefixe_node", "superviseur", "composants", "projets", "hote", "installation"}
+             "prefixe_node", "superviseur", "composants", "projets", "hote", "installation", "mobile",
+             "type_installation", "compte", "github_compte", "preparation_desktop", "codex_natif_wsl"}
 RACINES_K1 = {"code", "configuration", "etat", "cache", "runtime", "lanceurs"}
 XDG = {"configuration": ("XDG_CONFIG_HOME", ".config"), "etat": ("XDG_STATE_HOME", ".local/state"),
        "cache": ("XDG_CACHE_HOME", ".cache"), "runtime": ("XDG_RUNTIME_DIR", ".local/run")}
@@ -101,6 +102,8 @@ def depuis_profil(chemin: Path) -> Racines:
         raise RacinesInvalides("profil d'instance : hôte et identité d'installation exigent la version 2")
     if version == 2 and not isinstance(donnees.get("hote"), dict):
         raise RacinesInvalides("profil d'instance : profil d'hôte attendu en version 2")
+    if donnees.get("compte", "vierge") not in ("vierge", "habite") or donnees.get("type_installation", "personnelle") not in ("personnelle", "tierce"):
+        raise RacinesInvalides("profil d'instance : politique de compte ou type d'installation inconnu")
     identite = donnees.get("identite", "")
     if not isinstance(identite, str) or not re.fullmatch(r"[a-z][a-z0-9-]{0,47}", identite):
         raise RacinesInvalides("profil d'instance : identité attendue (lettres minuscules, chiffres, tirets)")
