@@ -42,7 +42,7 @@
  },
  "contexte_deprecies": [],
  "total": 136,
- "commentees": 135,
+ "commentees": 136,
  "entrees": [
   {
    "id": "claude-code-commandes-add-dir",
@@ -4582,7 +4582,7 @@
    "categorie": "commandes",
    "nom": "/design-login",
    "gabarit": "complet",
-   "description": "Autorise, avec ton compte claude.ai, l'accès aux design systems dont `/design-sync` a besoin ; la documentation dit de la relancer chaque fois que `/design-sync` ou `/design consent` le demandent. Cette connexion vise le site autonome claude.ai/design, qui ferme au plus tard le 14 décembre 2026 (migration vers Claude décrite par un article du support d'Anthropic).",
+   "description": "Autorise, avec ton compte claude.ai, l'accès aux design systems dont `/design-sync` a besoin ; la documentation dit de la relancer chaque fois que `/design-sync` ou `/design consent` le demandent. Cette connexion vise le site autonome claude.ai/design, qui ferme au plus tard le 14 décembre 2026 ; la documentation renvoie à l'article du support « Move from standalone Claude Design to Claude ».",
    "description_source": "Authorize design-system access for /design-sync with your claude.ai account. Sign in with /design-login whenever /design-sync or /design consent tells you to. This sign-in is for the standalone Claude Design site at claude.ai/design, which closes by December 14, 2026; see Move from standalone Claude Design to Claude",
    "usage": "/design-login",
    "usage_nature": "syntaxe",
@@ -4591,7 +4591,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Prérequis de `/design-sync` pour le design system React de la Console (`carnet-console`) : lance `/design-login` dans une session sur ce dépôt, puis `/design-sync` ; attendu : plus de demande de connexion (geste de compte, à toi). Limite : elle vise le site autonome claude.ai/design, qui ferme au plus tard le 14/12/2026 ; lis l'article de migration avant."
+    "pourquoi": "Prérequis de `/design-sync` pour le design system React de la Console (`carnet-console`) : lance `/design-login` dans une session sur ce dépôt, puis `/design-sync` ; attendu : plus de demande de connexion (geste de compte, à toi). Limite : elle vise le site autonome claude.ai/design, qui ferme au plus tard le 14/12/2026 ; lis l'article de migration avant cette date."
    },
    "sources": [
     {
@@ -4600,7 +4600,7 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
@@ -4768,6 +4768,10 @@
       }
      ],
      "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-11-30",
+     "changement": "commentée"
     }
    ],
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
@@ -4781,7 +4785,34 @@
      "pourquoi": "Les gestes de compte et d'identifiants restent à Sylvain."
     }
    },
-   "exemple_origine": "source"
+   "exemple_origine": "source",
+   "provenance": [
+    {
+     "affirmation": "/design-login autorise l'accès aux design systems pour /design-sync avec le compte claude.ai, et se relance quand /design-sync ou /design consent le demandent.",
+     "source": "https://code.claude.com/docs/en/commands",
+     "releve_le": "2026-11-30",
+     "caduc_si": "la commande change de rôle ou disparaît de la page des commandes de Claude Code"
+    },
+    {
+     "affirmation": "Cette connexion vise le site autonome claude.ai/design, qui ferme au plus tard le 14 décembre 2026 ; la page renvoie à l'article « Move from standalone Claude Design to Claude ».",
+     "source": "https://code.claude.com/docs/en/commands",
+     "releve_le": "2026-11-30",
+     "caduc_si": "la date de fermeture change ou la documentation retire la mention du site autonome",
+     "revoir_le": "2026-12-14"
+    },
+    {
+     "affirmation": "Sylvain utilise Claude Design intensivement et la Console de pilotage est en React, ce qui rend /design-sync pertinent.",
+     "source": "contexte:config.claude-code.skills",
+     "releve_le": "2026-11-30",
+     "caduc_si": "Sylvain cesse d'utiliser Claude Design ou la Console quitte React"
+    },
+    {
+     "affirmation": "Les gestes de compte, de paiement et d'identifiants (autorisation OAuth comprise) restent à Sylvain.",
+     "source": "contexte:config.claude-code.mode-auto",
+     "releve_le": "2026-11-30",
+     "caduc_si": "Sylvain délègue les autorisations de compte à une session"
+    }
+   ]
   },
   {
    "id": "claude-code-commandes-desktop",
