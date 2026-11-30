@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "parametres",
- "maj_le": "2026-11-26",
+ "maj_le": "2026-11-30",
  "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
  "contexte_sections": {
   "profil": "37456ad86c155768635db6e2fb147cd6af8949d6",
@@ -42,7 +42,7 @@
  },
  "contexte_deprecies": [],
  "total": 696,
- "commentees": 594,
+ "commentees": 589,
  "entrees": [
   {
    "id": "claude-code-parametres-add-dir",
@@ -16821,7 +16821,7 @@
    "nom": "CLAUDE_CODE_USER_DIALOG_TIMEOUT_MS",
    "gabarit": "court",
    "description": "Variable qui fixe le délai avant qu'un dialogue transmis à un client distant (Remote Control, SDK) ou l'approbation d'un message d'une autre session soit annulé.",
-   "description_source": "Deadline in milliseconds before Claude Code cancels a dialog it forwards to a remote client such as a Remote Control or SDK host, or the approval dialog for a held cross-session message; permission prompts and AskUserQuestion questions use their own flows and aren't governed by it. On Claude Code v2.1.236 or later, it also bounds the mid-session Fable usage-credits consent prompt in a session that may be running unattended. Control inbound messages and non-interactive sessions cover the full held-message expiry rules, including the cases where the deadline doesn't apply. Overrides the dialogExpiry setting. 0 or a negative value disables the deadline. Ignored in project and local settings",
+   "description_source": "Deadline in milliseconds for the dialogs that dialogExpiry covers. Overrides that setting. For held cross-session messages, see Control inbound messages and non-interactive sessions. 0 or a negative value disables the deadline. Ignored in project and local settings",
    "usage": "CLAUDE_CODE_USER_DIALOG_TIMEOUT_MS",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -16838,11 +16838,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-11-30",
    "historique": [
     {
      "date": "2026-09-23",
@@ -16859,6 +16859,10 @@
     {
      "date": "2026-10-11",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-11-30",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
@@ -19307,7 +19311,7 @@
    "nom": "dialogExpiry",
    "gabarit": "court",
    "description": "Réglage qui fixe le délai des dialogues transmis à un client distant comme Remote Control, et de l'approbation d'un message d'une autre session.",
-   "description_source": "Set the deadline for dialogs Claude Code forwards to a remote client, such as a Remote Control or SDK host, and for the approval dialog for a held cross-session message. On Claude Code v2.1.236 or later, the same deadline bounds the mid-session Fable usage-credits consent prompt in a session that may have nobody at the terminal. When no answer arrives before the deadline, Claude Code cancels the dialog and continues with its no-action default. Requires Claude Code v2.1.224 or later.",
+   "description_source": "Set the deadline for dialogs Claude Code forwards to a remote client, such as a Remote Control or SDK host, and for the approval dialog for a held cross-session message. Requires Claude Code v2.1.224 or later. On Claude Code v2.1.236 or later, the same deadline applies to the mid-session Fable usage-credits consent prompt in some sessions.",
    "usage": "{\n  \"dialogExpiry\": \"10m\"\n}",
    "usage_nature": "syntaxe",
    "exemple": "{\n  \"dialogExpiry\": \"10m\"\n}",
@@ -19324,11 +19328,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Interface and terminal",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-11-30",
    "historique": [
     {
      "date": "2026-09-23",
@@ -19349,6 +19353,55 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-11-30",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Set the deadline for dialogs Claude Code forwards to a remote client, such as a Remote Control or SDK host, and for the approval dialog for a held cross-session message. On Claude Code v2.1.236 or later, the same deadline bounds the mid-session Fable usage-credits consent prompt in a session that may have nobody at the terminal. When no answer arrives before the deadline, Claude Code cancels the dialog and continues with its no-action default. Requires Claude Code v2.1.224 or later.",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-11-30",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le réglage dialogExpiry fixe le délai des dialogues que Claude Code transmet à un client distant, comme un hôte Remote Control ou SDK, ainsi que celui du dialogue d'approbation d'un message inter-sessions retenu.",
+       "source": "https://code.claude.com/docs/en/settings-reference#dialogexpiry",
+       "releve_le": "2026-10-16",
+       "caduc_si": "dialogExpiry disparaît de la documentation ou ne couvre plus les dialogues transmis à Remote Control."
+      },
+      {
+       "affirmation": "Si aucune réponse n'arrive avant l'échéance, Claude Code annule le dialogue et poursuit avec son comportement par défaut sans action.",
+       "source": "https://code.claude.com/docs/en/settings-reference#dialogexpiry",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation décrit un autre comportement à l'expiration du dialogue."
+      },
+      {
+       "affirmation": "dialogExpiry requiert Claude Code v2.1.224 ou ultérieur.",
+       "source": "https://code.claude.com/docs/en/settings-reference#dialogexpiry",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La version minimale requise indiquée dans la documentation change."
+      },
+      {
+       "affirmation": "À partir de Claude Code v2.1.236, le même délai borne la demande de consentement aux crédits d'usage Fable en cours de session, dans une session où personne n'est peut-être au terminal.",
+       "source": "https://code.claude.com/docs/en/settings-reference#dialogexpiry",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation retire la demande de consentement Fable du périmètre de dialogExpiry."
+      },
+      {
+       "affirmation": "Pour Sylvain, l'iPhone est l'interface principale de pilotage à distance (Remote Control, notifications push).",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus l'iPhone et Remote Control comme interface principale."
+      },
+      {
+       "affirmation": "Parmi les frictions récurrentes de Sylvain figurent les limites d'usage, hebdomadaire et Fable.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus les limites d'usage Fable parmi les frictions."
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
     }
    ],
    "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
@@ -19358,45 +19411,7 @@
      "pourquoi": "Pilotage à distance : l'iPhone est l'interface principale (Remote Control)."
     }
    },
-   "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "Le réglage dialogExpiry fixe le délai des dialogues que Claude Code transmet à un client distant, comme un hôte Remote Control ou SDK, ainsi que celui du dialogue d'approbation d'un message inter-sessions retenu.",
-     "source": "https://code.claude.com/docs/en/settings-reference#dialogexpiry",
-     "releve_le": "2026-10-16",
-     "caduc_si": "dialogExpiry disparaît de la documentation ou ne couvre plus les dialogues transmis à Remote Control."
-    },
-    {
-     "affirmation": "Si aucune réponse n'arrive avant l'échéance, Claude Code annule le dialogue et poursuit avec son comportement par défaut sans action.",
-     "source": "https://code.claude.com/docs/en/settings-reference#dialogexpiry",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation décrit un autre comportement à l'expiration du dialogue."
-    },
-    {
-     "affirmation": "dialogExpiry requiert Claude Code v2.1.224 ou ultérieur.",
-     "source": "https://code.claude.com/docs/en/settings-reference#dialogexpiry",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La version minimale requise indiquée dans la documentation change."
-    },
-    {
-     "affirmation": "À partir de Claude Code v2.1.236, le même délai borne la demande de consentement aux crédits d'usage Fable en cours de session, dans une session où personne n'est peut-être au terminal.",
-     "source": "https://code.claude.com/docs/en/settings-reference#dialogexpiry",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation retire la demande de consentement Fable du périmètre de dialogExpiry."
-    },
-    {
-     "affirmation": "Pour Sylvain, l'iPhone est l'interface principale de pilotage à distance (Remote Control, notifications push).",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus l'iPhone et Remote Control comme interface principale."
-    },
-    {
-     "affirmation": "Parmi les frictions récurrentes de Sylvain figurent les limites d'usage, hebdomadaire et Fable.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus les limites d'usage Fable parmi les frictions."
-    }
-   ]
+   "exemple_origine": "source"
   },
   {
    "id": "claude-code-parametres-difftool",
@@ -21394,7 +21409,7 @@
    "nom": "disableRemotePreviewScripts",
    "gabarit": "court",
    "description": "Réglage booléen qui empêche l'exécution des scripts quand l'app de bureau prévisualise un fichier HTML depuis une session SSH ou WSL ; la navigation externe du volet Browser n'est pas touchée.",
-   "description_source": "Keep scripts from running when people preview an HTML file in the desktop app's Browser pane from an SSH or WSL session. External browsing in that pane is unaffected.",
+   "description_source": "Keep scripts from running when people open an HTML file in an SSH or WSL session, in the desktop app's Browser pane or Files pane. With the key set to true, the file pane shows the file as code. External browsing in the Browser pane is unaffected.",
    "usage": "{\n  \"disableRemotePreviewScripts\": true\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -21417,7 +21432,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Remote, desktop, and notifications",
-   "maj_le": "2026-11-20",
+   "maj_le": "2026-11-30",
    "historique": [
     {
      "date": "2026-11-12",
@@ -21429,6 +21444,10 @@
     },
     {
      "date": "2026-11-20",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-11-30",
      "changement": "description d'origine modifiée dans la documentation"
     }
    ]
@@ -23507,7 +23526,7 @@
    "nom": "fileCheckpointingEnabled",
    "gabarit": "court",
    "description": "Réglage des instantanés de fichiers avant chaque modification, dont dépend `/rewind` ; la ligne Rewind code de `/config` l'écrit.",
-   "description_source": "Have Claude Code snapshot files before each edit so /rewind can restore them. Appears in /config as Rewind code (checkpoints), and toggling it there writes this key to your user settings.",
+   "description_source": "Have Claude Code snapshot the files Claude edits so /rewind can restore them. Appears in /config as Rewind code (checkpoints), and toggling it there writes this key to your user settings.",
    "usage": "{\n  \"fileCheckpointingEnabled\": false\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -23524,11 +23543,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Memory and context",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-11-30",
    "historique": [
     {
      "date": "2026-09-23",
@@ -23537,6 +23556,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-11-30",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
@@ -31892,7 +31915,7 @@
    "nom": "--restricted",
    "gabarit": "court",
    "description": "Option CLI du mode restreint, pour un banc d'évaluation sur machine partagée : sans outils d'exécution ni réglages locaux.",
-   "description_source": "Start in restricted mode. Use it when an evaluation harness drives claude on a shared machine and Claude Code must not run commands or read that machine's user and project settings. Claude Code removes the built-in tools that run commands or code, and WebFetch, unless you name them individually in --tools, not through the default preset. It also confines the built-in file tools to the working directories, loads only managed settings and --settings, refuses bypassPermissions, and refuses to create cloud sessions. Requires Claude Code v2.1.248 or later — claude --restricted -p \"query\"",
+   "description_source": "Restricted mode for evaluation harnesses: removes WebFetch and built-in tools that run commands or code. Hooks, plugins, and MCP servers you pass with flags can still run commands. To keep a removed tool, name it individually in --tools. Confines built-in file tools to the working directories and some of Claude Code's own files, loads only managed settings and --settings, and refuses bypassPermissions and new cloud sessions. Requires v2.1.248 or later — claude --restricted -p \"query\"",
    "usage": "--restricted",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -31909,11 +31932,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI flags",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-11-30",
    "historique": [
     {
      "date": "2026-09-23",
@@ -31922,6 +31945,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-11-30",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
@@ -36377,7 +36404,7 @@
    "nom": "terminalTitleFromRename",
    "gabarit": "court",
    "description": "Réglage qui garde, à `false`, le titre généré de l'onglet au lieu du nom donné par `/rename` ou `--name`.",
-   "description_source": "Claude Code sets your terminal tab's title. By default it uses a title it generates from the conversation, and once you give the session a name with /rename or --name, the tab shows that name instead. Set this key to false to keep the generated title on the tab even after you name the session. The name itself still applies, so /resume <name> and the session picker find it.",
+   "description_source": "Claude Code sets your terminal tab's title. By default it uses a title it generates from the conversation, and once you give the session a name with /rename or --name, the tab shows that name instead. Set this key to false to keep the generated title on the tab after you name the session. The name itself still applies, so /resume <name> and the session picker find it.",
    "usage": "{\n  \"terminalTitleFromRename\": false\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -36394,11 +36421,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Interface and terminal",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-11-30",
    "historique": [
     {
      "date": "2026-09-23",
@@ -36407,6 +36434,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-11-30",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",

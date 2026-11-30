@@ -1,0 +1,51 @@
+{
+  "date": "2026-11-30",
+  "perimetre": "claude",
+  "agent": "claude-code",
+  "genere_le": "2026-11-30T03:01:37+00:00",
+  "synthese": "Compte et quotas, repris en tête parce que le passage du 29/11 n'a pas abouti (chaîne arrêtée au code 5) : Claude semaine à 15 % et semaine Fable à 30 % (`rapports/usage.json`, relevé du 30/11 à 03 h 00 UTC, remise à zéro le 06/12 à 16 h 00 UTC), session 5 h non mesurée ; ChatGPT semaine à 3 % après sa remise à zéro du 29/11 (relevé du 30/11 à 02 h 49 UTC, prochaine le 06/12 à 18 h 45 UTC) ; aucun quota hebdomadaire au seuil de 80 %. Seul sujet D71 du jour : la documentation a réécrit la fiche `dialogExpiry` sans changer aucune limite ni aucun tarif ; elle ne dit plus ce que fait Claude Code quand le délai expire. Aucune nouveauté dans les sources : Claude Code 2.1.332 reste la dernière publiée et ta version installée est à jour.",
+  "elements": [
+    {
+      "id": "kb-claude-code-parametres-dialogexpiry",
+      "ids_bruts": [
+        "kb-claude-code-parametres-dialogexpiry"
+      ],
+      "produit": "claude-code",
+      "titre": "Base de référence (sujet D71) : fiche `dialogExpiry` réécrite, la page ne décrit plus ce qui se passe à l'expiration du délai",
+      "version": null,
+      "date_publication": "2026-11-30",
+      "type": "changement_rupture",
+      "resume": "La documentation a réécrit la description du réglage `dialogExpiry` (délai des dialogues transmis à un client distant comme Remote Control ou un hôte SDK, et du dialogue d'approbation d'un message inter-sessions retenu). Phrase retirée : à l'échéance sans réponse, Claude Code annule le dialogue et poursuit sans action. Phrase modifiée : depuis la v2.1.236, le même délai s'applique à la demande de consentement aux crédits d'usage Fable « dans certaines sessions », au lieu de « dans une session où personne n'est peut-être au terminal ». La version minimale reste 2.1.224.",
+      "sources": [
+        {
+          "url": "https://code.claude.com/docs/en/settings-reference#dialogexpiry",
+          "libelle": "Claude Code — settings-reference",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "fort",
+      "pour_toi": "Aucune limite ni aucun tarif ne change : la page décrit moins précisément le délai qui borne la demande de consentement aux crédits d'usage Fable et ne dit plus ce qui se passe quand il expire. Tu pilotes tes sessions depuis l'iPhone par Remote Control et les limites Fable font partie de tes frictions récurrentes (CONTEXTE.md) ; ta semaine Fable est à 30 % (`rapports/usage.json`, relevé du 30/11/2026 à 03 h 00 UTC, remise à zéro le 06/12 à 16 h 00 UTC). `dialogExpiry` n'est posé ni dans `~/.claude/settings.json` ni dans le `.claude/settings.json` du dépôt : tes sessions gardent le délai par défaut, que la page ne donne pas.",
+      "projets_concernes": [],
+      "action": {
+        "description": "Revérifier le texte de la page le 03/12/2026, aucune échéance publiée.",
+        "etapes": [
+          "Revérifier le 03/12/2026, aucune échéance publiée : relis la section `dialogExpiry` de https://code.claude.com/docs/en/settings-reference#dialogexpiry (fiche `claude-code-parametres-dialogexpiry`) ; si elle redit le comportement à l'expiration du consentement Fable, l'essai de `{\"dialogExpiry\": \"10m\"}` dans `~/.claude/settings.json` peut être repris par la fiche."
+        ],
+        "effort": "5min"
+      },
+      "kb_refs": [
+        "claude-code-parametres-dialogexpiry"
+      ],
+      "contexte_sections": {
+        "methode.travail": {
+          "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
+          "pourquoi": "iPhone et Remote Control comme interface principale ; limites hebdomadaire et Fable parmi les frictions récurrentes."
+        }
+      }
+    }
+  ],
+  "ecartes": [],
+  "sources_en_echec": [],
+  "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6"
+}
