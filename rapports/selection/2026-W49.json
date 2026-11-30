@@ -1,0 +1,112 @@
+{
+ "semaine": "2026-W49",
+ "jour": "2026-11-30",
+ "taille": 5,
+ "revoir_apres_jours": 28,
+ "priorites": [
+  "trading-sim d'abord",
+  "ce qui débloque Codex en CLI + tmux + remote control",
+  "ce qui allège les limites hebdomadaires",
+  "ce qui renforce les audits croisés Claude ↔ Codex"
+ ],
+ "candidats": 219,
+ "ecartees": {
+  "retour": 0,
+  "a_revoir_attente": 0,
+  "trop_proposee": 2
+ },
+ "avertissements": [],
+ "entrees": [
+  {
+   "rang": 1,
+   "id": "rust-v0.172.0",
+   "origine": "veille",
+   "produit": "codex",
+   "categorie": "veille",
+   "nom": "Codex CLI 0.172.0 : liens de conversations, complétion et reprise des permissions",
+   "quoi": "Dans une CLI 0.172.0 sous tmux, saisis `/mcp lo` puis presse `Tab` sans valider une connexion ; essai : dans le flux d’audit trading-sim, lance ensuite `/mcp verbose` ; résultat attendu : la complétion propose `/mcp log…",
+   "pourquoi": "Tu utilises Codex sous tmux pour les audits croisés et les missions non interactives : les liens de conversations et `Shift+Up`/`Shift+Down` facilitent le retour aux fils d’audit, tandis que `Tab` complète les arguments slash. Pour les MCP de ces audits, le démarrage différé exige un serveur stdio…",
+   "caduque_si": "caduque si change : version citée v0.172.0",
+   "score": 33,
+   "classement": [
+    "priorité 1 « trading-sim d'abord » : trading-sim (+8)",
+    "priorité 2 « ce qui débloque Codex en CLI + tmux + remote control » : codex, cli, tmux, control (+15)",
+    "priorité 4 « ce qui renforce les audits croisés Claude ↔ Codex » : audits, croises, codex (+5)",
+    "nouveauté de la veille, impact moyen (+5)"
+   ]
+  },
+  {
+   "rang": 2,
+   "id": "claude-code-2.1.332",
+   "origine": "veille",
+   "produit": "claude-code",
+   "categorie": "veille",
+   "nom": "Claude Code 2.1.332 : skills de serveurs MCP (bêta), événement de hook `PreSkillShellCommand`, limite d'usage plus signalée atteinte après sa remise à zéro",
+   "quoi": "Lister les skills de serveurs MCP visibles dans une session de `~/projets/delta-ia`.",
+   "pourquoi": "Claude Code 2.1.332 est installée et à jour d'après `docs/data/versions.json` : les correctifs sont déjà actifs. Tes sessions pilotées par Remote Control ne reçoivent plus « limite atteinte » après une remise à zéro, ce qui compte avec ton quota hebdomadaire à 83 % (`rapports/usage.json`, relevé du…",
+   "caduque_si": "caduque si change : version citée v2.1.332, v2.1.331 ; limites ou tarifs cités (remise à zéro)",
+   "score": 27,
+   "classement": [
+    "priorité 2 « ce qui débloque Codex en CLI + tmux + remote control » : codex, remote, control (+12)",
+    "priorité 3 « ce qui allège les limites hebdomadaires » : limites, hebdomadaires (+8)",
+    "priorité 4 « ce qui renforce les audits croisés Claude ↔ Codex » : claude, codex (+2)",
+    "nouveauté de la veille, impact moyen (+5)"
+   ]
+  },
+  {
+   "rang": 3,
+   "id": "codex-parametres-tui-collapse-turn-details",
+   "origine": "a-tester",
+   "produit": "codex",
+   "categorie": "parametres",
+   "nom": "tui.collapse_turn_details",
+   "quoi": "Essayer tui.collapse_turn_details : [tui] collapse_turn_details = true",
+   "pourquoi": "Dans un audit trading-sim en CLI sous tmux, essaie `tui.collapse_turn_details = true` dans `~/.codex/config.toml` : résultat attendu, activité terminée repliée et verdict visible ; remets false pour retrouver le détail.",
+   "caduque_si": "caducité non renseignée dans la fiche (ni version, ni prix, ni limite, ni disponibilité)",
+   "score": 23,
+   "classement": [
+    "priorité 1 « trading-sim d'abord » : trading-sim (+8)",
+    "priorité 2 « ce qui débloque Codex en CLI + tmux + remote control » : codex, cli, tmux (+12)",
+    "priorité 4 « ce qui renforce les audits croisés Claude ↔ Codex » : audits, codex (+3)",
+    "fiche ajoutée le 2026-11-17 (+3)",
+    "déjà proposée 1 fois sans retour (-3)"
+   ]
+  },
+  {
+   "rang": 4,
+   "id": "codex-commandes-statusline",
+   "origine": "a-tester",
+   "produit": "codex",
+   "categorie": "commandes",
+   "nom": "/statusline",
+   "quoi": "Essayer /statusline",
+   "pourquoi": "Dans une session tmux d'audit trading-sim, essaie `/statusline` avec modèle, contexte, limites et branche Git pour contrôler leur visibilité depuis l'iPhone. Le choix persiste dans `config.toml` : relève puis restaure la disposition initiale après l'essai.",
+   "caduque_si": "caducité non renseignée dans la fiche (ni version, ni prix, ni limite, ni disponibilité)",
+   "score": 20,
+   "classement": [
+    "priorité 1 « trading-sim d'abord » : trading-sim (+8)",
+    "priorité 2 « ce qui débloque Codex en CLI + tmux + remote control » : tmux, control (+9)",
+    "priorité 3 « ce qui allège les limites hebdomadaires » : limites (+4)",
+    "priorité 4 « ce qui renforce les audits croisés Claude ↔ Codex » : audits (+2)",
+    "déjà proposée 1 fois sans retour (-3)"
+   ]
+  },
+  {
+   "rang": 5,
+   "id": "codex-parametres-codex-config-c",
+   "origine": "a-tester",
+   "produit": "codex",
+   "categorie": "parametres",
+   "nom": "codex --config, -c",
+   "quoi": "Essayer codex --config, -c",
+   "pourquoi": "Pour un audit d'essai de trading-sim sous tmux, lance `codex -c 'sandbox_mode=\"read-only\"' -a never` et vérifie qu'une écriture est bloquée sans modifier `config.toml`.",
+   "caduque_si": "caducité non renseignée dans la fiche (ni version, ni prix, ni limite, ni disponibilité)",
+   "score": 20,
+   "classement": [
+    "priorité 1 « trading-sim d'abord » : trading-sim (+8)",
+    "priorité 2 « ce qui débloque Codex en CLI + tmux + remote control » : codex, tmux (+9)",
+    "priorité 4 « ce qui renforce les audits croisés Claude ↔ Codex » : audits, codex (+3)"
+   ]
+  }
+ ]
+}
