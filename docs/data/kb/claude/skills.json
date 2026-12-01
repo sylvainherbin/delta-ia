@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "skills",
- "maj_le": "2026-11-30",
+ "maj_le": "2026-12-01",
  "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
  "contexte_sections": {
   "profil": "37456ad86c155768635db6e2fb147cd6af8949d6",
@@ -42,7 +42,7 @@
  },
  "contexte_deprecies": [],
  "total": 29,
- "commentees": 28,
+ "commentees": 29,
  "entrees": [
   {
    "id": "claude-code-skills-artifact-capabilities",
@@ -79,7 +79,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-28",
+   "maj_le": "2026-12-01",
    "historique": [
     {
      "date": "2026-09-30",
@@ -108,6 +108,10 @@
     {
      "date": "2026-11-28",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-01",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source"
@@ -801,7 +805,7 @@
    "categorie": "skills",
    "nom": "/design-sync",
    "gabarit": "complet",
-   "description": "Skill qui convertit le design system React d'un dépôt et l'envoie à Claude Design, pour que les maquettes produites utilisent les vrais composants ; un nom de design system peut être passé en argument. La première synchronisation vérifie chaque composant et peut durer plusieurs heures sur un gros dépôt. L'envoi se fait vers le site autonome claude.ai/design, qui ferme au plus tard le 14/12/2026.",
+   "description": "Skill qui publie les composants du design system React d'un dépôt sur claude.ai sous forme d'artefact Design System, pour que les maquettes utilisent les vrais composants ; un nom peut être passé en argument (`/design-sync Acme DS`). La publication en artefact exige Claude Code v2.1.329 ou plus et une session locale qui remplit les conditions de la page artifacts ; sinon la synchronisation s'arrête ou part vers le site autonome claude.ai/design, qui ferme au plus tard le 14/12/2026. Le lien de l'artefact est enregistré dans `.design-sync/artifact.json`, à commiter pour que les synchronisations suivantes mettent à jour le même artefact.",
    "description_source": "Skill. Publish your repo's React design system to claude.ai as a Design System artifact. Optionally name the design system, for example /design-sync Acme DS. Publishing an artifact requires Claude Code v2.1.329 or later and a session that meets the requirements. Otherwise, the sync stops or uploads to standalone claude.ai/design. The command is unavailable on third-party providers and through a Claude apps gateway",
    "usage": "/design-sync [hint]",
    "usage_nature": "syntaxe",
@@ -810,7 +814,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "La Console de pilotage (`carnet-console`) est en React avec Vite : `/design-sync Console Delta`, après `/design-login`, y convertirait les composants pour que Claude Design les réutilise. Défavorable : l'envoi va au site autonome claude.ai/design, qui ferme le 14/12/2026 ; un design system synchronisé là devra être déplacé vers Claude avant cette date."
+    "pourquoi": "Essai dans `carnet-console` (React avec Vite) : `/design-sync Console Delta` en session locale devrait rendre le lien d'un artefact et créer `.design-sync/artifact.json`. Défavorable : première synchronisation de plusieurs heures, aucun artefact depuis une session cloud ou servie par `claude remote-control` (sessions tmux en `--remote-control` : à vérifier), design system de claude.ai/design à déplacer avant le 14/12/2026."
    },
    "sources": [
     {
@@ -819,11 +823,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-30",
+   "maj_le": "2026-12-01",
    "historique": [
     {
      "date": "2026-09-23",
@@ -949,20 +953,74 @@
       }
      ],
      "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-01",
+     "changement": "commentée"
+    },
+    {
+     "date": "2026-12-01",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Essai : dans le dépôt de la Console de pilotage `carnet-console` (React avec Vite), `/design-sync Console Delta` depuis une session locale devrait rendre le lien d'un artefact et créer `.design-sync/artifact.json`, que Claude Design réutiliserait. Défavorable : la première synchronisation peut durer plusieurs heures, les sessions servies par `claude remote-control` ou cloud ne publient pas d'artefact (les sessions tmux lancées avec `--remote-control` pourraient être concernées, à vérifier), et un design system déjà envoyé sur claude.ai/design doit être déplacé avant le 14/12/2026."
+     },
+     "raison": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-01",
+     "changement": "commentaire révisé"
     }
    ],
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
    "contexte_sections": {
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Claude Design utilisé intensivement ; Console en React, donc /design-sync pertinent (consigne du 29/09)."
-    },
     "projet.delta-desktop": {
      "sha1": "bcdecc74bfe1927a9a93fd72ed85838462d80929",
-     "pourquoi": "Console de pilotage `carnet-console` en React avec Vite."
+     "pourquoi": "Console de pilotage `carnet-console`, dépôt privé en React avec Vite : dépôt cible de l'essai."
+    },
+    "config.claude-code.skills": {
+     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
+     "pourquoi": "Claude Design utilisé intensivement, `/design-sync` à recommander et expliquer (consigne du 29/09)."
+    },
+    "env.multi-sessions": {
+     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
+     "pourquoi": "Sessions durables lancées avec `claude --resume <id> --remote-control <nom>` : possible limite de publication à vérifier."
     }
    },
-   "exemple_origine": "compose"
+   "exemple_origine": "compose",
+   "provenance": [
+    {
+     "affirmation": "`/design-sync [hint]` publie le design system React du dépôt sur claude.ai comme artefact Design System ; la publication exige Claude Code v2.1.329 ou plus, sinon la synchronisation s'arrête ou part vers claude.ai/design.",
+     "source": "https://code.claude.com/docs/en/commands",
+     "releve_le": "2026-12-01",
+     "caduc_si": "la commande change de syntaxe, de version minimale ou disparaît de la page des commandes"
+    },
+    {
+     "affirmation": "La première synchronisation vérifie chaque composant et peut durer quelques heures ; le lien est enregistré dans `.design-sync/artifact.json` ; les sessions cloud et celles servies par `claude remote-control` ne peuvent pas publier d'artefact.",
+     "source": "https://code.claude.com/docs/en/artifacts",
+     "releve_le": "2026-12-01",
+     "caduc_si": "la section « Sync a design system from your repository » change ses conditions ou le fichier d'enregistrement"
+    },
+    {
+     "affirmation": "Le site autonome claude.ai/design ferme au plus tard le 14/12/2026 ; un design system qui y a été synchronisé se déplace vers un artefact via la question « Move this design system to Claude now? ».",
+     "source": "https://code.claude.com/docs/en/artifacts",
+     "releve_le": "2026-12-01",
+     "caduc_si": "la date de fermeture change ou la procédure de déplacement est retirée",
+     "revoir_le": "2026-12-15"
+    },
+    {
+     "affirmation": "La Console de pilotage `carnet-console` est un dépôt privé en React avec Vite.",
+     "source": "contexte:projet.delta-desktop",
+     "releve_le": "2026-12-01",
+     "caduc_si": "la Console change de technologie ou de dépôt"
+    },
+    {
+     "affirmation": "Sylvain utilise Claude Design intensivement et veut en découvrir toutes les possibilités ; `/design-sync` est à recommander.",
+     "source": "contexte:config.claude-code.skills",
+     "releve_le": "2026-12-01",
+     "caduc_si": "Sylvain abandonne Claude Design ou la consigne du 29/09 est retirée de CONTEXTE.md"
+    }
+   ]
   },
   {
    "id": "claude-code-skills-doctor",
@@ -1688,7 +1746,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-28",
+   "maj_le": "2026-12-01",
    "historique": [
     {
      "date": "2026-11-24",
@@ -1726,6 +1784,10 @@
     {
      "date": "2026-11-28",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-01",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
