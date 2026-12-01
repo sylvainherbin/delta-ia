@@ -1,0 +1,339 @@
+{
+  "date": "2026-12-01",
+  "perimetre": "claude",
+  "agent": "claude-code",
+  "genere_le": "2026-12-01T03:03:51+00:00",
+  "synthese": "Compte et quotas : aucune limite, offre ni tarif nouveau dans les sources ; Claude semaine à 28 % et semaine Fable à 55 % (`rapports/usage.json`, relevé du 01/12 à 03 h 01 UTC, remise à zéro le 06/12 à 16 h 00 UTC), session 5 h non mesurée ; ChatGPT semaine à 14 % (relevé du 01/12 à 01 h 13 UTC, remise à zéro le 06/12 à 18 h 45 UTC) ; aucun quota hebdomadaire au seuil de 80 %. Dispatch est retiré compte par compte : un avis paraîtra dans Dispatch sept jours avant l'arrêt du tien, et « Copy to project » dans Claude Desktop garde sa mémoire et son historique ; Remote Control de Claude Code n'est pas touché. Claude Code 2.1.333, installée et à jour, peut refuser de démarrer quand `--allowedTools` reçoit sa liste en plusieurs valeurs, forme qu'emploie `scripts/orchestrateur.py` pour les étapes Claude de la chaîne de nuit ; ce passage a démarré normalement. Claude Sonnet 4.5 est retiré de l'API Claude depuis le 30/11, sans effet sur ta configuration.",
+  "sources_en_echec": [],
+  "elements": [
+    {
+      "id": "kb-claude-fonctionnalites-page-13947068-assign-tasks-from-anywhere-in-claude-cowork",
+      "ids_bruts": [
+        "kb-claude-fonctionnalites-page-13947068-assign-tasks-from-anywhere-in-claude-cowork"
+      ],
+      "produit": "claude",
+      "titre": "Dispatch est retiré compte par compte : avis sept jours avant l'arrêt, sauvegarde par « Copy to project » dans Claude Desktop",
+      "version": null,
+      "date_publication": null,
+      "type": "depreciation",
+      "resume": "La page d'aide de Dispatch annonce son retrait par étapes : un avis paraît dans Dispatch sept jours avant l'arrêt pour le compte, et Dispatch reste utilisable jusque-là ; aucune date n'est publiée. Pour garder mémoire et historique : Claude Desktop sur l'ordinateur utilisé avec Dispatch, avis ou carte « Dispatch is going away » (Settings > Desktop app), puis « Copy to project » (projet privé « Claude Dispatch », Pro, Max et Ultra) ou « Download files » ; à l'arrêt, plus de message ni de notification, les tâches planifiées de Dispatch restées sur l'ordinateur cessent et l'onglet mobile passe en lecture seule. La page oriente vers la nouvelle version des Projets (bêta) ou Cowork dans le cloud, précise que ni l'un ni l'autre n'égale Dispatch fonction pour fonction, et que Remote Control de Claude Code n'est pas touché.",
+      "sources": [
+        {
+          "url": "https://support.claude.com/en/articles/13947068-assign-tasks-from-anywhere-in-claude-cowork",
+          "libelle": "Assign tasks from anywhere in Claude Cowork — support.claude.com",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "fort",
+      "pour_toi": "Ta conversation Dispatch apparaissait comme session Remote Control dans `/list-agents` le 25/09 (CONTEXTE.md) : elle s'arrêtera, et sa mémoire ne suit qu'une fois copiée dans un projet. Tes sessions Claude Code durables, pilotées depuis l'iPhone par `--remote-control`, ne changent pas : la page exclut Remote Control de Claude Code du retrait. Ta priorité déclarée sur les échanges entre Cowork, dont Dispatch, et Claude Code perd son point d'appui Dispatch ; la page renvoie vers les Projets en bêta (fils sur l'ordinateur tant qu'il est allumé et connecté, après connexion d'un dossier) ou Cowork dans le cloud. En repli, la page situe les données locales sous Linux dans `~/.config/Claude/local-agent-mode-sessions` (à copier, jamais déplacer).",
+      "projets_concernes": [],
+      "action": {
+        "description": "Copier les données de Dispatch dans un projet dès que l'avis de retrait paraît.",
+        "etapes": [
+          "Dès que l'avis « Dispatch is going away » paraît (dans Dispatch, ou Claude Desktop > Settings > Desktop app), clique « Copy to project » dans Claude Desktop sur le K8 ; résultat attendu : un projet privé « Claude Dispatch » dont la mémoire et la bibliothèque contiennent tes notes et ton historique Dispatch.",
+          "Revérifier le 08/12/2026 si aucun avis n'a paru, aucune date de retrait publiée : ouvre Settings > Desktop app dans Claude Desktop et cherche la carte « Dispatch is going away »."
+        ],
+        "effort": "5min"
+      },
+      "kb_refs": [
+        "claude-fonctionnalites-page-13947068-assign-tasks-from-anywhere-in-claude-cowork",
+        "claude-fonctionnalites-page-9517075-what-are-projects"
+      ],
+      "contexte_sections": {
+        "env.multi-sessions": {
+          "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
+          "pourquoi": "Dispatch vu comme session Remote Control le 25/09 ; sessions Claude Code durables pilotées par --remote-control depuis l'iPhone."
+        },
+        "usage.hors-machine": {
+          "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
+          "pourquoi": "Priorité déclarée : échanges entre sessions Cowork, dont Dispatch, et sessions Claude Code ; trois Projets claude.ai."
+        }
+      }
+    },
+    {
+      "id": "claude-code-2.1.333",
+      "ids_bruts": [
+        "claude-code-2.1.333"
+      ],
+      "produit": "claude-code",
+      "titre": "Claude Code 2.1.333 : `--allowedTools` et `--tools` peuvent arrêter le lancement sur une liste en plusieurs valeurs, REVIEW.md pour `/code-review`, correctifs de `claude -p`",
+      "version": "2.1.333",
+      "date_publication": "2026-11-30",
+      "type": "nouveaute",
+      "resume": "Ajouts hors mods et VS Code : `/code-review` suit en local le REVIEW.md racine de la branche par défaut ; Claude peut arrêter un agent d'un workflow sans arrêter les autres ; avis quand un message retenu venant d'une autre session expire sans réponse ; onglet Built-in dans `/plugin` ; code `spend_limit_reached` dans le 429 de la passerelle ; liste `Runs` et noms enregistrés dans `claude plugin validate` et `claude plugin validate --json` ; une longue série d'API pour les mods (`$.session.*`, `$.fs.*`, `$.model.stream`, `$.session.waitUntil`, options `terminal` et `sandbox` de `$.process`, compare-and-set avec `ifVersion` sur `$.store` dont `set` et `delete`, `schema` et `thinking` de `$.model.complete`, options `place`, `key` et `priority` de `$.ui.toast`…). Changement défavorable : `--allowedTools` et `--tools` arrêtent le lancement sur certaines listes données en plusieurs valeurs, la note demande une seule valeur (`--allowedTools \"Read,Edit,Write\"`) ; autres changements : la compaction ne rattache plus les fichiers téléversés ni les résultats d'outils enregistrés, les sessions SDK terminent leurs commandes d'arrière-plan quand l'hôte disparaît (`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` pour s'en dispenser). Correctifs : fin de sortie perdue par `claude -p` quand le lecteur traîne, premier prompt, sous-agents et `-p` bloqués jusqu'à 10 minutes par un `git status` lent, sessions d'arrière-plan inactives jamais retirées pendant des jours, mémoire qui grossit sous Linux quand une commande crée et supprime beaucoup de fichiers, `SendMessage` trompeur sur les équipes d'agents, réveils `asyncRewake` en boucle (8 au plus, `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`) ; le reste vise Windows, macOS, VS Code, Bedrock, Google Cloud et les runners auto-hébergés.",
+      "sources": [
+        {
+          "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21333",
+          "libelle": "Claude Code 2.1.333 — CHANGELOG.md",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "moyen",
+      "pour_toi": "La 2.1.333 est installée et à jour (`docs/data/versions.json`), et les étapes Claude de ta chaîne de nuit D70 tournent par `claude -p` : `scripts/orchestrateur.py` (l. 261-266) y passe les règles `allow` et `deny` du mode sur clé comme autant de valeurs après `--allowedTools` et `--disallowedTools`, forme que la note dit pouvoir arrêter le lancement ; ce passage a démarré, la liste actuelle passe donc, mais la note ne dit pas lesquelles sont refusées. JUGER appelle aussi `claude -p` avec `--tools \"\"`, une seule valeur, que le changement ne touche pas. Les correctifs de `claude -p` (fin de sortie perdue, attente sur `git status`) profitent à la chaîne D70 et à JUGER. Pour tes relectures de chef, `/code-review` suit désormais un REVIEW.md placé à la racine de la branche par défaut : tes critères de relecture peuvent y être écrits une fois pour toutes. Tes sessions se parlent par `SendMessage` : un message retenu qui expire sans réponse est maintenant signalé, et le correctif sur les équipes d'agents précise qu'une session occupée lit le message à la fin de son tour. Les workflows, que tu ne lances que sur ton accord, peuvent perdre un agent sans s'arrêter entièrement. Les API des mods, la passerelle, Windows, macOS et VS Code ne touchent aucun usage décrit dans CONTEXTE.md.",
+      "projets_concernes": [
+        "discipline"
+      ],
+      "action": {
+        "description": "Faire passer les listes de permissions de l'orchestrateur en une seule valeur, puis essayer REVIEW.md avec `/code-review`.",
+        "etapes": [
+          "Confie au chef delta-ia une mission de dev : dans `scripts/orchestrateur.py` (l. 261-266), passer la liste `allow` en une seule valeur selon la forme de la note, `--allowedTools \"Read,Edit,Write\"` (fiche `claude-code-parametres-allowedtools`, usage `--allowedTools, --allowed-tools`), de même pour `--disallowedTools` ; essai : l'étape `/delta` de la chaîne de nuit D70 relancée hors de la fenêtre 03 h 30 à 08 h 00 ; résultat attendu : l'étape démarre et applique les mêmes règles qu'avant.",
+          "Fais ajouter un REVIEW.md à la racine de `main` de delta-ia (critères de relecture du chef), puis lance `/code-review high` sur la branche d'une mission (fiche `claude-code-skills-code-review`, usage `/code-review [low|medium|high|xhigh|max|ultra] … [pr#|branch|path]`) ; résultat attendu : des constats qui citent les critères du REVIEW.md."
+        ],
+        "effort": "30min"
+      },
+      "kb_refs": [
+        "claude-code-parametres-allowedtools",
+        "claude-code-parametres-tools",
+        "claude-code-skills-code-review",
+        "claude-code-parametres-claude-code-print-bg-wait-ceiling-ms"
+      ],
+      "contexte_sections": {
+        "methode.chaine-nuit": {
+          "sha1": "55ede10fc3a20e1689f47e5a626e0a1aa76ead9a",
+          "pourquoi": "Étapes Claude de la chaîne D70 lancées par scripts/orchestrateur.py en claude -p."
+        },
+        "methode.juger-design": {
+          "sha1": "a29bfdc69df21b83f21baf17bf47637eb2ce50bd",
+          "pourquoi": "JUGER appelle ses rôles LLM par claude -p : correctifs de -p utiles."
+        },
+        "env.multi-sessions": {
+          "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
+          "pourquoi": "Sessions qui se parlent par SendMessage : avis sur les messages retenus expirés."
+        },
+        "config.claude-code.sous-agents": {
+          "sha1": "5ee183a9303b683bb41985498260b10b233ebba0",
+          "pourquoi": "Workflows multi-agents seulement sur accord de Sylvain ; arrêt d'un seul agent d'un workflow."
+        },
+        "methode.organisation": {
+          "sha1": "8eb4434e11ddfe2da3d10243b0daeecc3c704d90",
+          "pourquoi": "Le chef relit et donne l'OK de fusion : critères de relecture dans REVIEW.md pour /code-review."
+        }
+      }
+    },
+    {
+      "id": "x-2127487260300079139",
+      "ids_bruts": [
+        "x-2127487260300079139",
+        "x-2127487262648860887",
+        "x-2127487264725094540"
+      ],
+      "produit": "claude-code",
+      "titre": "Plugin Claude Security : action GitHub qui relit les pull requests, tri de résultats SARIF et analyse de surface d'attaque (annoncé sur X)",
+      "version": null,
+      "date_publication": "2026-11-30",
+      "type": "nouveaute",
+      "resume": "Annoncé sur X, pas encore confirmé par la documentation : le plugin Claude Security pour Claude Code peut tourner comme action GitHub qui relit les pull requests, propose des correctifs et peut bloquer la fusion ; il trie aussi un fichier SARIF d'un scanner en constats valides dans l'ordre de correction, cherche le code exposé inutile avec correctifs à tester, et affiche chaque analyse en direct dans le terminal. Bêta sur les forfaits payants, l'API Claude et les fournisseurs cloud ; les analyses peuvent consommer beaucoup de jetons, et l'action GitHub n'accepte pas la connexion par compte claude.ai. Installation : `/plugin install claude-security@claude-plugins-official`.",
+      "sources": [
+        {
+          "url": "https://x.com/ClaudeDevs/status/2127487260300079139",
+          "libelle": "@ClaudeDevs sur X",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/ClaudeDevs/status/2127487262648860887",
+          "libelle": "@ClaudeDevs sur X (suite)",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/ClaudeDevs/status/2127487264725094540",
+          "libelle": "@ClaudeDevs sur X (suite)",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "faible",
+      "pour_toi": "Aucun de tes projets n'a de CI (CONTEXTE.md) : l'action GitHub, qui demande en plus une connexion autre que ton compte claude.ai, reste hors de ta configuration. Le plugin lui-même tourne dans la session ; la marketplace `claude-plugins-official` est déjà déclarée chez toi et aucun plugin n'y est adopté. Une analyse de surface d'attaque d'un dépôt de Delta serait une relecture indépendante de plus à côté des audits Codex, au prix de jetons que la note dit nombreux.",
+      "projets_concernes": [],
+      "action": {
+        "description": "Installer le plugin pour un essai dans une session de delta-ia.",
+        "etapes": [
+          "Lance `/plugin install claude-security@claude-plugins-official` (fiche `claude-code-plugins-claude-security`) dans une session de `~/projets/delta-ia`, hors de la fenêtre de la chaîne D70 (03 h 30 à 08 h 00) ; essai : une analyse sur le dépôt delta-ia avec un effort bas ; résultat attendu : le plugin figure dans `/plugin` et l'analyse s'affiche en direct dans le terminal avec ses constats."
+        ],
+        "effort": "30min"
+      },
+      "kb_refs": [
+        "claude-code-plugins-claude-security"
+      ],
+      "contexte_sections": {
+        "config.claude-code.skills": {
+          "sha1": "ea1c593e91f0effefae69579902550750c762b86",
+          "pourquoi": "Marketplace claude-plugins-official déclarée ; aucun plugin propre adopté."
+        },
+        "methode.travail": {
+          "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
+          "pourquoi": "Aucune CI sur les projets : l'action GitHub ne s'applique pas."
+        }
+      }
+    },
+    {
+      "id": "claude-platform-notes-2026-11-30",
+      "ids_bruts": [
+        "claude-platform-notes-2026-11-30",
+        "anthropic-deprecations-statut-modeles",
+        "anthropic-deprecations-2026-09-30-claude-sonnet-4-5-model",
+        "anthropic-deprecations-preavis"
+      ],
+      "produit": "claude",
+      "titre": "Claude Sonnet 4.5 retiré de l'API Claude le 30/11, mode rapide retiré de Claude Opus 4.8",
+      "version": null,
+      "date_publication": "2026-11-30",
+      "type": "depreciation",
+      "resume": "Claude Sonnet 4.5 (`claude-sonnet-4-5-20250929`, `claude-sonnet-4-5`) est retiré de l'API Claude : toute requête renvoie une erreur ; remplaçant recommandé `claude-sonnet-5-5`. Le tableau d'état passe le modèle de « Deprecated » à « Retired » et l'annonce ajoute qu'il reste disponible comme modèle déprécié sur Amazon Bedrock (`bedrock-runtime`). Le mode rapide de Claude Opus 4.8 est retiré (une requête `speed: \"fast\"` sur `claude-opus-4-8` renvoie une erreur ; le modèle reste disponible, le mode rapide continue sur Claude Opus 5.5). La section des préavis est réécrite (phrases ajoutées : annonce sur la page, courriel aux clients de l'API qui utilisent le modèle, dates à vérifier sur les plateformes cloud ; préavis d'au moins 60 jours inchangé). La même note annonce, pour Claude Enterprise en bêta, l'usage quotidien de la nouvelle version des projets dans l'API Analytics (`GET /v1/organizations/analytics/projects`) et sa couverture par la Compliance API.",
+      "sources": [
+        {
+          "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+          "libelle": "Claude Platform — notes de version",
+          "officielle": true
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations#model-status",
+          "libelle": "Dépréciations des modèles — Model status",
+          "officielle": true
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+          "libelle": "Dépréciations des modèles — platform.claude.com",
+          "officielle": true
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations#notifications",
+          "libelle": "Dépréciations des modèles — Notifications",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {}
+    },
+    {
+      "id": "https://claude.com/blog/claude-projects-beta-on-team-and-enterprise",
+      "ids_bruts": [
+        "https://claude.com/blog/claude-projects-beta-on-team-and-enterprise",
+        "claude-apps-notes-2026-11-30",
+        "x-2127508383783903626",
+        "x-2127508385369370627",
+        "x-2127510153205608636",
+        "x-2127510156435169708"
+      ],
+      "produit": "claude",
+      "titre": "Nouvelle version des projets en bêta sur Team et Enterprise, activée par un propriétaire",
+      "version": null,
+      "date_publication": "2026-11-30",
+      "type": "nouveaute",
+      "resume": "La nouvelle version des projets (une conversation que Claude découpe en fils parallèles) passe en bêta sur Team et Enterprise, déjà en bêta sur Pro, Max et Ultra ; un propriétaire l'active dans Organization settings > Projects (« Project coordinator »). Pour les organisations Team éligibles, elle s'active par défaut à partir du 9 décembre sauf choix « Keep disabled ».",
+      "sources": [
+        {
+          "url": "https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise",
+          "libelle": "Claude projects are now in beta on Team and Enterprise plans — claude.com",
+          "officielle": true
+        },
+        {
+          "url": "https://support.claude.com/en/articles/12138966-release-notes.md",
+          "libelle": "Claude apps — notes de version",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/ClaudeDevs/status/2127508383783903626",
+          "libelle": "@ClaudeDevs sur X",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/claudeai/status/2127510153205608636",
+          "libelle": "@claudeai sur X",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-fonctionnalites-page-9517075-what-are-projects"
+      ],
+      "contexte_sections": {}
+    },
+    {
+      "id": "claude-platform-notes-2026-11-13",
+      "ids_bruts": [
+        "claude-platform-notes-2026-11-13"
+      ],
+      "produit": "claude",
+      "titre": "Compliance API : le flux d'activité ne consigne plus les activités de compte des membres hors domaine vérifié",
+      "version": null,
+      "date_publication": "2026-11-13",
+      "type": "changement_rupture",
+      "resume": "Le flux d'activité de la Compliance API ne consigne plus pour tous les membres les activités propres à leur compte (déconnexions, suppressions de compte, connexions par lien courriel ou connexion sociale) : seulement si l'adresse du membre est sur un domaine vérifié par l'organisation parente. Les activités déjà consignées restent, les connexions SSO sont consignées comme avant.",
+      "sources": [
+        {
+          "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+          "libelle": "Claude Platform — notes de version",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {}
+    },
+    {
+      "id": "claude-platform-notes-2026-08-27",
+      "ids_bruts": [
+        "claude-platform-notes-2026-08-27"
+      ],
+      "revision": true,
+      "produit": "claude",
+      "titre": "Clés personnelles et de compte de service de la Claude Console : portée et fin de validité précisées (note du 27/08 révisée)",
+      "version": null,
+      "date_publication": "2026-08-27",
+      "type": "nouveaute",
+      "resume": "La note du 27/08 sur les clés personnelles et de compte de service est révisée. Phrases ajoutées : elles cessent de fonctionner quand on quitte l'organisation ou que le compte de service est archivé ; une clé peut être limitée à un espace de travail ou à l'organisation. Phrases modifiées : « avec les mêmes permissions, et cessent de fonctionner quand le compte lié est retiré d'une organisation » → « avec les permissions de ce compte » ; « Cela permet aux administrateurs… » → « Ces clés permettent aux administrateurs… ».",
+      "sources": [
+        {
+          "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+          "libelle": "Claude Platform — notes de version",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {}
+    }
+  ],
+  "ecartes": [
+    {
+      "id": "x-2127538548119339339",
+      "raison": "post X sans rapport (articles de recherche sur la cryptographie par réseaux euclidiens, sans effet sur les modèles, les outils ou leurs conditions d'usage)"
+    },
+    {
+      "id": "https://claude.com/blog/claude-mythos-5-2-in-aws-govcloud",
+      "raison": "offre sectorielle (D24) : modèles pour les équipes de cyberdéfense du secteur public américain vérifiées, dans AWS GovCloud"
+    },
+    {
+      "id": "claude-platform-notes-2026-08-11",
+      "raison": "révision de forme : seule la casse de « Default Workspace » change dans la note du 11/08, sans effet sur l'usage"
+    },
+    {
+      "id": "claude-platform-notes-2026-07-08",
+      "raison": "révision de forme : les liens vers les pages API keys et Admin keys de la Claude Console et vers `expires_at` sont déplacés dans la note du 08/07, sans changement de fond"
+    },
+    {
+      "id": "claude-platform-notes-2024-12-04",
+      "raison": "révision de forme : l'adresse de la page API keys passe de console.anthropic.com à platform.claude.com dans la note du 04/12/2024, sans changement de fond"
+    }
+  ],
+  "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6"
+}

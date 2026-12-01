@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "parametres",
- "maj_le": "2026-11-30",
+ "maj_le": "2026-12-01",
  "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
  "contexte_sections": {
   "profil": "37456ad86c155768635db6e2fb147cd6af8949d6",
@@ -42,7 +42,7 @@
  },
  "contexte_deprecies": [],
  "total": 696,
- "commentees": 589,
+ "commentees": 585,
  "entrees": [
   {
    "id": "claude-code-parametres-add-dir",
@@ -5930,7 +5930,7 @@
    "nom": "CLAUDE_CLIENT_PRESENCE_FILE",
    "gabarit": "court",
    "description": "Variable qui désigne un fichier créé au déverrouillage de l'écran et supprimé au verrouillage ; tant qu'il existe, les notifications push de Remote Control sont suspendues.",
-   "description_source": "Path to a file that an external tool, such as a screen-lock listener, creates when you unlock your screen and deletes when you lock it. While the file exists, Claude Code skips Remote Control mobile push notifications, so you stop getting pushes while you are actively using the computer. When the file is absent or unreadable, notifications are sent as normal. Claude Code checks the file once per push-triggering event rather than polling it. Requires Claude Code v2.1.181 or later",
+   "description_source": "Path to a file that an external tool, such as a screen-lock listener, creates when you unlock your screen and deletes when you lock it. Outside server mode, use it to skip Remote Control mobile push notifications for permission prompts and questions while the file exists. Requires Claude Code v2.1.181 or later",
    "usage": "CLAUDE_CLIENT_PRESENCE_FILE",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -5947,11 +5947,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-01",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5960,6 +5960,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-01",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
@@ -9403,7 +9407,7 @@
    "nom": "CLAUDE_CODE_DISABLE_NOTIFICATION_PRESENCE_CHECK",
    "gabarit": "court",
    "description": "Variable qui envoie les notifications même quand on est actif au terminal.",
-   "description_source": "Set to 1 to send the PushNotification tool's desktop notification even while you are typing in or focused on the terminal. By default the tool skips both the desktop notification and the mobile push when it detects recent keyboard activity or terminal focus. This variable disables only that local check, so the server can still suppress the mobile push when it detects that you are active. Requires Claude Code v2.1.193 or later",
+   "description_source": "Set to 1 to keep receiving the PushNotification tool's desktop notification while you are typing in or focused on the terminal. The server can still suppress the mobile push when it detects that you are active. Requires Claude Code v2.1.193 or later",
    "usage": "CLAUDE_CODE_DISABLE_NOTIFICATION_PRESENCE_CHECK",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -9420,11 +9424,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-01",
    "historique": [
     {
      "date": "2026-09-23",
@@ -9433,6 +9437,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-01",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
@@ -11286,7 +11294,7 @@
    "nom": "CLAUDE_CODE_FORCE_STRIKETHROUGH",
    "gabarit": "court",
    "description": "Variable qui force l'affichage du texte barré quand le terminal le gère sans être détecté.",
-   "description_source": "Set to 1 to force strikethrough rendering for ~~text~~ in Claude's responses when your terminal supports it but is not auto-detected, such as over SSH without TERM_PROGRAM forwarded. Without this, undetected terminals show the literal ~~ markers instead of rendering the text as strikethrough. Requires Claude Code v2.1.186 or later",
+   "description_source": "Set to 1 to force strikethrough rendering for ~~text~~ in Claude's responses when your terminal supports it but is not auto-detected, such as over SSH without TERM_PROGRAM forwarded. Without this, undetected terminals show the literal ~~ markers instead of rendering the text as strikethrough",
    "usage": "CLAUDE_CODE_FORCE_STRIKETHROUGH",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -11303,11 +11311,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-01",
    "historique": [
     {
      "date": "2026-09-23",
@@ -11316,6 +11324,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-01",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
@@ -13648,7 +13660,7 @@
    "nom": "CLAUDE_CODE_PLUGIN_DIR_WATCH",
    "gabarit": "court",
    "description": "Contrôle le rechargement d'un mod chargé avec `--plugin-dir` quand ses fichiers changent : actif par défaut en interactif, 1 l'active aussi en non interactif, 0 le coupe partout. Exige Claude Code 2.1.287 ou plus.",
-   "description_source": "Controls whether a mod reloads when its files change. By default, mods in skills directories reload in any session that takes more than one prompt, non-interactive included. Mods in --plugin-dir directories reload only in interactive terminal sessions. Set to 1 to reload them as skills-directory mods do, or 0 to turn reloading off everywhere. Requires Claude Code v2.1.287 or later",
+   "description_source": "Controls whether a mod reloads when its code changes. By default, mods in skills directories reload in any session that takes more than one prompt, non-interactive included. Mods in --plugin-dir directories reload only in interactive terminal sessions. Set to 1 to reload them as skills-directory mods do, or 0 to turn reloading off everywhere. Requires Claude Code v2.1.287 or later",
    "usage": "CLAUDE_CODE_PLUGIN_DIR_WATCH",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -13676,7 +13688,7 @@
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-11-14",
+   "maj_le": "2026-12-01",
    "historique": [
     {
      "date": "2026-10-08",
@@ -13688,6 +13700,10 @@
     },
     {
      "date": "2026-11-14",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-01",
      "changement": "description d'origine modifiée dans la documentation"
     }
    ]
@@ -34837,7 +34853,7 @@
    "nom": "spellcheck",
    "gabarit": "court",
    "description": "Réglage qui souligne les fautes dans la zone de saisie, avec un correcteur installé (aspell, hunspell…).",
-   "description_source": "Underline misspelled words in the prompt input as you type, using a spell checker you install. Claude Code checks only the text in the input box. Check spelling as you type covers installing aspell, hunspell, or ispell and what the checker covers. Requires Claude Code v2.1.235 or later.",
+   "description_source": "Underline misspelled words in the prompt input as you type, using a spell checker you install. Claude Code checks only the text in the input box. Check spelling as you type covers installing aspell, hunspell, or ispell and what the checker covers.",
    "usage": "{\n  \"spellcheck\": { \"enabled\": true, \"language\": \"en_GB\" }\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -34854,11 +34870,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Interface and terminal",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-01",
    "historique": [
     {
      "date": "2026-09-23",
@@ -34871,6 +34887,10 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-01",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",

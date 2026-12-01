@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "fonctionnalites",
- "maj_le": "2026-11-27",
+ "maj_le": "2026-12-01",
  "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
  "contexte_sections": {
   "profil": "37456ad86c155768635db6e2fb147cd6af8949d6",
@@ -8551,16 +8551,16 @@
    "categorie": "fonctionnalites",
    "nom": "Assign tasks from anywhere in Claude Cowork",
    "gabarit": "complet",
-   "description": "Dispatch donne une seule conversation continue avec Claude, joignable du téléphone ou de l'ordinateur, qui exécute les tâches sur l'ordinateur (machine allumée, Claude Desktop ouvert, sous macOS, Windows ou Linux) : le développement part dans une session Claude Code, le reste dans Cowork, et le résultat revient dans le fil avec une notification. Bêta limitée sur certains forfaits Pro et Max, fermée aux nouveaux utilisateurs ; chat et Cowork fusionnent progressivement en un seul Claude, ce qui peut changer certaines étapes.",
-   "description_source": "Claude Cowork gives you one continuous conversation with Claude that you can reach from your phone or your desktop. With Dispatch, you can message Claude from your phone and have it work on your desktop computer, using your local files, connectors, plugins, and apps, then come back to the finished work.",
-   "usage": "1. Download or update Claude Desktop.\n2. Download or update Claude for iOS or Android.\n3. Open Cowork on either your phone or your desktop.\n4. Click “Dispatch” on the left side panel.\n5. You’ll land on a page describing the functionality. Click “Get started”:",
+   "description": "Dispatch, la conversation unique de Cowork joignable du téléphone qui exécutait des tâches sur l'ordinateur, est en cours de retrait : il s'arrête compte par compte, avec un avis dans Dispatch sept jours avant l'arrêt, et reste utilisable jusque-là. Pour garder mémoire et historique, ouvrir Claude Desktop sur l'ordinateur utilisé avec Dispatch, trouver l'avis ou la carte « Dispatch is going away » (Settings > Desktop app), puis « Copy to project » (projet privé « Claude Dispatch », forfaits Pro, Max et Ultra) ou « Download files ». À l'arrêt, plus de message ni de notification, les tâches planifiées de Dispatch restées sur l'ordinateur cessent, et l'onglet mobile passe en lecture seule ; Remote Control de Claude Code n'est pas touché.",
+   "description_source": "Important: Dispatch is being retired. It turns off for accounts in stages, and you'll see a notice in Dispatch seven days before it turns off for your account. You can keep using Dispatch until it turns off. Your memory and chats don't move unless you choose to move them. To keep your memory and chats, see Save your Dispatch data and choose where to work next below.",
+   "usage": "1. Open Claude Desktop on the computer you used with Dispatch, and sign in to the same Claude account.\n2. Find the notice in Dispatch, or go to **Settings > Desktop app** and find the **Dispatch is going away** card.\n3. Click \"Copy to project\" or \"Download files.\"",
    "usage_nature": "etapes",
    "exemple": null,
-   "disponibilite": "Bêta limitée sur certains forfaits Pro et Max, fermée aux nouveaux utilisateurs ; Claude Desktop (macOS, Windows x64, Linux) et app mobile",
+   "disponibilite": "Bêta limitée sur certains forfaits Pro, Max, Ultra et Team, fermée aux nouveaux utilisateurs, en cours de retrait ; « Copy to project » sur Pro, Max et Ultra",
    "statut_usage": "utilise",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Ta conversation Dispatch existe déjà, et la page dit qu'il exécute sur l'ordinateur, à la différence des nouvelles tâches Cowork passées au cloud le 06/10 : lui confier une tâche de développement sur delta-ia, puis vérifier que la session Claude Code créée apparaît dans `/list-agents`, trancherait le point « à vérifier » de CONTEXTE.md."
+    "verdict": "utiliser",
+    "pourquoi": "Ta conversation Dispatch existe (vue comme session Remote Control le 25/09) : dès que son avis paraît, fais « Copy to project » depuis Claude Desktop pour garder sa mémoire ; tes sessions Claude Code pilotées par Remote Control depuis l'iPhone ne changent pas."
    },
    "sources": [
     {
@@ -8573,7 +8573,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-10-25",
+   "maj_le": "2026-12-01",
    "historique": [
     {
      "date": "2026-09-23",
@@ -8643,37 +8643,78 @@
     {
      "date": "2026-10-25",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-01",
+     "changement": "usage modifié dans la documentation",
+     "avant": "1. Download or update Claude Desktop.\n2. Download or update Claude for iOS or Android.\n3. Open Cowork on either your phone or your desktop.\n4. Click “Dispatch” on the left side panel.\n5. You’ll land on a page describing the functionality. Click “Get started”:",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-01",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Dispatch exécute les tâches sur l'ordinateur (machine allumée, Claude Desktop ouvert) ; les tâches de développement partent dans une session Claude Code, visible dans sa barre latérale.",
+       "source": "https://support.claude.com/en/articles/13947068-assign-tasks-from-anywhere-in-claude-cowork",
+       "releve_le": "2026-10-25",
+       "caduc_si": "Dispatch passe au cloud ou ne crée plus de session Claude Code"
+      },
+      {
+       "affirmation": "La conversation Dispatch apparaît comme session Remote Control dans `/list-agents` (25/09) ; l'absence des tâches Cowork de Dispatch dans `ListAgents` reste déduite, à vérifier.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-25",
+       "caduc_si": "CONTEXTE.md tranche le point à vérifier"
+      },
+      {
+       "affirmation": "Sylvain demande de signaler en priorité ce qui permet aux sessions Cowork, Dispatch compris, d'échanger avec les sessions Claude Code.",
+       "source": "contexte:usage.hors-machine",
+       "releve_le": "2026-10-25",
+       "caduc_si": "cette priorité disparaît de CONTEXTE.md"
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-01",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Claude Cowork gives you one continuous conversation with Claude that you can reach from your phone or your desktop. With Dispatch, you can message Claude from your phone and have it work on your desktop computer, using your local files, connectors, plugins, and apps, then come back to the finished work.",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-01",
+     "changement": "commentée"
     }
    ],
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
    "contexte_sections": {
     "env.multi-sessions": {
      "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Dispatch visible comme session Remote Control (25/09) ; tâches Cowork de Dispatch absentes de `ListAgents` : déduit, à vérifier."
+     "pourquoi": "Dispatch vu comme session Remote Control le 25/09 ; sessions Claude Code pilotées par Remote Control depuis l'iPhone."
     },
     "usage.hors-machine": {
      "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Priorité déclarée : échanges directs entre sessions Cowork, dont Dispatch, et sessions Claude Code."
+     "pourquoi": "Priorité déclarée sur les échanges entre sessions Cowork, dont Dispatch, et sessions Claude Code."
     }
    },
    "provenance": [
     {
-     "affirmation": "Dispatch exécute les tâches sur l'ordinateur (machine allumée, Claude Desktop ouvert) ; les tâches de développement partent dans une session Claude Code, visible dans sa barre latérale.",
+     "affirmation": "Dispatch est retiré par étapes ; un avis paraît dans Dispatch sept jours avant l'arrêt pour le compte, et Dispatch reste utilisable jusque-là.",
      "source": "https://support.claude.com/en/articles/13947068-assign-tasks-from-anywhere-in-claude-cowork",
-     "releve_le": "2026-10-25",
-     "caduc_si": "Dispatch passe au cloud ou ne crée plus de session Claude Code"
+     "releve_le": "2026-12-01",
+     "caduc_si": "La page retire l'annonce du retrait ou change le préavis de sept jours."
     },
     {
-     "affirmation": "La conversation Dispatch apparaît comme session Remote Control dans `/list-agents` (25/09) ; l'absence des tâches Cowork de Dispatch dans `ListAgents` reste déduite, à vérifier.",
+     "affirmation": "« Copy to project » (Pro, Max et Ultra) crée un projet privé « Claude Dispatch » qui reçoit mémoire et historique ; Remote Control de Claude Code n'est pas touché par le retrait.",
+     "source": "https://support.claude.com/en/articles/13947068-assign-tasks-from-anywhere-in-claude-cowork",
+     "releve_le": "2026-12-01",
+     "caduc_si": "La page change les options de sauvegarde ou annonce un effet sur Remote Control."
+    },
+    {
+     "affirmation": "Depuis une session Claude Code, `/list-agents` montrait la conversation Dispatch de Cowork comme session Remote Control le 25/09.",
      "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-25",
-     "caduc_si": "CONTEXTE.md tranche le point à vérifier"
-    },
-    {
-     "affirmation": "Sylvain demande de signaler en priorité ce qui permet aux sessions Cowork, Dispatch compris, d'échanger avec les sessions Claude Code.",
-     "source": "contexte:usage.hors-machine",
-     "releve_le": "2026-10-25",
-     "caduc_si": "cette priorité disparaît de CONTEXTE.md"
+     "releve_le": "2026-12-01",
+     "caduc_si": "CONTEXTE.md ne décrit plus la conversation Dispatch de Sylvain."
     }
    ]
   },
@@ -10132,16 +10173,16 @@
    "categorie": "fonctionnalites",
    "nom": "Claude Cowork and chat are one Claude",
    "gabarit": "complet",
-   "description": "La nouvelle expérience Claude fusionne chat et Cowork en une seule conversation : Claude juge seul s'il faut une réponse rapide ou une tâche, qui continue dans le cloud même l'ordinateur fermé. Déploiement progressif sur Pro et Max, sans rien à activer.",
-   "description_source": "We’re introducing a new way to use both Claude Cowork and chat that removes the distinction between the two products: in the new experience, these are merged into a single conversation, so you don’t need to decide which option better suits your task before getting started. Ask Claude for what you need, and it can decide which tool to use. Claude can answer a quick question, and it can also take on more complex work, like research, reports, spreadsheets, and presentations, and hand it back as finished files you can edit. With the new Claude experience, you ask for all of it in the same conversation, with no mode to choose. What you could previously only do in Claude Cowork is available from any conversation.",
-   "usage": "We’re introducing a new way to use both Claude Cowork and chat that removes the distinction between the two products: in the new experience, these are merged into a single conversation, so you don’t need to decide which option better suits your task before getting started. Ask Claude for what you need, and it can decide which tool to use. Claude can answer a quick question, and it can also take on more complex work, like research, reports, spreadsheets, and presentations, and hand it back as finished files you can edit. With the new Claude experience, you ask for all of it in the same conversation, with no mode to choose. What you could previously only do in Claude Cowork is available from any conversation.",
+   "description": "La nouvelle expérience Claude fusionne chat et Cowork en une seule conversation : Claude choisit seul entre une réponse rapide et un travail plus long (recherche, rapports, tableurs, présentations) rendu sous forme de fichiers modifiables. La page ne dit plus que tout ce qui se faisait seulement dans Cowork est disponible depuis n'importe quelle conversation.",
+   "description_source": "We’re introducing a new way to use both Claude Cowork and chat that removes the distinction between the two products: in the new experience, these are merged into a single conversation, so you don’t need to decide which option better suits your task before getting started. Ask Claude for what you need, and it can decide which tool to use. Claude can answer a quick question, and it can also take on more complex work, like research, reports, spreadsheets, and presentations, and hand it back as finished files you can edit.",
+   "usage": "We’re introducing a new way to use both Claude Cowork and chat that removes the distinction between the two products: in the new experience, these are merged into a single conversation, so you don’t need to decide which option better suits your task before getting started. Ask Claude for what you need, and it can decide which tool to use. Claude can answer a quick question, and it can also take on more complex work, like research, reports, spreadsheets, and presentations, and hand it back as finished files you can edit.",
    "usage_nature": "etapes",
    "exemple": null,
-   "disponibilite": "Pro et Max (déploiement progressif)",
+   "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Changement d'interface déployé automatiquement, sans réglage à faire."
+    "pourquoi": "Changement d'interface déployé sans réglage à faire ; CONTEXTE.md ne décrit aucun usage de Cowork dans le chat à adapter."
    },
    "sources": [
     {
@@ -10154,7 +10195,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-10-09",
+   "maj_le": "2026-12-01",
    "historique": [
     {
      "date": "2026-09-23",
@@ -10175,9 +10216,21 @@
     {
      "date": "2026-10-09",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-01",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-01",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-01",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
    "contexte_sections": {}
   },
   {
@@ -10786,16 +10839,16 @@
    "categorie": "fonctionnalites",
    "nom": "What are projects?",
    "gabarit": "complet",
-   "description": "Un Projet est un espace qui regroupe un historique de conversations, des documents et des instructions communes. Une nouvelle version en bêta (un projet = une conversation qui lance des fils parallèles dans le cloud), déployée d'abord dans Claude Code, change le fonctionnement des Projets ; Anthropic a commencé à migrer des projets existants de certains utilisateurs Pro, Max et Ultra, sans rien perdre (instructions, fichiers, historique, tâches planifiées), avec un courriel préalable pour un projet utilisé dans les 30 derniers jours ; les autres projets de chat et de Cowork restent sur la version actuelle pour l'instant.",
-   "description_source": "Note: A new version of projects is now available in beta, rolling out in stages starting with Claude Code. We've started moving existing projects for some Pro, Max, and Ultra users to the new version. See The new version of projects (beta) below.",
-   "usage": "**Note:** A new version of projects is now available in beta, rolling out in stages starting with Claude Code. We've started moving existing projects for some Pro, Max, and Ultra users to the new version. See **[The new version of projects (beta)](https://support.claude.com/en/articles/9517075-what-are-projects#h_e9fb2a161e)** below.",
+   "description": "Un Projet regroupe un historique de conversations, des documents et des instructions communes. La nouvelle version (bêta, déploiement par étapes sur Pro, Max et Ultra dans le chat, Cowork et Claude Code, et sur Team et Enterprise où un propriétaire l'active) fait d'un projet une seule conversation que Claude découpe en fils parallèles dans le cloud ; Anthropic migre déjà des projets existants de certains utilisateurs Pro, Max et Ultra sans rien perdre, avec un courriel préalable pour un projet utilisé dans les 30 derniers jours. La page ne dit plus que le déploiement commence par Claude Code.",
+   "description_source": "Note: A new version of projects is now available in beta, rolling out in stages. We've started moving existing projects for some Pro, Max, and Ultra users to the new version. See The new version of projects (beta) below.",
+   "usage": "**Note:** A new version of projects is now available in beta, rolling out in stages. We've started moving existing projects for some Pro, Max, and Ultra users to the new version. See **[The new version of projects (beta)](#h_e9fb2a161e)** below.",
    "usage_nature": "etapes",
    "exemple": null,
-   "disponibilite": "Pro, Max et Ultra pour la migration vers la nouvelle version (bêta, déploiement par étapes)",
+   "disponibilite": "Nouvelle version en bêta : Pro, Max et Ultra (déploiement par étapes), Team et Enterprise (activée par un propriétaire)",
    "statut_usage": "utilise",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Tu as trois Projets claude.ai, dont « Web app ia » pour la veille ; y garder instructions et documents de référence évite de les redonner à chaque conversation, et ils peuvent faire partie des projets migrés vers la nouvelle version (« Projects » dans la barre latérale de claude.ai/code)."
+    "pourquoi": "Tu as trois Projets claude.ai, dont « Web app ia » pour la veille ; ils peuvent être migrés vers la nouvelle version, et c'est aussi là qu'arrive le projet « Claude Dispatch » si tu sauvegardes Dispatch avant son retrait."
    },
    "sources": [
     {
@@ -10808,7 +10861,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-10-31",
+   "maj_le": "2026-12-01",
    "historique": [
     {
      "date": "2026-09-23",
@@ -10919,6 +10972,41 @@
     {
      "date": "2026-10-31",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-01",
+     "changement": "usage modifié dans la documentation",
+     "avant": "**Note:** A new version of projects is now available in beta, rolling out in stages starting with Claude Code. We've started moving existing projects for some Pro, Max, and Ultra users to the new version. See **[The new version of projects (beta)](https://support.claude.com/en/articles/9517075-what-are-projects#h_e9fb2a161e)** below.",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-01",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Une nouvelle version des Projets est en bêta ; Anthropic a commencé à migrer des projets existants de certains utilisateurs Pro, Max et Ultra.",
+       "source": "https://support.claude.com/en/articles/9517075-what-are-projects",
+       "releve_le": "2026-10-31",
+       "caduc_si": "la page annonce la fin de la bêta ou une migration pour tous les forfaits"
+      },
+      {
+       "affirmation": "Sylvain a trois Projets claude.ai, dont « Web app ia » pour la veille.",
+       "source": "contexte:usage.hors-machine",
+       "releve_le": "2026-10-31",
+       "caduc_si": "les Projets claude.ai de Sylvain changent"
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-01",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Note: A new version of projects is now available in beta, rolling out in stages starting with Claude Code. We've started moving existing projects for some Pro, Max, and Ultra users to the new version. See The new version of projects (beta) below.",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-01",
+     "changement": "commentée"
     }
    ],
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
@@ -10930,16 +11018,16 @@
    },
    "provenance": [
     {
-     "affirmation": "Une nouvelle version des Projets est en bêta ; Anthropic a commencé à migrer des projets existants de certains utilisateurs Pro, Max et Ultra.",
+     "affirmation": "La nouvelle version des projets est en bêta par étapes sur Pro, Max et Ultra dans le chat, Cowork et Claude Code ; des projets existants de certains utilisateurs Pro, Max et Ultra y sont déjà migrés sans perte.",
      "source": "https://support.claude.com/en/articles/9517075-what-are-projects",
-     "releve_le": "2026-10-31",
-     "caduc_si": "la page annonce la fin de la bêta ou une migration pour tous les forfaits"
+     "releve_le": "2026-12-01",
+     "caduc_si": "La page retire la migration ou la réserve à d'autres forfaits."
     },
     {
      "affirmation": "Sylvain a trois Projets claude.ai, dont « Web app ia » pour la veille.",
      "source": "contexte:usage.hors-machine",
-     "releve_le": "2026-10-31",
-     "caduc_si": "les Projets claude.ai de Sylvain changent"
+     "releve_le": "2026-12-01",
+     "caduc_si": "CONTEXTE.md ne liste plus ces Projets."
     }
    ]
   },
