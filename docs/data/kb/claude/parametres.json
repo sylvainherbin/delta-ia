@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "parametres",
- "maj_le": "2026-12-01",
+ "maj_le": "2026-12-02",
  "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
  "contexte_sections": {
   "profil": "37456ad86c155768635db6e2fb147cd6af8949d6",
@@ -41,8 +41,8 @@
   "usage.hors-machine": "1a0e0264070c220124c8edb13e9e88ad701f1228"
  },
  "contexte_deprecies": [],
- "total": 696,
- "commentees": 585,
+ "total": 700,
+ "commentees": 580,
  "entrees": [
   {
    "id": "claude-code-parametres-add-dir",
@@ -3289,6 +3289,100 @@
    "exemple_origine": "source"
   },
   {
+   "id": "claude-code-parametres-attributionproject",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "attributionProject",
+   "gabarit": "court",
+   "description": "Clé de réglage (tout fichier) qui range ton usage de Claude Code sous un Project claude.ai dans les rapports d'usage d'une organisation, par l'UUID du Project ou son identifiant `chan_…`.",
+   "description_source": "Set this key so that your organization's usage reports group your Claude Code usage under a claude.ai Project. Requires Claude Code v2.1.305 or later. Reporting usage by Project is available only for organizations with Project tags enabled; Project tags are the tags an organization sets on its claude.ai Projects.",
+   "usage": "{\n  \"attributionProject\": \"4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13\"\n}",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "Les rapports par Project ne concernent que les organisations dont les tags de Project sont activés ; CONTEXTE.md décrit un abonnement Max individuel, sans organisation."
+   },
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/settings-reference#attributionproject",
+     "libelle": "settings-reference",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_sections": {
+    "profil": {
+     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
+     "pourquoi": "Abonnement Max (20x) individuel : aucune organisation ni rapport d'usage par Project décrits."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-reglages",
+   "groupe": "Privacy and telemetry",
+   "maj_le": "2026-12-02",
+   "historique": [
+    {
+     "date": "2026-12-02",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-02",
+     "changement": "commentée"
+    }
+   ]
+  },
+  {
+   "id": "claude-code-parametres-attributionprojectpolicy",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "attributionProjectPolicy",
+   "gabarit": "court",
+   "description": "Clé réservée au fichier de réglages gérés qui fixe le Project claude.ai par défaut sous lequel les rapports d'usage d'une organisation rangent les sessions de ses membres.",
+   "description_source": "Set your organization's default Project for usage reports. Claude Code sends the default under the same conditions as attributionProject, unless an earlier source has a valid value. Requires Claude Code v2.1.305 or later.",
+   "usage": "{\n  \"attributionProjectPolicy\": {\n    \"default\": \"0189c4f2-7d3a-7b1e-9c5d-2f6a8b0e1d34\"\n  }\n}",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "Clé d'administrateur d'organisation ; CONTEXTE.md décrit un abonnement Max individuel, sans réglages gérés."
+   },
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/settings-reference#attributionprojectpolicy",
+     "libelle": "settings-reference",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_sections": {
+    "profil": {
+     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
+     "pourquoi": "Abonnement Max (20x) individuel : pas d'administrateur d'organisation ni de réglages gérés décrits."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-reglages",
+   "groupe": "Privacy and telemetry",
+   "maj_le": "2026-12-02",
+   "historique": [
+    {
+     "date": "2026-12-02",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-02",
+     "changement": "commentée"
+    }
+   ]
+  },
+  {
    "id": "claude-code-parametres-autocompact-auto-tokens",
    "produit": "claude-code",
    "categorie": "parametres",
@@ -3427,7 +3521,7 @@
    "nom": "autoCompactEnabled",
    "gabarit": "court",
    "description": "Réglage qui active la compaction automatique quand le contexte approche de la limite ; le basculer dans `/config` l'écrit dans les réglages utilisateur.",
-   "description_source": "Have Claude Code compact the conversation automatically when context approaches the limit. Appears in /config as Auto-compact, and toggling it there writes this key to your user settings.",
+   "description_source": "Have Claude Code compact the conversation automatically when context approaches the auto-compact window. Appears in /config as Auto-compact, and toggling it there writes this key to your user settings.",
    "usage": "{\n  \"autoCompactEnabled\": false\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -3444,11 +3538,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Memory and context",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-02",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3457,6 +3551,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-02",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
@@ -5646,7 +5744,7 @@
    "nom": "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE",
    "gabarit": "court",
    "description": "Variable qui fixe le pourcentage de la fenêtre d'auto-compaction où la compaction se déclenche ; elle ne peut que l'abaisser.",
-   "description_source": "Set the percentage (1-100) of the auto-compact window at which auto-compaction triggers. Use lower values like 50 to compact earlier; the variable can't raise the threshold, so values above the default percentage are ignored. It applies only in sessions that compact before the model's context limit. Applies to both main conversations and subagents",
+   "description_source": "Set the percentage (1-100) of the auto-compact window at which auto-compaction triggers. Lower values compact earlier in that window, and higher ones stop at its default threshold. It applies only in sessions that compact before the model's context limit. On native 1M models outside cloud sessions, it makes the default window 1M. Applies to both main conversations and subagents",
    "usage": "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -5663,11 +5761,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-02",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5676,6 +5774,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-02",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
@@ -5930,7 +6032,7 @@
    "nom": "CLAUDE_CLIENT_PRESENCE_FILE",
    "gabarit": "court",
    "description": "Variable qui désigne un fichier créé au déverrouillage de l'écran et supprimé au verrouillage ; tant qu'il existe, les notifications push de Remote Control sont suspendues.",
-   "description_source": "Path to a file that an external tool, such as a screen-lock listener, creates when you unlock your screen and deletes when you lock it. Outside server mode, use it to skip Remote Control mobile push notifications for permission prompts and questions while the file exists. Requires Claude Code v2.1.181 or later",
+   "description_source": "Path to a file that an external tool, such as a screen-lock listener, creates when you unlock your screen and deletes when you lock it. While the file exists, Claude Code skips Remote Control mobile push notifications for permission prompts and questions, except in server mode. Requires Claude Code v2.1.181 or later",
    "usage": "CLAUDE_CLIENT_PRESENCE_FILE",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -5951,7 +6053,7 @@
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-12-01",
+   "maj_le": "2026-12-02",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5963,6 +6065,10 @@
     },
     {
      "date": "2026-12-01",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-02",
      "changement": "description d'origine modifiée dans la documentation"
     }
    ],
@@ -6422,6 +6528,53 @@
    ],
    "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
    "contexte_sections": null
+  },
+  {
+   "id": "claude-code-parametres-claude-code-attribution-project",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "CLAUDE_CODE_ATTRIBUTION_PROJECT",
+   "gabarit": "court",
+   "description": "Variable d'environnement, lue seulement dans l'environnement de lancement, qui nomme le Project claude.ai (UUID ou identifiant) sous lequel l'usage est rapporté ; elle passe avant `attributionProject` et avant le défaut de l'organisation (Claude Code 2.1.305 ou plus).",
+   "description_source": "Name the claude.ai Project your usage is reported under: its UUID or ID. Set it in the launch environment. Takes precedence over attributionProject and your organization's default, and is sent under the same conditions. Requires Claude Code v2.1.305 or later",
+   "usage": "CLAUDE_CODE_ATTRIBUTION_PROJECT",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "Sert aux rapports d'usage par Project d'une organisation ; CONTEXTE.md décrit un abonnement Max individuel, sans organisation."
+   },
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/env-vars",
+     "libelle": "env-vars",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_sections": {
+    "profil": {
+     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
+     "pourquoi": "Abonnement Max (20x) individuel : aucune organisation ni rapport d'usage par Project décrits."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-variables",
+   "groupe": "Variables",
+   "maj_le": "2026-12-02",
+   "historique": [
+    {
+     "date": "2026-12-02",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-02",
+     "changement": "commentée"
+    }
+   ]
   },
   {
    "id": "claude-code-parametres-claude-code-auto-background-worker-checkin-seconds",
@@ -9407,7 +9560,7 @@
    "nom": "CLAUDE_CODE_DISABLE_NOTIFICATION_PRESENCE_CHECK",
    "gabarit": "court",
    "description": "Variable qui envoie les notifications même quand on est actif au terminal.",
-   "description_source": "Set to 1 to keep receiving the PushNotification tool's desktop notification while you are typing in or focused on the terminal. The server can still suppress the mobile push when it detects that you are active. Requires Claude Code v2.1.193 or later",
+   "description_source": "Set to 1 to keep receiving the PushNotification tool's desktop notification while you are typing in or focused on the terminal. Anthropic's servers can still suppress the tool's mobile push when they detect that you are active. Requires Claude Code v2.1.193 or later",
    "usage": "CLAUDE_CODE_DISABLE_NOTIFICATION_PRESENCE_CHECK",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -9428,7 +9581,7 @@
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-12-01",
+   "maj_le": "2026-12-02",
    "historique": [
     {
      "date": "2026-09-23",
@@ -9440,6 +9593,10 @@
     },
     {
      "date": "2026-12-01",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-02",
      "changement": "description d'origine modifiée dans la documentation"
     }
    ],
@@ -9675,6 +9832,53 @@
    ]
   },
   {
+   "id": "claude-code-parametres-claude-code-disable-replayed-thinking-probe",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE",
+   "gabarit": "court",
+   "description": "Variable d'environnement (Claude Code 2.1.334 ou plus) qui, mise à `1`, coupe les deux nouvelles tentatives que Claude Code fait après un `400` ou `422` inconnu hors connexion directe à l'API Claude : la première à l'identique, la seconde sans les blocs de réflexion des tours précédents.",
+   "description_source": "Except on a direct connection to the Claude API, Claude Code can retry a request twice after a 400 or 422 that it doesn't recognize. The first retry is unchanged, and the second omits the thinking blocks from earlier turns. Set to 1 to turn off both retries. Requires Claude Code v2.1.334 or later",
+   "usage": "CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "Les nouvelles tentatives ne jouent que derrière une passerelle qui réécrit les erreurs ; CONTEXTE.md ne décrit aucune passerelle ni `ANTHROPIC_BASE_URL` pour tes sessions."
+   },
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/env-vars",
+     "libelle": "env-vars",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "e32384f8fd8cbc79900681e800d92559daeb3072",
+     "pourquoi": "Claude Code en installation native, sans passerelle décrite."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-variables",
+   "groupe": "Variables",
+   "maj_le": "2026-12-02",
+   "historique": [
+    {
+     "date": "2026-12-02",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-02",
+     "changement": "commentée"
+    }
+   ]
+  },
+  {
    "id": "claude-code-parametres-claude-code-disable-response-compression",
    "produit": "claude-code",
    "categorie": "parametres",
@@ -9864,7 +10068,7 @@
    "nom": "CLAUDE_CODE_DISABLE_SUBSTITUTION_RM_PROMPT",
    "gabarit": "court",
    "description": "Variable qui coupe la demande de confirmation d'un `rm` récursif dont la cible vient entièrement d'une substitution, comme `rm -rf \"$(pwd)\"`.",
-   "description_source": "Set to 1 to turn off the critical-path check for a recursive rm whose target is entirely the output of a command substitution, such as rm -rf \"$(pwd)\". The other critical-path checks keep running. Set it in the environment that launches Claude Code, since Claude Code ignores a copy delivered through a settings env block. Requires Claude Code v2.1.281 or later",
+   "description_source": "Set to 1 to turn off the critical-path check for a recursive rm whose target is entirely the output of a command substitution, such as rm -rf \"$(cat target.txt)\". The other critical-path checks keep running. Set it in the environment that launches Claude Code, since Claude Code ignores a copy delivered through a settings env block. Requires Claude Code v2.1.281 or later",
    "usage": "CLAUDE_CODE_DISABLE_SUBSTITUTION_RM_PROMPT",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -9881,7 +10085,7 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
    "contexte_sections": {
     "config.claude-code.mode-auto": {
@@ -9892,7 +10096,7 @@
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-02",
    "historique": [
     {
      "date": "2026-09-26",
@@ -9905,6 +10109,10 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-02",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ]
   },
@@ -12152,7 +12360,7 @@
    "nom": "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS",
    "gabarit": "court",
    "description": "Variable qui fixe combien de sous-agents peuvent tourner à la fois dans une session avant que l'outil Agent refuse d'en lancer un autre, 20 par défaut.",
-   "description_source": "How many subagents can be running in one session before the Agent tool refuses to spawn another (default: 20). Accepts a positive whole number in plain digits; anything else is ignored, so the variable can adjust the cap but can't disable it. Requires Claude Code v2.1.217 or later",
+   "description_source": "How many subagents can be running in one session before the Agent tool refuses to spawn another (default: at least 20). Accepts a positive whole number in plain digits; anything else is ignored, so the variable can adjust the cap but can't disable it. Requires Claude Code v2.1.217 or later",
    "usage": "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -12169,11 +12377,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-11-04",
+   "maj_le": "2026-12-02",
    "historique": [
     {
      "date": "2026-09-23",
@@ -12190,6 +12398,10 @@
     {
      "date": "2026-11-04",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-02",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
@@ -14852,7 +15064,7 @@
    "nom": "CLAUDE_CODE_SAFE_MODE",
    "gabarit": "court",
    "description": "Variable qui démarre en mode sans échec : CLAUDE.md, skills, plugins, hooks, MCP et personnalisations ne sont pas chargés.",
-   "description_source": "Set to 1 to start in safe mode: CLAUDE.md, skills, plugins, hooks, MCP servers, custom commands and agents, output styles, workflows, custom themes, custom keybindings, status line and file-suggestion commands, LSP servers, and auto memory do not load, for troubleshooting a broken configuration. Managed settings policy still applies, including policy-configured hooks, status line, and file-suggestion commands; managed plugins, managed skills, managed CLAUDE.md, and policy-configured MCP servers do not. Equivalent to passing --safe-mode. Directly spawned child processes inherit the variable",
+   "description_source": "Set to 1 to start in safe mode and troubleshoot a broken configuration. With --bg, pass --safe-mode instead. Some managed configuration stays on",
    "usage": "CLAUDE_CODE_SAFE_MODE",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -14869,11 +15081,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-02",
    "historique": [
     {
      "date": "2026-09-23",
@@ -14882,6 +15094,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-02",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
@@ -16837,7 +17053,7 @@
    "nom": "CLAUDE_CODE_USER_DIALOG_TIMEOUT_MS",
    "gabarit": "court",
    "description": "Variable qui fixe le délai avant qu'un dialogue transmis à un client distant (Remote Control, SDK) ou l'approbation d'un message d'une autre session soit annulé.",
-   "description_source": "Deadline in milliseconds for the dialogs that dialogExpiry covers. Overrides that setting. For held cross-session messages, see Control inbound messages and non-interactive sessions. 0 or a negative value disables the deadline. Ignored in project and local settings",
+   "description_source": "Deadline in milliseconds for the dialogs that dialogExpiry covers. Overrides that setting. 0 or a negative value disables the deadline. Ignored in project and local settings",
    "usage": "CLAUDE_CODE_USER_DIALOG_TIMEOUT_MS",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -16858,7 +17074,7 @@
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-11-30",
+   "maj_le": "2026-12-02",
    "historique": [
     {
      "date": "2026-09-23",
@@ -16878,6 +17094,10 @@
     },
     {
      "date": "2026-11-30",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-02",
      "changement": "description d'origine modifiée dans la documentation"
     }
    ],
@@ -19478,7 +19698,7 @@
    "nom": "DISABLE_AUTO_COMPACT",
    "gabarit": "court",
    "description": "Variable (valeur 1) qui désactive la compaction automatique à l'approche de la limite de contexte, ainsi que la compaction à l'inactivité ; `/compact` reste disponible et la variable l'emporte sur le réglage `autoCompactEnabled`.",
-   "description_source": "Set to 1 to disable automatic compaction when approaching the context limit, along with idle compaction. The manual /compact command remains available. Use when you want explicit control over when compaction occurs. Overrides the autoCompactEnabled setting",
+   "description_source": "Set to 1 to disable automatic compaction, along with idle compaction. The manual /compact command remains available. Use when you want explicit control over when compaction occurs. Overrides the autoCompactEnabled setting",
    "usage": "DISABLE_AUTO_COMPACT",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -19495,11 +19715,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-10-14",
+   "maj_le": "2026-12-02",
    "historique": [
     {
      "date": "2026-09-23",
@@ -19520,6 +19740,10 @@
     {
      "date": "2026-10-14",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-02",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
@@ -19667,7 +19891,7 @@
    "nom": "DISABLE_DOCTOR_COMMAND",
    "gabarit": "court",
    "description": "Variable qui masque le skill de diagnostic `/doctor` et son alias `/checkup`, sans toucher à la commande `claude doctor`.",
-   "description_source": "Set to 1 to hide the /doctor setup checkup skill and its /checkup alias. Useful for managed deployments where users shouldn't run setup diagnostics from a session. Doesn't affect the claude doctor terminal command. Before v2.1.205, this variable hid the /doctor diagnostics screen command",
+   "description_source": "Set to 1 to hide the /doctor setup checkup skill and its /checkup alias. Useful for managed deployments where users shouldn't run setup diagnostics from a session. The claude doctor terminal command still runs. Before v2.1.205, this variable hid the /doctor diagnostics screen command",
    "usage": "DISABLE_DOCTOR_COMMAND",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -19684,11 +19908,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-02",
    "historique": [
     {
      "date": "2026-09-23",
@@ -19697,6 +19921,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-02",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
@@ -22565,7 +22793,7 @@
    "nom": "enabledPlugins",
    "gabarit": "court",
    "description": "Réglage qui active ou désactive chaque plugin, sous la clé `plugin@marketplace` ; `/plugin` et `claude plugin enable` l'écrivent.",
-   "description_source": "Turn individual plugins on or off, keyed by plugin-name@marketplace-name. A plugin with no entry at any scope falls back to its defaultEnabled value. When you enable or disable a plugin with /plugin or claude plugin enable, Claude Code writes this key for you.",
+   "description_source": "Turn individual plugins on or off, keyed by plugin-name@marketplace-name.",
    "usage": "{\n  \"enabledPlugins\": {\n    \"code-formatter@team-tools\": true,\n    \"deployment-tools@team-tools\": true,\n    \"experimental-features@personal\": false\n  }\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -22582,11 +22810,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Plugins and skills",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-02",
    "historique": [
     {
      "date": "2026-09-23",
@@ -22607,6 +22835,10 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-02",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
@@ -32077,7 +32309,7 @@
    "nom": "--safe-mode",
    "gabarit": "court",
    "description": "Option CLI qui démarre sans aucune personnalisation (CLAUDE.md, skills, hooks, MCP…) pour diagnostiquer une configuration cassée.",
-   "description_source": "Start with all customizations disabled to troubleshoot a broken configuration: CLAUDE.md, skills, plugins, hooks, MCP servers, custom commands and agents, output styles, workflows, custom themes, custom keybindings, status line and file-suggestion commands, LSP servers, and auto memory do not load. Authentication, model selection, built-in tools, and permissions work normally, which differs from --bare. Managed settings policy still applies, including policy-configured hooks, status line, and file-suggestion commands; managed plugins, managed skills, managed CLAUDE.md, and policy-configured MCP servers do not. Useful for checking whether a customization is what triggers automatic model fallback. Sets CLAUDE_CODE_SAFE_MODE — claude --safe-mode",
+   "description_source": "Start with your customizations disabled to troubleshoot a broken configuration. Authentication, model selection, built-in tools, and permissions work normally, which differs from --bare. Some managed configuration stays on. Useful for checking whether a customization is what triggers automatic model fallback. Sets CLAUDE_CODE_SAFE_MODE — claude --safe-mode",
    "usage": "--safe-mode",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -32094,11 +32326,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI flags",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-02",
    "historique": [
     {
      "date": "2026-09-23",
@@ -32107,6 +32339,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-02",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",

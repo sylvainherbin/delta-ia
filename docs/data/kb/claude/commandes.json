@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "commandes",
- "maj_le": "2026-11-30",
+ "maj_le": "2026-12-02",
  "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
  "contexte_sections": {
   "profil": "37456ad86c155768635db6e2fb147cd6af8949d6",
@@ -41,8 +41,8 @@
   "usage.hors-machine": "1a0e0264070c220124c8edb13e9e88ad701f1228"
  },
  "contexte_deprecies": [],
- "total": 136,
- "commentees": 136,
+ "total": 137,
+ "commentees": 137,
  "entrees": [
   {
    "id": "claude-code-commandes-add-dir",
@@ -2879,6 +2879,58 @@
    "contexte_empreinte": "2fa92cb8330a7a739ee1e983ca4f3cd5ea23e6ec",
    "contexte_sections": null,
    "exemple_origine": "compose"
+  },
+  {
+   "id": "claude-code-commandes-claude-mcp-add-web-name-url",
+   "produit": "claude-code",
+   "categorie": "commandes",
+   "nom": "claude mcp add --web <name> <url>",
+   "gabarit": "complet",
+   "description": "Ajoute un serveur MCP distant (`https://`) à ton compte claude.ai sous forme de connecteur, et non à la configuration locale de Claude Code ; la commande ouvre claude.ai pour finir l'ajout (bouton Connect, ou formulaire d'ajout si l'adresse n'est pas dans l'annuaire vérifié) puis attend jusqu'à 10 minutes. Elle exige une connexion claude.ai et Claude Code 2.1.330 ou plus (2.1.332 sur Team et Enterprise). Dans une session ouverte, `/reload-plugins` recharge les connecteurs, puis `/mcp` les liste.",
+   "description_source": "Add a remote MCP server to your claude.ai account as a connector. Sends you to claude.ai to finish adding it. Requires Claude Code v2.1.330 or later, and v2.1.332 or later on Team and Enterprise plans. For the plans and steps, see Add a connector from your terminal — claude mcp add --web notion https://mcp.notion.com/mcp",
+   "usage": "claude mcp add --web <name> <url>",
+   "usage_nature": "syntaxe",
+   "exemple": "claude mcp add --web notion https://mcp.notion.com/mcp",
+   "disponibilite": "Forfaits Pro, Max et Ultra ; Team et Enterprise à partir de Claude Code 2.1.332",
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "Aucun connecteur à ajouter n'est identifié dans CONTEXTE.md, et un connecteur de compte atteint tous les projets, trading-sim compris, sauf `deny` explicite ; pour limiter un serveur à un dossier, `claude mcp add --transport http --scope local` reste la forme employée pour delta-ia."
+   },
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/cli-reference",
+     "libelle": "cli-reference",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_sections": {
+    "config.claude-code.mcp": {
+     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
+     "pourquoi": "Connecteurs de compte claude.ai appliqués à tous les projets ; serveur delta-ia ajouté en portée locale."
+    },
+    "projet.trading-sim": {
+     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
+     "pourquoi": "Politique de capacités restrictive : un connecteur de compte y arriverait sans `deny` explicite."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-cli",
+   "groupe": "CLI commands",
+   "maj_le": "2026-12-02",
+   "historique": [
+    {
+     "date": "2026-12-02",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-02",
+     "changement": "commentée"
+    }
+   ],
+   "exemple_origine": "source"
   },
   {
    "id": "claude-code-commandes-claude-mcp-login-name",

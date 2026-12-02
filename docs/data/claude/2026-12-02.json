@@ -1,0 +1,203 @@
+{
+  "date": "2026-12-02",
+  "perimetre": "claude",
+  "agent": "claude-code",
+  "genere_le": "2026-12-02T03:20:00+00:00",
+  "synthese": "Compte et quotas : aucune limite, offre ni tarif nouveau dans les sources ; Claude semaine à 35 % et semaine Fable à 65 % (`rapports/usage.json`, relevé du 02/12 à 03 h 00 UTC, remise à zéro le 06/12 à 16 h 00 UTC), session 5 h non mesurée ; ChatGPT semaine à 19 % (relevé du 01/12 à 22 h 02 UTC, remise à zéro le 06/12 à 18 h 45 UTC) ; aucun quota hebdomadaire au seuil de 80 %. Claude Code 2.1.334, installée et à jour, corrige trois blocages de `/design-sync` (lancement en premier prompt, limite de fichiers portée de 1 024 à 4 080, refus après un passage à clé API), utile à la Console `carnet-console` construite avec Claude Design, et corrige deux défauts de Remote Control qui touchent tes sessions durables. Le reste du jour (Managed Agents sur Bedrock, Apple Watch, trois posts sur l'auto-connect Team et Enterprise) ne change rien à ton usage.",
+  "sources_en_echec": [],
+  "elements": [
+    {
+      "id": "claude-code-2.1.334",
+      "ids_bruts": [
+        "claude-code-2.1.334"
+      ],
+      "produit": "claude-code",
+      "titre": "Claude Code 2.1.334 : correctifs de `/design-sync`, REVIEW.md par dossier pour `/code-review`, ligne Auto-compact window dans `/config`, correctifs de Remote Control",
+      "version": "2.1.334",
+      "date_publication": "2026-12-01",
+      "type": "nouveaute",
+      "resume": "Ajouts hors mods, VS Code, web et Claude Tag : champ de recherche dans `/model` quand la liste dépasse 25 modèles (noms et identifiants) ; ligne « Auto-compact window » dans `/config` pour voir et changer la taille que règle `/autocompact` ; `/code-review` suit aussi les REVIEW.md des dossiers au-dessus d'un changement commité ; `/desktop` et `claude --desktop` sur Windows Arm ; `--health-host 127.0.0.1` pour l'orchestrateur du runner auto-hébergé ; `claude gateway --config <file> --check config` ; clés `cacheWrite5m`, `cacheWrite1h` (et `longPrompt` pour Haiku 5.5) dans `modelPricing` de la passerelle ; variable `CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE=1` (fiche de la base) qui coupe les deux nouvelles tentatives après un `400` ou `422` inconnu derrière une passerelle. Correctifs : `/design-sync` ne s'arrête plus avec « still connecting » lancé en premier prompt (`claude /design-sync` attend jusqu'à 10 secondes), publie jusqu'à 4 080 fichiers au lieu de 1 024, et n'est plus refusé en session connectée après un passage de la même machine avec une clé API ; Remote Control ne se rallume plus seul après son arrêt dans `/config` sur un échec de connexion, et les sessions Remote Control ne se terminent plus quand un message de leur hôte arrive en deux parties ; Stop ignoré jusqu'à une minute dans les sessions cloud en attente d'identifiants ; `/cd` charge le CLAUDE.md du nouveau dossier ; `claude -p --resume` échoue avec un message pour un titre de session contenant deux-points ; `--continue` restaure le mode de permissions et le worktree d'une session qui n'a eu que des commandes slash ; compaction qui gardait des brouillons du modèle devant le résumé ; nombreux correctifs Windows, macOS, VS Code, web et passerelle ; côté Claude Code sur le web, `/status` ajoute les noms et identifiants de l'environnement et de la machine d'une session cloud. Changement défavorable : sur un modèle qui n'accepte pas l'arrêt de la réflexion, Claude Code renvoie la requête sans ce réglage, et le modèle peut donc réfléchir.",
+      "sources": [
+        {
+          "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21334",
+          "libelle": "Claude Code 2.1.334 — CHANGELOG.md",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "moyen",
+      "pour_toi": "La 2.1.334 est installée et à jour (`docs/data/versions.json`). Claude Design construit la Console `carnet-console` (React avec Vite) et CONTEXTE.md veut que `/design-sync` soit recommandé et expliqué : les trois correctifs de cette commande lèvent des arrêts qui t'auraient bloqué à l'essai (lancement par `claude /design-sync`, design system de plus de 1 024 fichiers, session connectée refusée après un passage avec clé API sur la même machine). Tes sessions durables tournent en `claude --resume <id> --remote-control <nom>` : le correctif des messages en deux parties évite qu'elles se terminent, et celui de `/config` empêche Remote Control de se rallumer seul après un arrêt volontaire. Les chefs relisent avec `/code-review` : un REVIEW.md placé dans un dossier au-dessus du changement commité s'applique désormais, en plus de celui de la racine (2.1.333). La ligne « Auto-compact window » de `/config` affiche la valeur de la fiche `claude-code-parametres-autocompactwindow` sans retaper `/autocompact`. Les correctifs de worktree visent `--worktree`, que tu n'utilises pas (CONTEXTE.md) ; Windows, macOS, VS Code, passerelle et mods ne touchent aucun usage décrit.",
+      "projets_concernes": [
+        "delta-desktop"
+      ],
+      "action": {
+        "description": "Essayer `/design-sync` sur la Console `carnet-console` et repérer la ligne Auto-compact window dans `/config`.",
+        "etapes": [
+          "Dans une session Claude Code locale, hors session servie par `claude remote-control` (la fiche `claude-code-skills-design-sync` dit que ces sessions ne publient pas d'artefact), ouvre `carnet-console` et lance `/design-sync Console Delta` (usage de la fiche : `/design-sync [hint]`) ; résultat attendu : un lien d'artefact Design System et le fichier `.design-sync/artifact.json`, sans arrêt « still connecting » ni refus pour nombre de fichiers.",
+          "Dans une session du chef delta-ia, ouvre `/config` et repère la ligne « Auto-compact window » ; essai : compare sa valeur à ce que donne `/autocompact` (fiche `claude-code-commandes-autocompact`, usage `/autocompact [auto|<tokens>]`) ; résultat attendu : la ligne montre la même taille et la change sans passer par `/autocompact`."
+        ],
+        "effort": "30min"
+      },
+      "kb_refs": [
+        "claude-code-skills-design-sync",
+        "claude-code-skills-code-review",
+        "claude-code-commandes-autocompact",
+        "claude-code-parametres-autocompactwindow",
+        "claude-code-commandes-model",
+        "claude-code-parametres-claude-code-disable-replayed-thinking-probe"
+      ],
+      "contexte_sections": {
+        "projet.delta-desktop": {
+          "sha1": "bcdecc74bfe1927a9a93fd72ed85838462d80929",
+          "pourquoi": "Console carnet-console en React avec Vite, construite avec Claude Design : cible de `/design-sync`."
+        },
+        "config.claude-code.skills": {
+          "sha1": "ea1c593e91f0effefae69579902550750c762b86",
+          "pourquoi": "Claude Design utilisé intensivement ; `/design-sync` à recommander et expliquer (consigne du 29/09)."
+        },
+        "env.multi-sessions": {
+          "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
+          "pourquoi": "Sessions durables lancées avec `claude --resume <id> --remote-control <nom>`, pilotées depuis l'iPhone."
+        },
+        "methode.organisation": {
+          "sha1": "8eb4434e11ddfe2da3d10243b0daeecc3c704d90",
+          "pourquoi": "Le chef relit et donne l'OK de fusion : `/code-review` et ses REVIEW.md."
+        }
+      }
+    },
+    {
+      "id": "kb-claude-code-commandes-claude-mcp-add-web-name-url",
+      "ids_bruts": [
+        "kb-claude-code-commandes-claude-mcp-add-web-name-url",
+        "kb-claude-code-mcp-add-a-connector-from-your-terminal"
+      ],
+      "produit": "claude-code",
+      "titre": "`claude mcp add --web <name> <url>` : ajouter un connecteur à ton compte claude.ai depuis le terminal",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Deux entrées ajoutées à la base : la commande `claude mcp add --web <name> <url>` (exemple de la page : `claude mcp add --web notion https://mcp.notion.com/mcp`) ajoute un serveur MCP distant `https://` à ton compte claude.ai comme connecteur, et non à la configuration de Claude Code ; elle ouvre claude.ai pour finir (Connect, ou formulaire d'ajout), attend jusqu'à 10 minutes, puis `/reload-plugins` ou une nouvelle session charge les outils et `/mcp` les liste. Elle exige une connexion claude.ai et Claude Code 2.1.330 ou plus (2.1.332 sur Team et Enterprise) ; le connecteur ne se retire pas avec `claude mcp remove` mais sur claude.ai/customize/connectors. Les deux fiches sont jugées « ignorer ».",
+      "sources": [
+        {
+          "url": "https://code.claude.com/docs/en/mcp.md#add-a-connector-from-your-terminal",
+          "libelle": "Add a connector from your terminal — documentation Claude Code",
+          "officielle": true
+        },
+        {
+          "url": "https://code.claude.com/docs/en/cli-reference",
+          "libelle": "CLI reference — documentation Claude Code",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-code-commandes-claude-mcp-add-web-name-url",
+        "claude-code-mcp-add-a-connector-from-your-terminal"
+      ],
+      "contexte_sections": {}
+    },
+    {
+      "id": "kb-claude-code-parametres-attributionproject",
+      "ids_bruts": [
+        "kb-claude-code-parametres-attributionproject",
+        "kb-claude-code-parametres-attributionprojectpolicy",
+        "kb-claude-code-parametres-claude-code-attribution-project"
+      ],
+      "produit": "claude-code",
+      "titre": "`attributionProject`, `attributionProjectPolicy` et `CLAUDE_CODE_ATTRIBUTION_PROJECT` : ranger l'usage sous un Project claude.ai dans les rapports d'une organisation",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Trois entrées ajoutées à la base : la clé `attributionProject` (tout fichier de réglages), sa version d'administrateur `attributionProjectPolicy` (réglages gérés) et la variable d'environnement `CLAUDE_CODE_ATTRIBUTION_PROJECT` rangent l'usage de Claude Code sous un Project claude.ai (UUID ou identifiant `chan_…`) dans les rapports d'usage d'une organisation dont les tags de Project sont activés ; Claude Code 2.1.305 ou plus, session connectée à claude.ai, sans passerelle ni session cloud. La variable prime sur la clé, qui prime sur le défaut de l'organisation. Fiches jugées « ignorer ».",
+      "sources": [
+        {
+          "url": "https://code.claude.com/docs/en/settings-reference#attributionproject",
+          "libelle": "attributionProject — settings-reference",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-code-parametres-attributionproject",
+        "claude-code-parametres-attributionprojectpolicy",
+        "claude-code-parametres-claude-code-attribution-project"
+      ],
+      "contexte_sections": {}
+    },
+    {
+      "id": "claude-platform-notes-2026-12-01",
+      "ids_bruts": [
+        "claude-platform-notes-2026-12-01"
+      ],
+      "produit": "claude",
+      "titre": "Claude Managed Agents en bêta sur Amazon Bedrock",
+      "version": null,
+      "date_publication": "2026-12-01",
+      "type": "nouveaute",
+      "resume": "Claude Managed Agents est lancé en bêta sur Amazon Bedrock : AWS l'exploite et facture l'usage, et AWS IAM contrôle l'accès.",
+      "sources": [
+        {
+          "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+          "libelle": "Claude Platform — notes de version",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {}
+    },
+    {
+      "id": "claude-apps-notes-2026-12-01",
+      "ids_bruts": [
+        "claude-apps-notes-2026-12-01"
+      ],
+      "produit": "claude",
+      "titre": "Temps passé dans le bilan mensuel ; Claude pour Apple Watch",
+      "version": null,
+      "date_publication": "2026-12-01",
+      "type": "nouveaute",
+      "resume": "Le bilan mensuel de la page Reflect (Settings) affiche une estimation du temps passé avec Claude, pour les jours à partir du 22/11/2026. Claude pour Apple Watch permet des conversations vocales depuis la montre sur tous les forfaits (Free, Pro, Max, Ultra, Team, Enterprise) ; désactivé par défaut sur Enterprise et indisponible dans Claude for Intune ou pour certaines organisations.",
+      "sources": [
+        {
+          "url": "https://support.claude.com/en/articles/12138966-release-notes.md",
+          "libelle": "Claude apps — notes de version",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {}
+    }
+  ],
+  "ecartes": [
+    {
+      "id": "x-2127839011448500694",
+      "raison": "post X sans rapport (auto-connect de plugins par Enterprise-Managed Auth, réservé aux forfaits Team et Enterprise ; CONTEXTE.md décrit un abonnement Max individuel)"
+    },
+    {
+      "id": "x-2127839009951133946",
+      "raison": "post X sans rapport (auto-connect de plugins avec Claude comme émetteur de confiance, réservé aux forfaits Team et Enterprise ; CONTEXTE.md décrit un abonnement Max individuel)"
+    },
+    {
+      "id": "x-2127839008151736748",
+      "raison": "post X sans rapport (auto-connect de plugins avec Claude comme émetteur de confiance, généralement disponible sur Team et Enterprise seulement ; CONTEXTE.md décrit un abonnement Max individuel)"
+    }
+  ],
+  "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6"
+}
