@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "parametres",
- "maj_le": "2026-12-02",
+ "maj_le": "2026-12-03",
  "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
  "contexte_sections": {
   "profil": "37456ad86c155768635db6e2fb147cd6af8949d6",
@@ -42,7 +42,7 @@
  },
  "contexte_deprecies": [],
  "total": 700,
- "commentees": 580,
+ "commentees": 567,
  "entrees": [
   {
    "id": "claude-code-parametres-add-dir",
@@ -916,7 +916,7 @@
    "nom": "allowedMcpServers",
    "gabarit": "court",
    "description": "Réglage géré qui dresse la liste des serveurs MCP autorisés ; tout serveur hors liste est bloqué, serveurs de plugins, `--mcp-config` et connecteurs claude.ai compris.",
-   "description_source": "Allowlist the MCP servers people can add. Claude Code blocks any server that doesn't match an entry wherever it's defined, including plugin servers, servers a user passes with --mcp-config, and servers from claude.ai.",
+   "description_source": "Allowlist the MCP servers people can add. Claude Code blocks any server that doesn't match an entry wherever it's defined, including plugin servers, servers a user passes with --mcp-config, and servers from claude.ai. For the servers it doesn't block, see Servers that skip the allowlist check.",
    "usage": "{\n  \"allowedMcpServers\": [\n    { \"serverCommand\": [\"npx\", \"-y\", \"@modelcontextprotocol/server-filesystem\"] }\n  ]\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -933,11 +933,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "MCP",
-   "maj_le": "2026-11-02",
+   "maj_le": "2026-12-03",
    "historique": [
     {
      "date": "2026-09-23",
@@ -958,6 +958,10 @@
     {
      "date": "2026-11-02",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
@@ -5037,7 +5041,7 @@
    "nom": "--betas",
    "gabarit": "court",
    "description": "Option de lancement qui ajoute des en-têtes bêta aux requêtes, pour les utilisateurs d'une clé d'API seulement.",
-   "description_source": "Beta headers to include in API requests (API key users only) — claude --betas interleaved-thinking",
+   "description_source": "Beta headers to include in API requests with the -p flag, for API key users only — claude -p \"query\" --betas context-1m-2025-08-07",
    "usage": "--betas",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -5054,11 +5058,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI flags",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-03",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5067,6 +5071,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
@@ -11162,7 +11170,7 @@
    "nom": "CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS",
    "gabarit": "court",
    "description": "Variable d'environnement à 1 : en mode bypassPermissions, les commandes `rm` dangereuses s'exécutent sans demande de confirmation, ce qui retire une sécurité sur les suppressions destructrices. À définir dans l'environnement qui lance Claude Code (ignorée dans le bloc `env` de settings.json) ; exige Claude Code 2.1.311 ou plus.",
-   "description_source": "Set to 1 to run dangerous rm commands with no prompt in bypassPermissions mode, which removes a safety prompt for destructive deletes. The linked section lists where it has no effect. Set it in the environment that launches Claude Code, because Claude Code ignores it in a settings env block. Requires Claude Code v2.1.311 or later",
+   "description_source": "Set to 1 to run dangerous rm commands with no prompt in bypassPermissions mode, which removes a safety prompt for destructive deletes. See when that prompt stays on. Set it in the environment that launches Claude Code, because Claude Code ignores it in a settings env block. Requires Claude Code v2.1.311 or later",
    "usage": "CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -11179,7 +11187,7 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
    "contexte_sections": {
     "config.claude-code.mode-auto": {
@@ -11190,7 +11198,7 @@
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-10-29",
+   "maj_le": "2026-12-03",
    "historique": [
     {
      "date": "2026-10-29",
@@ -11203,6 +11211,10 @@
     {
      "date": "2026-10-29",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ]
   },
@@ -15585,7 +15597,7 @@
    "nom": "CLAUDE_CODE_SKIP_FAST_MODE_ORG_CHECK",
    "gabarit": "court",
    "description": "Variable qui saute la vérification de disponibilité du mode rapide, derrière un proxy.",
-   "description_source": "Set to 1 to skip the client-side fast mode availability check, for proxies that intercept the check's request rather than refuse it. The API still rejects fast mode requests when your organization has fast mode disabled",
+   "description_source": "Set to 1 to skip the client-side fast mode availability check, for proxies that intercept the check's request rather than refuse it",
    "usage": "CLAUDE_CODE_SKIP_FAST_MODE_ORG_CHECK",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -15602,11 +15614,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-03",
    "historique": [
     {
      "date": "2026-09-23",
@@ -15615,6 +15627,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
@@ -15990,7 +16006,7 @@
    "nom": "CLAUDE_CODE_SUBAGENT_HISTORY",
    "gabarit": "court",
    "description": "Variable d'environnement : à 0, retire de `/tasks` la ligne qui rouvre les sous-agents terminés.",
-   "description_source": "Set to 0 to remove the /tasks row where you reopen subagents that have ended",
+   "description_source": "Set to 0 to hide the Earlier in this session row in /tasks. That row lists subagents that have ended",
    "usage": "CLAUDE_CODE_SUBAGENT_HISTORY",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -16007,13 +16023,13 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
    "contexte_sections": {},
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-11-20",
+   "maj_le": "2026-12-03",
    "historique": [
     {
      "date": "2026-11-20",
@@ -16026,6 +16042,10 @@
     {
      "date": "2026-11-20",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ]
   },
@@ -16276,7 +16296,7 @@
    "nom": "CLAUDE_CODE_SYNC_PLUGIN_INSTALL",
    "gabarit": "court",
    "description": "Variable qui attend, en mode non interactif, la fin de l'installation des plugins avant la première requête.",
-   "description_source": "Set to 1 in non-interactive mode (the -p flag) to wait for plugin installation to complete before the first query. Without this, plugins install in the background and may not be available on the first turn. Combine with CLAUDE_CODE_SYNC_PLUGIN_INSTALL_TIMEOUT_MS to bound the wait",
+   "description_source": "Set to 1 in non-interactive mode with the -p flag to wait for plugin installation to complete before the first query. Without this, plugins install in the background and may not be available on the first turn",
    "usage": "CLAUDE_CODE_SYNC_PLUGIN_INSTALL",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -16293,11 +16313,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-03",
    "historique": [
     {
      "date": "2026-09-23",
@@ -16310,6 +16330,10 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
@@ -16335,7 +16359,7 @@
    "nom": "CLAUDE_CODE_SYNC_PLUGIN_INSTALL_TIMEOUT_MS",
    "gabarit": "court",
    "description": "Variable qui fixe le délai de l'installation synchrone des plugins.",
-   "description_source": "Timeout in milliseconds for synchronous plugin installation. When exceeded, Claude Code proceeds without plugins and logs an error. No default: without this variable, synchronous installation waits until complete",
+   "description_source": "Timeout in milliseconds for the stage of synchronous plugin installation that includes adding marketplaces. When exceeded, Claude Code moves on to loading plugins from the marketplaces added so far. When unset, Claude Code waits until that stage completes",
    "usage": "CLAUDE_CODE_SYNC_PLUGIN_INSTALL_TIMEOUT_MS",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -16352,11 +16376,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-03",
    "historique": [
     {
      "date": "2026-09-23",
@@ -16369,6 +16393,10 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
@@ -19433,7 +19461,7 @@
    "nom": "--desktop",
    "gabarit": "court",
    "description": "Ouvre Claude Desktop sur le dossier courant, ou sur une session avec `--continue` ou `--resume <id>`, sans démarrer de session dans le terminal ; réservé à macOS et Windows x64, avec un abonnement Claude, depuis Claude Code 2.1.285.",
-   "description_source": "Open the Claude Desktop app on the current directory and exit without starting a session in the terminal. Add --continue, or --resume with a session ID, to open that session in Desktop instead. --resume here takes only a session ID, not a name or transcript path. Takes no prompt and no other flags except --verbose and the --debug flags, since the app starts the session itself. Available on macOS and x64 Windows when you're signed in with a Claude subscription. Requires Claude Code v2.1.285 or later — claude --desktop",
+   "description_source": "Open the Claude Desktop app on the current directory and exit without starting a session in the terminal. Add --continue, or --resume with a session ID, to open that session in Desktop. Takes no prompt and no other flags except --verbose and the --debug flags. Requires Claude Code v2.1.285 or later and a Claude subscription. See the /desktop requirements for supported platforms and their minimum versions — claude --desktop",
    "usage": "--desktop",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -19450,7 +19478,7 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "contexte_empreinte": "d50578986ee9e32b4049e889616af9a8d2214702",
    "contexte_sections": {
     "env.machine": {
@@ -19458,10 +19486,10 @@
      "pourquoi": "OS Linux Mint 22.1 et Claude Desktop en paquet Debian : hors des plateformes de --desktop."
     }
    },
-   "retiree": true,
+   "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI flags",
-   "maj_le": "2026-10-10",
+   "maj_le": "2026-12-03",
    "historique": [
     {
      "date": "2026-10-01",
@@ -19474,6 +19502,14 @@
     {
      "date": "2026-10-10",
      "changement": "absente de la documentation"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "de nouveau dans la documentation"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ]
   },
@@ -21166,7 +21202,7 @@
    "nom": "disableClaudeAiConnectors",
    "gabarit": "court",
    "description": "Réglage qui empêche Claude Code de récupérer et de connecter les connecteurs MCP de claude.ai ; un `true` dans le `.claude/settings.json` d'un dépôt en exclut ce dépôt, et un `false` de projet ne l'emporte pas sur un `true` utilisateur.",
-   "description_source": "Turn off the claude.ai MCP connectors Claude Code fetches itself, so it neither fetches nor connects them. A true in any settings file applies: a checked-in project .claude/settings.json can opt a repository out of those connectors, but a project-level false can't override a user- or managed-level true.",
+   "description_source": "Turn off the claude.ai MCP connectors Claude Code fetches itself. A true in any settings file applies, so a project-level false can't override a user- or managed-level true.",
    "usage": "{\n  \"disableClaudeAiConnectors\": true\n}",
    "usage_nature": "syntaxe",
    "exemple": "{\n  \"disableClaudeAiConnectors\": true\n}",
@@ -21183,11 +21219,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "MCP",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-03",
    "historique": [
     {
      "date": "2026-09-23",
@@ -21212,6 +21248,61 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Turn off the claude.ai MCP connectors Claude Code fetches itself, so it neither fetches nor connects them. A true in any settings file applies: a checked-in project .claude/settings.json can opt a repository out of those connectors, but a project-level false can't override a user- or managed-level true.",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "disableClaudeAiConnectors désactive les connecteurs MCP claude.ai que Claude Code récupère lui-même : il ne les récupère plus et ne s'y connecte plus.",
+       "source": "https://code.claude.com/docs/en/settings-reference#disableclaudeaiconnectors",
+       "releve_le": "2026-10-16",
+       "caduc_si": "le réglage change de nom ou d'effet, ou disparaît de la documentation des settings"
+      },
+      {
+       "affirmation": "Un true dans n'importe quel fichier de settings s'applique : un .claude/settings.json de projet versionné peut exclure un dépôt de ces connecteurs, mais un false de projet ne l'emporte pas sur un true utilisateur ou managed.",
+       "source": "https://code.claude.com/docs/en/settings-reference#disableclaudeaiconnectors",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la documentation change la règle de priorité entre niveaux de settings pour ce réglage"
+      },
+      {
+       "affirmation": "trading-sim reçoit quand même les connecteurs de compte claude.ai, Delta-IA compris, car son .claude/settings.json ne les liste pas dans son deny, ce qui contredit sa règle « aucun accès web en Lot 001 ».",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne signale plus cet écart sur trading-sim ou indique qu'il a été corrigé"
+      },
+      {
+       "affirmation": "herbin-mint ne touche pas au dépôt trading-sim, gouverné par Work ; Sylvain a transmis la question du deny à Work.",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md n'attribue plus la gouvernance du dépôt à Work ou la question est tranchée"
+      },
+      {
+       "affirmation": "Les MCP en portée locale sont rattachés au dossier de travail ; herbin-trading a son propre dossier ~/projets/trading-sim.",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md attribue un autre dossier à herbin-trading"
+      },
+      {
+       "affirmation": "claude mcp list du 12/10/2026 montre claude.ai Vercel: https://mcp.vercel.com - ✔ Connected, connecteur de nouveau autorisé après avoir été refermé le 24/09.",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md indique que le connecteur claude.ai Vercel est déconnecté ou retiré"
+      },
+      {
+       "affirmation": "La politique de capacités de trading-sim prévoit que .claude/settings.json interdit WebFetch, WebSearch, le navigateur et tous les connecteurs claude.ai (Gmail, Drive, Notion…).",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus cette politique de capacités pour trading-sim"
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
     }
    ],
    "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
@@ -21225,51 +21316,7 @@
      "pourquoi": "politique de capacités : aucun connecteur claude.ai sur ce projet"
     }
    },
-   "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "disableClaudeAiConnectors désactive les connecteurs MCP claude.ai que Claude Code récupère lui-même : il ne les récupère plus et ne s'y connecte plus.",
-     "source": "https://code.claude.com/docs/en/settings-reference#disableclaudeaiconnectors",
-     "releve_le": "2026-10-16",
-     "caduc_si": "le réglage change de nom ou d'effet, ou disparaît de la documentation des settings"
-    },
-    {
-     "affirmation": "Un true dans n'importe quel fichier de settings s'applique : un .claude/settings.json de projet versionné peut exclure un dépôt de ces connecteurs, mais un false de projet ne l'emporte pas sur un true utilisateur ou managed.",
-     "source": "https://code.claude.com/docs/en/settings-reference#disableclaudeaiconnectors",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la documentation change la règle de priorité entre niveaux de settings pour ce réglage"
-    },
-    {
-     "affirmation": "trading-sim reçoit quand même les connecteurs de compte claude.ai, Delta-IA compris, car son .claude/settings.json ne les liste pas dans son deny, ce qui contredit sa règle « aucun accès web en Lot 001 ».",
-     "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne signale plus cet écart sur trading-sim ou indique qu'il a été corrigé"
-    },
-    {
-     "affirmation": "herbin-mint ne touche pas au dépôt trading-sim, gouverné par Work ; Sylvain a transmis la question du deny à Work.",
-     "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md n'attribue plus la gouvernance du dépôt à Work ou la question est tranchée"
-    },
-    {
-     "affirmation": "Les MCP en portée locale sont rattachés au dossier de travail ; herbin-trading a son propre dossier ~/projets/trading-sim.",
-     "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md attribue un autre dossier à herbin-trading"
-    },
-    {
-     "affirmation": "claude mcp list du 12/10/2026 montre claude.ai Vercel: https://mcp.vercel.com - ✔ Connected, connecteur de nouveau autorisé après avoir été refermé le 24/09.",
-     "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md indique que le connecteur claude.ai Vercel est déconnecté ou retiré"
-    },
-    {
-     "affirmation": "La politique de capacités de trading-sim prévoit que .claude/settings.json interdit WebFetch, WebSearch, le navigateur et tous les connecteurs claude.ai (Gmail, Drive, Notion…).",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus cette politique de capacités pour trading-sim"
-    }
-   ]
+   "exemple_origine": "source"
   },
   {
    "id": "claude-code-parametres-disablecommandpluginsources",
@@ -21703,7 +21750,7 @@
    "nom": "disableSkillShellExecution",
    "gabarit": "court",
    "description": "Réglage qui neutralise l'exécution shell en ligne (`!…`) dans les skills et commandes personnalisées.",
-   "description_source": "Turn off inline shell execution for !... and ! blocks in skills and custom commands from user, project, plugin, or additional-directory sources. Claude Code replaces each command with [shell command execution disabled by policy] instead of running it.",
+   "description_source": "Turn off inline shell execution for !... and ! blocks in skills and custom commands from user, project, plugin, synced, or additional-directory sources. Claude Code replaces each command with [shell command execution disabled by policy] instead of running it.",
    "usage": "{\n  \"disableSkillShellExecution\": true\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -21720,11 +21767,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Plugins and skills",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-03",
    "historique": [
     {
      "date": "2026-09-23",
@@ -21733,6 +21780,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
@@ -22452,7 +22503,7 @@
    "nom": "ENABLE_CLAUDEAI_MCP_SERVERS",
    "gabarit": "court",
    "description": "Variable qui, à `false`, empêche Claude Code de récupérer les serveurs MCP de claude.ai ; pour un projet seul, la documentation renvoie à `disableClaudeAiConnectors` dans les réglages.",
-   "description_source": "Set to false to stop Claude Code from fetching claude.ai MCP servers. Enabled by default for logged-in users. To disable per-project or per-org, set disableClaudeAiConnectors in settings instead",
+   "description_source": "Set to false to stop Claude Code from fetching claude.ai MCP servers. Enabled by default for logged-in users. To turn them off from a settings file, use the disableClaudeAiConnectors setting instead",
    "usage": "ENABLE_CLAUDEAI_MCP_SERVERS",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -22469,11 +22520,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-03",
    "historique": [
     {
      "date": "2026-09-23",
@@ -22490,6 +22541,10 @@
     {
      "date": "2026-10-16",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
@@ -25946,7 +26001,7 @@
    "nom": "Hook SessionStart",
    "gabarit": "court",
    "description": "Événement de hook déclenché au démarrage ou à la reprise d'une session, pour charger un contexte dynamique ; pour un contexte statique, CLAUDE.md suffit.",
-   "description_source": "Runs when Claude Code starts a new session or resumes an existing session. Useful for loading development context like existing issues or recent changes to your codebase, or setting up environment variables. For static context that doesn't require a script, use CLAUDE.md instead.",
+   "description_source": "Runs when Claude Code starts a new session or resumes an existing session. Useful for loading development context like existing issues or recent changes to your codebase, or setting up environment variables.",
    "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"hook_event_name\": \"SessionStart\",\n  \"source\": \"resume\",\n  \"model\": \"claude-opus-5\",\n  \"seconds_since_last_response\": 5400,\n  \"context_tokens\": 182340,\n  \"prompt_cache_likely_expired\": true,\n  \"estimated_cache_write_usd\": 1.1396\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -25963,11 +26018,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-hooks",
    "groupe": "Hook events",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-03",
    "historique": [
     {
      "date": "2026-09-23",
@@ -25980,6 +26035,10 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
@@ -26283,9 +26342,9 @@
    "categorie": "parametres",
    "nom": "Hook TaskCompleted",
    "gabarit": "court",
-   "description": "Événement de hook déclenché quand une tâche est marquée terminée, pour imposer des critères comme des tests réussis.",
+   "description": "Événement de hook déclenché quand une tâche est marquée terminée (par `TaskUpdate`, ou à la fin du tour d'un coéquipier d'une équipe d'agents qui garde des tâches en cours), pour imposer des critères comme des tests réussis.",
    "description_source": "Runs when a task is being marked as completed. This fires in two situations: when any agent explicitly marks a task as completed through the TaskUpdate tool, or when an agent team teammate finishes its turn with in-progress tasks. Use this to enforce completion criteria like passing tests or lint checks before a task can close.",
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"permission_mode\": \"default\",\n  \"hook_event_name\": \"TaskCompleted\",\n  \"task_id\": \"task-001\",\n  \"task_subject\": \"Implement user authentication\",\n  \"task_description\": \"Add login and signup endpoints\",\n  \"teammate_name\": \"implementer\",\n  \"team_name\": \"session-a1b2c3d4\"\n}",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"permission_mode\": \"default\",\n  \"hook_event_name\": \"TaskCompleted\",\n  \"task_id\": \"1\",\n  \"task_subject\": \"Implement user authentication\",\n  \"task_description\": \"Add login and signup endpoints\",\n  \"teammate_name\": \"implementer\",\n  \"team_name\": \"session-a1b2c3d4\"\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
    "disponibilite": null,
@@ -26305,7 +26364,7 @@
    "retiree": false,
    "origine": "cc-hooks",
    "groupe": "Hook events",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-03",
    "historique": [
     {
      "date": "2026-09-23",
@@ -26322,9 +26381,17 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
    "contexte_sections": {
     "config.claude-code.skills": {
      "sha1": "ea1c593e91f0effefae69579902550750c762b86",
@@ -26338,9 +26405,9 @@
    "categorie": "parametres",
    "nom": "Hook TaskCreated",
    "gabarit": "court",
-   "description": "Événement de hook déclenché à la création d'une tâche par `TaskCreate`, pour imposer des conventions.",
+   "description": "Événement de hook déclenché à la création d'une tâche par l'outil `TaskCreate`, pour imposer des conventions ; il ne se déclenche pas dans une session sans les outils de tâches.",
    "description_source": "Runs when a task is being created via the TaskCreate tool. Use this to enforce naming conventions, require task descriptions, or prevent certain tasks from being created. In a session without the Task tools, this event doesn't fire.",
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"hook_event_name\": \"TaskCreated\",\n  \"task_id\": \"task-001\",\n  \"task_subject\": \"Implement user authentication\",\n  \"task_description\": \"Add login and signup endpoints\",\n  \"teammate_name\": \"implementer\",\n  \"team_name\": \"session-a1b2c3d4\"\n}",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"hook_event_name\": \"TaskCreated\",\n  \"task_id\": \"1\",\n  \"task_subject\": \"Implement user authentication\",\n  \"task_description\": \"Add login and signup endpoints\",\n  \"teammate_name\": \"implementer\",\n  \"team_name\": \"session-a1b2c3d4\"\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
    "disponibilite": null,
@@ -26360,7 +26427,7 @@
    "retiree": false,
    "origine": "cc-hooks",
    "groupe": "Hook events",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-03",
    "historique": [
     {
      "date": "2026-09-23",
@@ -26377,9 +26444,17 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
    "contexte_sections": {
     "config.claude-code.skills": {
      "sha1": "ea1c593e91f0effefae69579902550750c762b86",
@@ -33569,7 +33644,7 @@
    "nom": "sandbox.filesystem.disabled",
    "gabarit": "court",
    "description": "Réglage qui garde l'isolation réseau du bac à sable mais lève celle du système de fichiers.",
-   "description_source": "Skip filesystem isolation while keeping network isolation. Sandboxed commands get unrestricted read and write access to the host filesystem, and their network egress stays confined to network.allowedDomains. Use it when you sandbox to control where commands connect rather than what they write.",
+   "description_source": "Skip filesystem isolation while keeping network isolation. Sandboxed commands get unrestricted read and write access to the host filesystem.",
    "usage": "{\n  \"sandbox\": {\n    \"enabled\": true,\n    \"filesystem\": {\n      \"disabled\": true\n    },\n    \"network\": {\n      \"allowedDomains\": [\"github.com\", \"*.npmjs.org\"]\n    }\n  }\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -33590,7 +33665,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Sandbox settings",
-   "maj_le": "2026-10-29",
+   "maj_le": "2026-12-03",
    "historique": [
     {
      "date": "2026-09-23",
@@ -33610,6 +33685,10 @@
     },
     {
      "date": "2026-10-29",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-03",
      "changement": "description d'origine modifiée dans la documentation"
     }
    ],
@@ -37939,7 +38018,7 @@
    "nom": "worktree.sparsePaths",
    "gabarit": "court",
    "description": "Réglage qui ne récupère que certains dossiers dans chaque worktree, par sparse-checkout.",
-   "description_source": "Check out only the listed directories in each worktree through git sparse-checkout. Claude Code writes only those directories plus root-level files to disk, which is faster in large monorepos; see Check out only the directories you need.",
+   "description_source": "Check out the listed directories in each worktree through git sparse-checkout. Claude Code writes those directories plus root-level files to disk, which is faster in large monorepos; see Check out only the directories you need.",
    "usage": "{\n  \"worktree\": {\n    \"sparsePaths\": [\".claude\", \"packages/my-app\", \"shared/utils\"]\n  }\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -37956,11 +38035,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Agents, sessions, and worktrees",
-   "maj_le": "2026-10-27",
+   "maj_le": "2026-12-03",
    "historique": [
     {
      "date": "2026-09-23",
@@ -37981,6 +38060,10 @@
     {
      "date": "2026-10-27",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",

@@ -1,0 +1,311 @@
+{
+  "date": "2026-12-03",
+  "perimetre": "claude",
+  "agent": "claude-code",
+  "genere_le": "2026-12-03T03:05:00+00:00",
+  "synthese": "Compte et quotas : ChatGPT semaine à 91 % (`rapports/usage.json`, relevé du 03/12 à 02 h 55 UTC, remise à zéro le 09/12 à 04 h 46 UTC), au-dessus du seuil D71 de 80 % : vérifie tes remises à zéro disponibles (Paramètres > Utilisation) avant d'économiser ; Claude semaine à 42 % et semaine Fable à 65 % (relevé du 03/12 à 03 h 01 UTC, remise à zéro le 06/12 à 16 h 00 UTC), session 5 h non mesurée. Aucune limite, offre ni tarif ne change dans les sources : un retard d'application de crédits achetés, résolu le 02/12, des notes de la plateforme réécrites sans changement de prix et trois fiches de la base. Claude Code 2.1.335, installée et à jour, annonce `/desktop` et `claude --desktop` sous Linux, un hook `Interrupt`, `/claude-api harness-audit` et `claude mcp add --web` ; `/mcp enable` et `/mcp disable` sans nom de serveur ouvrent désormais l'écran MCP, il faut taper `all` pour tout changer.",
+  "sources_en_echec": [],
+  "elements": [
+    {
+      "id": "anthropic-status-fm226sc92blq",
+      "ids_bruts": [
+        "anthropic-status-fm226sc92blq"
+      ],
+      "produit": "claude",
+      "titre": "Crédits achetés appliqués avec retard le 02/12 de 01 h 00 à 04 h 30 UTC (résolu)",
+      "version": null,
+      "date_publication": "2026-12-02",
+      "type": "nouveaute",
+      "resume": "Incident de gravité « minor » ouvert le 02/12 à 03 h 56 UTC : retards dans l'application de crédits achetés sur claude.ai et platform.claude.com, certains clients pouvant rester bloqués après l'achat. Résolu à 05 h 10 UTC ; la page donne un impact du 02/12 à 01 h 00 UTC au 02/12 à 04 h 30 UTC.",
+      "sources": [
+        {
+          "url": "https://status.claude.com/incidents/fm226sc92blq",
+          "libelle": "Delays in the arrival of purchased Claude credits — status.claude.com",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "fort",
+      "pour_toi": "Tes limites ne changent pas : l'incident, résolu, n'a retardé que l'arrivée de crédits achetés pendant ce créneau. CONTEXTE.md déclare un abonnement Max (20x) et aucun crédit Claude Code cloud, et ne note aucun achat de crédits ; seul l'historique de facturation du compte dit si un achat est tombé dans le créneau.",
+      "projets_concernes": [],
+      "action": {
+        "description": "Revérifier le 2026-12-10, aucune échéance publiée ; un geste seulement si un achat de crédits date du 02/12.",
+        "etapes": [
+          "Dans l'historique de facturation de claude.ai et de platform.claude.com, cherche un achat de crédits daté du 02/12 entre 01 h 00 et 04 h 30 UTC ; s'il y en a un, vérifie que le solde de crédits le porte ; s'il n'y en a pas, rien à faire."
+        ],
+        "effort": "5min"
+      },
+      "kb_refs": [],
+      "contexte_sections": {
+        "profil": {
+          "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
+          "pourquoi": "Abonnement Max (20x), aucun crédit Claude Code cloud ; aucun achat de crédits noté."
+        }
+      }
+    },
+    {
+      "id": "claude-platform-notes-2026-11-09",
+      "ids_bruts": [
+        "claude-platform-notes-2026-11-09",
+        "claude-platform-notes-2026-09-14",
+        "claude-platform-notes-2026-09-01"
+      ],
+      "revision": true,
+      "produit": "claude",
+      "titre": "Notes de la plateforme révisées (09/11, 14/09, 01/09) : tarif de Fable 5.2 inchangé, blocs de réflexion perdus au changement de modèle précisés",
+      "version": null,
+      "date_publication": "2026-11-09",
+      "type": "nouveaute",
+      "resume": "Note du 09/11, phrase ajoutée « Both cost $8 USD per MTok of input and $40 USD per MTok of output », phrases retirées : la même avec la comparaison à Claude Fable 5.1 et Mythos 5.1 (10 $ / 50 $ par million de jetons), et celle qui donnait le contexte de 1M jetons, 128k jetons de sortie et la réflexion adaptative permanente. Ajoutées aussi : Fable 5.2 et Mythos 5.2 lisent les blocs de réflexion d'autres modèles sur l'API Claude et Google Cloud (géré par Google), aucun autre modèle ne lit les leurs (l'API les écarte sans erreur au passage vers Opus 5.5 ou Fable 5.1), l'ancien outil `computer_20251124` renvoie une erreur 400 hors Amazon Bedrock, et tout exécutant accepte Fable 5.2 comme conseiller ; modifiée : « le contrôle de préfixe vaut pour tout compte » → « sans `prefix_mismatch_behavior`, une requête qui échoue au contrôle reçoit une erreur 400 sur tout compte ». Les notes du 14/09 et du 01/09 sont reformulées sur ce même contrôle (l'exemple du compte créé avant le 31/08 est retiré de celle du 14/09), sans changement de prix.",
+      "sources": [
+        {
+          "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+          "libelle": "Claude Platform — notes de version",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "fort",
+      "pour_toi": "Aucun tarif ne change : Fable 5.2 reste annoncé à 8 $ en entrée et 40 $ en sortie par million de jetons sur l'API, et seule la comparaison avec Fable 5.1 disparaît de la note. CONTEXTE.md décrit un abonnement Max (20x) et des rôles LLM de JUGER appelés par `claude -p`, aucun code qui appelle la Messages API avec des blocs de réflexion : les précisions techniques ne touchent rien de décrit.",
+      "projets_concernes": [],
+      "action": {
+        "description": "Aucun geste de compte ; revérifier le 2026-12-10, aucune échéance publiée.",
+        "etapes": [
+          "Revérifier le 2026-12-10 la note du 09/11 sur la page des notes de la plateforme ; aucun réglage à modifier."
+        ],
+        "effort": "5min"
+      },
+      "kb_refs": [],
+      "contexte_sections": {
+        "profil": {
+          "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
+          "pourquoi": "Abonnement Max (20x) : le tarif par jetons concerne l'API."
+        },
+        "methode.juger-design": {
+          "sha1": "a29bfdc69df21b83f21baf17bf47637eb2ce50bd",
+          "pourquoi": "Rôles LLM de JUGER appelés par `claude -p`, pas par un appel direct à la Messages API."
+        }
+      }
+    },
+    {
+      "id": "kb-claude-code-commandes-access",
+      "ids_bruts": [
+        "kb-claude-code-commandes-access",
+        "kb-claude-code-commandes-desktop",
+        "kb-claude-code-parametres-desktop"
+      ],
+      "produit": "claude-code",
+      "titre": "Base de référence : `/access` ajoutée, `/desktop` et `--desktop` réécrites (abonnement Claude exigé, aucun tarif ne change)",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Trois fiches repérées compte et quotas par mots-clés parce que la documentation exige un abonnement Claude : `/access` ajoutée (liste en lecture seule des programmes de vérification du compte, comme le Cyber Verification Program, Claude Code 2.1.334 ou plus) ; descriptions d'origine de `/desktop` et de `--desktop` modifiées, celle de `/desktop` renvoyant à ses conditions pour les plateformes prises en charge. Écart entre sources : le changelog 2.1.335 ajoute ces deux entrées sous Linux, alors que la section « Coming from the CLI? » de la page Desktop les dit disponibles sur macOS et Windows x64.",
+      "sources": [
+        {
+          "url": "https://code.claude.com/docs/en/commands",
+          "libelle": "Commands — documentation Claude Code",
+          "officielle": true
+        },
+        {
+          "url": "https://code.claude.com/docs/en/cli-reference",
+          "libelle": "CLI reference — documentation Claude Code",
+          "officielle": true
+        },
+        {
+          "url": "https://code.claude.com/docs/en/desktop#coming-from-the-cli",
+          "libelle": "Claude Code Desktop, « Coming from the CLI? »",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "fort",
+      "pour_toi": "Rien ne bouge sur tes limites ni sur ton forfait : ces fiches rappellent seulement qu'un abonnement Claude est exigé, ce que ton Max (20x) remplit. Les fiches `/desktop` et `--desktop` de la base gardent leur ancien verdict « ignorer » (hors Linux) jusqu'à leur prochain commentaire par `/delta-kb` : pour l'usage sous Linux, suis l'élément Claude Code 2.1.335.",
+      "projets_concernes": [],
+      "action": {
+        "description": "Aucun geste de compte ; essai facultatif de `/access`, puis revérifier le 2026-12-10 les conditions de `/desktop` (aucune échéance publiée).",
+        "etapes": [
+          "Commande : `/access` ; essai : tape-la dans une session Claude Code locale ouverte pour `delta-desktop` ; résultat attendu : une liste en lecture seule des programmes de vérification du compte, éventuellement vide.",
+          "Revérifier le 2026-12-10 la section « Coming from the CLI? » de la page Desktop pour voir si Linux y est inscrit."
+        ],
+        "effort": "5min"
+      },
+      "kb_refs": [
+        "claude-code-commandes-access",
+        "claude-code-commandes-desktop",
+        "claude-code-parametres-desktop"
+      ],
+      "contexte_sections": {
+        "profil": {
+          "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
+          "pourquoi": "Abonnement Claude Max (20x) : la condition d'abonnement est remplie."
+        },
+        "projet.delta-desktop": {
+          "sha1": "bcdecc74bfe1927a9a93fd72ed85838462d80929",
+          "pourquoi": "Projet nommé pour l'essai de `/access`."
+        }
+      }
+    },
+    {
+      "id": "claude-code-2.1.335",
+      "ids_bruts": [
+        "claude-code-2.1.335"
+      ],
+      "produit": "claude-code",
+      "titre": "Claude Code 2.1.335 : `/desktop` sous Linux, hook `Interrupt`, `/claude-api harness-audit`, `claude mcp add --web`, `/mcp disable` sans nom changé",
+      "version": "2.1.335",
+      "date_publication": "2026-12-03",
+      "type": "nouveaute",
+      "resume": "Ajouts : `/desktop` et `claude --desktop` sur les postes Linux ; événement de hook `Interrupt` (tour interrompu, avec l'auteur de l'arrêt : personne, autre session ou système) ; `/claude-api harness-audit` (repère le code de harnais écrit pour d'anciens modèles et propose des correctifs en diff) ; `claude mcp add --web` (serveur MCP distant ajouté comme connecteur claude.ai) ; complétion par Tab des arguments de `/model`, `/effort`, `/mcp`, `/advisor`, `/tui` et `/color`, et dans ces menus comme dans `/plugin` et `/config`, Entrée exécute le texte tapé tant qu'aucune ligne n'est choisie aux flèches ; clic sur un chemin pour voir le fichier à côté (plein écran hors VS Code, dépôt git, 110 colonnes ou plus) ; `/access` ; plugins et mods de `.claude/skills` chargés en session cloud ; fin de connexion à la passerelle d'une organisation depuis `/login` (SSH ou Linux sans écran) ; champs `source` et `via` sur l'événement de mod `session.stop` ; `requiredByOrganization` dans `claude plugin list --json`. Correctifs : réponse arrêtée à une demande de permission relancée après redémarrage d'une session Remote Control ou cloud ; `~/.claude.json` remplacé par les réglages par défaut au démarrage après une erreur d'entrée-sortie ; résultat d'une commande en cours absent du transcript quand `claude -p` reçoit SIGTERM ; `/design-sync` écrasant la modification plus récente d'un coéquipier après reprise d'une session compactée ; message « Background shell command didn't finish » pour un Monitor expiré ; agents isolés en worktree lancés ensemble. Changements à surveiller : `/mcp enable` et `/mcp disable` sans nom ouvrent l'écran MCP (taper `all` pour tout changer) ; au premier démarrage sans interface (`-p`, Agent SDK), des plugins téléchargés peuvent ne se charger qu'au démarrage suivant.",
+      "sources": [
+        {
+          "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21335",
+          "libelle": "Claude Code 2.1.335 — CHANGELOG.md",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "moyen",
+      "pour_toi": "La 2.1.335 est installée et à jour (`docs/data/versions.json`). Claude Desktop est installé en paquet Debian et tu veux en utiliser toutes les fonctions utiles : le changelog ouvre `/desktop` et `claude --desktop` sous Linux, avant que la documentation le dise ; selon elle, `/desktop` quitte la CLI après avoir ouvert la session dans l'app, ce qui arrêterait la CLI d'une session durable sous tmux. `/claude-api harness-audit` vise le code qui pilote des agents (limites de boucle, sous-agents, gestion du contexte, rappels injectés) : discipline (OPÉRER, JUGER qui appelle `claude -p`) et la chaîne D70 (`scripts/orchestrateur.py`) en sont. `/claude-api prompt-audit` signale maintenant les règles larges « demander d'abord » et « toujours déléguer », à confronter à tes CLAUDE.md. Le hook `Interrupt` s'ajoute à ton seul hook (`PermissionDenied`) et dirait si un arrêt vient de toi, d'une autre session ou du système, alors qu'OPÉRER débloque les sessions figées par Escape. Un connecteur ajouté par `claude mcp add --web` devient un connecteur de compte : il s'appliquerait à tous les projets, trading-sim compris, faute de `deny`. La complétion par Tab de `/model`, `/effort` et `/advisor` répond à ton irritant sur les commandes ; le clic sur un chemin demande un terminal en plein écran d'au moins 110 colonnes. Côté sessions Remote Control, la réponse arrêtée à une permission n'est plus relancée après un redémarrage.",
+      "projets_concernes": [
+        "discipline",
+        "delta-desktop"
+      ],
+      "action": {
+        "description": "Passer `/claude-api harness-audit` sur discipline, puis essayer le hook `Interrupt` et `claude --desktop` depuis delta-desktop.",
+        "etapes": [
+          "Commande : `/claude-api harness-audit` ; essai : dans une session ouverte sur un worktree de `discipline`, demande l'audit du code qui lance `claude -p` pour JUGER, et lis le diff proposé avant de l'appliquer ; résultat attendu : une liste de réglages de harnais datés avec leur correctif, ou aucun.",
+          "Hook : déclare l'événement `Interrupt` sous la clé `hooks` du `.claude/settings.local.json` d'un worktree à toi de `discipline`, avec une commande qui écrit son entrée dans un fichier, puis appuie sur Esc pendant un tour ; résultat attendu : une entrée qui dit qui a interrompu (noms des champs non publiés dans la note).",
+          "Commande : `claude --desktop` ; essai : lance-la depuis le dossier `delta-desktop` sur le bureau du K8 ; résultat attendu : Claude Desktop s'ouvre sur ce dossier sans démarrer de session dans le terminal (comportement décrit par la documentation, annoncé sous Linux par le seul changelog)."
+        ],
+        "effort": "30min"
+      },
+      "kb_refs": [
+        "claude-code-commandes-desktop",
+        "claude-code-parametres-desktop",
+        "claude-code-skills-claude-api",
+        "claude-code-commandes-claude-mcp-add-web-name-url",
+        "claude-code-commandes-mcp",
+        "claude-code-commandes-access",
+        "claude-code-commandes-advisor",
+        "claude-code-skills-design-sync"
+      ],
+      "contexte_sections": {
+        "env.machine": {
+          "sha1": "32d47308f4c332cc00a692719ee6cfb6cd844fc9",
+          "pourquoi": "Claude Desktop installé en paquet Debian sur la machine de développement."
+        },
+        "usage.hors-machine": {
+          "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
+          "pourquoi": "Veut utiliser toutes les fonctions utiles de Claude Desktop ; irritant sur les commandes."
+        },
+        "env.multi-sessions": {
+          "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
+          "pourquoi": "Sessions durables sous tmux avec Remote Control."
+        },
+        "config.claude-code.skills": {
+          "sha1": "ea1c593e91f0effefae69579902550750c762b86",
+          "pourquoi": "Un seul hook, `PermissionDenied` ; Claude Design et `/design-sync`."
+        },
+        "config.claude-code.mcp": {
+          "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
+          "pourquoi": "Connecteurs de compte appliqués à tous les projets sauf `deny` ; écart trading-sim."
+        },
+        "methode.operer": {
+          "sha1": "425acd49cde7e0dfcd53b9c32b7bc485b64fa04f",
+          "pourquoi": "OPÉRER débloque une session figée par Escape."
+        },
+        "methode.juger-design": {
+          "sha1": "a29bfdc69df21b83f21baf17bf47637eb2ce50bd",
+          "pourquoi": "Rôles LLM de JUGER appelés par `claude -p`."
+        },
+        "methode.chaine-nuit": {
+          "sha1": "55ede10fc3a20e1689f47e5a626e0a1aa76ead9a",
+          "pourquoi": "Chaîne D70 lancée par `scripts/orchestrateur.py`."
+        },
+        "projet.discipline": {
+          "sha1": "94f7999d4a666931335a8f8526affbd6ca45ac97",
+          "pourquoi": "Delta Core (OPÉRER, JUGER) : cible de l'audit de harnais."
+        },
+        "projet.delta-desktop": {
+          "sha1": "bcdecc74bfe1927a9a93fd72ed85838462d80929",
+          "pourquoi": "Dossier d'essai de `claude --desktop`."
+        }
+      }
+    },
+    {
+      "id": "https://claude.com/blog/run-claude-on-premises-via-AWS-AI-factories",
+      "ids_bruts": [
+        "https://claude.com/blog/run-claude-on-premises-via-AWS-AI-factories",
+        "https://claude.com/blog/new-ways-to-build-with-claude-on-aws",
+        "x-2128280613883162826",
+        "x-2128280617129275698"
+      ],
+      "produit": "claude",
+      "titre": "Claude sur site avec AWS AI Factories, dans des zones géographiques approuvées",
+      "version": null,
+      "date_publication": "2026-12-02",
+      "type": "nouveaute",
+      "resume": "Avec AWS AI Factories, une organisation fait tourner Claude (Opus, Sonnet, Haiku ; Fable selon la zone) via Amazon Bedrock dans son propre centre de données, que AWS équipe et exploite : les requêtes et les réponses restent sur site. L'offre est limitée aux zones approuvées et passe par l'équipe de compte Anthropic ; les nouveaux modèles y arrivent au fil de leur lancement dans les régions AWS.",
+      "sources": [
+        {
+          "url": "https://claude.com/resources/articles/run-claude-on-premises-via-AWS-AI-factories",
+          "libelle": "Run Claude on premises via AWS AI Factories — claude.com",
+          "officielle": true
+        },
+        {
+          "url": "https://claude.com/resources/articles/new-ways-to-build-with-claude-on-aws",
+          "libelle": "New ways to build with Claude on AWS — claude.com",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/claudeai/status/2128280613883162826",
+          "libelle": "@claudeai sur X",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/claudeai/status/2128280617129275698",
+          "libelle": "@claudeai sur X (suite)",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {}
+    }
+  ],
+  "ecartes": [
+    {
+      "id": "https://claude.com/blog/claude-managed-agents-for-amazon-bedrock",
+      "raison": "déjà couvert le 2026-12-02 (claude-platform-notes-2026-12-01) : Claude Managed Agents sur Amazon Bedrock"
+    },
+    {
+      "id": "x-2128168040353407364",
+      "raison": "déjà couvert le 2026-12-02 (claude-platform-notes-2026-12-01) : Claude Managed Agents sur Amazon Bedrock"
+    },
+    {
+      "id": "x-2128168042542862449",
+      "raison": "déjà couvert le 2026-12-02 (claude-platform-notes-2026-12-01) : détail de Claude Managed Agents sur Amazon Bedrock"
+    },
+    {
+      "id": "x-2128168045449548261",
+      "raison": "déjà couvert le 2026-12-02 (claude-platform-notes-2026-12-01) : suite du même fil sur Claude Managed Agents"
+    },
+    {
+      "id": "claude-platform-notes-2026-12-01",
+      "raison": "révision de forme : seul le lien de la note du 01/12 change, vers la page Claude Managed Agents for Amazon Bedrock ; événement déjà couvert le 2026-12-02"
+    },
+    {
+      "id": "x-2128191064435802542",
+      "raison": "post X sans rapport (étude sur l'usage de l'IA et le bien-être, sans effet sur les modèles, les outils ou leurs conditions d'usage)"
+    },
+    {
+      "id": "x-2128148913991397700",
+      "raison": "post X sans rapport (témoignage d'un institut de recherche)"
+    }
+  ],
+  "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6"
+}

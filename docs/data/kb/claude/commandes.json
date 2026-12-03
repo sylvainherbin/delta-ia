@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "commandes",
- "maj_le": "2026-12-02",
+ "maj_le": "2026-12-03",
  "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
  "contexte_sections": {
   "profil": "37456ad86c155768635db6e2fb147cd6af8949d6",
@@ -41,9 +41,57 @@
   "usage.hors-machine": "1a0e0264070c220124c8edb13e9e88ad701f1228"
  },
  "contexte_deprecies": [],
- "total": 137,
- "commentees": 137,
+ "total": 138,
+ "commentees": 136,
  "entrees": [
+  {
+   "id": "claude-code-commandes-access",
+   "produit": "claude-code",
+   "categorie": "commandes",
+   "nom": "/access",
+   "gabarit": "complet",
+   "description": "Ouvre une liste en lecture seule des programmes de vérification dont ton compte fait partie, comme le Cyber Verification Program. La commande demande un abonnement Claude et, selon la documentation, Claude Code 2.1.334 ou plus.",
+   "description_source": "Open a read-only list of the verification programs your account is in, such as the Cyber Verification Program. Requires a Claude subscription and Claude Code v2.1.334 or later",
+   "usage": "/access",
+   "usage_nature": "syntaxe",
+   "exemple": "/access",
+   "disponibilite": "Abonnement Claude, Claude Code 2.1.334 ou plus",
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne cite aucun programme de vérification ; fiche compte et quotas (D71) par la seule mention de l'abonnement, que ton Max (20x) remplit : rien à activer."
+   },
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/commands",
+     "libelle": "commands",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_sections": {
+    "profil": {
+     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
+     "pourquoi": "Abonnement Claude Max (20x) déclaré ; aucun programme de vérification cité."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-commandes",
+   "groupe": "All commands",
+   "maj_le": "2026-12-03",
+   "historique": [
+    {
+     "date": "2026-12-03",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "commentée"
+    }
+   ],
+   "exemple_origine": "source"
+  },
   {
    "id": "claude-code-commandes-add-dir",
    "produit": "claude-code",
@@ -4873,7 +4921,7 @@
    "nom": "/desktop",
    "gabarit": "complet",
    "description": "Poursuit la session courante dans l'app Claude Code Desktop. Alias : `/app`.",
-   "description_source": "Continue the current session in the Claude Code Desktop app. Requires macOS or x64 Windows and a Claude subscription. Alias: /app",
+   "description_source": "Continue the current session in the Claude Code Desktop app. Requires a Claude subscription. See the /desktop requirements for supported platforms and their minimum versions. Alias: /app",
    "usage": "/desktop",
    "usage_nature": "syntaxe",
    "exemple": "/desktop",
@@ -4890,11 +4938,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-09",
+   "maj_le": "2026-12-03",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4907,6 +4955,10 @@
     {
      "date": "2026-10-09",
      "changement": "exemple ajouté"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "2fa92cb8330a7a739ee1e983ca4f3cd5ea23e6ec",
@@ -5541,7 +5593,7 @@
    "nom": "/focus",
    "gabarit": "complet",
    "description": "Bascule la vue focus : seulement ton dernier prompt, un résumé d'une ligne des appels d'outils (statistiques de diff, sous-agents lancés, notifications de tâches regroupées) et la réponse finale. Le choix persiste entre sessions (réglage `viewMode`) et n'existe qu'en rendu plein écran. Depuis un client Remote Control, `/focus on` ou `/focus off` ne change que la session courante, sans toucher au choix enregistré (v2.1.281 ou plus).",
-   "description_source": "Toggle the focus view, which shows only your last prompt, a one-line tool-call summary with edit diffstats, and the final response. The tool-call summary also counts the subagents launched in the turn and collapses completed background-task notifications into a single count. The selection persists across sessions; set viewMode in settings to override it. Only available in fullscreen rendering. From a Remote Control client, run /focus [on|off] to turn the focus view on or off for the current session only, without changing your saved selection; this requires Claude Code v2.1.281 or later. The VS Code extension offers its own Focus view as a command-menu toggle, stored as an extension setting, independent of viewMode",
+   "description_source": "Toggle the focus view, which shows only your last prompt, a one-line tool-call summary with edit diffstats, and the final response. In the terminal, /focus requires fullscreen rendering and stays in effect across sessions; set viewMode in settings to override it. From a Remote Control client, /focus lasts for the current session only and requires Claude Code v2.1.281 or later",
    "usage": "/focus",
    "usage_nature": "syntaxe",
    "exemple": "/focus",
@@ -5558,11 +5610,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-26",
+   "maj_le": "2026-12-03",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5640,6 +5692,49 @@
     {
      "date": "2026-10-26",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Toggle the focus view, which shows only your last prompt, a one-line tool-call summary with edit diffstats, and the final response. The tool-call summary also counts the subagents launched in the turn and collapses completed background-task notifications into a single count. The selection persists across sessions; set viewMode in settings to override it. Only available in fullscreen rendering. From a Remote Control client, run /focus [on|off] to turn the focus view on or off for the current session only, without changing your saved selection; this requires Claude Code v2.1.281 or later. The VS Code extension offers its own Focus view as a command-menu toggle, stored as an extension setting, independent of viewMode",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/focus` bascule la vue focus, qui n'affiche que le dernier prompt, un résumé d'une ligne des appels d'outils avec diffstats, et la réponse finale.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-26",
+       "caduc_si": "La documentation retire `/focus` ou change le contenu affiché par la vue focus."
+      },
+      {
+       "affirmation": "Depuis un client Remote Control, `/focus [on|off]` active ou désactive la vue focus pour la session courante seulement, sans modifier la sélection enregistrée ; cela requiert Claude Code v2.1.281 ou plus.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-26",
+       "caduc_si": "La documentation supprime la variante `/focus [on|off]` pour Remote Control ou change sa portée."
+      },
+      {
+       "affirmation": "Lancée au terminal, la sélection de `/focus` persiste entre les sessions ; le réglage `viewMode` la force. La vue n'existe qu'en rendu plein écran.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-26",
+       "caduc_si": "La documentation ne décrit plus la persistance de la sélection ou la restriction au rendu plein écran."
+      },
+      {
+       "affirmation": "Les sessions Claude Code durables tournent sous tmux via `claude --resume <id> --remote-control <nom>` et sont pilotées depuis l'iPhone par Remote Control.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-26",
+       "caduc_si": "CONTEXTE.md ne décrit plus les sessions lancées avec `--remote-control` ni leur pilotage depuis l'iPhone."
+      },
+      {
+       "affirmation": "L'iPhone est l'interface principale de pilotage à distance de Sylvain (Remote Control, notifications push).",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-26",
+       "caduc_si": "CONTEXTE.md ne présente plus l'iPhone comme interface principale de pilotage."
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
     }
    ],
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
@@ -5653,39 +5748,7 @@
      "pourquoi": "Sessions durables sous tmux lancées avec `--remote-control`, pilotées depuis l'iPhone."
     }
    },
-   "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "`/focus` bascule la vue focus, qui n'affiche que le dernier prompt, un résumé d'une ligne des appels d'outils avec diffstats, et la réponse finale.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-26",
-     "caduc_si": "La documentation retire `/focus` ou change le contenu affiché par la vue focus."
-    },
-    {
-     "affirmation": "Depuis un client Remote Control, `/focus [on|off]` active ou désactive la vue focus pour la session courante seulement, sans modifier la sélection enregistrée ; cela requiert Claude Code v2.1.281 ou plus.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-26",
-     "caduc_si": "La documentation supprime la variante `/focus [on|off]` pour Remote Control ou change sa portée."
-    },
-    {
-     "affirmation": "Lancée au terminal, la sélection de `/focus` persiste entre les sessions ; le réglage `viewMode` la force. La vue n'existe qu'en rendu plein écran.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-26",
-     "caduc_si": "La documentation ne décrit plus la persistance de la sélection ou la restriction au rendu plein écran."
-    },
-    {
-     "affirmation": "Les sessions Claude Code durables tournent sous tmux via `claude --resume <id> --remote-control <nom>` et sont pilotées depuis l'iPhone par Remote Control.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-26",
-     "caduc_si": "CONTEXTE.md ne décrit plus les sessions lancées avec `--remote-control` ni leur pilotage depuis l'iPhone."
-    },
-    {
-     "affirmation": "L'iPhone est l'interface principale de pilotage à distance de Sylvain (Remote Control, notifications push).",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-26",
-     "caduc_si": "CONTEXTE.md ne présente plus l'iPhone comme interface principale de pilotage."
-    }
-   ]
+   "exemple_origine": "source"
   },
   {
    "id": "claude-code-commandes-fork",
@@ -6800,16 +6863,16 @@
    "categorie": "commandes",
    "nom": "/mcp",
    "gabarit": "complet",
-   "description": "Gère les connexions aux serveurs MCP et leur authentification OAuth. Sans argument, ouvre la liste interactive ; `reconnect`, `enable` ou `disable` suivis d'un nom de serveur ou de `all` changent l'état sans l'ouvrir, et `reconnect all` relance tous les serveurs en échec ou à authentifier. En mode `-p` sans argument, la commande affiche un résumé texte de l'état des serveurs.",
-   "description_source": "Manage MCP server connections and OAuth authentication. Run with no argument to open the interactive list, or pass reconnect, enable, or disable with a server name or all to change connection state without opening it. reconnect all retries every server that failed or needs authentication. In non-interactive mode (-p), running it with no argument prints a text summary of server status instead of opening the list",
-   "usage": "/mcp [reconnect (<server>|all)|enable|disable [<server>|all]]",
+   "description": "Gère les connexions aux serveurs MCP et leur authentification OAuth. Sans argument, ouvre la liste interactive ; `reconnect`, `enable` ou `disable` suivis d'un nom de serveur ou de `all` changent l'état sans l'ouvrir, et `reconnect all` relance les serveurs en échec ou à authentifier. Depuis la 2.1.335, `enable` ou `disable` sans nom ouvrent l'écran MCP dans le terminal ; en `-p` sans argument, un résumé texte s'affiche.",
+   "description_source": "Manage MCP server connections and OAuth authentication. Run with no argument to open the interactive list, or pass reconnect, enable, or disable with a server name or all to change connection state without opening it. reconnect all retries every server that failed or needs authentication. In non-interactive mode (-p), /mcp with no argument prints a text summary of server status",
+   "usage": "/mcp [(reconnect|enable|disable) (<server>|all)]",
    "usage_nature": "syntaxe",
    "exemple": "/mcp reconnect delta-ia",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Essai : dans une session de `~/projets/delta-ia`, `/mcp` sans argument doit montrer l'état de delta-ia et des connecteurs de compte, puis `/mcp reconnect delta-ia` le relancer s'il décroche, sans dialogue. Les connecteurs jamais appelés de la piste 9 (Gmail, Drive, Calendar, Canva, GoDaddy) pourraient s'y couper par `/mcp disable` ; sur trading-sim, c'est une décision de Work."
+    "pourquoi": "Essai : dans une session de `~/projets/delta-ia`, `/mcp` doit montrer l'état de delta-ia et des connecteurs de compte, puis `/mcp reconnect delta-ia` le relancer s'il décroche. Les connecteurs jamais appelés de la piste 9 se coupent un par un par `/mcp disable <nom>` (`all` couperait aussi delta-ia) ; sur trading-sim, c'est une décision de Work."
    },
    "sources": [
     {
@@ -6822,7 +6885,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-03",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6873,9 +6936,50 @@
     {
      "date": "2026-10-16",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "usage modifié dans la documentation",
+     "avant": "/mcp [reconnect (<server>|all)|enable|disable [<server>|all]]",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/mcp` sans argument ouvre la liste interactive ; `reconnect`, `enable` ou `disable` avec un nom de serveur ou `all` changent l'état sans l'ouvrir ; en `-p`, un résumé texte s'affiche.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande `/mcp` change de sous-commandes ou de comportement."
+      },
+      {
+       "affirmation": "delta-ia est un serveur MCP ajouté en portée locale dans `~/projets` et `~/projets/delta-ia` ; trading-sim reçoit les connecteurs de compte, question transmise à Work.",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le connecteur delta-ia ou l'écart trading-sim change dans CONTEXTE.md."
+      },
+      {
+       "affirmation": "Gmail, Drive, Calendar, Canva et GoDaddy sont connectés mais jamais appelés dans Claude Code (piste 9).",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La piste 9 est close ou ces connecteurs sont retirés."
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Manage MCP server connections and OAuth authentication. Run with no argument to open the interactive list, or pass reconnect, enable, or disable with a server name or all to change connection state without opening it. reconnect all retries every server that failed or needs authentication. In non-interactive mode (-p), running it with no argument prints a text summary of server status instead of opening the list",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-03",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
    "contexte_sections": {
     "config.claude-code.mcp": {
      "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
@@ -6889,21 +6993,27 @@
    "exemple_origine": "compose",
    "provenance": [
     {
-     "affirmation": "`/mcp` sans argument ouvre la liste interactive ; `reconnect`, `enable` ou `disable` avec un nom de serveur ou `all` changent l'état sans l'ouvrir ; en `-p`, un résumé texte s'affiche.",
+     "affirmation": "`/mcp` sans argument ouvre la liste interactive ; `reconnect`, `enable` ou `disable` avec un nom de serveur ou `all` changent l'état sans l'ouvrir ; `reconnect all` relance les serveurs en échec ou à authentifier.",
      "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
+     "releve_le": "2026-12-03",
      "caduc_si": "La commande `/mcp` change de sous-commandes ou de comportement."
+    },
+    {
+     "affirmation": "Depuis la 2.1.335, `/mcp enable` et `/mcp disable` sans nom de serveur ouvrent l'écran MCP dans le terminal ; `all` change tous les serveurs.",
+     "source": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21335",
+     "releve_le": "2026-12-03",
+     "caduc_si": "Le comportement de `/mcp enable` ou `/mcp disable` sans nom change dans le changelog."
     },
     {
      "affirmation": "delta-ia est un serveur MCP ajouté en portée locale dans `~/projets` et `~/projets/delta-ia` ; trading-sim reçoit les connecteurs de compte, question transmise à Work.",
      "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-10-16",
+     "releve_le": "2026-12-03",
      "caduc_si": "Le connecteur delta-ia ou l'écart trading-sim change dans CONTEXTE.md."
     },
     {
      "affirmation": "Gmail, Drive, Calendar, Canva et GoDaddy sont connectés mais jamais appelés dans Claude Code (piste 9).",
      "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
+     "releve_le": "2026-12-03",
      "caduc_si": "La piste 9 est close ou ces connecteurs sont retirés."
     }
    ]
