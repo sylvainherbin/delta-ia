@@ -93,7 +93,7 @@ jobs:
             *) refus "branche hors du déclencheur : ${GITHUB_REF}" ;;
           esac
           # Référence = dernier SHA PUBLIÉ : le plus récent déploiement de github-pages dont le statut le plus récent
-          # est success. Ni `before` ni `origin/main` (une tête refusée y reste) ; rien n'est lu dans le SHA contrôlé.
+          # est success. Ni `before` ni la tête de main (une tête refusée y reste) ; rien n'est lu dans le SHA contrôlé.
           api="repos/${GITHUB_REPOSITORY}/deployments"
           liste="$(gh api "${api}?environment=github-pages&per_page=100")" \
             || refus "API des déploiements illisible : référence absente, aucun repli sur before ni sur le SHA contrôlé"
@@ -144,7 +144,7 @@ jobs:
           [ -z "$liens" ] || refus "lien symbolique dans la référence extraite : la garde n'exécute que ses propres fichiers"
           gardes="$(git -C "$CONTROLE" diff --name-only "$reference" "$GITHUB_SHA" -- scripts requirements.txt .github/workflows/pages.yml)"
           if [ -n "$gardes" ]; then
-            echo "::notice title=garde de confiance::code de garde modifié par ce push, jugé par la référence et appliqué au push suivant : ${gardes//$'\n'/ }"
+            echo "::notice title=garde de confiance::code de garde modifié par ce push, jugé par la référence, appliqué une fois ce push publié : ${gardes//$'\n'/ }"
           fi
           {
             echo "reference=${reference}"

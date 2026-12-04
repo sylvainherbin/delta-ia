@@ -453,7 +453,7 @@ def _cas_marque_retiree_par_fusion(ws):
     _commit(controle, "autre travail")
     _git(controle, "merge", "-q", "--no-ff", "-s", "ours", "-m", "fusion qui retire l'interface", "interface")
     fusion = _git(controle, "rev-parse", "HEAD")
-    assert _git(controle, "rev-list", "--count", f"{fusion}^@") == "2", "témoin : fusion à deux parents"
+    assert len(_git(controle, "log", "-1", "--format=%P", fusion).split()) == 2, "témoin : fusion à deux parents"
     assert _git(controle, "ls-tree", "--name-only", fusion, "--", MARQUE) == "", "témoin : la fusion porte le marqueur"
     assert _git(controle, "log", "--format=%H", "-1", fusion, "--", MARQUE) == "", \
         "témoin : l'histoire simplifiée masque l'ajout du marqueur"
