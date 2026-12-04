@@ -27,6 +27,8 @@ from deltalib.couches.sentinelles import Detecteur
 from test_couches import MAINTENANT_FIXTURE, RACINE, _json, depot, instance  # noqa: F401 (fixtures)
 
 SENTINELLE = "sentinelle" + "-privee-l2-7f3a"
+TEMOIN = "temoin" + "-hors-liste-l2-c41e"
+AVIS_EQUIPE = ("recommandation", "statut_usage")  # D136 : seuls champs personnels admis dans le suivi de l'équipe
 PAGE = """# Commands
 
 ## All commands
@@ -534,9 +536,26 @@ def test_raccord_local_reprise_conserve_le_miroir_les_essais_et_les_reglages(dep
           "commun_generation": None, "profil_empreinte": None, "objets": {"version:claude-code": obj}})
     _json(equipe.config, {"reglage": "propre"})
     origine = (equipe.personnel / "overlay.json").read_bytes()
+    cat = depot2 / "docs/data/kb/claude/commandes.json"
+    kb = json.loads(cat.read_text(encoding="utf-8"))
+    kb["entrees"][0]["contexte_sections"]["projet.x"]["pourquoi"] = TEMOIN  # champ personnel non nommé, même fiche
+    _json(cat, kb)
     avant = importer(depot2, instance)
     projection.alimenter_equipe(depot2, instance, avant, equipe, "2026-10-20")
-    assert SENTINELLE.encode() not in _octets(equipe.personnel / "equipe")
+    assert TEMOIN.encode() in (instance.personnel / "overlay.json").read_bytes()  # témoin vivant côté producteur
+    # D136 (SPEC, 29/11/2026) : le producteur alimente les données privées nécessaires à OPÉRER. Seuls les avis
+    # courants de l'équipe (AVIS_EQUIPE, liste fermée) portent une donnée de la couche personnelle ; rien d'autre.
+    suivis = sorted(p for p in (equipe.personnel / "equipe").rglob("*") if p.is_file())
+    assert [p.name for p in suivis] == [f"{avant.generation}.json"]
+    suivi_doc = json.loads(suivis[0].read_text(encoding="utf-8"))
+    porteurs = {(i, k) for i, o in suivi_doc["objets"].items() for k, v in o.items()
+                if SENTINELLE in json.dumps(v, ensure_ascii=False)}
+    assert porteurs == {("kb:claude:claude-code-commandes-a", "recommandation")}
+    for o in suivi_doc["objets"].values():
+        for k in AVIS_EQUIPE:
+            o.pop(k, None)
+    assert SENTINELLE not in json.dumps(suivi_doc, ensure_ascii=False)
+    assert TEMOIN.encode() not in _octets(equipe.personnel / "equipe")
     versions = depot2 / "docs/data/versions.json"
     v = json.loads(versions.read_text())
     v[0]["derniere_publiee"] = "2.1.401"
