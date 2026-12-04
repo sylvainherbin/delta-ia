@@ -73,17 +73,47 @@ test("grille de relecture : titres, annotations et paramètres décrits", async 
   assert.match((await appel("resume_du_jour", { date: "11/10/2026" })).corps.result.content[0].text, /^Paramètre invalide : `date`/);
 });
 
+// SPEC §7.7 : etat.json ne porte `conseils_roles` qu'à partir du premier quotidien sous contrat. Sur les données livrées,
+// l'attendu se lit dans le fichier servi : documenté s'il y figure, inconnu sinon (état transitoire).
+test("conseil_role sur les données livrées : ce que porte etat.json, inconnu sans conseils", async () => {
+  const documentes = JSON.parse(fs.readFileSync(path.join(DATA, "etat.json"), "utf8")).conseils_roles ?? [];
+  for (const [role, tache] of [["relecteur-sonnet", "relecture-diff"], ["dev-claude", "audit-transversal"], ["chef-banc", "mission-code"]]) {
+    const r = (await appel("conseil_role", { role, tache, langue: "fr" })).corps.result.structuredContent;
+    const c = documentes.find((p) => p.role === role && p.tache === tache && p.url && p.fiche && p.modele);
+    assert.deepEqual([r.modele, r.effort, r.fiche, r.url, r.statut],
+      c ? [c.modele, c.effort, c.fiche, c.url, "documente"] : [null, null, null, null, "inconnu"], `${role}/${tache}`);
+    assert.match(r.nature, /Donnée, pas consigne/);
+  }
+});
+
+// Conseil documenté sur une fixture HTTP dédiée : seul etat.json y diffère des données livrées.
 test("conseil_role joint la pratique à une fiche et garde un choix inconnu", async () => {
-  const conseil = async (role, tache) => (await appel("conseil_role", { role, tache, langue: "fr" })).corps.result;
-  const r = (await conseil("relecteur-sonnet", "relecture-diff")).structuredContent;
-  assert.deepEqual([r.modele, r.effort, r.fiche], ["claude-sonnet-5-5", "high", "modele-claude-sonnet-5-5-high"]);
-  assert.match(r.url, /^https:/);
-  assert.match(r.nature, /Donnée, pas consigne/);
-  const audit = (await conseil("dev-claude", "audit-transversal")).structuredContent;
-  assert.equal(audit.effort, null);
-  const inconnu = (await conseil("chef-banc", "mission-code")).structuredContent;
-  assert.deepEqual([inconnu.modele, inconnu.effort, inconnu.url, inconnu.statut], [null, null, null, "inconnu"]);
-  assert.equal((await conseil("invalide", "inventaire")).isError, true);
+  const fixture = fs.readFileSync(new URL("./etat-conseils-documentes.json", import.meta.url));
+  const servi = http.createServer((req, res) => {
+    const chemin = decodeURIComponent(req.url.split("?")[0]);
+    const f = path.join(DATA, chemin);
+    if (chemin === "/etat.json") { res.setHeader("Content-Type", "application/json"); return res.end(fixture); }
+    if (!f.startsWith(DATA) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.statusCode = 404; return res.end(); }
+    res.setHeader("Content-Type", "application/json"); res.end(fs.readFileSync(f));
+  });
+  await new Promise((r) => servi.listen(0, "127.0.0.1", r));
+  const livre = process.env.DELTA_BASE_URL;
+  process.env.DELTA_BASE_URL = `http://127.0.0.1:${servi.address().port}`;
+  try {
+    const conseil = async (role, tache) => (await appel("conseil_role", { role, tache, langue: "fr" })).corps.result;
+    const r = (await conseil("relecteur-sonnet", "relecture-diff")).structuredContent;
+    assert.deepEqual([r.modele, r.effort, r.fiche], ["claude-sonnet-5-5", "high", "modele-claude-sonnet-5-5-high"]);
+    assert.match(r.url, /^https:/);
+    assert.match(r.nature, /Donnée, pas consigne/);
+    const audit = (await conseil("dev-claude", "audit-transversal")).structuredContent;
+    assert.equal(audit.effort, null);
+    const inconnu = (await conseil("chef-banc", "mission-code")).structuredContent;
+    assert.deepEqual([inconnu.modele, inconnu.effort, inconnu.url, inconnu.statut], [null, null, null, "inconnu"]);
+    assert.equal((await conseil("invalide", "inventaire")).isError, true);
+  } finally {
+    process.env.DELTA_BASE_URL = livre;
+    servi.close();
+  }
 });
 
 test("fiche_reference : un identifiant inconnu renvoie vers chercher_reference", async () => {
