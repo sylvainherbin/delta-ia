@@ -21,7 +21,7 @@ visent `8dd83fc`.
 
 ## c2 : lectures d'abord, ordre non garanti, limites complètes (dernier tour)
 
-- Date : 2026-12-04, 22 h 10 (lue par `date`).
+- Date : 2026-12-04, 22 h 00 (lue par `date` au commit de la section).
 - Commits : `7784f03` (code, tests et notice), puis le commit de cette section, dont le hash figure dans la ligne FIN.
 - Base : `8dd83fc` (FIN c1).
 
