@@ -11,6 +11,15 @@ from conftest import RACINE
 
 import reglages_pont as rp
 
+
+def utilisateur_injecte(monkeypatch, nom="dupont"):
+    """Utilisateur local de fixture : HOME et compte courant injectés ; la règle identifiants-locaux le lit à l'exécution."""
+    monkeypatch.setenv("HOME", f"/home/{nom}")
+    for var in ("LOGNAME", "USER", "LNAME", "USERNAME"):
+        monkeypatch.setenv(var, nom)
+    return nom
+
+
 JOUR = date(2026, 10, 22)
 
 FAMILLE = """date_releve: '2026-10-20'
@@ -206,20 +215,24 @@ def test_mediane_et_parts_calculees_sur_les_missions(depot):
     assert "Effectif réduit" in txt
 
 
-def test_aucun_chemin_machine_compte_ni_identifiant_dans_le_texte_publie(depot):
+def test_aucun_chemin_machine_compte_ni_identifiant_dans_le_texte_publie(depot, monkeypatch):
+    util = utilisateur_injecte(monkeypatch)
     ms = [mission(i) for i in range(12)]
-    g = groupe(ms, executant="claude:dev-herbin-hp-essai", nature="code")
+    g = groupe(ms, executant=f"claude:dev-{util}-hp-essai", nature="code")
     lancer(depot, export(g, groupe(ms, executant="claude:/home/exemple/projets/x", nature="relecture")))
     auto = "\n".join(c["constat"] + c["titre"] + c["source"] for c in constats(depot) if c.get("cle_auto"))
-    for interdit in ("m-0000000000", "/home", "~/", "herbin", "hp-essai", "dev-", "10.42", "ssh", "sudo", "@"):
+    for interdit in ("m-0000000000", "/home", "~/", util, "hp-essai", "dev-", "10.42", "ssh", "sudo", "@"):
         assert interdit not in auto, interdit
 
 
-def test_garde_refuse_un_texte_prive():
-    for t in ("voir /home/exemple/x", "mission m-0123456789ab", "machine 10.42.0.1", "ssh herbin@hote", "~/projets"):
+def test_garde_refuse_un_texte_prive(monkeypatch):
+    util = utilisateur_injecte(monkeypatch)
+    for t in ("voir /home/exemple/x", "mission m-0123456789ab", "machine 10.42.0.1", f"ssh {util}@hote", "~/projets",
+              f"session {util}-mint", f"compte {util.upper()}"):
         with pytest.raises(rp.ErreurPont):
             rp.refuser_si_prive(t)
     rp.refuser_si_prive("Observation interne automatique, poste principal, 12 missions, 54 %.")
+    rp.refuser_si_prive(f"compte public jean{util}, session-mint")  # pas un jeton entier ; rôle déjà masqué
 
 
 def test_source_en_echec_visible_et_ses_constats_conserves(depot, capsys):

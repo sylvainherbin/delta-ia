@@ -88,8 +88,10 @@ def test_nom_de_machine_lu_a_l_execution_ni_compte_generique_ni_mot_compose(tmp_
     cible.write_text('{"a": "https://exemple.github.io/camille-site", "b": "mariecamille-mint", "c": "camille"}\n',
                      encoding="utf-8")
     assert valider.main(args) == 1, "un sous-chemin d'URL au nom de l'instance reste un nom de machine"
-    cible.write_text('{"b": "mariecamille-mint", "c": "camille seul", "d": "session-mint"}\n', encoding="utf-8")
-    assert valider.main(args) == 0
+    cible.write_text('{"c": "camille seul"}\n', encoding="utf-8")
+    assert valider.main(args) == 1, "règle identifiants-locaux : le nom d'utilisateur seul, en mot entier, est refusé aussi"
+    cible.write_text('{"b": "mariecamille-mint", "c": "utilisateur seul", "d": "session-mint"}\n', encoding="utf-8")
+    assert valider.main(args) == 0, "mot composé (compte public) et rôles masqués acceptés"
     assert reduire_noms_de_machine({"r": ["Camille-mint", "NEXT-CAMILLE-MINT-*"]}, "camille") == {
         "r": ["session-mint", "NEXT-SESSION-MINT-*"]}
     assert nom_instance(Path("/home/camille")) == "camille"

@@ -38,7 +38,8 @@ from deltalib.modeles import OUTILS_SUIVIS, PERIMETRES, PRODUITS, id_web  # noqa
 from deltalib.sujet_d71 import mots_trouves_element  # noqa: E402
 from deltalib import recherche as index_recherche  # noqa: E402
 from deltalib.confidentialite import RE_ORGANISATION_PRIVEE, RE_SECRETS  # noqa: E402
-from deltalib.couches.sentinelles import chemin_personnel, nom_de_machine, nom_instance  # noqa: E402
+from deltalib.couches.sentinelles import nom_instance  # noqa: E402
+from deltalib import identifiants  # noqa: E402
 from deltalib import semaine as bilan_semaine  # noqa: E402
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -551,11 +552,25 @@ def fichiers_publies(racine: Path) -> list[Path]:
     return sorted(f for d in DOSSIERS_PUBLIES for f in (racine / d).rglob("*") if f.is_file())
 
 
+CONSIGNES_IDENTIFIANTS = {
+    identifiants.CHEMIN_PERSONNEL: "écrire ~/… ou un chemin relatif",
+    identifiants.NOM_DE_MACHINE: "nommer le rôle ou la session de façon générique : session-…",
+    identifiants.NOM_D_UTILISATEUR: "nommer le rôle : utilisateur",
+}
+
+
+def utilisateurs_publies() -> set[str]:
+    """Utilisateurs locaux dont aucun jeton ne se publie, lus à l'exécution : nom d'instance et comptes locaux."""
+    return {u for u in (nom_instance(), *identifiants.utilisateurs_locaux()) if u}
+
+
 def verifier_chemins_personnels(racine: Path, r: Rapport) -> None:
-    """Aucun chemin de dossier personnel (`RE_DOSSIER_PERSONNEL`, hors noms d'exemple de la documentation) dans un fichier
-    publié de `docs/` ou de `rapports/`, quel qu'en soit l'écrivain. Le chemin n'est pas recopié dans l'erreur.
-    Ni nom de machine ou de session de l'instance (`<nom du HOME>-…`, lu à l'exécution) : le nom n'est pas recopié non plus."""
-    instance = nom_instance()
+    """Garde de la règle `identifiants-locaux` (deltalib.identifiants) sur chaque fichier publié de `docs/` ou de
+    `rapports/`, quel qu'en soit l'écrivain : ni chemin de dossier personnel (hors noms d'exemple de la documentation), ni
+    jeton formé sur l'utilisateur local (nom de machine ou de session `<nom>-…`, nom seul), lu à l'exécution. L'erreur nomme
+    le motif, le fichier et la ligne ; l'identifiant n'est jamais recopié. Le masquage à l'écriture applique la même règle
+    (`scripts/masquer_identifiants.py`) : cette garde reste la dernière défense."""
+    utilisateurs = tuple(sorted(utilisateurs_publies()))
     for chemin in fichiers_publies(racine):
         ou = str(chemin.relative_to(racine))
         try:
@@ -564,10 +579,9 @@ def verifier_chemins_personnels(racine: Path, r: Rapport) -> None:
             r.erreur(ou, "fichier illisible pour le contrôle des chemins personnels")
             continue
         for n, ligne in enumerate(texte.splitlines(), 1):
-            if chemin_personnel(ligne):
-                r.erreur(f"{ou}:{n}", "chemin personnel interdit dans un fichier publié (écrire ~/… ou un chemin relatif)")
-            if nom_de_machine(ligne, instance):
-                r.erreur(f"{ou}:{n}", "nom de machine interdit dans un fichier publié (nommer le rôle ou la session de façon générique)")
+            for motif in identifiants.motifs(ligne, utilisateurs):
+                r.erreur(f"{ou}:{n}", f"{motif} interdit dans un fichier publié (règle {identifiants.REGLE} ; "
+                                       f"{CONSIGNES_IDENTIFIANTS[motif]})")
 
 
 def verifier_couverture(q: dict, chemin_brut: Path, r: Rapport) -> None:

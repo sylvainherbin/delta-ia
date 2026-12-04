@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Masque les identifiants locaux d'un dossier, par la règle `identifiants-locaux` (deltalib.identifiants).
+
+Usage :
+  masquer_identifiants.py --racine DOSSIER [--dry-run] [--json]
+
+Chaque fichier texte (UTF-8) du dossier, sous-dossiers compris, est relu : un chemin personnel devient `~`, un jeton formé
+sur l'utilisateur local (lu à l'exécution) devient son rôle (`<nom>-mint` → `session-mint`, `<nom>` → `utilisateur`). La
+substitution se fait sur le texte : la mise en forme est conservée. Un fichier `.json` doit rester du JSON valide après
+masquage, sinon il n'est pas écrit et le code vaut 1. L'écriture est atomique et n'a lieu que si le texte change :
+deux lancements de suite donnent le même résultat (idempotent).
+
+Sert au passage (fichiers du jour de `docs/data/<périmètre>`, avant `valider.py`) et au chef, sur le magasin `raw/kb/` de
+l'instance de production. Jamais sur `docs/commun/v1` : ses fichiers sont des copies à empreintes, régénérées par
+`publication.py` depuis des données déjà masquées ; le script le refuse comme racine et le saute dedans.
+
+Aucune donnée n'est recopiée : la sortie donne des fichiers et des comptes, jamais les identifiants eux-mêmes.
+Codes : 0 = fait (ou rien à faire) ; 1 = un fichier JSON deviendrait invalide (non écrit) ; 2 = argument invalide.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from deltalib import identifiants  # noqa: E402
+
+IGNORES = {".git", "__pycache__", ".venv", "node_modules"}
+PROTEGE = ("docs", "commun")  # route commune : copies à empreintes, jamais masquées à la main
+
+
+def protege(chemin: Path) -> bool:
+    """Vrai pour `docs/commun` et tout ce qu'il contient."""
+    parties = chemin.parts
+    return any(parties[i:i + 2] == PROTEGE for i in range(len(parties) - 1))
+
+
+def fichiers(racine: Path):
+    for dossier, sous, noms in os.walk(racine, followlinks=False):
+        sous[:] = sorted(d for d in sous if d not in IGNORES and not (Path(dossier) / d).is_symlink()
+                         and not protege(Path(dossier) / d))
+        for nom in sorted(noms):
+            f = Path(dossier) / nom
+            if f.is_file() and not f.is_symlink() and not nom.endswith(".tmp"):
+                yield f
+
+
+def masquer_fichier(f: Path, utilisateurs, ecrire: bool) -> tuple[str, int, int]:
+    """(issue, occurrences avant, occurrences après) ; issue : `inchange`, `masque`, `binaire`, `json-invalide`."""
+    try:
+        texte = f.read_bytes().decode("utf-8")
+    except (OSError, UnicodeDecodeError):
+        return "binaire", 0, 0
+    avant = compter(texte, utilisateurs)
+    if not avant:
+        return "inchange", 0, 0
+    nouveau = identifiants.masquer_texte(texte, utilisateurs)
+    apres = compter(nouveau, utilisateurs)
+    if nouveau == texte:
+        return "inchange", avant, apres
+    if f.suffix == ".json" and _json_valide(texte) and not _json_valide(nouveau):
+        return "json-invalide", avant, avant
+    if ecrire:
+        tmp = f.with_name(f.name + ".masque.tmp")
+        tmp.write_text(nouveau, encoding="utf-8")
+        os.chmod(tmp, f.stat().st_mode & 0o7777)
+        tmp.replace(f)
+    return "masque", avant, apres
+
+
+def _json_valide(texte: str) -> bool:
+    try:
+        json.loads(texte)
+    except ValueError:
+        return False
+    return True
+
+
+def compter(texte: str, utilisateurs) -> int:
+    """Lignes de `texte` qui portent au moins un motif de la règle."""
+    return sum(1 for ligne in texte.splitlines() if identifiants.motifs(ligne, utilisateurs))
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p.add_argument("--racine", type=Path, required=True, help="dossier à masquer (récursif)")
+    p.add_argument("--dry-run", action="store_true", help="compte sans écrire")
+    p.add_argument("--json", action="store_true", help="bilan en JSON sur la sortie standard")
+    a = p.parse_args(argv)
+    racine = a.racine.resolve()
+    if not racine.is_dir():
+        print(f"masquer_identifiants : dossier introuvable : {a.racine}", file=sys.stderr)
+        return 2
+    if protege(racine):
+        print("masquer_identifiants : docs/commun est une route à empreintes, régénérée par publication.py : refusé",
+              file=sys.stderr)
+        return 2
+    utilisateurs = identifiants.utilisateurs_locaux()
+    bilan = {"regle": identifiants.REGLE, "racine": a.racine.as_posix(), "utilisateur_local": bool(utilisateurs),
+             "fichiers": [], "masques": 0, "json_invalides": 0}
+    for f in fichiers(racine):
+        issue, avant, apres = masquer_fichier(f, utilisateurs, ecrire=not a.dry_run)
+        if issue in ("masque", "json-invalide"):
+            bilan["fichiers"].append({"fichier": f.relative_to(racine).as_posix(), "issue": issue,
+                                      "lignes_avant": avant, "lignes_apres": apres})
+            bilan["masques" if issue == "masque" else "json_invalides"] += 1
+    if a.json:
+        print(json.dumps(bilan, ensure_ascii=False, indent=1))
+    else:
+        for x in bilan["fichiers"]:
+            print(f"{x['issue']:<13} {x['fichier']} : {x['lignes_avant']} ligne(s) → {x['lignes_apres']}")
+        print(f"{bilan['masques']} fichier(s) masqué(s){' (essai à blanc)' if a.dry_run else ''}, "
+              f"{bilan['json_invalides']} JSON invalide(s)"
+              + ("" if utilisateurs else " ; aucun utilisateur local : chemins seuls"))
+    return 1 if bilan["json_invalides"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

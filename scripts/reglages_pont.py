@@ -65,6 +65,9 @@ from pathlib import Path
 import yaml
 
 RACINE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RACINE / "scripts"))
+from deltalib import identifiants  # noqa: E402
+
 SEUIL_DEFAUT = 5
 SEUIL_EFFECTIF_REDUIT = 10
 SOURCES = ("principal", "essai")
@@ -82,14 +85,16 @@ LIMITES_AJUSTEMENT = (
     "Jetons, équivalent API et quota sont trois grandeurs distinctes, jamais converties l'une dans l'autre.",
 )
 
-# Ce qui ne doit jamais apparaître dans un texte publié.
+# Ce qui ne doit jamais apparaître dans un texte publié. Les jetons formés sur l'utilisateur local (nom de session ou de
+# machine, nom seul) relèvent de la règle `identifiants-locaux` (deltalib.identifiants), lue à l'exécution : aucun
+# littéral ici.
 MOTIFS_PRIVES = [
     re.compile(r"\bm-[0-9a-f]{12}\b"),                  # identifiant de mission
     re.compile(r"(?:^|[\s(\"'])(?:/home/|~/|/tmp/|/var/)"),  # chemin
     re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b"),         # adresse IP
     re.compile(r"\b(?:ssh|sudo)\b", re.I),
     re.compile(r"@\w"),                                 # compte ou courriel
-    re.compile(r"\b(?:hp-essai|herbin|\.local)\b", re.I),
+    re.compile(r"\b(?:hp-essai|\.local)\b", re.I),
 ]
 
 
@@ -285,6 +290,8 @@ def refuser_si_prive(texte: str) -> None:
     for motif in MOTIFS_PRIVES:
         if motif.search(texte):
             raise ErreurPont(f"texte public refusé (motif privé {motif.pattern!r})")
+    if (trouves := identifiants.motifs(texte)):
+        raise ErreurPont(f"texte public refusé (règle {identifiants.REGLE} : {trouves[0]})")
 
 
 def composer_constat(st: dict, source: str, famille: str, effort: str, nature: str, jour: str) -> dict:

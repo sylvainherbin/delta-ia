@@ -31,6 +31,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from deltalib.dates import maintenant_iso  # noqa: E402
+from deltalib import identifiants  # noqa: E402
 from deltalib import profil as profil_mod  # noqa: E402
 from deltalib.modeles import OUTILS_SUIVIS, cle_version  # noqa: E402
 from deltalib.versions_evenements import ajouter_evenements, lire_precedent  # noqa: E402
@@ -171,6 +172,7 @@ def main(argv=None) -> int:
     lignes = detecter(a.racine)
     pertinent = profil_mod.charger(a.racine)["releves_machine"]  # D79 : false sans profil.yaml
     lignes = [{"pertinent_pour_profil": pertinent, **l} for l in lignes]
+    lignes = identifiants.masquer_valeur(lignes)  # règle identifiants-locaux : raisons d’échec sans chemin ni compte
     for l in lignes:
         print(f"{l['outil']:<16} {str(l['version']):<22} dernière publiée {str(l['derniere_publiee']):<10} {l['statut']:<9} "
               f"| {l['methode']}" + (f" | {l['raison']}" if l.get("raison") else ""))

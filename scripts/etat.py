@@ -33,6 +33,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from deltalib import equipe, profil  # noqa: E402
+from deltalib import identifiants  # noqa: E402
 from deltalib.couches.config import charger as configuration_publique  # noqa: E402
 from deltalib.dates import maintenant_iso  # noqa: E402
 import organisation  # noqa: E402
@@ -280,6 +281,7 @@ def main(argv=None) -> int:
         etat["comptes"] = comptes()  # D93, D120 : même condition que les relevés de la machine
     if profil.debut_equipe(a.racine):  # SPEC §7.7 : à partir du premier quotidien sous contrat
         etat["conseils_roles"] = equipe.conseils(a.racine)
+    etat = identifiants.masquer_valeur(etat)  # règle identifiants-locaux : etat.json est publié
     texte = json.dumps(etat, ensure_ascii=False, indent=2) + "\n"
     if a.dry_run:
         print(texte)

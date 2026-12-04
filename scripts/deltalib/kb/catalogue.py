@@ -26,6 +26,7 @@ from typing import Literal
 import yaml
 
 from ..dates import maintenant_iso
+from .. import identifiants
 from .. import profil
 from ..couches import classement
 from ..couches.sentinelles import (chemin_personnel, nom_de_machine, nom_instance, reduire_chemins_personnels,
@@ -88,6 +89,11 @@ def ecrire(racine: Path, perimetre: str, entrees: dict[str, dict]) -> None:
     horodatage = maintenant_iso()
     ctx = empreinte_contexte(racine)  # D60 : empreinte du fichier entier (historique)
     courantes = empreintes_sections(racine)  # D64-bis : empreintes par ctx-id, base de la péremption
+    # Règle identifiants-locaux : chemin personnel → ~, jeton formé sur l’utilisateur local → son rôle, avant toute écriture
+    # (la base est publiée ; valider.py reste la dernière défense).
+    utilisateurs = identifiants.utilisateurs_locaux()
+    for k, e in list(entrees.items()):
+        entrees[k] = identifiants.masquer_valeur(e, utilisateurs)
     for cat in CATEGORIES:
         liste = sorted((e for e in entrees.values() if e["categorie"] == cat), key=lambda e: e["id"])
         for e in liste:
