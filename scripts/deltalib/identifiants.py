@@ -352,14 +352,16 @@ SCALAIRES_JSON = (bool, int, float, type(None))  # sans chaîne : sérialisés t
 
 def masquer_valeur(valeur, utilisateurs=None, *, servi: bool = False):
     """Copie de `valeur` dont chaque chaîne, telle que décodée, est masquée par `masquer_texte` ; `valeur` n'est pas
-    modifiée. Parcourt tout ce que `json.dumps` sérialise sans `default` : chaîne, liste et tuple (copie du même type),
+    modifiée. Parcourt tout ce que `json.dumps` sérialise sans `default` : chaîne, liste et tuple (copiés en list, tuple),
     objet (clés comprises : une clé chaîne est masquée, une clé scalaire gardée) et scalaires sans texte (booléen, nombre,
     None), rendus tels quels. Tout autre type, valeur ou clé : `TypeNonMasquable`, jamais un passage en clair."""
     noms = _noms(utilisateurs)
     if isinstance(valeur, str):
         return masquer_texte(valeur, noms, servi=servi)
-    if isinstance(valeur, (list, tuple)):
-        return type(valeur)(masquer_valeur(v, noms, servi=servi) for v in valeur)
+    if isinstance(valeur, list):
+        return [masquer_valeur(v, noms, servi=servi) for v in valeur]
+    if isinstance(valeur, tuple):  # R2 : json.dumps sérialise un tuple (namedtuple compris) en liste
+        return tuple(masquer_valeur(v, noms, servi=servi) for v in valeur)
     if isinstance(valeur, dict):
         return {_masquer_cle(k, noms, servi): masquer_valeur(v, noms, servi=servi) for k, v in valeur.items()}
     if isinstance(valeur, SCALAIRES_JSON):
