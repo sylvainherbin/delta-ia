@@ -157,7 +157,7 @@ Les tests sont hermétiques (HOME et utilisateur de fixture injectés, sans rés
 ## Points fragiles ou à décider
 
 - **En CI, le compte est générique (`runner`)** : seule la partie « chemins » de la garde s'y applique. La partie « jetons » dépend de la machine qui lance les tests, d'où la garde au passage de nuit et au banc.
-- **`hp-essai`** : ce littéral reste dans `scripts/reglages_pont.py:97`. C'est le nom d'un autre poste, qui n'est pas formé sur l'utilisateur local. Le retirer relâcherait la garde du pont (Attendu 6), mais le garder laisse un nom de poste écrit dans le code (Attendu 1). **À trancher par le chef.**
+- **`hp-essai`** : tranché en c1 (C5). Le littéral est retiré et les noms distants se lisent dans la configuration des commandes (voir la section c1).
 - **`PROGRESSION.md`** est une archive en lecture seule. Je l'ai pourtant nettoyée parce que le brief demande tous les fichiers suivis : 5 lignes, dans lesquelles seuls les noms de session sont remplacés par leur rôle.
 - **Historique git public** : les noms y restent (voie a, décision de Sylvain).
 - **Écart de consigne, sans effet** : un heredoc vide et une here-string de message de commit ont été lancés tôt dans la mission, avant d'être remplacés par `git commit -m`.
@@ -165,3 +165,132 @@ Les tests sont hermétiques (HOME et utilisateur de fixture injectés, sans rés
 ## Pourquoi ce n'est pas une rustine
 
 Les identifiants étaient publiés parce que rien ne les distinguait des données. Une règle unique les masque à l'écriture, une garde les refuse à la validation, et le stock suivi est nettoyé par la même règle. Rien n'est réécrit dans l'historique, et aucune garde n'est relâchée.
+
+## c1 — corrections C1 à C8 (consigne du 04/12/2026)
+
+Les corrections sont faites sur la tête b513202, sans rebase. Je n'ai rien exécuté au K8 : les preuves passent par le banc.
+
+### C1 : la garde lit tout `git ls-files`
+
+- **Correction** : `scripts/valider.py:543-556`. `fichiers_publies` liste `git ls-files --cached --others --exclude-standard` sans pathspec. Les liens symboliques sont exclus. Hors dépôt Git, on se rabat sur `DOSSIERS_PUBLIES_HORS_GIT` (`valider.py:540`).
+- **Boucle de la garde** : `valider.py:590-594`.
+- **Exemptions** : par fichier et par motif, chacune avec son motif écrit (`scripts/deltalib/identifiants.py:78-86`, `exempte` à `:89`). Deux fichiers sont exemptés, du seul motif « adresse IP privée » :
+  - `tests/test_identifiants_publies.py`, pour les témoins de refus ;
+  - `tests/test_securite_http.py`, pour les témoins de la garde SSRF.
+- **Fixtures** : elles se construisent depuis l'utilisateur injecté (`test_kb_exemples`, `test_organisation`, `test_valider_chemins_personnels`, `test_kb_methodes`, `test_kb_modeles`).
+- **Témoins** :
+  - `tests/test_identifiants_publies.py:270` : un fichier suivi hors `docs/` est refusé, avec son motif nommé (`deploy/lancer.sh:1`, `NOTES.md:2`) ;
+  - `:286` : les exemptions ne valent que par fichier et par motif ; tout autre motif ou tout autre fichier reste refusé.
+
+### C2 : décoder jusqu'à stabilité, avec une borne nommée
+
+- **Correction** : `identifiants.py:122-131`. `formes` décode jusqu'à stabilité, dans la borne `DECODAGES_MAX = 3` (`:52`).
+- **Même normalisation pour la garde et le masquage** :
+  - `motifs` (`:183`) passe par `chemin_personnel`, `jeton_local`, `adresse_privee` et `numero_de_mission`, qui itèrent tous sur `formes` ;
+  - `masquer_texte` (`:214`) passe par `_porte` et `formes`.
+- **Témoins** :
+  - `tests/test_identifiants_publies.py:313-332` : `%2F`, `%252F` et un jeton derrière `%3D` sont refusés puis masqués, et le JSON reste valide ;
+  - `:334` : le compte public encodé reste accepté ;
+  - `:341` : la borne est nommée et testée.
+- **Limite** : au-delà de trois encodages, la forme n'est plus lue en clair.
+
+### C3 : aucun numéro de mission dans un fichier servi
+
+- **Correction** : `docs/assets/app.js:104`, `:868`, `:1123` et `:1317`. Les cinq numéros de mission y deviennent « (décision interne) ».
+- **Garde** : `identifiants.py:67` et `:179`. Le motif « numéro de mission » ne s'applique qu'aux fichiers servis sous `docs/` (`motifs(..., servi=...)`, `valider.py:590`).
+- **Témoin** : `tests/test_identifiants_publies.py:354`. Le numéro de forme `m-` suivi de 12 chiffres hexadécimaux est refusé sous `docs/assets/app.js` ; il est accepté hors `docs/`, de même que les variantes qui ne sont pas des numéros.
+
+### C4 : adresses privées, partagées et de lien local
+
+- **IP du test** : celle de `tests/test_reglages_pont.py` vaut désormais 192.0.2.10, une plage de documentation (`:248`). L'ancienne n'est recopiée nulle part.
+- **Plages refusées et masquées** : 10/8, 172.16/12, 192.168/16, 100.64/10 et 169.254/16 (`identifiants.py:60-64`, test `_est_privee` à `:147`).
+- **Restent admises** : 127/8, les plages de documentation et les adresses de réseau x.x.x.0 (`:152`).
+- **Témoins** :
+  - `tests/test_identifiants_publies.py:373-387` : la première et la dernière adresse d'hôte de chaque plage sont refusées puis masquées ;
+  - `:389-399` : les adresses admises restent acceptées.
+
+### C5 : pas de littéral de compte distant
+
+- **Correction** : le littéral est retiré de `scripts/reglages_pont.py`. `noms_distants` (`:125`) lit à l'exécution les comptes et hôtes distants des commandes déclarées (`<compte>@<hôte>`, `sudo -u <compte>`). La garde du pont les ajoute aux utilisateurs locaux (`:310`).
+- **Témoins** : `tests/test_reglages_pont.py:256` et `:268`. Le second vérifie qu'une source sans commande n'apporte aucun nom.
+
+### C6 : le passage est masqué par le code avant `valider.py`
+
+- **Étape de la chaîne** : `Chaine.masquer_passage` (`scripts/orchestrateur.py:1066`), appelée à `:1283-1286`, avant le contrôle `valider.py` et hors supervision.
+  - Elle masque les fichiers du passage sous `docs/data/` (`masquer_identifiants.masquer_chemins`, `scripts/masquer_identifiants.py:89`) ;
+  - elle commite ces fichiers et les pousse quand un distant existe ;
+  - un échec arrête la chaîne avec `CODE_ETAT`.
+- **Témoin traversant** : `tests/test_orchestrateur.py:2535`.
+  - Un faux agent commite et pousse un quotidien porteur d'un chemin et d'un nom de session.
+  - La chaîne le masque, commite et pousse.
+  - La vraie garde de `valider.py`, lancée avec l'utilisateur de fixture, compte alors 0 erreur.
+  - Le dernier commit est celui du masquage, et l'arbre reste propre.
+- **Limite 1** : le commit de l'agent est déjà poussé quand l'étape passe. La valeur non masquée reste donc dans l'historique de ce commit.
+- **Limite 2** : les passages manuels hors chaîne dépendent encore de la consigne des skills.
+
+### C7 : les écrivains passent par l'écriture masquée
+
+- **Écrivains** : `methodes.py:110`, `fiches_modeles.py:657`, `recherche.py:120`, `semaine.py:246`, `selection.py:515` et `:536`, `etat.py:289`, `versions.py:187`, `catalogue.py:110`. Tous passent par `identifiants.ecrire_json_masque` ou `ecrire_masque`.
+- **Validation alignée** : `valider.py` compare désormais à l'attendu masqué (`:1087`, `:1131`, `:1139`). Sans cela, la sortie masquée d'un écrivain aurait été refusée comme divergente.
+- **Témoins** : `tests/test_identifiants_publies.py:401` (methodes) et `:419` (fiches_modeles).
+
+### C8 : aucune mutation des données de l'appelant
+
+- **Correction** : `scripts/deltalib/kb/catalogue.py:92-110`.
+  - Seule la copie sérialisée est masquée, au moment de l'écriture.
+  - La date de catégorie se compare sur une copie masquée (`publiee`, `:106`).
+  - Les entrées de l'appelant ne sont plus réaffectées.
+- **`tests/test_kb.py:851`** : inchangé depuis la base, il doit repasser au vert.
+- **Témoin** : `tests/test_identifiants_publies.py:440`. Après `catalogue.ecrire`, l'appelant garde le même objet avec ses valeurs non masquées ; seuls les champs absents reçoivent leur défaut null, comme avant. `selection.ecrire` ne modifie pas le dict passé.
+
+### Comptes sur la tête (sans valeurs)
+
+Comptes faits par la règle elle-même, ligne par ligne, sur tout l'arbre suivi, formes décodées comprises.
+
+| Critère | Base 2d0382c | Tête c1 |
+|---|---|---|
+| Jeton d'utilisateur local | 12 lignes (6 fichiers) | **0** |
+| IPv4 privée, CGNAT ou lien local hors témoins (adresses de réseau exclues) | 1 | **0** |
+| IPv4 de ces plages dans les fichiers exemptés | 3 | 3 (`tests/test_securite_http.py`) |
+| Numéro de mission sous `docs/` | 5 (1 fichier) | **0** |
+| `%252F` vers un dossier personnel | 0 | **0** (témoins compris : ceux de C2 se construisent à l'exécution) |
+
+- **Occurrences brutes du nom de compte** : 11 lignes, qui sont toutes le compte public du dépôt. La règle l'admet (T-COMPTE-PUBLIC).
+- **Garde du dépôt** (`valider.verifier_chemins_personnels`) sur l'arbre de travail : 0 erreur.
+
+### Mutants n1 à n8
+
+- **Emplacement** : les patchs et `PREDICTIONS.md` sont dans le dossier `mutants/` du brief.
+- **Prédictions** : écrites avant tout jeu au banc.
+- **Régénération** : n1 à n3 sont régénérés sur la tête c1, car la boucle de la garde et l'écriture de `catalogue.ecrire` ont changé.
+- **Mutants ajoutés** :
+  - n4 : la garde ne regarde plus que `docs/` ;
+  - n5 : un seul `unquote` ;
+  - n6 : la plage 100.64/10 est retirée ;
+  - n7 : l'étape de masquage est retirée de la chaîne ;
+  - n8 : la réaffectation est rétablie dans `catalogue.ecrire`.
+- **Vérification** : `git apply --check` est vert pour les huit.
+
+### Tests touchés et échecs constants de main
+
+- **Fichiers de tests touchés** : `test_identifiants_publies`, `test_orchestrateur`, `test_reglages_pont`, `test_valider_chemins_personnels`, `test_kb_exemples`, `test_kb_methodes`, `test_kb_modeles` et `test_organisation`.
+- **Échecs de main** : je n'ai pas reçu la liste des 21. Je ne peux donc pas dire si l'un de ces tests en fait partie ; la comparaison nominale le dira.
+
+### Contrôles faits
+
+- `python3 -I -m py_compile` de chaque `.py` touché ;
+- `git diff --check` ;
+- `git apply --check` de n1 à n8 ;
+- garde du dépôt sur l'arbre : 0 erreur.
+
+### Écart de consigne
+
+Un heredoc vide a été lancé pendant la c1, sans effet sur les fichiers. C'est le même écart que celui déjà signalé. Toutes les éditions suivantes sont passées par l'outil d'édition ou par des scripts.
+
+### Pourquoi ce n'est pas une rustine (c1)
+
+Chaque correction ferme une cause nommée : une garde bornée à `docs/` (`valider.py:539-552`), un seul décodage (`identifiants.py:84`), des numéros de mission écrits dans un fichier servi (`app.js`), une IP réelle et un nom de compte écrits en dur (`test_reglages_pont.py:230`, `reglages_pont.py:97`), et un masquage qui dépendait d'une consigne d'agent, que des écrivains contournaient ou qui réaffectait les données de l'appelant (`catalogue.py:95-96`). Aucune garde n'est relâchée, aucun test retiré, et l'historique n'est pas réécrit.
+
+## Comparaison nominale à main
+
+_Section réservée au chef, qui la remplit sur la CI de la tête c1._
