@@ -107,5 +107,5 @@ def ecrire_methodes(racine: Path) -> dict:
     doc = construire_methodes(racine)
     chemin = chemin_methodes(racine)
     # Règle identifiants-locaux : kb-methodes/*.md est une source suivie ; seule la copie écrite est masquée, `doc` reste intact.
-    identifiants.ecrire_json_masque(chemin, doc, indent=1)
+    identifiants.ecrire_json_masque(chemin, doc, racine=racine, indent=1)
     return doc

@@ -283,10 +283,10 @@ def main(argv=None) -> int:
         etat["conseils_roles"] = equipe.conseils(a.racine)
     chemin = a.racine / "docs" / "data" / "etat.json"
     if a.dry_run:  # règle identifiants-locaux : même texte que celui qui serait écrit (copie masquée, `etat` intact)
-        print(json.dumps(identifiants.masquer_valeur(etat, servi=identifiants.servi_par(chemin)), ensure_ascii=False,
+        print(json.dumps(identifiants.masquer_valeur(etat, servi=identifiants.servi_par(chemin, a.racine)), ensure_ascii=False,
                          indent=2))
         return 0
-    identifiants.ecrire_json_masque(chemin, etat, indent=2)  # etat.json est publié ; seule la copie écrite est masquée
+    identifiants.ecrire_json_masque(chemin, etat, racine=a.racine, indent=2)  # etat.json est publié ; seule la copie écrite est masquée
     o = etat["outils"]
     print(f"Claude Code : {o['Claude Code']['modele_par_defaut']['valeur']} | Codex : {o['Codex']['modele_par_defaut']['valeur']} "
           f"({len(o['Codex']['profils']['elements'])} profils) | MCP : "

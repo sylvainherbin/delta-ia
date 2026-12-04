@@ -103,11 +103,11 @@ def ecrire(racine: Path, perimetre: str, entrees: dict[str, dict]) -> None:
             e.setdefault("contexte_sections", None)
         fichier = d / f"{cat}.json"
         # Le fichier déjà publié est masqué : la date se compare sur une copie masquée des entrées, jamais sur les entrées.
-        publiee = identifiants.masquer_valeur(liste, utilisateurs, servi=identifiants.servi_par(fichier))
+        publiee = identifiants.masquer_valeur(liste, utilisateurs, servi=identifiants.servi_par(fichier, racine))
         doc = {"perimetre": perimetre, "categorie": cat, "maj_le": _date_documentation(fichier, publiee, horodatage[:10]),
                "contexte_empreinte": ctx, "contexte_sections": courantes, "contexte_deprecies": sorted(deprecies_contexte(racine)),
                "total": len(liste), "commentees": sum(1 for e in liste if e.get("commentee")), "entrees": liste}
-        identifiants.ecrire_json_masque(fichier, doc, utilisateurs, indent=1)
+        identifiants.ecrire_json_masque(fichier, doc, utilisateurs, racine=racine, indent=1)
     ecrire_recent(racine)  # D99 : vue légère des ajouts récents, des deux périmètres réunis
     ecrire_a_tester(racine)  # D103 : essais de la base (verdicts tester et utiliser) pour l'onglet « À tester »
     ecrire_noms(racine)  # D105 : index nom → id pour les liens de la veille vers les fiches
@@ -297,9 +297,9 @@ def _serialiser_leger(doc: dict) -> str:
     return f'{entete},"entrees":[\n{lignes}\n]}}\n' if lignes else f'{entete},"entrees":[]}}\n'
 
 
-def _ecrire_fichier_leger(chemin: Path, doc: dict) -> None:
+def _ecrire_fichier_leger(racine: Path, chemin: Path, doc: dict) -> None:
     # K3, règle identifiants-locaux : voie d'écriture unique ; une copie de `doc` est masquée, puis sérialisée et écrite
-    identifiants.ecrire_json_masque(chemin, doc, serialiser=_serialiser_leger)
+    identifiants.ecrire_json_masque(chemin, doc, racine=racine, serialiser=_serialiser_leger)
 
 
 def _toutes_les_entrees(racine: Path) -> list[dict]:
@@ -309,7 +309,7 @@ def _toutes_les_entrees(racine: Path) -> list[dict]:
 def ecrire_recent(racine: Path, jour: str | None = None) -> dict:
     """Écrit docs/data/kb/recent.json depuis la base des deux périmètres telle qu'elle est sur disque."""
     doc = construire_recent(_toutes_les_entrees(racine), jour)
-    _ecrire_fichier_leger(chemin_recent(racine), doc)
+    _ecrire_fichier_leger(racine, chemin_recent(racine), doc)
     return doc
 
 
@@ -407,7 +407,7 @@ def ecrire_a_tester(racine: Path, jour: str | None = None) -> dict:
     if inconnus:
         print(f"! {ESSAIS_FICHIER} : id inconnus dans la base : {', '.join(sorted(inconnus))}", file=sys.stderr)
     doc = construire_a_tester(entrees, jour, essais, profil.debut_equipe(racine))
-    _ecrire_fichier_leger(chemin_a_tester(racine), doc)
+    _ecrire_fichier_leger(racine, chemin_a_tester(racine), doc)
     return doc
 
 
@@ -458,7 +458,7 @@ def ecrire_noms(racine: Path) -> dict[str, list[str]]:
     """Écrit docs/data/kb/noms.json depuis la base des deux périmètres telle qu'elle est sur disque."""
     doc = construire_noms(_toutes_les_entrees(racine))
     # K3, règle identifiants-locaux : voie d'écriture unique (copie masquée, clés comprises, puis sérialisée)
-    identifiants.ecrire_json_masque(chemin_noms(racine), doc, serialiser=_serialiser_noms)
+    identifiants.ecrire_json_masque(chemin_noms(racine), doc, racine=racine, serialiser=_serialiser_noms)
     return doc
 
 

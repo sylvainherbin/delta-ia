@@ -184,7 +184,7 @@ def main(argv=None) -> int:
         changements = [{"outil": l["outil"], "avant": anciennes[l["outil"]], "apres": l["version"]}
                        for l in lignes if anciennes.get(l["outil"]) is not None
                        and l["version"] is not None and anciennes[l["outil"]] != l["version"]]
-        identifiants.ecrire_json_masque(chemin, lignes, indent=2)
+        identifiants.ecrire_json_masque(chemin, lignes, racine=a.racine, indent=2)
         ajouter_evenements(a.racine, changements)
         print(f"-> {chemin}")
     return 0

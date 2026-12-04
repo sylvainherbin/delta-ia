@@ -117,5 +117,5 @@ def ecrire(racine: Path, doc: dict) -> bool:
             pass  # fichier existant illisible : repris à zéro
     # Index dérivé des quotidiens et de la base, déjà masqués : l'écriture passe quand même par la fonction masquée
     # de la règle identifiants-locaux, seule voie d'écriture d'une donnée publiée.
-    identifiants.ecrire_json_masque(chemin, doc, separators=(",", ":"))
+    identifiants.ecrire_json_masque(chemin, doc, racine=racine, separators=(",", ":"))
     return True

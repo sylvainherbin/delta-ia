@@ -2,12 +2,13 @@
 """Masque les identifiants locaux d'un dossier, par la règle `identifiants-locaux` (deltalib.identifiants).
 
 Usage :
-  masquer_identifiants.py --racine DOSSIER [--dry-run] [--json]
+  masquer_identifiants.py --racine DOSSIER [--depot DEPOT] [--dry-run] [--json]
 
 Chaque fichier texte (UTF-8) du dossier, sous-dossiers compris, est relu : un chemin personnel devient `~`, un jeton formé
 sur l'utilisateur local (lu à l'exécution) devient son rôle (`<nom>-mint` → `session-mint`, `<nom>` → `utilisateur`). La
 substitution se fait sur le texte, et pour un fichier JSON sur chacune de ses chaînes décodées : la mise en forme est
-conservée. Un fichier servi (sous `docs/`) a aussi ses numéros de mission masqués (`mission interne`). Un fichier `.json`
+conservée. Un fichier servi (`identifiants.servi_par` : chemin relatif à la racine du dépôt, `--depot`, qui commence par
+`docs/`) a aussi ses numéros de mission masqués (`mission interne`). Un fichier `.json`
 doit rester du JSON valide après masquage, sinon il n'est pas écrit et le code vaut 1. L'écriture est atomique et n'a
 lieu que si le texte change :
 deux lancements de suite donnent le même résultat (idempotent).
@@ -52,6 +53,11 @@ def fichiers(racine: Path):
                 yield f
 
 
+def depot_de(dossier: Path) -> Path | None:
+    """Racine du dépôt de `dossier` : le plus proche dossier, `dossier` compris, qui contient `.git` ; None sinon."""
+    return next((d for d in (dossier, *dossier.parents) if (d / ".git").exists()), None)
+
+
 def masquer_fichier(f: Path, utilisateurs, ecrire: bool, servi: bool = False) -> tuple[str, int, int]:
     """(issue, occurrences avant, occurrences après) ; issue : `inchange`, `masque`, `binaire`, `json-invalide`.
     Même lecture que la garde : un fichier JSON sur ses chaînes décodées (`masquer_json`) ; `servi` (fichier servi sous
@@ -82,7 +88,7 @@ def masquer_fichier(f: Path, utilisateurs, ecrire: bool, servi: bool = False) ->
 def compter(texte: str, utilisateurs, *, servi: bool = False, json_: bool = False) -> int:
     """Lignes de `texte` qui portent au moins un motif de la règle (lecture de la garde : chaînes décodées d'un JSON)."""
     lire = identifiants.motifs_json if json_ else identifiants.motifs
-    return sum(1 for ligne in texte.splitlines() if lire(ligne, utilisateurs, servi=servi))
+    return sum(1 for ligne in identifiants.lignes(texte, json_) if lire(ligne, utilisateurs, servi=servi))
 
 
 def masquer_chemins(racine: Path, chemins, utilisateurs=None) -> tuple[list[str], list[str]]:
@@ -101,7 +107,7 @@ def masquer_chemins(racine: Path, chemins, utilisateurs=None) -> tuple[list[str]
             if rel in vus or f.name.endswith(".tmp"):
                 continue
             vus.add(rel)
-            issue, _, _ = masquer_fichier(f, utilisateurs, ecrire=True, servi=True)  # K2 : docs/data est servi
+            issue, _, _ = masquer_fichier(f, utilisateurs, ecrire=True, servi=identifiants.servi_par(rel))  # K2, R4
             if issue == "masque":
                 masques.append(rel)
             elif issue == "json-invalide":
@@ -112,6 +118,8 @@ def masquer_chemins(racine: Path, chemins, utilisateurs=None) -> tuple[list[str]
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--racine", type=Path, required=True, help="dossier à masquer (récursif)")
+    p.add_argument("--depot", type=Path, default=None,
+                   help="racine du dépôt (défaut : le plus proche dossier, --racine compris, qui contient .git)")
     p.add_argument("--dry-run", action="store_true", help="compte sans écrire")
     p.add_argument("--json", action="store_true", help="bilan en JSON sur la sortie standard")
     a = p.parse_args(argv)
@@ -123,11 +131,17 @@ def main(argv: list[str] | None = None) -> int:
         print("masquer_identifiants : docs/commun est une route à empreintes, régénérée par publication.py : refusé",
               file=sys.stderr)
         return 2
+    depot = depot_de(racine) if a.depot is None else a.depot.resolve()
+    if depot is None or not racine.is_relative_to(depot):
+        print("masquer_identifiants : racine du dépôt inconnue ou ne contenant pas --racine (« servi » se juge sur le chemin "
+              "relatif à elle) : donner --depot", file=sys.stderr)
+        return 2
     utilisateurs = identifiants.utilisateurs_locaux()
     bilan = {"regle": identifiants.REGLE, "racine": a.racine.as_posix(), "utilisateur_local": bool(utilisateurs),
              "fichiers": [], "masques": 0, "json_invalides": 0}
     for f in fichiers(racine):
-        issue, avant, apres = masquer_fichier(f, utilisateurs, ecrire=not a.dry_run, servi=identifiants.servi_par(f))
+        issue, avant, apres = masquer_fichier(f, utilisateurs, ecrire=not a.dry_run,
+                                              servi=identifiants.servi_par(f, depot))  # R4
         if issue in ("masque", "json-invalide"):
             bilan["fichiers"].append({"fichier": f.relative_to(racine).as_posix(), "issue": issue,
                                       "lignes_avant": avant, "lignes_apres": apres})

@@ -507,12 +507,21 @@ def lire_figee(dossier: Path, semaine: str) -> dict | None:
         raise SelectionInvalide(f"{chemin} illisible : {err} (relancer avec --refaire)") from err
 
 
+def racine_de(dossier: Path) -> Path:
+    """Racine du dépôt d'un dossier de sélection, que chaque appelant forme en `racine / DOSSIER` ; un autre dossier est
+    refusé (`servi_par` de la règle identifiants-locaux se juge relativement à cette racine)."""
+    dossier = Path(dossier)
+    if dossier.parts[-len(DOSSIER.parts):] != DOSSIER.parts:
+        raise ValueError(f"dossier de sélection hors de `<racine>/{DOSSIER.as_posix()}`")
+    return dossier.parents[len(DOSSIER.parts) - 1]
+
+
 def ecrire(dossier: Path, doc: dict) -> Path:
     dossier.mkdir(parents=True, exist_ok=True)
     chemin = chemin_semaine(dossier, doc["semaine"])
     # Règle identifiants-locaux : la sélection est publiée ; seule la copie écrite est masquée, `doc` reste intact
     # (valider.py reste la dernière défense).
-    identifiants.ecrire_json_masque(chemin, doc, indent=1)
+    identifiants.ecrire_json_masque(chemin, doc, racine=racine_de(dossier), indent=1)
     ecrire_markdown(dossier, doc)
     return chemin
 
@@ -531,9 +540,11 @@ def rendre_markdown(doc: dict) -> str:
 def ecrire_markdown(dossier: Path, doc: dict) -> None:
     chemin = dossier / f"{doc['semaine']}.md"
     texte = rendre_markdown(doc)
-    if chemin.exists() and chemin.read_text(encoding="utf-8") == identifiants.masquer_texte(texte, servi=identifiants.servi_par(chemin)):
+    racine = racine_de(dossier)
+    if chemin.exists() and chemin.read_text(encoding="utf-8") == identifiants.masquer_texte(
+            texte, servi=identifiants.servi_par(chemin, racine)):
         return
-    identifiants.ecrire_masque(chemin, texte)  # règle identifiants-locaux, comme le JSON
+    identifiants.ecrire_masque(chemin, texte, racine=racine)  # règle identifiants-locaux, comme le JSON
 
 
 def annoter_retours(doc: dict, dossier: Path) -> dict:

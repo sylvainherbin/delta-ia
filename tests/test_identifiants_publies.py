@@ -8,6 +8,7 @@ import copy
 import ipaddress
 import json
 import os
+import random
 import re
 import subprocess
 from urllib.parse import quote
@@ -121,7 +122,7 @@ def test_masquage_a_l_ecriture_d_un_quotidien_puis_validation(util, depot, capsy
     chemin.write_text(json.dumps(q, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     assert valider.main(args(depot)) == 1
     capsys.readouterr()
-    assert mi.main(["--racine", str(depot / "docs" / "data" / "openai")]) == 0
+    assert mi.main(["--racine", str(depot / "docs" / "data" / "openai"), "--depot", str(depot)]) == 0
     texte = chemin.read_text(encoding="utf-8")
     assert UTIL not in texte.lower()
     assert "session-mint" in texte and "~/projets/veille" in texte and "compte utilisateur" in texte
@@ -237,7 +238,7 @@ def test_masquage_refuse_la_route_commune_et_un_dossier_absent(util, tmp_path):
     assert mi.main(["--racine", str(tmp_path / "absent")]) == 2
     (commun / "a.json").write_text(json.dumps({"c": f"/home/{UTIL}/x"}), encoding="utf-8")
     (tmp_path / "docs" / "b.json").write_text(json.dumps({"c": f"/home/{UTIL}/x"}), encoding="utf-8")
-    assert mi.main(["--racine", str(tmp_path / "docs")]) == 0
+    assert mi.main(["--racine", str(tmp_path / "docs"), "--depot", str(tmp_path)]) == 0
     assert UTIL in (commun / "a.json").read_text(encoding="utf-8"), "copie à empreintes jamais masquée à la main"
     assert UTIL not in (tmp_path / "docs" / "b.json").read_text(encoding="utf-8")
 
@@ -326,7 +327,7 @@ def test_formes_encodees_refusees_et_masquees(util, depot, capsys, contenu, moti
     masque = identifiants.masquer_texte(cible.read_text(encoding="utf-8"), (UTIL,))
     assert identifiants.motifs(masque, (UTIL,)) == [] and UTIL not in masque.lower()
     json.loads(masque)
-    assert mi.main(["--racine", str(depot / "docs" / "data" / "kb" / "openai")]) == 0
+    assert mi.main(["--racine", str(depot / "docs" / "data" / "kb" / "openai"), "--depot", str(depot)]) == 0
     capsys.readouterr()
     assert valider.main(args(depot)) == 0
 
@@ -495,7 +496,7 @@ def test_jeton_et_mission_apres_echappement_refuses_par_la_garde(util, depot, ca
     assert "docs/data/kb/openai/notes.json:1: nom de machine interdit" in err
     assert "docs/data/kb/openai/notes.json:1: numéro de mission interdit" in err
     assert UTIL not in err.lower() and MISSION not in err
-    assert mi.main(["--racine", str(depot / "docs" / "data" / "kb" / "openai")]) == 0
+    assert mi.main(["--racine", str(depot / "docs" / "data" / "kb" / "openai"), "--depot", str(depot)]) == 0
     capsys.readouterr()
     assert json.loads(cible.read_text(encoding="utf-8")) == {"texte": f"a{sep}session-mint", f"cle{sep}mission interne": "x"}
     assert valider.main(args(depot)) == 0
@@ -576,3 +577,169 @@ def test_masquage_encode_d_une_mission_servie_reste_encode(util):
     masque = identifiants.masquer_texte(brut, (UTIL,), servi=True)
     assert masque == "u=%2Fm%2Fmission%20interne%2Fx"
     assert identifiants.motifs(masque, (UTIL,), servi=True) == []
+
+
+# ------------------------------------------------------------------- r2 : fins de ligne Unicode dans un JSON (R1)
+
+SEPARATEURS_UNICODE = "  \u0085"  # fins de ligne pour str.splitlines, admises brutes dans une chaîne JSON
+
+
+def _json_a_separateurs() -> str:
+    """Une ligne JSON dont la chaîne porte chaque séparateur brut, puis un jeton juste après un `\\n` échappé."""
+    return '{"texte": "a b c\u0085d\\n' + UTIL + '-mint"}\n'
+
+
+def test_r1_separateurs_unicode_refuses_par_la_garde(util, depot, capsys):
+    """R1 : la garde découpe un JSON sur "\\n" seulement (`identifiants.lignes`) : U+2028, U+2029 et U+0085 bruts dans une
+    chaîne ne la coupent pas, et le jeton qui suit un `\\n` échappé de la même chaîne est refusé, motif nommé."""
+    texte = _json_a_separateurs()
+    assert all(s in texte for s in SEPARATEURS_UNICODE) and len(texte.splitlines()) == 4, "splitlines y couperait"
+    assert json.loads(texte)["texte"] == f"a b c\u0085d\n{UTIL}-mint"
+    cible = depot / "docs" / "data" / "kb" / "openai" / "notes.json"
+    cible.parent.mkdir(parents=True, exist_ok=True)
+    cible.write_text(texte, encoding="utf-8")
+    assert valider.main(args(depot)) == 1
+    err = capsys.readouterr().err
+    assert "docs/data/kb/openai/notes.json:1: nom de machine interdit" in err and UTIL not in err.lower()
+    assert "JSON illisible" not in err
+
+
+def test_r1_separateurs_unicode_comptes_et_masques(util, depot, capsys):
+    """R1 : le compte (`masquer_identifiants.compter`) et le masquage (`masquer_fichier`) lisent la même ligne que la
+    garde ; seule la valeur masquée change, les séparateurs restent bruts, puis la garde accepte le fichier."""
+    texte = _json_a_separateurs()
+    assert mi.compter(texte, (UTIL,), servi=True, json_=True) == 1
+    cible = depot / "docs" / "data" / "kb" / "openai" / "notes.json"
+    cible.parent.mkdir(parents=True, exist_ok=True)
+    cible.write_text(texte, encoding="utf-8")
+    assert mi.masquer_fichier(cible, (UTIL,), ecrire=True, servi=True) == ("masque", 1, 0)
+    masque = cible.read_text(encoding="utf-8")
+    assert json.loads(masque)["texte"] == "a b c\u0085d\nsession-mint"
+    assert all(s in masque for s in SEPARATEURS_UNICODE) and UTIL not in masque.lower()
+    assert valider.main(args(depot)) == 0
+
+
+def test_r1_jsonl_lu_ligne_a_ligne_sur_le_seul_saut_de_ligne():
+    """R1 : un `.jsonl` dont une chaîne porte U+2028 reste lisible ; `lignes` ne coupe un JSON que sur "\\n"."""
+    texte = '{"a": "x y"}\n{"b": 1}\n'
+    assert identifiants.lignes(texte, True) == ['{"a": "x y"}', '{"b": 1}', ""]
+    assert identifiants.json_lisible(texte, "flux.jsonl")
+    assert identifiants.lignes("a b", False) == ["a", "b"], "un texte non JSON garde splitlines"
+
+
+# ------------------------------------------------------------------- r2 : tuples et types inconnus (R2)
+
+def test_r2_tuple_ecrit_masque(util, depot):
+    """R2 : un tuple (sérialisé en liste par json.dumps) qui porte un jeton et un chemin personnel est écrit masqué par
+    `ecrire_json_masque` ; la valeur de l'appelant reste intacte."""
+    valeur = {"t": (f"{UTIL}-mint", f"/home/{UTIL}/p", 3, None, True, 1.5)}
+    avant = copy.deepcopy(valeur)
+    chemin = depot / "docs" / "data" / "tuple.json"
+    texte = identifiants.ecrire_json_masque(chemin, valeur, (UTIL,), racine=depot)
+    assert UTIL not in texte.lower() and texte == chemin.read_text(encoding="utf-8")
+    assert json.loads(texte) == {"t": ["session-mint", "~/p", 3, None, True, 1.5]}
+    assert valeur == avant
+    assert identifiants.masquer_valeur((f"{UTIL}-mint",), (UTIL,)) == ("session-mint",)
+
+
+@pytest.mark.parametrize("inconnu", [{1, 2}, b"octets", object(), {(1, 2): "x"}],
+                         ids=["ensemble", "octets", "objet", "cle-tuple"])
+def test_r2_type_inconnu_erreur_nommee_rien_d_ecrit(util, tmp_path, inconnu):
+    """R2 : un type que le masquage ne parcourt pas (valeur ou clé) lève `TypeNonMasquable` ; rien n'est écrit."""
+    valeur = {"cle": [f"/home/{UTIL}/p", inconnu]}
+    with pytest.raises(identifiants.TypeNonMasquable):
+        identifiants.masquer_valeur(valeur, (UTIL,))
+    chemin = tmp_path / "docs" / "x.json"
+    with pytest.raises(identifiants.TypeNonMasquable):
+        identifiants.ecrire_json_masque(chemin, valeur, (UTIL,), racine=tmp_path)
+    assert not chemin.exists()
+
+
+# ------------------------------------------------------------------- r2 : chaque niveau de décodage (R3)
+
+NOM_HEX = "camille"  # nom fictif (profil de fixture) qui commence par deux chiffres hexadécimaux : `%25ca` → `%ca` → U+FFFD
+
+
+@pytest.fixture
+def util_hex(tmp_path, monkeypatch):
+    """Comme `util`, avec `NOM_HEX` pour utilisateur local injecté."""
+    maison = tmp_path / NOM_HEX
+    maison.mkdir()
+    monkeypatch.setenv("HOME", str(maison))
+    for var in ("LOGNAME", "USER", "LNAME", "USERNAME"):
+        monkeypatch.setenv(var, NOM_HEX)
+    assert identifiants.utilisateurs_locaux() == (NOM_HEX,)
+    return NOM_HEX
+
+
+def test_r3_nom_vu_au_premier_decodage_seulement_masque(util_hex, depot):
+    """R3 : `u=%25<nom>` se lit `u=%<nom>` au premier décodage (la garde y voit le nom), puis le second décodage le
+    détruit (`%ca` → U+FFFD). Le masquage remplace au niveau où le motif se lit, encodé à ce niveau ; la garde accepte."""
+    brut = f"u=%25{NOM_HEX}"
+    assert identifiants.motifs(brut, (NOM_HEX,)) == [identifiants.NOM_D_UTILISATEUR]
+    assert identifiants.formes(brut)[2] == "u=�mille"
+    masque = identifiants.masquer_texte(brut, (NOM_HEX,))
+    assert masque == "u=%25utilisateur"
+    assert identifiants.motifs(masque, (NOM_HEX,)) == []
+    cible = depot / "docs" / "data" / "kb" / "openai" / "liens.json"
+    cible.parent.mkdir(parents=True, exist_ok=True)
+    valeur = {"lien": f"https://example.org/?{brut}&v=1"}
+    cible.write_text(json.dumps(valeur) + "\n", encoding="utf-8")
+    assert any(f"liens.json:1: {identifiants.NOM_D_UTILISATEUR} interdit" in e for e in _erreurs(depot))
+    identifiants.ecrire_json_masque(cible, valeur, racine=depot)
+    assert json.loads(cible.read_text(encoding="utf-8")) == {"lien": "https://example.org/?u=%25utilisateur&v=1"}
+    assert _erreurs(depot) == []
+
+
+MORCEAUX_FUZZ = (NOM_HEX, f"{NOM_HEX}-mint", f"/home/{NOM_HEX}/x", "/", "home", "%", "%2", "5", "%25", "%2F", "%252F",
+                 "%2525", "%3D", "%41", "%63", "%2563", "ca", "%C3%A9", "%C3", "=", "&", " ", "x", "-", ".", "%2E",
+                 MISSION, "%6D-", "0123456789ab", "10.1.2.3")
+GRAINE_FUZZ, CAS_FUZZ, MORCEAUX_MAX = 20261204, 2000, 12
+
+
+def test_r3_fuzz_deterministe_zero_residu():
+    """R3 : graine fixe et nombre de cas borné. Chaque texte, formé de morceaux qui croisent encodages `%XX` (jusqu'à trois
+    niveaux), nom, session, chemin, mission et adresse, est masqué comme un fichier servi : la garde (`motifs`, mêmes
+    formes décodées) n'y lit plus aucun motif, et un second masquage ne change rien."""
+    alea = random.Random(GRAINE_FUZZ)
+    noms = (NOM_HEX,)
+    for i in range(CAS_FUZZ):
+        texte = "".join(alea.choice(MORCEAUX_FUZZ) for _ in range(alea.randint(1, MORCEAUX_MAX)))
+        masque = identifiants.masquer_texte(texte, noms, servi=True)
+        assert identifiants.motifs(masque, noms, servi=True) == [], f"cas {i}"
+        assert identifiants.masquer_texte(masque, noms, servi=True) == masque, f"cas {i}"
+
+
+# ------------------------------------------------------------------- r2 : une seule définition de « servi » (R4)
+
+def test_r4_servi_se_juge_relativement_a_la_racine(tmp_path):
+    """R4 : « servi » = chemin RELATIF à la racine du dépôt qui commence par `docs/` ; un dossier `docs` au-dessus de la
+    racine, ou plus bas dans le chemin, ne compte pas ; un chemin absolu sans racine lève une erreur nommée."""
+    racine = tmp_path / "docs" / "depot"
+    assert identifiants.servi_par("docs/data/x.json") and identifiants.servi_par("./docs/x")
+    assert not identifiants.servi_par("state/x.json") and not identifiants.servi_par("../docs/x")
+    assert not identifiants.servi_par("rapports/docs/x.md")
+    with pytest.raises(identifiants.CheminSansRacine):
+        identifiants.servi_par(racine / "state" / "x.json")
+    assert not identifiants.servi_par(racine / "state" / "x.json", racine)
+    assert identifiants.servi_par(racine / "docs" / "data" / "x.json", racine)
+    assert not identifiants.servi_par(tmp_path / "docs" / "x.json", racine), "hors de la racine"
+
+
+def test_r4_fichier_d_etat_sous_un_ancetre_docs_non_servi(util, tmp_path):
+    """R4 : un fichier `state/` d'un dépôt rangé sous un dossier `docs` n'est pas servi : l'écrivain et
+    `masquer_identifiants.py` y gardent le numéro de mission (comme la garde) et masquent le chemin personnel ; sous
+    `docs/` du dépôt, le numéro est masqué. Sans `.git` ni `--depot`, le script refuse."""
+    racine = _depot_git(tmp_path / "docs" / "depot")
+    etat = racine / "state" / "x.json"
+    identifiants.ecrire_json_masque(etat, {"suite": MISSION, "dossier": f"/home/{UTIL}/p"}, racine=racine)
+    assert json.loads(etat.read_text(encoding="utf-8")) == {"suite": MISSION, "dossier": "~/p"}
+    servi = racine / "docs" / "data" / "x.json"
+    identifiants.ecrire_json_masque(servi, {"suite": MISSION}, racine=racine)
+    assert json.loads(servi.read_text(encoding="utf-8")) == {"suite": "mission interne"}
+    etat.write_text(json.dumps({"suite": MISSION, "dossier": f"/home/{UTIL}/p"}) + "\n", encoding="utf-8")
+    assert mi.main(["--racine", str(racine / "state")]) == 0
+    assert json.loads(etat.read_text(encoding="utf-8")) == {"suite": MISSION, "dossier": "~/p"}
+    sans_git = tmp_path / "docs" / "sans-git" / "state"
+    sans_git.mkdir(parents=True)
+    assert mi.main(["--racine", str(sans_git)]) == 2

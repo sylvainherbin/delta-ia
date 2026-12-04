@@ -588,13 +588,15 @@ def verifier_chemins_personnels(racine: Path, r: Rapport) -> None:
             r.erreur(ou, "fichier illisible pour le contrôle des chemins personnels")
             continue
         lire = identifiants.motifs  # K1 : un fichier JSON se lit aussi sur ses chaînes décodées (clés comprises)
-        if identifiants.est_json(chemin):
+        json_ = identifiants.est_json(chemin)
+        if json_:
             lire = identifiants.motifs_json
             if not identifiants.json_lisible(texte, chemin):
                 r.erreur(ou, f"JSON illisible : la règle {identifiants.REGLE} se contrôle sur les chaînes décodées ; "
                              "corriger le fichier")
-        for n, ligne in enumerate(texte.splitlines(), 1):
-            for motif in lire(ligne, utilisateurs, servi=ou.startswith("docs/")):
+        servi = identifiants.servi_par(ou)  # R4 : `ou` est relatif à la racine, comme pour les écrivains
+        for n, ligne in enumerate(identifiants.lignes(texte, json_), 1):  # R1 : un JSON sur "\n" seulement
+            for motif in lire(ligne, utilisateurs, servi=servi):
                 if identifiants.exempte(ou, motif):
                     continue
                 r.erreur(f"{ou}:{n}", f"{motif} interdit dans un fichier publié (règle {identifiants.REGLE} ; "
@@ -1091,7 +1093,7 @@ def verifier_methodes(racine: Path, r: Rapport) -> None:
     except m.FicheMethodeInvalide as err:
         r.erreur("kb-methodes", str(err))
         return
-    if identifiants.masquer_valeur(attendu, servi=identifiants.servi_par(chemin)) != doc:  # copie écrite masquée
+    if identifiants.masquer_valeur(attendu, servi=identifiants.servi_par(chemin, racine)) != doc:  # copie écrite masquée
         r.erreur(ou, f"différent de ce que tirent les fichiers {m.DOSSIER_SOURCE}/*.md : lancer `catalogue.py methodes`")
 
 
@@ -1135,7 +1137,7 @@ def verifier_modeles(racine: Path, r: Rapport) -> None:
     except fm.FicheModeleInvalide as err:
         r.erreur("kb-modeles", str(err))
         return
-    if identifiants.masquer_valeur(fm.publication_modeles(attendu), servi=identifiants.servi_par(chemin_kb)) != doc:
+    if identifiants.masquer_valeur(fm.publication_modeles(attendu), servi=identifiants.servi_par(chemin_kb, racine)) != doc:
         r.erreur(ou, f"différent de ce que tirent les fichiers {fm.DOSSIER_SOURCE}/*.yaml : lancer `catalogue.py modeles`")
     local = racine / fm.CATALOGUE_LOCAL
     try:
@@ -1143,7 +1145,7 @@ def verifier_modeles(racine: Path, r: Rapport) -> None:
     except (OSError, ValueError):
         r.erreur(fm.CATALOGUE_LOCAL, "catalogue local absent ou illisible : lancer `catalogue.py modeles`")
     else:
-        if doc_local != identifiants.masquer_valeur(attendu, servi=identifiants.servi_par(local)):
+        if doc_local != identifiants.masquer_valeur(attendu, servi=identifiants.servi_par(local, racine)):
             r.erreur(fm.CATALOGUE_LOCAL, "catalogue local désynchronisé : lancer `catalogue.py modeles`")
 
 

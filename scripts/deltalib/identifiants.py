@@ -27,7 +27,8 @@ n'est pas rendu anonyme par l'encodage.
 Fichiers JSON (`.json`, `.jsonl`) : la règle s'applique à chaque chaîne DÉCODÉE, clés comprises (`motifs_json`,
 `masquer_json`, `masquer_valeur`), pas seulement au texte sérialisé, où l'échappement (`\\n`, `\\t`, `\\r`) colle une lettre
 au jeton ou au numéro et lui fait perdre sa borne de mot. Une donnée publiée s'écrit masquée sur une copie de ses valeurs,
-avant sérialisation (`ecrire_json_masque`).
+avant sérialisation (`ecrire_json_masque`). La garde, le compte et le masquage découpent un JSON de la même façon
+(`lignes`, sur `"\\n"` seulement) et jugent « servi » par la même définition (`servi_par`).
 
 Aucun nom de machine, de session ou d'utilisateur n'est écrit ici : ils sont lus à l'exécution. Un compte générique
 (CI : `runner`) ou un nom d'exemple n'est pas un utilisateur local : en CI, seules les parties 1, 3 et 4 s'appliquent.
@@ -267,27 +268,53 @@ def _decoder_avec_carte(texte: str) -> tuple[str, list[tuple[int, int]]]:
     return "".join(sortie), carte
 
 
-def _masquer_encode(brut: str, regex: re.Pattern | None, adresses: bool, servi: bool) -> str:
-    """K5 : `brut` (suite encodée `%XX`) masqué à son propre niveau d'encodage. La détection se fait sur la forme décodée
-    (`formes`, comme la garde) ; chaque motif trouvé est remplacé dans `brut` lui-même, sur les caractères encodés dont il
-    provient, par son remplaçant encodé au niveau de la suite ; le reste de `brut` est gardé octet pour octet
-    (`%2Fhome%2F<x>%2Frepo` → `~%2Frepo`)."""
+class MasquageIncomplet(ValueError):
+    """Une suite encodée porte encore un motif de la règle après `len(suite) + 1` passes de remplacement : elle n'est
+    jamais rendue en clair."""
+
+
+def _vues_et_origines(brut: str) -> list[tuple[str, list[tuple[int, int]]]]:
+    """Chaque forme de `brut` (`formes`, comme la garde), avec, pour chacun de ses caractères, l'intervalle [début, fin)
+    de `brut` dont il provient (niveau 0 : le caractère lui-même)."""
     vues = formes(brut)
     origine = [(i, i + 1) for i in range(len(brut))]
+    res = [(vues[0], origine)]
     for courant, suivant in zip(vues, vues[1:]):
         decode, carte = _decoder_avec_carte(courant)
         if decode != suivant:  # le décodage pas à pas doit rendre exactement `unquote`
             raise ValueError("décodage %XX non reproductible")
         origine = [(origine[a][0], origine[b - 1][1]) for a, b in carte]
-    niveau = len(vues) - 1
+        res.append((suivant, origine))
+    return res
 
-    def encoder(rempl: str) -> str:
-        for _ in range(niveau):
-            rempl = quote(rempl, safe=SURS_URL)
-        return rempl
 
-    remplacements = [(origine[a][0], origine[b - 1][1], r) for a, b, r in _remplacements(vues[-1], regex, adresses, servi)]
-    return _appliquer(brut, remplacements, encoder)
+def _encoder(rempl: str, niveau: int) -> str:
+    for _ in range(niveau):
+        rempl = quote(rempl, safe=SURS_URL)
+    return rempl
+
+
+def _masquer_encode(brut: str, regex: re.Pattern | None, adresses: bool, servi: bool) -> str:
+    """K5 et R3 : `brut` (suite encodée `%XX`) masqué à son propre niveau d'encodage, sur CHAQUE forme que lit la garde.
+    Pour chaque niveau de décodage (`formes`), du plus profond au texte d'origine, chaque motif trouvé à ce niveau est
+    remplacé dans `brut` lui-même, sur les caractères encodés dont il provient, par son remplaçant encodé à ce niveau ; un
+    motif dont les caractères sont déjà pris à un niveau plus profond (le même motif, vu à plusieurs niveaux) n'est remplacé
+    qu'une fois. Le reste de `brut` est gardé octet pour octet (`%2Fhome%2F<x>%2Frepo` → `~%2Frepo`).
+    Un motif vu à un niveau et détruit au suivant (un nom qui commence par deux chiffres hexadécimaux, derrière un `%`
+    décodé : `%25<nom>`) est donc remplacé au niveau où il se lit. Le remplacement est repris jusqu'à ce qu'aucune forme ne
+    porte de motif (un motif recouvert par un autre se traite à la passe suivante), en `len(brut) + 1` passes au plus ;
+    au-delà, `MasquageIncomplet`, jamais un rendu en clair."""
+    for _ in range(len(brut) + 1):
+        remplacements: list[tuple[int, int, str]] = []
+        for niveau, (vue, origine) in reversed(list(enumerate(_vues_et_origines(brut)))):
+            for a, b, rempl in _remplacements(vue, regex, adresses, servi):
+                debut, fin = origine[a][0], origine[b - 1][1]
+                if all(fin <= x or y <= debut for x, y, _ in remplacements):
+                    remplacements.append((debut, fin, _encoder(rempl, niveau)))
+        if not remplacements:
+            return brut
+        brut = _appliquer(brut, sorted(remplacements))
+    raise MasquageIncomplet(f"règle {REGLE} : une suite encodée porte encore un motif après masquage")
 
 
 def _porte(texte: str, regex: re.Pattern | None, adresses: bool, servi: bool = False) -> bool:
@@ -316,18 +343,36 @@ def masquer_texte(texte: str, utilisateurs=None, *, adresses: bool = True, servi
     return _masquer_clair(texte, regex, adresses, servi)
 
 
+class TypeNonMasquable(TypeError):
+    """Valeur que `masquer_valeur` ne sait pas parcourir : elle n'est jamais rendue telle quelle (en clair)."""
+
+
+SCALAIRES_JSON = (bool, int, float, type(None))  # sans chaîne : sérialisés tels quels par json.dumps, rien à masquer
+
+
 def masquer_valeur(valeur, utilisateurs=None, *, servi: bool = False):
-    """Copie de `valeur` (texte, liste ou objet, clés comprises) dont chaque chaîne, telle que décodée, est masquée par
-    `masquer_texte` ; `valeur` n'est pas modifiée."""
+    """Copie de `valeur` dont chaque chaîne, telle que décodée, est masquée par `masquer_texte` ; `valeur` n'est pas
+    modifiée. Parcourt tout ce que `json.dumps` sérialise sans `default` : chaîne, liste et tuple (copie du même type),
+    objet (clés comprises : une clé chaîne est masquée, une clé scalaire gardée) et scalaires sans texte (booléen, nombre,
+    None), rendus tels quels. Tout autre type, valeur ou clé : `TypeNonMasquable`, jamais un passage en clair."""
     noms = _noms(utilisateurs)
     if isinstance(valeur, str):
         return masquer_texte(valeur, noms, servi=servi)
-    if isinstance(valeur, list):
-        return [masquer_valeur(v, noms, servi=servi) for v in valeur]
+    if isinstance(valeur, (list, tuple)):
+        return type(valeur)(masquer_valeur(v, noms, servi=servi) for v in valeur)
     if isinstance(valeur, dict):
-        return {masquer_texte(k, noms, servi=servi) if isinstance(k, str) else k: masquer_valeur(v, noms, servi=servi)
-                for k, v in valeur.items()}
-    return valeur
+        return {_masquer_cle(k, noms, servi): masquer_valeur(v, noms, servi=servi) for k, v in valeur.items()}
+    if isinstance(valeur, SCALAIRES_JSON):
+        return valeur
+    raise TypeNonMasquable(f"règle {REGLE} : type {type(valeur).__name__} non parcouru par le masquage")
+
+
+def _masquer_cle(cle, noms, servi: bool):
+    if isinstance(cle, str):
+        return masquer_texte(cle, noms, servi=servi)
+    if isinstance(cle, SCALAIRES_JSON):
+        return cle
+    raise TypeNonMasquable(f"règle {REGLE} : clé de type {type(cle).__name__} non parcourue par le masquage")
 
 
 def est_json(chemin) -> bool:
@@ -335,16 +380,42 @@ def est_json(chemin) -> bool:
     return Path(chemin).suffix in SUFFIXES_JSON
 
 
-def servi_par(chemin) -> bool:
-    """Vrai si `chemin` est sous un dossier `docs/` : fichier servi par le site, où un numéro de mission n'est pas admis."""
-    return "docs" in Path(chemin).parts
+class CheminSansRacine(ValueError):
+    """`servi_par` reçoit un chemin absolu sans la racine du dépôt : « servi » ne se juge que relativement à elle."""
+
+
+def servi_par(chemin, racine=None) -> bool:
+    """Seule définition de « servi » (fichier publié par le site, où un numéro de mission n'est pas admis) : le chemin,
+    RELATIF à la racine du dépôt, commence par `docs/`. Sans `racine`, `chemin` est déjà relatif à elle (garde :
+    `git ls-files`) ; un chemin absolu sans `racine` lève `CheminSansRacine`. Avec `racine`, `chemin` est un chemin du
+    système de fichiers (absolu ou relatif au dossier courant), rapporté à la racine résolue ; hors de la racine : non
+    servi. Un dossier `docs` au-dessus de la racine ne compte pas. La garde (`valider.verifier_chemins_personnels`), les
+    écrivains (`ecrire_masque`, `ecrire_json_masque`) et `masquer_identifiants.py` l'appellent tous."""
+    p = Path(chemin)
+    if racine is not None:
+        try:
+            p = p.resolve().relative_to(Path(racine).resolve())
+        except ValueError:
+            return False
+    elif p.is_absolute():
+        raise CheminSansRacine(f"règle {REGLE} : « servi » se juge sur un chemin relatif à la racine du dépôt")
+    parties = Path(os.path.normpath(p)).parts
+    return bool(parties) and parties[0] == "docs"
+
+
+def lignes(texte: str, json_: bool) -> list[str]:
+    """Seul découpage en lignes de la règle, commun à la garde (`valider.verifier_chemins_personnels`), au compte
+    (`masquer_identifiants.compter`) et à `json_lisible`. Un JSON se découpe sur `"\\n"` seulement : U+2028, U+2029,
+    U+0085 (et les autres fins de ligne de `str.splitlines`) sont admis bruts dans une chaîne JSON, et y couper la ligne
+    ôterait la chaîne à `motifs_json` (`RE_CHAINE_JSON` ne voit plus ses guillemets). Un autre texte : `splitlines`."""
+    return texte.split("\n") if json_ else texte.splitlines()
 
 
 def json_lisible(texte: str, chemin) -> bool:
-    """Vrai si `texte` se lit en JSON : en entier (`.json`), ou chaque ligne non vide (`.jsonl`)."""
+    """Vrai si `texte` se lit en JSON : en entier (`.json`), ou chaque ligne non vide (`.jsonl`, découpe `lignes`)."""
     try:
         if Path(chemin).suffix == ".jsonl":
-            for ligne in texte.splitlines():
+            for ligne in lignes(texte, json_=True):
                 if ligne.strip():
                     json.loads(ligne)
         else:
@@ -403,23 +474,24 @@ def _ecrire(chemin: Path, contenu: str) -> str:
     return contenu
 
 
-def ecrire_masque(chemin: Path, texte: str, utilisateurs=None, *, servi: bool | None = None) -> str:
+def ecrire_masque(chemin: Path, texte: str, utilisateurs=None, *, racine=None, servi: bool | None = None) -> str:
     """Seule voie d'écriture d'un texte publié déjà sérialisé : un fichier JSON est masqué sur ses chaînes décodées
     (`masquer_json`), un autre fichier sur son texte (`masquer_texte`), puis écrit atomiquement. `servi` : par défaut,
-    `servi_par(chemin)`. Rien de l'appelant n'est modifié ni réaffecté. Renvoie le texte écrit."""
-    servi = servi_par(chemin) if servi is None else servi
+    `servi_par(chemin, racine)` (`racine` : racine du dépôt). Rien de l'appelant n'est modifié ni réaffecté. Renvoie le
+    texte écrit."""
+    servi = servi_par(chemin, racine) if servi is None else servi
     masquer = masquer_json if est_json(chemin) else masquer_texte
     return _ecrire(chemin, masquer(texte, utilisateurs, servi=servi))
 
 
-def ecrire_json_masque(chemin: Path, valeur, utilisateurs=None, *, servi: bool | None = None, serialiser=None,
-                       **options) -> str:
+def ecrire_json_masque(chemin: Path, valeur, utilisateurs=None, *, racine=None, servi: bool | None = None,
+                       serialiser=None, **options) -> str:
     """Seule voie d'écriture d'une valeur JSON publiée : une COPIE de `valeur` est masquée chaîne par chaîne
     (`masquer_valeur`, clés comprises), puis sérialisée et écrite atomiquement ; `valeur` n'est ni modifiée ni réaffectée.
     Sérialisation : `serialiser(copie)` s'il est donné (mise en forme propre à l'écrivain), sinon
     `json.dumps(copie, **options)` (défaut `ensure_ascii=False`) plus un saut de ligne. `servi` : par défaut,
-    `servi_par(chemin)`."""
-    servi = servi_par(chemin) if servi is None else servi
+    `servi_par(chemin, racine)` (`racine` : racine du dépôt)."""
+    servi = servi_par(chemin, racine) if servi is None else servi
     copie = masquer_valeur(valeur, utilisateurs, servi=servi)
     if serialiser is None:
         options.setdefault("ensure_ascii", False)
