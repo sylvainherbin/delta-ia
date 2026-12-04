@@ -105,6 +105,7 @@ from time import sleep, time_ns
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import masquer_identifiants  # noqa: E402
 import passages  # noqa: E402
 from deltalib import capteur_x  # noqa: E402
 from deltalib.sentinelle import est_sentinelle_codex  # noqa: E402
@@ -1062,6 +1063,33 @@ class Chaine:
                     + f" ; {quoi} non lancée, rien n'est rétabli, la chaîne s'arrête")
         return None
 
+    def masquer_passage(self, etape: Etape) -> str | None:
+        """C6 (règle `identifiants-locaux`, deltalib.identifiants) : étape de code de la chaîne, après l'agent et avant la
+        relance de `valider.py`. Les fichiers de l'étape sous `docs/data/` (ses chemins `checkout`) sont masqués par
+        `masquer_identifiants.masquer_chemins` ; si l'un change, un commit dédié sur ces seuls fichiers, poussé avec un
+        distant. Le masquage ne dépend donc plus de la consigne de l'agent. Un JSON que le masquage rendrait invalide n'est pas
+        écrit : son identifiant reste, et la relance de `valider.py` le refuse (131). Rend None, ou le motif d'un échec (git,
+        écriture), qui arrête la chaîne. Limite : l'agent commite et pousse dans son étape ; ce commit-ci suit le sien."""
+        chemins = [c for c in etape.checkout if c == "docs/data" or c.startswith("docs/data/")]
+        if not chemins:
+            return None
+        try:
+            masques, _ = masquer_identifiants.masquer_chemins(self.racine, chemins)
+        except OSError as exc:
+            return f"masquage des identifiants après l'étape impossible ({type(exc).__name__}) ; la chaîne s'arrête"
+        if not masques:
+            return None
+        message = f"delta({etape.nom}): masquage {masquer_identifiants.identifiants.REGLE} — {len(masques)} fichier(s)"
+        commandes = [("add", "--", *masques), ("commit", "-q", "-m", message, "--", *masques)]
+        if self.distant and git(self.racine, "remote")[1].strip():  # même condition que etat_depot
+            commandes.append(("push", "-q", "origin", "HEAD:refs/heads/main"))
+        for args in commandes:
+            code, _ = git(self.racine, *args)
+            if code != 0:
+                return (f"masquage des identifiants après l'étape : git {args[0]} en échec (code {code}) sur "
+                        + ", ".join(masques[:8]) + " ; la chaîne s'arrête")
+        return None
+
     def controle_binaires(self, quoi: str) -> str | None:
         """SUITE 4, point 3 : avant de relancer un Python du dépôt après une étape. Un binaire hors de `__pycache__/` sous
         scripts/ : incident (témoin, la chaîne s'arrête en 126). Renvoie le motif du refus, ou None."""
@@ -1252,6 +1280,10 @@ class Chaine:
             code = CODE_QUOTA_EPUISE
             reprise = reprise_quota_codex(res)
             detail = "sautée : quota de l'agent épuisé (Codex a refusé de tourner)" + (f" ; reprise annoncée : {reprise}" if reprise else "")
+        if code == 0 and not stop and not etape.supervision:  # C6 : masquage par le code, avant valider.py
+            echec_masquage = self.masquer_passage(etape)
+            if echec_masquage:
+                code, detail, stop = CODE_ETAT, echec_masquage, True
         controle = ""
         if code == 0 and not stop and not etape.supervision and controles_valider(etape):
             binaire = self.controle_binaires("valider.py")

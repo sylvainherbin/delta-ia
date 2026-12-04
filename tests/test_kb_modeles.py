@@ -8,6 +8,8 @@ import sys
 import pytest
 import valider
 from conftest import RACINE
+
+PERSONNE = "personne"  # utilisateur de fixture : les chemins personnels de test se construisent depuis lui (règle identifiants-locaux)
 from deltalib.kb import fiches_modeles as fm
 from noeud import noeud as trouver_node
 
@@ -145,7 +147,7 @@ def test_validation_absence_desynchronisation_fuite(depot):
     texte = p.read_text()
     p.write_text(texte.replace("Claude Haiku 5.5", "modification"))
     assert any("catalogue.py modeles" in e for e in rapport(depot).erreurs)
-    p.write_text(texte.replace("Claude Haiku 5.5", "/home/personne/secret"))
+    p.write_text(texte.replace("Claude Haiku 5.5", f"/home/{PERSONNE}/secret"))
     assert any("/home/" in e for e in rapport(depot).erreurs)
     p.write_text(texte)
     d = json.loads(texte); d["entrees"][0]["modele"] = "absent"

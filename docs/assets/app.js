@@ -101,7 +101,7 @@
   // un segment inconnu reste en texte simple (accents graves compris)
   function enrichi(s, produit) {
     const t0 = typeof s === "string" ? s : String(s === null || s === undefined ? "" : s);
-    // noms.json se lit après le premier affichage (m-e6c49a1336e3) : en attendant, le texte à segments est repris par `completerLiens`
+    // noms.json se lit après le premier affichage (décision interne) : en attendant, le texte à segments est repris par `completerLiens`
     if (etat.noms === undefined && t0.includes("`")) return [el("span", { "data-enrichir": t0, "data-produit": typeof produit === "string" ? produit : null }, t0)];
     if (!etat.noms) return [t0];
     const out = [];
@@ -291,7 +291,7 @@
   /* ---------- fin des adaptateurs ---------- */
 
   /* ---------- chargement des données ---------- */
-  /* m-e6c49a1336e3 : Aujourd'hui ne lit que les index, le dernier jour de chaque périmètre, etat.json et versions.json ; les 30 jours des
+  /* Décision interne : Aujourd'hui ne lit que les index, le dernier jour de chaque périmètre, etat.json et versions.json ; les 30 jours des
      trois périmètres (`chargerFenetre`) se lisent ensuite en arrière-plan pour Changelogs, Actu et À tester, qui attendent avec un indicateur.
      Chaque fichier n'est demandé qu'une fois : les lectures mémorisent leur promesse (`unefois`), même si l'on change d'onglet pendant le fond. */
   const lectures = new Map();
@@ -865,7 +865,7 @@
     await chargerFichierKb(KB_LOCALE, "methodes");  // D121 : les méthodes et modèles locaux, après les tests de lisibilité ci-dessus
     await chargerFichierKb(KB_LOCALE, "modeles");
   }
-  /* Chargement par morceaux (m-b6207baf75ca) : la base tient en 14 fichiers (périmètre × catégorie, environ 3 Mo). Les commandes et
+  /* Chargement par morceaux (décision interne) : la base tient en 14 fichiers (périmètre × catégorie, environ 3 Mo). Les commandes et
      les fonctionnalités des deux périmètres suffisent à la première page ; le reste se charge en arrière-plan, deux fichiers à la fois,
      et un filtre qui en demande un le fait passer devant. Les compteurs ne sont exacts qu'une fois tout chargé : jusqu'alors ils sont
      annoncés provisoires. */
@@ -1120,7 +1120,7 @@
     c.append(blocEnvoi(e));
     return c;
   }
-  /* ---------- « Envoyer à Delta » (m-944fab565b10) : relais local sur 127.0.0.1 (scripts/relais_reference.py), qui ne lit
+  /* ---------- « Envoyer à Delta » (décision interne) : relais local sur 127.0.0.1 (scripts/relais_reference.py), qui ne lit
      que l'id et relaie l'entrée de sa base locale vers la porte des idées ; injoignable (téléphone, relais arrêté) : le texte
      de l'idée passe par la console reliée à ce navigateur, sinon est copié pour le lanceur Delta (D104). ---------- */
   const RELAIS = "http://127.0.0.1:47613";
@@ -1314,7 +1314,7 @@
     chargerSuivi().then((r) => remplirSuivi(suivi, r, e.id));
     return el("div", { class: "envoi" }, b, statut, suivi);
   }
-  /* ---------- Boucle d'adoption (m-a04181983623) : état de la fiche projeté depuis OPÉRER par le relais local (GET /suivi,
+  /* ---------- Boucle d'adoption (décision interne) : état de la fiche projeté depuis OPÉRER par le relais local (GET /suivi,
      scripts/deltalib/adoptions.py), sur ce poste seulement : donnée personnelle, jamais publiée. Delta Lab et OBSERVATORY
      mesurent ; la page ne montre que l'état, les utilisations et où lire le résultat observé. Demandé seulement par un
      navigateur qui a déjà envoyé une fiche : un visiteur du site ne reçoit pas de demande d'accès au réseau local. ---------- */

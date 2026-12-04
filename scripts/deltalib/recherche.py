@@ -11,7 +11,7 @@ import unicodedata
 from datetime import date
 from pathlib import Path
 
-from . import profil
+from . import identifiants, profil
 from .couches.sentinelles import Detecteur
 from .dates import maintenant_iso
 
@@ -115,8 +115,7 @@ def ecrire(racine: Path, doc: dict) -> bool:
                 return False
         except (OSError, ValueError):
             pass  # fichier existant illisible : repris à zéro
-    chemin.parent.mkdir(parents=True, exist_ok=True)
-    tmp = chemin.with_name(chemin.name + ".tmp")
-    tmp.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    tmp.replace(chemin)
+    # Index dérivé des quotidiens et de la base, déjà masqués : l'écriture passe quand même par la fonction masquée
+    # de la règle identifiants-locaux, seule voie d'écriture d'une donnée publiée.
+    identifiants.ecrire_json_masque(chemin, doc, racine=racine, separators=(",", ":"))
     return True

@@ -13,6 +13,7 @@ from deltalib.kb.modeles import EntreeExtraite
 
 CONTEXTE = "# Profil\n<!-- ctx-id: profil -->\n\nUn profil.\n"
 JOUR = "2026-10-08"
+PERSONNE = "exemple"  # utilisateur de fixture : les chemins personnels de test se construisent depuis lui (règle identifiants-locaux)
 
 
 def entree(categorie="commandes", nom="resume", verdict="utiliser", usage="claude --resume [session]", nature="syntaxe",
@@ -358,16 +359,16 @@ def test_exemple_compose_chemin_du_projet_nomme():
     assert cat.verifier_exemple(e, "/subtask relire ~/projets/trading-sim/scripts/garde.py", "compose") is None
     msg = cat.verifier_exemple(e, "/subtask relire ~/projets/delta-ia/scripts/garde.py", "compose")
     assert msg and "delta-ia" in msg and "trading-sim" in msg
-    assert cat.verifier_exemple(e, "/subtask relire /home/exemple/projets/delta-ia/scripts/garde.py", "compose")
+    assert cat.verifier_exemple(e, f"/subtask relire /home/{PERSONNE}/projets/delta-ia/scripts/garde.py", "compose")
     assert cat.verifier_exemple(e, "/subtask relire ~/projets/delta-ia/scripts/garde.py", "source") is None, "contrôle des seuls composés"
     e["recommandation"] = {"verdict": "utiliser", "pourquoi": "Pour les audits de la veille."}
     assert cat.verifier_exemple(e, "/subtask relire ~/projets/delta-ia/scripts/garde.py", "compose") is None, "aucun projet nommé par chemin"
 
 
 @pytest.mark.parametrize("champ,patch", [
-    ("recommandation.pourquoi", {"recommandation": {"verdict": "tester", "pourquoi": "codex exec -C /home/exemple/projets/veille"}}),
-    ("description", {"description": "Lit C:\\Users\\exemple\\projets."}),
-    ("exemple", {"exemple": "claude --add-dir /Users/exemple/projets", "exemple_origine": "compose"}),
+    ("recommandation.pourquoi", {"recommandation": {"verdict": "tester", "pourquoi": f"codex exec -C /home/{PERSONNE}/projets/veille"}}),
+    ("description", {"description": f"Lit C:\\Users\\{PERSONNE}\\projets."}),
+    ("exemple", {"exemple": f"claude --add-dir /Users/{PERSONNE}/projets", "exemple_origine": "compose"}),
 ])
 def test_commentaire_avec_chemin_personnel_refuse_sans_rien_ecrire(champ, patch):
     e = entree(commentee=False)
@@ -383,7 +384,7 @@ def test_commentaire_avec_chemin_personnel_refuse_sans_rien_ecrire(champ, patch)
 
 def test_correction_d_un_ancien_commentaire_ramene_son_chemin_personnel_a_tilde_dans_l_historique():
     e = entree()
-    e["recommandation"]["pourquoi"] = "Essayer `codex exec -C /home/exemple/projets/veille` (doc : /Users/me/.codex)."
+    e["recommandation"]["pourquoi"] = f"Essayer `codex exec -C /home/{PERSONNE}/projets/veille` (doc : /Users/me/.codex)."
     c = {"description": "Reprend une session.", "statut_usage": "inconnu",
          "recommandation": {"verdict": "utiliser", "pourquoi": "Essayer `codex exec -C <dossier du dépôt>`."},
          "contexte_sections": {}, "raison_correction": "chemin personnel retiré"}

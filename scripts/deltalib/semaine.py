@@ -10,6 +10,7 @@ import re
 from datetime import date, timedelta
 from pathlib import Path
 
+from . import identifiants
 from .dates import maintenant_iso
 from .kb.catalogue import date_ajout
 from .sujet_d71 import mots_trouves_element
@@ -239,11 +240,10 @@ def _sans_horodatage(doc: dict) -> dict:
     return {k: v for k, v in doc.items() if k != "genere_le"}
 
 
-def _ecrire_json(chemin: Path, doc: dict) -> None:
-    chemin.parent.mkdir(parents=True, exist_ok=True)
-    tmp = chemin.with_name(chemin.name + ".tmp")
-    tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    tmp.replace(chemin)
+def _ecrire_json(racine: Path, chemin: Path, doc: dict) -> None:
+    # Données dérivées des quotidiens et de la base, déjà masqués : l'écriture passe quand même par la fonction
+    # masquée de la règle identifiants-locaux, seule voie d'écriture d'une donnée publiée.
+    identifiants.ecrire_json_masque(chemin, doc, racine=racine, indent=2)
 
 
 def ecrire(racine: Path, doc: dict) -> bool:
@@ -256,7 +256,7 @@ def ecrire(racine: Path, doc: dict) -> bool:
                 return False
         except (OSError, ValueError):
             pass  # fichier existant illisible : repris à zéro
-    _ecrire_json(chemin, doc)
+    _ecrire_json(racine, chemin, doc)
     reconstruire_index(racine)
     return True
 
@@ -285,5 +285,5 @@ def reconstruire_index(racine: Path) -> dict:
                 return index
         except (OSError, ValueError):
             pass
-    _ecrire_json(chemin, index)
+    _ecrire_json(racine, chemin, index)
     return index

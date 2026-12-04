@@ -33,6 +33,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from deltalib import equipe, profil  # noqa: E402
+from deltalib import identifiants  # noqa: E402
 from deltalib.couches.config import charger as configuration_publique  # noqa: E402
 from deltalib.dates import maintenant_iso  # noqa: E402
 import organisation  # noqa: E402
@@ -280,13 +281,12 @@ def main(argv=None) -> int:
         etat["comptes"] = comptes()  # D93, D120 : même condition que les relevés de la machine
     if profil.debut_equipe(a.racine):  # SPEC §7.7 : à partir du premier quotidien sous contrat
         etat["conseils_roles"] = equipe.conseils(a.racine)
-    texte = json.dumps(etat, ensure_ascii=False, indent=2) + "\n"
-    if a.dry_run:
-        print(texte)
-        return 0
     chemin = a.racine / "docs" / "data" / "etat.json"
-    chemin.parent.mkdir(parents=True, exist_ok=True)
-    chemin.write_text(texte, encoding="utf-8")
+    if a.dry_run:  # règle identifiants-locaux : même texte que celui qui serait écrit (copie masquée, `etat` intact)
+        print(json.dumps(identifiants.masquer_valeur(etat, servi=identifiants.servi_par(chemin, a.racine)), ensure_ascii=False,
+                         indent=2))
+        return 0
+    identifiants.ecrire_json_masque(chemin, etat, racine=a.racine, indent=2)  # etat.json est publié ; seule la copie écrite est masquée
     o = etat["outils"]
     print(f"Claude Code : {o['Claude Code']['modele_par_defaut']['valeur']} | Codex : {o['Codex']['modele_par_defaut']['valeur']} "
           f"({len(o['Codex']['profils']['elements'])} profils) | MCP : "
