@@ -16,11 +16,13 @@ from __future__ import annotations
 
 import re
 import logging
+from dataclasses import dataclass
 from urllib.parse import urljoin, urlparse
 
 from bs4 import BeautifulSoup
 
 from ..dates import analyser_date
+from ..kb.markdown import nettoyer
 from ..modeles import Element, FormatInattendu, ResultatSource
 
 _RE_H3 = re.compile(r"^###\s+(.+?)\s*$", re.M)
@@ -293,15 +295,53 @@ def _slug(texte: str) -> str:
 _RE_TITRE_ANNONCE = re.compile(r"^(\d{4}-\d{2}-\d{2})\s*:\s*(.*)$")
 
 
-def _annonces(secs, source):
-    """Annonces des sections parentes déclarées (`options.parents`) : (section, date ISO ou None, identifiant de base).
-    Une annonce sans date n'est retenue que sous un parent `sans_date: true`. Parent introuvable ou date invalide :
-    FormatInattendu. Partagé par `parser_annonces_datees` et l'extraction des retraits (`deltalib.echeances`)."""
+def _parents(secs, source):
+    """(déclaration, section) de chaque parent de `options.parents`. Parent introuvable : FormatInattendu, sauf s'il est
+    déclaré `facultatif: true` (section apparue avec un gabarit, absente des pages plus anciennes)."""
     for conf in source.options.get("parents") or []:
         rx = re.compile(conf["titre"], re.I)
         parent = next((s for s in secs if rx.search(s.titre)), None)
         if parent is None:
+            if conf.get("facultatif"):
+                continue
             raise FormatInattendu(f"section « {conf['titre']} » introuvable : gabarit changé ?")
+        yield conf, parent
+
+
+@dataclass
+class RangeeParent:
+    """Une ligne d'un tableau de retraits posé directement sous un parent (gabarit OpenAI du 13/11/2026)."""
+    parent: object  # kb.markdown.Section
+    entetes: list[str]
+    cellules: list[str]  # complétée à la largeur des en-têtes
+    colonnes: dict  # `echeances._colonnes` : date, modele, remplacement, update, annonce
+    prose: str  # texte du parent hors tableaux
+
+
+def rangees_parents(lignes: list[str], secs, source):
+    """Lignes des tableaux de retraits posés directement sous un parent déclaré, avant son premier sous-titre : la page
+    des dépréciations OpenAI n'a plus, depuis le 13/11/2026, de titre `### AAAA-MM-JJ: …` ; chaque parent porte UN tableau
+    « Shutdown date | Affected model | … | Notice date ». Un tableau sans colonne de date n'est pas un tableau de retraits.
+    Partagé par `parser_annonces_datees` (une annonce par ligne) et `echeances.extraire_retraits` (un retrait par ligne)."""
+    from ..echeances import _colonnes, _prose, _tableaux
+    for _, parent in _parents(secs, source):
+        fin = next((s.debut for s in secs if parent.debut < s.debut < parent.fin), parent.fin)
+        corps = lignes[parent.debut + 1:fin]
+        prose = _prose(corps)
+        for entetes, rangees in _tableaux(corps):
+            col = _colonnes(entetes)
+            if col is None:
+                continue
+            for r in rangees:
+                yield RangeeParent(parent, entetes, r + [""] * (len(entetes) - len(r)), col, prose)
+
+
+def _annonces(secs, source):
+    """Annonces des sections parentes déclarées (`options.parents`) : (section, date ISO ou None, identifiant de base).
+    Une annonce sans date n'est retenue que sous un parent `sans_date: true`. Parent introuvable ou date invalide :
+    FormatInattendu. Partagé par `parser_annonces_datees` et l'extraction des retraits (`deltalib.echeances`). Les
+    tableaux posés directement sous un parent sont lus par `rangees_parents`."""
+    for conf, parent in _parents(secs, source):
         for sec in secs:
             if sec.niveau != parent.niveau + 1 or not (parent.debut < sec.debut < parent.fin):
                 continue
@@ -313,6 +353,34 @@ def _annonces(secs, source):
                 yield sec, date_iso, f"{source.id}-{date_iso}-{_slug(m.group(2)) or 'annonce'}"
             elif conf.get("sans_date"):
                 yield sec, None, f"{source.id}-{_slug(sec.titre) or 'annonce'}"
+
+
+def _annonces_des_rangees(lignes: list[str], secs, source, base: str, vus: set[str]) -> list[Element]:
+    """Gabarit à tableau sous le parent : une annonce par ligne datée, `<source>-<date de retrait>-<modèle normalisé>`
+    (identifiant stable, indépendant de l'ordre de la page), datée de sa colonne « Notice date » (`null` sans elle).
+    Le corps est la ligne, colonne par colonne, précédée du parent : un changement de statut, de remplacement, ou le
+    passage de « Upcoming » à « Past » la fait revenir en révision (`suivre_revisions`). Une date de retrait illisible
+    ne donne pas d'annonce : `echeances.extraire_retraits` la signale (`date_illisible`), jamais devinée."""
+    from ..echeances import ancre, lire_date_retrait, normaliser_modele
+    res: list[Element] = []
+    for rangee in rangees_parents(lignes, secs, source):
+        col, r = rangee.colonnes, rangee.cellules
+        modele = nettoyer(r[col["modele"]]) if col["modele"] is not None else rangee.parent.titre
+        iso, _ = lire_date_retrait(r[col["date"]])
+        if not normaliser_modele(modele) or iso is None:
+            continue
+        annonce = lire_date_retrait(r[col["annonce"]])[0] if col["annonce"] is not None else None
+        ident = unique = f"{source.id}-{iso}-{normaliser_modele(modele)}"
+        n = 2
+        while unique in vus:  # même modèle et même date deux fois : suffixe stable selon l'ordre de la page
+            unique, n = f"{ident}-{n}", n + 1
+        vus.add(unique)
+        corps = [f"Retrait de {modele} le {iso} (section « {rangee.parent.titre} »)."]
+        corps += [f"{nettoyer(h)} : {nettoyer(v)}" for h, v in zip(rangee.entetes, r) if nettoyer(h)]
+        res.append(Element(id=unique, produit=source.produit, titre=f"{_nom(source)} — {modele} : retrait le {iso}",
+                           version=None, date_publication=annonce, url=f"{base}#{ancre(rangee.parent.titre, source)}",
+                           contenu="\n".join(corps), source_id=source.id, officielle=source.officielle))
+    return res
 
 
 def parser_annonces_datees(texte: str, source) -> list[Element]:
@@ -341,6 +409,7 @@ def parser_annonces_datees(texte: str, source) -> list[Element]:
         res.append(Element(id=unique, produit=source.produit, titre=f"{_nom(source)} — {sec.titre}", version=None,
                            date_publication=date_iso, url=base, contenu=corps, source_id=source.id,
                            officielle=source.officielle))
+    res += _annonces_des_rangees(lignes, secs, source, base, vus)
     if not res:
         raise FormatInattendu("aucune annonce ni section suivie trouvée : gabarit changé ?")
     return res

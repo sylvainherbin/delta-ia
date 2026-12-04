@@ -521,7 +521,16 @@ sources:
       retraits des tableaux (« Shutdown date »), et les étapes datées des tableaux « Date / Update » (fonctionnalités :
       Evals, Agent Builder, prompts réutilisables, fine-tuning), donnent des éléments
       `echeance-openai-deprecations-<modèle>-<date>-j14` et `-j1` (`deltalib/echeances.py`). Ancres vérifiées le 2026-10-01
-      sur la page HTML : `5.4` donne `54` (réglage par défaut).
+      sur la page HTML : `5.4` donne `54` (réglage par défaut). Relu le 2026-12-04 : 200, text/markdown, 64 811 octets,
+      sans redirection. Gabarit changé (constaté le 13/11/2026) : plus de titre `### AAAA-MM-JJ`, chaque parent porte
+      un tableau « Shutdown date | Affected model | Status | Recommended replacement | Notice date » ; une ligne datée
+      donne une annonce `<source>-<date de retrait>-<modèle>`, datée de « Notice date », et un retrait. Parent
+      « Feature and endpoint deprecations » apparu avec ce gabarit (retraits du 15/12/2026, du 11/01/2027 et du
+      26/02/2027), déclaré `facultatif` parce que les pages plus anciennes ne l'ont pas. La section « Update to OpenAI’s
+      self-serve fine-tuning » est désormais de niveau `##`, hors des parents : son retrait du 15/12/2026 est couvert par
+      la ligne « Self-serve fine-tuning job creation » du parent des fonctionnalités. Au premier passage sous ce gabarit,
+      aucun identifiant n'est connu : la source est relue comme au premier passage (`identifiants_renouveles`), en un
+      élément « état initial ».
     options:
       format: annonces_datees
       nom: Dépréciations des modèles OpenAI
@@ -533,6 +542,7 @@ sources:
         - {id: preavis, titre: "^Model deprecation notice periods$"}
       parents:
         - {titre: "^Upcoming deprecations$", sans_date: true}
+        - {titre: "^Feature and endpoint deprecations$", facultatif: true}
         - {titre: "^Past deprecations$"}
 
   - id: openai-usage-commande

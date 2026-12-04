@@ -77,6 +77,21 @@ def fenetre_amorcage(source: Source, jour: date, depuis: date | None) -> date:
     return depuis or (jour - timedelta(days=int(source.options.get("amorcage_jours", FENETRE_AMORCAGE_SOURCE_JOURS))))
 
 
+def identifiants_renouveles(source: Source, elements: list[Element], vus: dict) -> bool:
+    """Une source connue dont la page a changé de gabarit rend des identifiants d'annonce tous nouveaux (dépréciations
+    OpenAI, 13/11/2026 : `<source>-<date d'annonce>-<titre>` devient `<source>-<date de retrait>-<modèle>`) : sans cette
+    règle, `sources_connues` la tient pour connue, aucune fenêtre ne s'applique (`fenetre` vaut None hors premier passage)
+    et chaque annonce, déjà vue sous l'ancien gabarit, reviendrait une par une. Seules les sources à `etat_initial` sont
+    concernées (pages lues en entier, pas des flux) ; les sections suivies (`options.sections`, identifiant stable) ne
+    comptent pas. Vrai si la source rend au moins une annonce et qu'aucune n'est dans `vus` : elle est alors relue comme
+    une première fois (fenêtre d'amorçage D30, regroupement `etat_initial`)."""
+    if not source.options.get("etat_initial"):
+        return False
+    sections = {f"{source.id}-{c['id']}" for c in source.options.get("sections") or []}
+    annonces = [e.id for e in elements if e.source_id == source.id and e.id not in sections]
+    return bool(annonces) and not any(i in vus for i in annonces)
+
+
 def recuperer(sources: list[Source], client: Client, borne: str | None = None, retraits: dict | None = None
               ) -> tuple[list[Element], list[Echec], list[str], list[str]]:
     """Interroge chaque source ; un échec n'arrête pas les autres. Retourne (éléments, échecs, traitées, ignorés).
@@ -144,14 +159,22 @@ def executer(perimetre: str, sources: list[Source], chemin_etat: Path, client: C
     # D30 : une source active sans aucune trace dans l'état reçoit la fenêtre d'amorçage (--depuis, sinon J-7),
     # même si l'état du périmètre existe déjà ; ses éléments plus anciens vont dans `ignores`.
     amorcees: list[str] = []
+    renouvelees: set[str] = set()  # attendu 2 (04/12/2026) : sources connues relues après un changement de gabarit
     fenetre_par_source: dict[str, date] = {}
     if not premier_passage(etat):
         connues = sources_connues(etat)
         for s in sources:
-            if s.id in traitees and s.id not in connues:
-                amorcees.append(s.id)
-                fenetre_par_source[s.id] = fenetre_amorcage(s, jour, depuis)
-                journal.info("source %s sans trace dans l'état : amorçage à partir du %s", s.id, fenetre_par_source[s.id])
+            if s.id not in traitees:
+                continue
+            if s.id not in connues:
+                journal.info("source %s sans trace dans l'état : amorçage", s.id)
+            elif identifiants_renouveles(s, elements, etat.get("vus", {})):
+                journal.info("source %s : aucun identifiant d'annonce connu (gabarit changé) : relue comme une première fois", s.id)
+                renouvelees.add(s.id)
+            else:
+                continue
+            amorcees.append(s.id)
+            fenetre_par_source[s.id] = fenetre_amorcage(s, jour, depuis)
     elif depuis is None:  # premier passage du périmètre : fenêtre de 30 jours, sauf pour une source qui déclare la sienne
         for s in sources:
             if s.id in traitees and "amorcage_jours" in s.options:
@@ -176,7 +199,8 @@ def executer(perimetre: str, sources: list[Source], chemin_etat: Path, client: C
     if silencieuses:
         ignores = sorted(set(ignores) | {e.id for e in nouveautes if e.source_id in silencieuses})
         nouveautes = [e for e in nouveautes if e.source_id not in silencieuses]
-    nouveautes, ignores = regrouper_etat_initial(perimetre, sources, premieres, nouveautes, ignores, reference_silencieuse)
+    nouveautes, ignores = regrouper_etat_initial(perimetre, sources, premieres, nouveautes, ignores, reference_silencieuse,
+                                                 renouvelees)
     nouveautes = echeances_du_jour(retraits_sources, etat, jour, echecs) + nouveautes  # non datées : en tête, comme `detecter` (D3)
     lire_articles(nouveautes, sources, client, echecs)
     ajouter_puces(nouveautes, sources)  # D95 : après la lecture des articles, `contenu` est définitif
@@ -219,11 +243,14 @@ def _ligne_page(e: Element) -> str:
 
 
 def regrouper_etat_initial(perimetre: str, sources: list[Source], premieres: set[str], nouveautes: list[Element],
-                           ignores: list[str], reference_silencieuse: dict[str, int]) -> tuple[list[Element], list[str]]:
+                           ignores: list[str], reference_silencieuse: dict[str, int],
+                           renouvelees: set[str] = frozenset()) -> tuple[list[Element], list[str]]:
     """Étape 2a : les sources à option `etat_initial` (valeur = titre de l'élément) n'annoncent pas chacune leur état à la
     première lecture : un seul élément, une ligne par page, remplace leurs nouveautés. Les pages elles-mêmes vont dans
     `ignores` (avec leur empreinte) : `--valider` les inscrit, et une modification ultérieure revient en révision page
-    par page. Les index d'articles lus en silence y figurent en une ligne (nombre d'articles enregistrés comme référence)."""
+    par page. Les index d'articles lus en silence y figurent en une ligne (nombre d'articles enregistrés comme référence).
+    Une source relue après un changement de gabarit (`renouvelees`, `identifiants_renouveles`) a déjà eu son état initial :
+    l'élément porte alors un identifiant propre à ce nouveau jeu d'annonces et le dit, au lieu de reprendre un id déjà vu."""
     groupes: dict[str, list[Source]] = {}
     for s in sources:
         titre = s.options.get("etat_initial")
@@ -240,6 +267,11 @@ def regrouper_etat_initial(perimetre: str, sources: list[Source], premieres: set
             continue
         premier = pages[0] if pages else None
         ident = f"etat-initial-{perimetre}-{hashlib.sha1(','.join(sorted(ids)).encode()).hexdigest()[:8]}"
+        relues = sorted(ids & set(renouvelees))
+        if relues:
+            ident += "-gabarit-" + hashlib.sha1(",".join(sorted(e.id for e in pages)).encode()).hexdigest()[:8]
+            lignes.insert(0, f"Gabarit de page changé ({', '.join(relues)}) : identifiants d'annonce tous nouveaux, état relu en un "
+                             "seul élément au lieu d'une nouveauté par annonce ; les prochains changements reviendront un par un.")
         element = Element(id=ident, produit=(premier.produit if premier else membres[0].produit), titre=titre, version=None,
                           date_publication=None, url=(premier.url if premier else membres[0].url),
                           contenu=f"Première lecture des sources suivies : état actuel de {len(pages)} élément(s) (pages d'aide, annonces).\n" + "\n".join(lignes),
