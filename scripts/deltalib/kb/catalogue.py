@@ -103,7 +103,7 @@ def ecrire(racine: Path, perimetre: str, entrees: dict[str, dict]) -> None:
             e.setdefault("contexte_sections", None)
         fichier = d / f"{cat}.json"
         # Le fichier déjà publié est masqué : la date se compare sur une copie masquée des entrées, jamais sur les entrées.
-        publiee = identifiants.masquer_valeur(liste, utilisateurs)
+        publiee = identifiants.masquer_valeur(liste, utilisateurs, servi=identifiants.servi_par(fichier))
         doc = {"perimetre": perimetre, "categorie": cat, "maj_le": _date_documentation(fichier, publiee, horodatage[:10]),
                "contexte_empreinte": ctx, "contexte_sections": courantes, "contexte_deprecies": sorted(deprecies_contexte(racine)),
                "total": len(liste), "commentees": sum(1 for e in liste if e.get("commentee")), "entrees": liste}
@@ -290,14 +290,16 @@ def construire_recent(entrees: list[dict], jour: str | None = None) -> dict:
             "plus_ancienne": gardees[-1]["date_ajout"] if gardees else None, "entrees": gardees}
 
 
-def _ecrire_fichier_leger(chemin: Path, doc: dict) -> None:
-    chemin.parent.mkdir(parents=True, exist_ok=True)
-    tmp = chemin.with_name(chemin.name + ".tmp")
+def _serialiser_leger(doc: dict) -> str:
     # une entrée par ligne : un diff git d'une mise à jour ne montre que les entrées changées
     entete = json.dumps({k: v for k, v in doc.items() if k != "entrees"}, ensure_ascii=False, separators=(",", ":"))[:-1]
     lignes = ",\n".join(json.dumps(e, ensure_ascii=False, separators=(",", ":")) for e in doc["entrees"])
-    tmp.write_text(f'{entete},"entrees":[\n{lignes}\n]}}\n' if lignes else f'{entete},"entrees":[]}}\n', encoding="utf-8")
-    tmp.replace(chemin)
+    return f'{entete},"entrees":[\n{lignes}\n]}}\n' if lignes else f'{entete},"entrees":[]}}\n'
+
+
+def _ecrire_fichier_leger(chemin: Path, doc: dict) -> None:
+    # K3, règle identifiants-locaux : voie d'écriture unique ; une copie de `doc` est masquée, puis sérialisée et écrite
+    identifiants.ecrire_json_masque(chemin, doc, serialiser=_serialiser_leger)
 
 
 def _toutes_les_entrees(racine: Path) -> list[dict]:
@@ -455,13 +457,16 @@ def construire_noms(entrees: list[dict]) -> dict[str, list[str]]:
 def ecrire_noms(racine: Path) -> dict[str, list[str]]:
     """Écrit docs/data/kb/noms.json depuis la base des deux périmètres telle qu'elle est sur disque."""
     doc = construire_noms(_toutes_les_entrees(racine))
-    chemin = chemin_noms(racine)
-    chemin.parent.mkdir(parents=True, exist_ok=True)
-    tmp = chemin.with_name(chemin.name + ".tmp")
-    lignes = ",\n".join(f"{json.dumps(k, ensure_ascii=False)}:{json.dumps(v, ensure_ascii=False, separators=(',', ':'))}" for k, v in doc.items())
-    tmp.write_text(f"{{\n{lignes}\n}}\n" if lignes else "{}\n", encoding="utf-8")
-    tmp.replace(chemin)
+    # K3, règle identifiants-locaux : voie d'écriture unique (copie masquée, clés comprises, puis sérialisée)
+    identifiants.ecrire_json_masque(chemin_noms(racine), doc, serialiser=_serialiser_noms)
     return doc
+
+
+def _serialiser_noms(doc: dict) -> str:
+    # une clé par ligne, triées (une clé masquée reprend sa place dans l'ordre)
+    lignes = ",\n".join(f"{json.dumps(k, ensure_ascii=False)}:{json.dumps(v, ensure_ascii=False, separators=(',', ':'))}"
+                         for k, v in sorted(doc.items()))
+    return f"{{\n{lignes}\n}}\n" if lignes else "{}\n"
 
 
 def nouvelle_entree(x: EntreeExtraite, jour: str) -> dict:

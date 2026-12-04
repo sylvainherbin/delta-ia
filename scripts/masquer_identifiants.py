@@ -6,8 +6,10 @@ Usage :
 
 Chaque fichier texte (UTF-8) du dossier, sous-dossiers compris, est relu : un chemin personnel devient `~`, un jeton formé
 sur l'utilisateur local (lu à l'exécution) devient son rôle (`<nom>-mint` → `session-mint`, `<nom>` → `utilisateur`). La
-substitution se fait sur le texte : la mise en forme est conservée. Un fichier `.json` doit rester du JSON valide après
-masquage, sinon il n'est pas écrit et le code vaut 1. L'écriture est atomique et n'a lieu que si le texte change :
+substitution se fait sur le texte, et pour un fichier JSON sur chacune de ses chaînes décodées : la mise en forme est
+conservée. Un fichier servi (sous `docs/`) a aussi ses numéros de mission masqués (`mission interne`). Un fichier `.json`
+doit rester du JSON valide après masquage, sinon il n'est pas écrit et le code vaut 1. L'écriture est atomique et n'a
+lieu que si le texte change :
 deux lancements de suite donnent le même résultat (idempotent).
 
 Sert au passage (fichiers du jour de `docs/data/<périmètre>`, avant `valider.py`) et au chef, sur le magasin `raw/kb/` de
@@ -50,20 +52,24 @@ def fichiers(racine: Path):
                 yield f
 
 
-def masquer_fichier(f: Path, utilisateurs, ecrire: bool) -> tuple[str, int, int]:
-    """(issue, occurrences avant, occurrences après) ; issue : `inchange`, `masque`, `binaire`, `json-invalide`."""
+def masquer_fichier(f: Path, utilisateurs, ecrire: bool, servi: bool = False) -> tuple[str, int, int]:
+    """(issue, occurrences avant, occurrences après) ; issue : `inchange`, `masque`, `binaire`, `json-invalide`.
+    Même lecture que la garde : un fichier JSON sur ses chaînes décodées (`masquer_json`) ; `servi` (fichier servi sous
+    `docs/`) : les numéros de mission sont aussi masqués, en `mission interne`."""
     try:
         texte = f.read_bytes().decode("utf-8")
     except (OSError, UnicodeDecodeError):
         return "binaire", 0, 0
-    avant = compter(texte, utilisateurs)
+    json_ = identifiants.est_json(f)
+    avant = compter(texte, utilisateurs, servi=servi, json_=json_)
     if not avant:
         return "inchange", 0, 0
-    nouveau = identifiants.masquer_texte(texte, utilisateurs)
-    apres = compter(nouveau, utilisateurs)
+    masquer = identifiants.masquer_json if json_ else identifiants.masquer_texte
+    nouveau = masquer(texte, utilisateurs, servi=servi)
+    apres = compter(nouveau, utilisateurs, servi=servi, json_=json_)
     if nouveau == texte:
         return "inchange", avant, apres
-    if f.suffix == ".json" and _json_valide(texte) and not _json_valide(nouveau):
+    if json_ and identifiants.json_lisible(texte, f) and not identifiants.json_lisible(nouveau, f):
         return "json-invalide", avant, avant
     if ecrire:
         tmp = f.with_name(f.name + ".masque.tmp")
@@ -73,17 +79,10 @@ def masquer_fichier(f: Path, utilisateurs, ecrire: bool) -> tuple[str, int, int]
     return "masque", avant, apres
 
 
-def _json_valide(texte: str) -> bool:
-    try:
-        json.loads(texte)
-    except ValueError:
-        return False
-    return True
-
-
-def compter(texte: str, utilisateurs) -> int:
-    """Lignes de `texte` qui portent au moins un motif de la règle."""
-    return sum(1 for ligne in texte.splitlines() if identifiants.motifs(ligne, utilisateurs))
+def compter(texte: str, utilisateurs, *, servi: bool = False, json_: bool = False) -> int:
+    """Lignes de `texte` qui portent au moins un motif de la règle (lecture de la garde : chaînes décodées d'un JSON)."""
+    lire = identifiants.motifs_json if json_ else identifiants.motifs
+    return sum(1 for ligne in texte.splitlines() if lire(ligne, utilisateurs, servi=servi))
 
 
 def masquer_chemins(racine: Path, chemins, utilisateurs=None) -> tuple[list[str], list[str]]:
@@ -102,7 +101,7 @@ def masquer_chemins(racine: Path, chemins, utilisateurs=None) -> tuple[list[str]
             if rel in vus or f.name.endswith(".tmp"):
                 continue
             vus.add(rel)
-            issue, _, _ = masquer_fichier(f, utilisateurs, ecrire=True)
+            issue, _, _ = masquer_fichier(f, utilisateurs, ecrire=True, servi=True)  # K2 : docs/data est servi
             if issue == "masque":
                 masques.append(rel)
             elif issue == "json-invalide":
@@ -128,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     bilan = {"regle": identifiants.REGLE, "racine": a.racine.as_posix(), "utilisateur_local": bool(utilisateurs),
              "fichiers": [], "masques": 0, "json_invalides": 0}
     for f in fichiers(racine):
-        issue, avant, apres = masquer_fichier(f, utilisateurs, ecrire=not a.dry_run)
+        issue, avant, apres = masquer_fichier(f, utilisateurs, ecrire=not a.dry_run, servi=identifiants.servi_par(f))
         if issue in ("masque", "json-invalide"):
             bilan["fichiers"].append({"fichier": f.relative_to(racine).as_posix(), "issue": issue,
                                       "lignes_avant": avant, "lignes_apres": apres})

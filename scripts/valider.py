@@ -575,8 +575,9 @@ def verifier_chemins_personnels(racine: Path, r: Rapport) -> None:
     `git ls-files`), quel qu'en soit l'écrivain : ni chemin de dossier personnel (hors noms d'exemple de la documentation),
     ni jeton formé sur l'utilisateur local (nom de machine ou de session `<nom>-…`, nom seul), lu à l'exécution, ni adresse
     IPv4 privée, partagée (CGNAT) ou de lien local ; dans un fichier servi sous `docs/`, ni numéro de mission. Chaque forme
-    décodée (`%XX`, jusqu'à stabilité) est contrôlée. Seules les exemptions par fichier et par motif de
-    `identifiants.EXEMPTIONS` s'appliquent. L'erreur nomme le motif, le fichier et la ligne ; l'identifiant n'est jamais
+    décodée (`%XX`, jusqu'à stabilité) est contrôlée. Un fichier JSON se lit aussi sur chacune de ses chaînes décodées
+    (`motifs_json`) ; illisible, il est refusé. Seules les exemptions par fichier et par motif de `identifiants.EXEMPTIONS`
+    s'appliquent. L'erreur nomme le motif, le fichier et la ligne ; l'identifiant n'est jamais
     recopié. Le masquage à l'écriture applique la même règle : cette garde reste la dernière défense."""
     utilisateurs = tuple(sorted(utilisateurs_publies()))
     for chemin in fichiers_publies(racine):
@@ -586,8 +587,14 @@ def verifier_chemins_personnels(racine: Path, r: Rapport) -> None:
         except OSError:
             r.erreur(ou, "fichier illisible pour le contrôle des chemins personnels")
             continue
+        lire = identifiants.motifs  # K1 : un fichier JSON se lit aussi sur ses chaînes décodées (clés comprises)
+        if identifiants.est_json(chemin):
+            lire = identifiants.motifs_json
+            if not identifiants.json_lisible(texte, chemin):
+                r.erreur(ou, f"JSON illisible : la règle {identifiants.REGLE} se contrôle sur les chaînes décodées ; "
+                             "corriger le fichier")
         for n, ligne in enumerate(texte.splitlines(), 1):
-            for motif in identifiants.motifs(ligne, utilisateurs, servi=ou.startswith("docs/")):
+            for motif in lire(ligne, utilisateurs, servi=ou.startswith("docs/")):
                 if identifiants.exempte(ou, motif):
                     continue
                 r.erreur(f"{ou}:{n}", f"{motif} interdit dans un fichier publié (règle {identifiants.REGLE} ; "
@@ -1084,7 +1091,7 @@ def verifier_methodes(racine: Path, r: Rapport) -> None:
     except m.FicheMethodeInvalide as err:
         r.erreur("kb-methodes", str(err))
         return
-    if identifiants.masquer_valeur(attendu) != doc:  # l’écrivain masque sa copie (ecrire_json_masque)
+    if identifiants.masquer_valeur(attendu, servi=identifiants.servi_par(chemin)) != doc:  # copie écrite masquée
         r.erreur(ou, f"différent de ce que tirent les fichiers {m.DOSSIER_SOURCE}/*.md : lancer `catalogue.py methodes`")
 
 
@@ -1128,7 +1135,7 @@ def verifier_modeles(racine: Path, r: Rapport) -> None:
     except fm.FicheModeleInvalide as err:
         r.erreur("kb-modeles", str(err))
         return
-    if identifiants.masquer_valeur(fm.publication_modeles(attendu)) != doc:  # copie écrite masquée
+    if identifiants.masquer_valeur(fm.publication_modeles(attendu), servi=identifiants.servi_par(chemin_kb)) != doc:
         r.erreur(ou, f"différent de ce que tirent les fichiers {fm.DOSSIER_SOURCE}/*.yaml : lancer `catalogue.py modeles`")
     local = racine / fm.CATALOGUE_LOCAL
     try:
@@ -1136,7 +1143,7 @@ def verifier_modeles(racine: Path, r: Rapport) -> None:
     except (OSError, ValueError):
         r.erreur(fm.CATALOGUE_LOCAL, "catalogue local absent ou illisible : lancer `catalogue.py modeles`")
     else:
-        if doc_local != identifiants.masquer_valeur(attendu):
+        if doc_local != identifiants.masquer_valeur(attendu, servi=identifiants.servi_par(local)):
             r.erreur(fm.CATALOGUE_LOCAL, "catalogue local désynchronisé : lancer `catalogue.py modeles`")
 
 

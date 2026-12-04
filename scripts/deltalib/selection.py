@@ -531,7 +531,7 @@ def rendre_markdown(doc: dict) -> str:
 def ecrire_markdown(dossier: Path, doc: dict) -> None:
     chemin = dossier / f"{doc['semaine']}.md"
     texte = rendre_markdown(doc)
-    if chemin.exists() and chemin.read_text(encoding="utf-8") == identifiants.masquer_texte(texte):
+    if chemin.exists() and chemin.read_text(encoding="utf-8") == identifiants.masquer_texte(texte, servi=identifiants.servi_par(chemin)):
         return
     identifiants.ecrire_masque(chemin, texte)  # règle identifiants-locaux, comme le JSON
 

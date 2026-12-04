@@ -18,10 +18,16 @@ Une seule règle, partagée par la garde (`valider.py`, sur tous les fichiers su
    documentation (192.0.2/24, 198.51.100/24, 203.0.113/24) et une adresse de réseau citée comme plage (`x.x.x.0`, avec ou
    sans `/n`).
 4. **numéro de mission** (`m-` et 12 chiffres hexadécimaux), dans un fichier servi sous `docs/` seulement (`servi=True`).
+   Masqué en `mission interne`.
 
 Normalisation commune à la garde et au masquage (`formes`) : un texte est lu tel quel puis décodé (`%XX`) jusqu'à
 stabilité, en `DECODAGES_MAX` passes au plus. Un chemin `%252Fhome%252F<x>` ou un jeton collé à une séquence (`%3D<x>`)
 n'est pas rendu anonyme par l'encodage.
+
+Fichiers JSON (`.json`, `.jsonl`) : la règle s'applique à chaque chaîne DÉCODÉE, clés comprises (`motifs_json`,
+`masquer_json`, `masquer_valeur`), pas seulement au texte sérialisé, où l'échappement (`\\n`, `\\t`, `\\r`) colle une lettre
+au jeton ou au numéro et lui fait perdre sa borne de mot. Une donnée publiée s'écrit masquée sur une copie de ses valeurs,
+avant sérialisation (`ecrire_json_masque`).
 
 Aucun nom de machine, de session ou d'utilisateur n'est écrit ici : ils sont lus à l'exécution. Un compte générique
 (CI : `runner`) ou un nom d'exemple n'est pas un utilisateur local : en CI, seules les parties 1, 3 et 4 s'appliquent.
@@ -29,6 +35,7 @@ Aucun nom de machine, de session ou d'utilisateur n'est écrit ici : ils sont lu
 
 from __future__ import annotations
 
+import codecs
 import getpass
 import ipaddress
 import json
@@ -65,6 +72,10 @@ RESEAUX_PRIVES = tuple(ipaddress.IPv4Network(n) for n in (
 MASQUE_ADRESSE = "adresse-privee"
 
 RE_NUMERO_MISSION = re.compile(r"(?<![A-Za-z0-9_-])m-[0-9a-f]{12}(?![A-Za-z0-9_])")
+MASQUE_MISSION = "mission interne"
+
+SUFFIXES_JSON = (".json", ".jsonl")
+RE_CHAINE_JSON = re.compile(r'"(?:[^"\\\n]|\\.)*"')  # littéral de chaîne JSON, sur une ligne
 
 CHEMIN_PERSONNEL = "chemin personnel"
 NOM_DE_MACHINE = "nom de machine"
@@ -198,54 +209,191 @@ def role_du_jeton(m: re.Match) -> str:
     return mot.upper() if m.group(0).isupper() else mot
 
 
-def _masquer_clair(texte: str, regex: re.Pattern | None, adresses: bool) -> str:
-    garder = lambda m: m.group(0) if RE_NOM_EXEMPLE.fullmatch(m.group(1)) else "~"  # noqa: E731
-    texte = RE_DOSSIER_PERSONNEL.sub(garder, texte)
+def _remplacements(texte: str, regex: re.Pattern | None, adresses: bool, servi: bool = False) -> list[tuple]:
+    """Remplacements de la règle dans `texte`, triés et sans recouvrement : (début, fin, remplaçant). Ordre de priorité :
+    chemin personnel, adresse privée, numéro de mission (`servi`), jeton local ; un motif inclus dans un autre déjà pris
+    (le jeton d'un chemin personnel) disparaît avec lui."""
+    trouves = [(m.start(), m.end(), "~") for m in RE_DOSSIER_PERSONNEL.finditer(texte)
+               if not RE_NOM_EXEMPLE.fullmatch(m.group(1))]
     if adresses:
-        texte = RE_IPV4.sub(lambda m: MASQUE_ADRESSE if _est_privee(m.group(0)) else m.group(0), texte)
-    return regex.sub(role_du_jeton, texte) if regex else texte
+        trouves += [(m.start(), m.end(), MASQUE_ADRESSE) for m in RE_IPV4.finditer(texte) if _est_privee(m.group(0))]
+    if servi:
+        trouves += [(m.start(), m.end(), MASQUE_MISSION) for m in RE_NUMERO_MISSION.finditer(texte)]
+    if regex:
+        trouves += [(m.start(), m.end(), role_du_jeton(m)) for m in regex.finditer(texte)]
+    pris: list[tuple] = []
+    for r in trouves:
+        if all(r[1] <= a or b <= r[0] for a, b, _ in pris):
+            pris.append(r)
+    return sorted(pris)
 
 
-def _porte(texte: str, regex: re.Pattern | None, adresses: bool) -> bool:
+def _appliquer(texte: str, remplacements, encoder=None) -> str:
+    """`texte` où chaque intervalle (début, fin) devient son remplaçant (passé par `encoder` s'il est donné)."""
+    morceaux, pos = [], 0
+    for debut, fin, rempl in remplacements:
+        morceaux += [texte[pos:debut], encoder(rempl) if encoder else rempl]
+        pos = fin
+    return "".join(morceaux) + texte[pos:]
+
+
+def _masquer_clair(texte: str, regex: re.Pattern | None, adresses: bool, servi: bool = False) -> str:
+    return _appliquer(texte, _remplacements(texte, regex, adresses, servi))
+
+
+def _decoder_avec_carte(texte: str) -> tuple[str, list[tuple[int, int]]]:
+    """Un niveau de `unquote` (UTF-8, `replace`) et, pour chaque caractère décodé, l'intervalle [début, fin) de `texte`
+    dont il provient (`%C3%A9` → `é` : les six caractères)."""
+    sortie: list[str] = []
+    carte: list[tuple[int, int]] = []
+    i, n = 0, len(texte)
+    while i < n:
+        if not RE_ECHAPPEMENT.match(texte, i):
+            sortie.append(texte[i])
+            carte.append((i, i + 1))
+            i += 1
+            continue
+        decodeur, debut = codecs.getincrementaldecoder("utf-8")("replace"), i
+        while RE_ECHAPPEMENT.match(texte, i):
+            produit = decodeur.decode(bytes([int(texte[i + 1:i + 3], 16)]))
+            i += 3
+            if produit:
+                sortie += produit
+                carte += [(debut, i)] * len(produit)
+                debut = i
+        produit = decodeur.decode(b"", final=True)
+        sortie += produit
+        carte += [(debut, i)] * len(produit)
+    return "".join(sortie), carte
+
+
+def _masquer_encode(brut: str, regex: re.Pattern | None, adresses: bool, servi: bool) -> str:
+    """K5 : `brut` (suite encodée `%XX`) masqué à son propre niveau d'encodage. La détection se fait sur la forme décodée
+    (`formes`, comme la garde) ; chaque motif trouvé est remplacé dans `brut` lui-même, sur les caractères encodés dont il
+    provient, par son remplaçant encodé au niveau de la suite ; le reste de `brut` est gardé octet pour octet
+    (`%2Fhome%2F<x>%2Frepo` → `~%2Frepo`)."""
+    vues = formes(brut)
+    origine = [(i, i + 1) for i in range(len(brut))]
+    for courant, suivant in zip(vues, vues[1:]):
+        decode, carte = _decoder_avec_carte(courant)
+        if decode != suivant:  # le décodage pas à pas doit rendre exactement `unquote`
+            raise ValueError("décodage %XX non reproductible")
+        origine = [(origine[a][0], origine[b - 1][1]) for a, b in carte]
+    niveau = len(vues) - 1
+
+    def encoder(rempl: str) -> str:
+        for _ in range(niveau):
+            rempl = quote(rempl, safe=SURS_URL)
+        return rempl
+
+    remplacements = [(origine[a][0], origine[b - 1][1], r) for a, b, r in _remplacements(vues[-1], regex, adresses, servi)]
+    return _appliquer(brut, remplacements, encoder)
+
+
+def _porte(texte: str, regex: re.Pattern | None, adresses: bool, servi: bool = False) -> bool:
     return any(_chemin_clair(t) or (regex and regex.search(t))
-               or (adresses and any(_est_privee(m.group(0)) for m in RE_IPV4.finditer(t))) for t in formes(texte))
+               or (adresses and any(_est_privee(m.group(0)) for m in RE_IPV4.finditer(t)))
+               or (servi and RE_NUMERO_MISSION.search(t)) for t in formes(texte))
 
 
-def masquer_texte(texte: str, utilisateurs=None, *, adresses: bool = True) -> str:
+def masquer_texte(texte: str, utilisateurs=None, *, adresses: bool = True, servi: bool = False) -> str:
     """`texte` où chaque chemin personnel devient `~`, chaque jeton local son rôle (`session-…`, `utilisateur`) et chaque
-    adresse privée `adresse-privee`, y compris sous un encodage `%XX` (même normalisation que la garde : `formes`). Une
-    suite encodée qui porte un motif est décodée, masquée puis réencodée d'un seul niveau ; les remplacements ne portent ni
-    guillemet ni barre oblique inverse : un texte JSON reste du JSON valide. `adresses=False` : chemins et jetons seuls."""
+    adresse privée `adresse-privee`, y compris sous un encodage `%XX` (même normalisation que la garde : `formes`). Dans
+    une suite encodée, le motif est détecté sur la forme décodée et remplacé à son niveau d'encodage d'origine, le reste
+    de la suite intact (`_masquer_encode`) ; les remplacements ne portent ni guillemet ni barre oblique inverse : un texte
+    JSON reste du JSON valide. `adresses=False` : chemins et jetons seuls.
+    `servi` (fichier servi sous `docs/`, comme pour la garde) : chaque numéro de mission devient `mission interne`."""
     regex = re_jeton(utilisateurs)
 
     def sequence(m: re.Match) -> str:
         brut = m.group(0)
-        if not RE_ECHAPPEMENT.search(brut) or not _porte(brut, regex, adresses):
+        if not RE_ECHAPPEMENT.search(brut) or not _porte(brut, regex, adresses, servi):
             return brut
-        return quote(_masquer_clair(formes(brut)[-1], regex, adresses), safe=SURS_URL)
+        return _masquer_encode(brut, regex, adresses, servi)
 
     if "%" in texte:
         texte = RE_SUITE.sub(sequence, texte)
-    return _masquer_clair(texte, regex, adresses)
+    return _masquer_clair(texte, regex, adresses, servi)
 
 
-def masquer_valeur(valeur, utilisateurs=None):
-    """Copie de `valeur` (texte, liste ou objet, clés comprises) masquée par `masquer_texte` ; `valeur` n'est pas modifiée."""
+def masquer_valeur(valeur, utilisateurs=None, *, servi: bool = False):
+    """Copie de `valeur` (texte, liste ou objet, clés comprises) dont chaque chaîne, telle que décodée, est masquée par
+    `masquer_texte` ; `valeur` n'est pas modifiée."""
     noms = _noms(utilisateurs)
     if isinstance(valeur, str):
-        return masquer_texte(valeur, noms)
+        return masquer_texte(valeur, noms, servi=servi)
     if isinstance(valeur, list):
-        return [masquer_valeur(v, noms) for v in valeur]
+        return [masquer_valeur(v, noms, servi=servi) for v in valeur]
     if isinstance(valeur, dict):
-        return {masquer_texte(k, noms) if isinstance(k, str) else k: masquer_valeur(v, noms) for k, v in valeur.items()}
+        return {masquer_texte(k, noms, servi=servi) if isinstance(k, str) else k: masquer_valeur(v, noms, servi=servi)
+                for k, v in valeur.items()}
     return valeur
 
 
-def ecrire_masque(chemin: Path, texte: str, utilisateurs=None) -> str:
-    """Seule voie d'écriture d'une donnée publiée : le texte déjà sérialisé est masqué (`masquer_texte`), puis écrit
-    atomiquement (`<nom>.tmp`, puis remplacement ; le mode d'un fichier existant est conservé). Rien de l'appelant n'est
-    modifié ni réaffecté : seule la copie écrite est masquée. Renvoie le texte écrit."""
-    contenu = masquer_texte(texte, utilisateurs)
+def est_json(chemin) -> bool:
+    """Vrai pour un fichier JSON (`.json`) ou JSON par ligne (`.jsonl`) : la règle s'y lit sur les chaînes décodées."""
+    return Path(chemin).suffix in SUFFIXES_JSON
+
+
+def servi_par(chemin) -> bool:
+    """Vrai si `chemin` est sous un dossier `docs/` : fichier servi par le site, où un numéro de mission n'est pas admis."""
+    return "docs" in Path(chemin).parts
+
+
+def json_lisible(texte: str, chemin) -> bool:
+    """Vrai si `texte` se lit en JSON : en entier (`.json`), ou chaque ligne non vide (`.jsonl`)."""
+    try:
+        if Path(chemin).suffix == ".jsonl":
+            for ligne in texte.splitlines():
+                if ligne.strip():
+                    json.loads(ligne)
+        else:
+            json.loads(texte)
+    except ValueError:
+        return False
+    return True
+
+
+def chaines_json(ligne: str) -> list[str]:
+    """Chaînes JSON de `ligne` (clés comprises), décodées : `\\n`, `\\t`, `\\u…` deviennent les caractères qu'ils
+    écrivent. Une chaîne JSON ne contient pas de saut de ligne brut : chacune tient sur sa ligne."""
+    res = []
+    for m in RE_CHAINE_JSON.finditer(ligne):
+        try:
+            res.append(json.loads(m.group(0)))
+        except ValueError:
+            continue
+    return res
+
+
+def motifs_json(ligne: str, utilisateurs=None, *, servi: bool = False) -> list[str]:
+    """Motifs d'une ligne d'un fichier JSON : ceux de la ligne telle quelle, puis ceux de chacune de ses chaînes décodées
+    (`chaines_json`), sans doublon. Même lecture que le masquage (`masquer_json`, `masquer_valeur`)."""
+    trouves = motifs(ligne, utilisateurs, servi=servi)
+    for chaine in chaines_json(ligne):
+        trouves += [m for m in motifs(chaine, utilisateurs, servi=servi) if m not in trouves]
+    return trouves
+
+
+def masquer_json(texte: str, utilisateurs=None, *, servi: bool = False) -> str:
+    """Texte JSON dont chaque chaîne (clés comprises) est décodée, masquée (`masquer_texte`) puis réécrite ; une chaîne sans
+    motif et le reste du texte gardent leur forme, puis le texte entier passe par `masquer_texte` (lignes non JSON)."""
+    noms = _noms(utilisateurs)
+
+    def chaine(m: re.Match) -> str:
+        brut = m.group(0)
+        try:
+            valeur = json.loads(brut)
+        except ValueError:
+            return brut
+        masque = masquer_texte(valeur, noms, servi=servi)
+        return brut if masque == valeur else json.dumps(masque, ensure_ascii=brut.isascii() and "\\u" in brut)
+
+    return masquer_texte(RE_CHAINE_JSON.sub(chaine, texte), noms, servi=servi)
+
+
+def _ecrire(chemin: Path, contenu: str) -> str:
+    """Écriture atomique (`<nom>.tmp`, puis remplacement ; le mode d'un fichier existant est conservé)."""
     chemin.parent.mkdir(parents=True, exist_ok=True)
     tmp = chemin.with_name(chemin.name + ".tmp")
     tmp.write_text(contenu, encoding="utf-8")
@@ -255,8 +403,25 @@ def ecrire_masque(chemin: Path, texte: str, utilisateurs=None) -> str:
     return contenu
 
 
-def ecrire_json_masque(chemin: Path, valeur, utilisateurs=None, **options) -> str:
-    """`valeur` sérialisée par `json.dumps(valeur, **options)` (défaut `ensure_ascii=False`), plus un saut de ligne, puis
-    écrite par `ecrire_masque`."""
-    options.setdefault("ensure_ascii", False)
-    return ecrire_masque(chemin, json.dumps(valeur, **options) + "\n", utilisateurs)
+def ecrire_masque(chemin: Path, texte: str, utilisateurs=None, *, servi: bool | None = None) -> str:
+    """Seule voie d'écriture d'un texte publié déjà sérialisé : un fichier JSON est masqué sur ses chaînes décodées
+    (`masquer_json`), un autre fichier sur son texte (`masquer_texte`), puis écrit atomiquement. `servi` : par défaut,
+    `servi_par(chemin)`. Rien de l'appelant n'est modifié ni réaffecté. Renvoie le texte écrit."""
+    servi = servi_par(chemin) if servi is None else servi
+    masquer = masquer_json if est_json(chemin) else masquer_texte
+    return _ecrire(chemin, masquer(texte, utilisateurs, servi=servi))
+
+
+def ecrire_json_masque(chemin: Path, valeur, utilisateurs=None, *, servi: bool | None = None, serialiser=None,
+                       **options) -> str:
+    """Seule voie d'écriture d'une valeur JSON publiée : une COPIE de `valeur` est masquée chaîne par chaîne
+    (`masquer_valeur`, clés comprises), puis sérialisée et écrite atomiquement ; `valeur` n'est ni modifiée ni réaffectée.
+    Sérialisation : `serialiser(copie)` s'il est donné (mise en forme propre à l'écrivain), sinon
+    `json.dumps(copie, **options)` (défaut `ensure_ascii=False`) plus un saut de ligne. `servi` : par défaut,
+    `servi_par(chemin)`."""
+    servi = servi_par(chemin) if servi is None else servi
+    copie = masquer_valeur(valeur, utilisateurs, servi=servi)
+    if serialiser is None:
+        options.setdefault("ensure_ascii", False)
+        return _ecrire(chemin, json.dumps(copie, **options) + "\n")
+    return _ecrire(chemin, serialiser(copie))
