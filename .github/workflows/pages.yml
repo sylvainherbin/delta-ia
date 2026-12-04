@@ -21,8 +21,11 @@ on:
 permissions:
   contents: read
 
-# Runs d'une même branche l'un après l'autre, dans l'ordre des pushes : un SHA plus ancien ne se déploie jamais après
-# un plus récent. Rien n'est annulé en cours (un déploiement commencé va à son terme).
+# Au plus un run en cours par branche ; un run en attente est remplacé par le suivant. Rien n'est annulé en cours (un
+# déploiement commencé va à son terme). L'ORDRE n'est PAS garanti (documentation GitHub : « ordering is not
+# guaranteed »), et un run relancé redéploie son ancien SHA : le SHA servi n'est pas garanti monotone. Un SHA plus
+# ancien déployé en dernier devient « dernier succès », donc la référence : un état admis par la garde et ancêtre du
+# SHA contrôlé (sinon refus), pas une faille de confiance (deploy/pages/garde-de-confiance.md).
 concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: false
@@ -52,7 +55,14 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test -z "$(git status --porcelain --untracked-files=all --ignored)"
+          # Lecture d'abord, puis test du vide : une substitution en argument de `test` perdrait le code de git, et une
+          # lecture ratée sans sortie passerait pour un arbre propre.
+          etat="$(git status --porcelain --untracked-files=all --ignored)" \
+            || { echo "::error::git status illisible : arbre du SHA non établi"; exit 1; }
+          if [ -n "$etat" ]; then
+            echo "::error::arbre de travail différent des objets du SHA"
+            exit 1
+          fi
           # Échoue fermé : awk lit toute l'entrée (aucune sortie anticipée, donc aucun SIGPIPE en amont) ; une erreur de
           # git fait échouer l'affectation sous `set -e` et `pipefail` ; seule une sortie vide laisse passer.
           liens="$(git ls-files -s -- docs | awk '$1 == "120000"')"
@@ -127,7 +137,8 @@ jobs:
           if git -C "$CONTROLE" cat-file -e "${reference}:${marque}" 2>/dev/null; then
             mode=confiance
           else
-            histoire="$(git -C "$CONTROLE" log --full-history --format=%H -1 "$reference" -- "$marque")"
+            histoire="$(git -C "$CONTROLE" log --full-history --format=%H -1 "$reference" -- "$marque")" \
+              || refus "histoire de la référence illisible : mode de garde non établi"
             [ -z "$histoire" ] \
               || refus "interface absente dans la référence : ${marque} retiré après l'amorçage (${histoire}), aucun repli sur le SHA contrôlé"
             mode=amorcage
@@ -140,9 +151,10 @@ jobs:
           for f in scripts/valider.py scripts/urls.py scripts/site_langues.py requirements.txt; do
             [ -f "$CONFIANCE/$f" ] || refus "interface absente dans la référence : ${f}"
           done
-          liens="$(find "$CONFIANCE" -type l)"
+          liens="$(find "$CONFIANCE" -type l)" || refus "référence extraite illisible : liens symboliques non établis"
           [ -z "$liens" ] || refus "lien symbolique dans la référence extraite : la garde n'exécute que ses propres fichiers"
-          gardes="$(git -C "$CONTROLE" diff --name-only "$reference" "$GITHUB_SHA" -- scripts requirements.txt .github/workflows/pages.yml)"
+          gardes="$(git -C "$CONTROLE" diff --name-only "$reference" "$GITHUB_SHA" -- scripts requirements.txt .github/workflows/pages.yml)" \
+            || refus "diff de la référence au SHA illisible"
           if [ -n "$gardes" ]; then
             echo "::notice title=garde de confiance::code de garde modifié par ce push, jugé par la référence, appliqué une fois ce push publié : ${gardes//$'\n'/ }"
           fi
@@ -195,7 +207,12 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --quiet HEAD -- docs
-          test -z "$(git status --porcelain --untracked-files=all --ignored -- docs)"
+          etat="$(git status --porcelain --untracked-files=all --ignored -- docs)" \
+            || { echo "::error::git status illisible : docs/ après les contrôles non établi"; exit 1; }
+          if [ -n "$etat" ]; then
+            echo "::error::docs/ modifié par les contrôles"
+            exit 1
+          fi
       - name: Paquet de docs/ (ce SHA)
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5

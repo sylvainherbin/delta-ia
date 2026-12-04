@@ -189,6 +189,34 @@ Autres limites de la référence publiée :
   déploiements `github-pages` (non vérifié), un SHA publié ne serait plus un SHA gardé. La source de Pages est `workflow` (relevé du 04/12/2026) ; revenir en
   `legacy` ôte cette propriété.
 
+## Ordre des déploiements : le SHA servi n'est pas monotone
+
+Le groupe de concurrence (`pages-${{ github.ref }}`, sans annulation en cours) garde au plus un run en cours et remplace un
+run en attente par le suivant. Il ne garantit pas l'ordre. Relevé du 04/12/2026 :
+- « Since the actual start time of a job or run may vary, ordering is not guaranteed. »
+  (https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency) ;
+- « By default, any existing `pending` job or workflow in the same concurrency group will be canceled and the new queued
+  job or workflow will take its place. » (même page) ;
+- un run relancé utilise « the same `GITHUB_SHA` (commit SHA) and `GITHUB_REF` (git ref) of the original event »
+  (https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs).
+
+**Le SHA servi n'est pas garanti monotone** : un run plus ancien, ou relancé, peut déployer son SHA après un plus récent.
+Effet sur la référence : ce déploiement plus ancien, s'il aboutit en dernier, devient le « dernier succès », donc la
+référence. C'est un état que la garde a admis, et il doit être un ancêtre du SHA contrôlé (sinon refus) : ce n'est pas une
+faille de confiance. Le push suivant est seulement jugé par une garde plus ancienne. Le mécanisme n'est pas changé.
+
+## Limites complètes
+
+- La définition de `pages.yml` est celle du SHA poussé : un push qui la modifie change la garde de son propre run.
+- Un statut et un environnement ne prouvent pas QUEL workflow a établi la référence : tout workflow qui a `deployments: write` peut en fabriquer une.
+- La fenêtre de l'API est bornée à une page (les 100 déploiements `github-pages` les plus récents) : un succès hors de cette page n'est pas vu, et la garde refuse.
+- Les statuts d'un déploiement sont lus sur une page (100) : au-delà, l'état retenu est le plus récent de cette page, rendue du plus récent au plus ancien (ordre relevé le 04/12/2026, non garanti par la documentation).
+- Les actions tierces (`@v6`, `@v5`, étiquettes mobiles) et les paquets sont résolus au moment du run : `requirements.txt` fixe des minima (`>=`), pas un verrou.
+
+**La garde est une garde APPLICATIVE, pas une frontière de confiance indépendante du workflow.** Une frontière complète
+demanderait une preuve que seuls le workflow et l'environnement autorisés établissent une référence : c'est un réglage de
+dépôt, réservé au responsable du dépôt. Rien n'est activé.
+
 Option recommandée : ne rien ajouter tant que `pages.yml` ne change que par la relecture d'intégration. Un `pages.yml`
 modifié par le SHA peut aussi retirer la notice : seule la relecture couvre ce cas. La règle personnalisée est la suite si la
 publication doit résister à un push direct malveillant. Ce choix revient au responsable du dépôt.

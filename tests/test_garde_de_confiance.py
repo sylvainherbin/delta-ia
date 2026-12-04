@@ -15,6 +15,7 @@ import json
 import os
 import re
 import secrets
+import shlex
 import shutil
 import subprocess
 import sys
@@ -635,6 +636,57 @@ def test_tete_refusee_ne_juge_pas_le_push_suivant(branche, depot_reel, tmp_path,
     assert injecte not in issue.journal, "identifiant recopié dans le journal"
 
 
+# ---------------------------------------------------------------------------------------------- T-GIT-ILLISIBLE
+
+ETAPES_PROPRETE = {"Arbre égal aux objets du SHA": "arbre de travail différent des objets du SHA",
+                   "docs/ inchangé par les contrôles": "docs/ modifié par les contrôles"}
+
+
+def _faux_git(ws: Path) -> Path:
+    """`git` factice en tête de PATH : `status` échoue (128) sans rien écrire ; toute autre commande va au vrai git."""
+    vrai = shutil.which("git")
+    assert vrai, "git introuvable"
+    faux = ws / "bin" / "git"
+    faux.parent.mkdir(exist_ok=True)
+    faux.write_text('#!/bin/sh\nfor a in "$@"; do [ "$a" = status ] && exit 128; done\n'
+                    f'exec {shlex.quote(vrai)} "$@"\n', encoding="utf-8")
+    faux.chmod(0o755)
+    return faux
+
+
+@pytest.mark.parametrize("etape", list(ETAPES_PROPRETE))
+def test_git_illisible_echoue_ferme(etape, tmp_path):
+    """T-GIT-ILLISIBLE : `git status` échoue sans rien écrire. La lecture, faite d'abord sous `set -e`, refuse avec une
+    erreur nommée ; la forme `test -z "$(git status …)"` perdrait le code de git et conclurait « arbre propre »."""
+    ws = _espace(tmp_path)
+    controle = _leger(ws / "controle")
+    propre = _jouer(ws, controle, etapes=(etape,))
+    assert propre.code == 0, f"témoin : l'étape passe sur un arbre propre\n{propre.journal}"
+    faux = _faux_git(ws)
+    panne = subprocess.run([str(faux), "-C", str(controle), "status", "--porcelain"], capture_output=True, text=True)
+    assert panne.returncode != 0 and panne.stdout == "" and panne.stderr == "", "témoin : panne de git sans sortie"
+    env = {**os.environ, "PATH": os.pathsep.join([str(faux.parent), os.environ.get("PATH", "")])}
+    ancienne = subprocess.run(["bash", "-c", 'set -euo pipefail; test -z "$(git status --porcelain)"'], cwd=controle,
+                              env=env, capture_output=True, text=True)
+    assert ancienne.returncode == 0, "témoin : la forme test -z \"$(…)\" échoue ouvert sur cette panne"
+    issue = _jouer(ws, controle, etapes=(etape,))
+    assert issue.code != 0 and issue.etape == etape, \
+        f"T-GIT-ILLISIBLE : lecture ratée prise pour un arbre propre\n{issue.journal[-3000:]}"
+    assert "git status illisible" in issue.journal, issue.journal[-3000:]
+
+
+@pytest.mark.parametrize("etape,fichier", [("Arbre égal aux objets du SHA", "notes/ajout.md"),
+                                           ("docs/ inchangé par les contrôles", "docs/ajout.html")])
+def test_arbre_modifie_refuse_nomme(etape, fichier, tmp_path):
+    """Contre-épreuve : une lecture réussie mais non vide (fichier non suivi) refuse, avec son erreur nommée."""
+    ws = _espace(tmp_path)
+    controle = _leger(ws / "controle")
+    _ecrire(controle, fichier, "ajout\n")
+    issue = _jouer(ws, controle, etapes=(etape,))
+    assert issue.code != 0 and issue.etape == etape, issue.journal[-3000:]
+    assert ETAPES_PROPRETE[etape] in issue.journal, issue.journal[-3000:]
+
+
 # --------------------------------------------------------------------------------------------------- T-WORKFLOW
 
 def test_workflow_dossiers_distincts_et_code_de_la_reference_seul():
@@ -714,6 +766,17 @@ def test_workflow_dossiers_distincts_et_code_de_la_reference_seul():
                     or 'diff --name-only "$reference" "$GITHUB_SHA"' in ligne
                     or ligne.strip().startswith(("refus ", "echo "))), \
                 f"T-WORKFLOW : le SHA contrôlé sert de référence : {ligne.strip()}"
+    # Échec fermé des lectures : une substitution `$(…)` n'apparaît qu'en affectation (son code compte sous `set -e`),
+    # sauf la comparaison de HEAD au SHA, fermée (une sortie vide diffère du SHA). En argument, `test -z "$(…)"`
+    # perdrait le code de la commande et passerait sur une lecture ratée.
+    for nom, job in workflow["jobs"].items():
+        for e in job.get("steps", []):
+            for ligne in str(e.get("run", "")).splitlines():
+                ligne = ligne.strip()
+                if "$(" not in ligne or ligne.startswith("#"):
+                    continue
+                assert re.match(r'^[a-z_]+="\$\(', ligne) or ligne == 'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"', \
+                    f"T-WORKFLOW : substitution en argument dans {nom} : {ligne}"
 
 
 def test_amorcage_couvre_toutes_les_entrees_et_copies_du_site():
