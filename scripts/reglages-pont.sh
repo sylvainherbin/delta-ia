@@ -2,14 +2,14 @@
 # Delta — mise à jour hebdomadaire des constats internes des fiches de modèles depuis le bilan des réglages.
 # Lancé par le timer systemd utilisateur delta-reglages-pont (lundi 10 h 30). Travaille dans un worktree et une branche à lui
 # (reglages-pont/AAAA-MM-JJ), jamais dans le dépôt principal : collecte les bilans (scripts/reglages_pont.py tout), régénère
-# docs/data/kb/modeles.json, passe valider.py et les tests des fiches, commite sur la branche, puis prévient le chef dev
+# docs/data/kb/modeles.json, passe valider.py et les tests des fiches, commite sur la branche, puis prévient le chef ORQΛ AI (chef-ia)
 # par sa boîte de fichiers avec la branche et le hash. Aucun push, aucune fusion : le chef relit avant publication (site public).
 # Le même passage range les ajustements proposés (lot 4) dans la couche personnelle, hors dépôt ; un nouvel ajustement est dit
 # au chef même sans constat à changer. Rien n'est appliqué : Delta Lab qualifie sur le K8 avant tout lot.
 #
 # Fenêtre sans commit 03 h 30 – 08 h 00 : en cas de lancement dans la fenêtre (rattrapage au démarrage), attend 08 h 05.
 # Tient .git/delta-passage.lock sans attendre pendant tout le travail (une chaîne de nuit en cours : rien n'est fait, code 14).
-# Variables d'essai : DELTA_PONT_BOITE=<dossier> (boîte du chef dev, défaut ~/.local/state/chef-dev/boite),
+# Variables d'essai : DELTA_PONT_BOITE=<dossier> (boîte du chef-ia, défaut ~/.local/state/chef-ia/boite),
 # DELTA_PONT_SANS_MESSAGE=1 (affiche le message sans écrire dans la boîte), DELTA_PONT_HEURE=HHMM (heure simulée),
 # DELTA_PONT_BASE=<branche> (base de la branche de travail, défaut main), DELTA_PONT_PYTHON (interpréteur, défaut .venv du dépôt).
 #
@@ -48,7 +48,7 @@ mkdir -p "$DOSSIER"
 prevenir() {
     local texte="[PONT RÉGLAGES] $1"
     if [ -n "${DELTA_PONT_SANS_MESSAGE:-}" ]; then echo "$texte"; return 0; fi
-    local boite="${DELTA_PONT_BOITE:-$HOME/.local/state/chef-dev/boite}"
+    local boite="${DELTA_PONT_BOITE:-$HOME/.local/state/chef-ia/boite}"
     local temporaire fichier hash essai
     mkdir -p -- "$boite" || return 1
     temporaire="$(mktemp "$boite/.reglages-pont.XXXXXX")" || return 1
@@ -83,7 +83,7 @@ finally:
 PY
     then
         rm -f -- "$temporaire"
-        echo "reglages-pont : dépôt durable du message au chef dev non confirmé dans $boite" >&2
+        echo "reglages-pont : dépôt durable du message au chef-ia non confirmé dans $boite" >&2
         return 1
     fi
     echo "reglages-pont : notification mise en file et synchronisée : $fichier"

@@ -1,4 +1,4 @@
-"""Messages du pont vers la boîte du chef dev, sans remise à un rôle d'OPÉRER."""
+"""Messages du pont vers la boîte du chef-ia, sans remise à un rôle d'OPÉRER."""
 
 import os
 import re
@@ -42,9 +42,9 @@ def pont(tmp_path):
 
 
 @pytest.mark.parametrize("personnalisee", [False, True])
-def test_message_date_dans_la_boite_du_chef_dev(pont, tmp_path, personnalisee):
+def test_message_date_dans_la_boite_du_chef_ia(pont, tmp_path, personnalisee):
     lancer, maison, hash_attendu, env = pont
-    defaut = maison / ".local/state/chef-dev/boite"
+    defaut = maison / ".local/state/chef-ia/boite"
     boite = tmp_path / "autre boîte" if personnalisee else defaut
     resultat = lancer(**({"DELTA_PONT_BOITE": str(boite)} if personnalisee else {}))
     assert resultat.returncode == 0, resultat.stderr
@@ -64,7 +64,7 @@ def test_sans_message_affiche_sans_creer_la_boite(pont, tmp_path):
     resultat = lancer(DELTA_PONT_SANS_MESSAGE="1", DELTA_PONT_BOITE=str(boite))
     assert resultat.returncode == 0, resultat.stderr
     assert resultat.stdout == "[PONT RÉGLAGES] Constats à relire.\nDeuxième ligne.\n"
-    assert not boite.exists() and not (maison / ".local/state/chef-dev/boite").exists()
+    assert not boite.exists() and not (maison / ".local/state/chef-ia/boite").exists()
 
 
 def test_deux_messages_conservent_deux_fichiers(pont, tmp_path):
