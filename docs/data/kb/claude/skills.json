@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "skills",
- "maj_le": "2026-12-03",
+ "maj_le": "2026-12-04",
  "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
  "contexte_sections": {
   "profil": "37456ad86c155768635db6e2fb147cd6af8949d6",
@@ -286,16 +286,16 @@
    "categorie": "skills",
    "nom": "/claude-api",
    "gabarit": "complet",
-   "description": "Skill de référence sur l'API Claude et les Managed Agents, dans le langage du projet ; il s'active aussi de lui-même quand le code importe `anthropic` ou `@anthropic-ai/sdk`. Ses sous-commandes migrent le code vers un modèle plus récent (`migrate`, `preserved-thinking-migration`), changent de version du SDK (`upgrade`), passent le code à une version d'API plus récente (`api-version`, 2.1.307), lancent les Managed Agents (`managed-agents-onboard`), comparent les réglages d'un Managed Agent au guide de déploiement sécurisé (`managed-agents-secure`, qui exige la CLI `ant`), auditent les prompts (`prompt-audit`), analysent les coûts (`cost-optimize`), cherchent où le temps est perdu dans le code d'appel à l'API (`latency-optimize`, 2.1.319 ou plus) et construisent ou améliorent un jeu d'évaluation (`build-eval`, `hillclimb`).",
-   "description_source": "Skill. Load Claude API and Managed Agents reference material for your project's language. Also activates automatically when your code imports anthropic or @anthropic-ai/sdk. For what each subcommand does and the version it requires, see Work on Claude API projects",
-   "usage": "/claude-api [migrate|upgrade|api-version|managed-agents-onboard|managed-agents-secure|prompt-audit|cost-optimize|latency-optimize|build-eval|hillclimb|preserved-thinking-migration]",
+   "description": "Skill de référence sur l'API Claude et les Managed Agents, dans le langage du projet, actif aussi quand le code importe `anthropic` ou `@anthropic-ai/sdk`. Sous-commandes : migrer vers un modèle récent (`migrate`, `preserved-thinking-migration`), changer de version du SDK (`upgrade`) ou d'API (`api-version`, 2.1.307), lancer les Managed Agents (`managed-agents-onboard`), vérifier leurs réglages de sécurité (`managed-agents-secure`, avec la CLI `ant`), auditer les prompts (`prompt-audit`), repérer le code de harnais écrit pour d'anciens modèles, correctifs en diff (`harness-audit`, 2.1.335), analyser coûts et lenteurs (`cost-optimize`, `latency-optimize`, 2.1.319), construire des évaluations (`build-eval`, `hillclimb`).",
+   "description_source": "Skill. Load Claude API and Managed Agents reference material for your project's language. For what each subcommand does and the version it requires, see Work on Claude API projects",
+   "usage": "/claude-api [migrate|upgrade|api-version|managed-agents-onboard|managed-agents-secure|prompt-audit|harness-audit|cost-optimize|latency-optimize|build-eval|hillclimb|preserved-thinking-migration]",
    "usage_nature": "syntaxe",
-   "exemple": "/claude-api",
+   "exemple": "/claude-api harness-audit",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "ignorer",
-    "pourquoi": "Aucun de tes projets n'appelle l'API Claude directement : JUGER passe par `claude -p`, donc ni `latency-optimize` ni `managed-agents-secure` n'ont de code ou d'agent à examiner."
+    "verdict": "tester",
+    "pourquoi": "Sur `discipline`, essaie `/claude-api harness-audit` dans un worktree sur le code qui pilote les rôles LLM de JUGER par `claude -p` : résultat attendu, une liste de réglages datés avec leur correctif en diff, à lire avant d'appliquer, ou aucun."
    },
    "sources": [
     {
@@ -308,7 +308,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-12",
+   "maj_le": "2026-12-04",
    "historique": [
     {
      "date": "2026-09-23",
@@ -353,16 +353,54 @@
     {
      "date": "2026-11-12",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-04",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-04",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-04",
+     "changement": "commentée"
+    },
+    {
+     "date": "2026-12-04",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-04",
+     "changement": "commentaire révisé"
     }
    ],
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
    "contexte_sections": {
+    "projet.discipline": {
+     "sha1": "94f7999d4a666931335a8f8526affbd6ca45ac97",
+     "pourquoi": "Delta Core (OPÉRER, JUGER) : cible de l'audit de harnais, une branche et un worktree par mission."
+    },
     "methode.juger-design": {
      "sha1": "a29bfdc69df21b83f21baf17bf47637eb2ce50bd",
-     "pourquoi": "JUGER appelle ses rôles par `claude -p`, pas par l'API ni un SDK."
+     "pourquoi": "Les rôles LLM de JUGER sont appelés par `claude -p`."
     }
    },
-   "exemple_origine": "source"
+   "exemple_origine": "compose",
+   "provenance": [
+    {
+     "affirmation": "`/claude-api harness-audit` repère le code de harnais d'agent écrit pour d'anciens modèles (limites de boucle, sous-agents, gestion du contexte) et propose des correctifs en diff, à partir de Claude Code 2.1.335.",
+     "source": "https://code.claude.com/docs/en/skills",
+     "releve_le": "2026-12-04",
+     "caduc_si": "La sous-commande disparaît du tableau de la page Skills ou change de rôle."
+    },
+    {
+     "affirmation": "Les rôles LLM de JUGER, dans le dépôt `discipline`, sont appelés par `claude -p`.",
+     "source": "contexte:methode.juger-design",
+     "releve_le": "2026-12-04",
+     "caduc_si": "JUGER cesse d'appeler ses rôles LLM par `claude -p`."
+    }
+   ]
   },
   {
    "id": "claude-code-skills-claude-approvals",

@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "parametres",
- "maj_le": "2026-12-03",
+ "maj_le": "2026-12-04",
  "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
  "contexte_sections": {
   "profil": "37456ad86c155768635db6e2fb147cd6af8949d6",
@@ -41,8 +41,8 @@
   "usage.hors-machine": "1a0e0264070c220124c8edb13e9e88ad701f1228"
  },
  "contexte_deprecies": [],
- "total": 700,
- "commentees": 567,
+ "total": 701,
+ "commentees": 566,
  "entrees": [
   {
    "id": "claude-code-parametres-add-dir",
@@ -3096,7 +3096,7 @@
    "nom": "attribution.pr",
    "gabarit": "court",
    "description": "Sous-clé qui fixe le texte d'attribution des pull requests ; une chaîne vide le supprime.",
-   "description_source": "Set the attribution text Claude Code adds to pull request descriptions. Set it to an empty string to hide pull request attribution.",
+   "description_source": "Set the attribution text Claude Code adds to pull request descriptions. Set it to an empty string to hide that text.",
    "usage": "{\n  \"attribution\": {\n    \"pr\": \"\"\n  }\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -3113,11 +3113,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Git and attribution",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-04",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3126,6 +3126,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-04",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
@@ -4655,7 +4659,7 @@
    "nom": "--bare",
    "gabarit": "court",
    "description": "Option de lancement en mode minimal, qui saute la découverte des hooks, skills, commandes, sous-agents, plugins, serveurs MCP, de la mémoire automatique et de CLAUDE.md pour accélérer les appels scriptés ; elle pose `CLAUDE_CODE_SIMPLE`.",
-   "description_source": "Minimal mode: skip auto-discovery of your hooks and of skills, custom commands, subagents, installed plugins, MCP servers, auto memory, and CLAUDE.md so scripted calls start faster. Skills in a directory you pass with --add-dir still load. Claude has access to Bash, file read, and file edit tools. Sets CLAUDE_CODE_SIMPLE. See bare mode — claude --bare -p \"query\"",
+   "description_source": "Minimal mode: skip auto-discovery of your hooks and of skills, custom commands, subagents, MCP servers, auto memory, and CLAUDE.md so scripted calls start faster. Skills in a directory you pass with --add-dir still load. Claude has access to Bash, file read, and file edit tools. Sets CLAUDE_CODE_SIMPLE. See bare mode — claude --bare -p \"query\"",
    "usage": "--bare",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -4676,7 +4680,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI flags",
-   "maj_le": "2026-11-18",
+   "maj_le": "2026-12-04",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4704,6 +4708,10 @@
     },
     {
      "date": "2026-11-18",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-04",
      "changement": "description d'origine modifiée dans la documentation"
     }
    ],
@@ -6641,7 +6649,7 @@
    "nom": "CLAUDE_CODE_AUTO_COMPACT_WINDOW",
    "gabarit": "court",
    "description": "Variable qui fixe la fenêtre d'auto-compaction, le remplissage du contexte qui déclenche la compaction, de 100000 à 1000000 jetons ; les valeurs à suffixe comme `200k` exigent la v2.1.304 ou plus.",
-   "description_source": "Set the auto-compact window, which is how full the context gets before compaction, to a token count of 100000 or more. Suffixed values such as 200k require v2.1.304 or later. For precedence over the other ways to set the window and the effect on the status line's used_percentage, see Set the auto-compact window",
+   "description_source": "Set the auto-compact window, which is how full the context gets before compaction, to a token count of 100000 or more. Suffixed values such as 200k require v2.1.304 or later. For precedence over the other ways to set the window, see Set the auto-compact window",
    "usage": "CLAUDE_CODE_AUTO_COMPACT_WINDOW",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -6662,7 +6670,7 @@
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-11-19",
+   "maj_le": "2026-12-04",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6781,6 +6789,10 @@
       }
      ],
      "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-04",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
@@ -17421,6 +17433,61 @@
    "contexte_sections": null
   },
   {
+   "id": "claude-code-parametres-claude-code-webfetch-silence-ms",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "CLAUDE_CODE_WEBFETCH_SILENCE_MS",
+   "gabarit": "court",
+   "description": "Durée maximale, en millisecondes, pendant laquelle WebFetch attend sans recevoir de données avant d'échouer (message du type « No data for 30s ») ; `0` retire cette limite, mais avec `0` ou une valeur au-delà de 60000 un fetch sans données peut encore expirer après 60 secondes (Claude Code 2.1.333 ou plus).",
+   "description_source": "Upper bound in milliseconds on how long WebFetch waits with no data arriving before the fetch fails with a message such as No data for 30s. Set to 0 to turn this limit off. With 0 or a value above 60000, a fetch can still time out after 60 seconds with no data. Requires Claude Code v2.1.333 or later",
+   "usage": "CLAUDE_CODE_WEBFETCH_SILENCE_MS",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md relève l'emploi de WebFetch mais aucun fetch resté en attente de données : rien à régler."
+   },
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/env-vars",
+     "libelle": "env-vars",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_sections": {
+    "config.claude-code.skills": {
+     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
+     "pourquoi": "WebFetch figure dans l'usage réel des outils ; aucun blocage en attente de données n'y est décrit."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-variables",
+   "groupe": "Variables",
+   "maj_le": "2026-12-04",
+   "historique": [
+    {
+     "date": "2026-12-04",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-04",
+     "changement": "commentée"
+    },
+    {
+     "date": "2026-12-04",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-04",
+     "changement": "commentaire révisé"
+    }
+   ]
+  },
+  {
    "id": "claude-code-parametres-claude-code-worker-checkin-schedule",
    "produit": "claude-code",
    "categorie": "parametres",
@@ -27217,7 +27284,7 @@
    "nom": "includeCoAuthoredBy",
    "gabarit": "court",
    "description": "Réglage déprécié depuis v2.0.62, remplacé par `attribution`.",
-   "description_source": "Use attribution instead, which replaces this key and lets you change or hide the commit trailer, the pull request text, and the session link separately. Claude Code still honors includeCoAuthoredBy: false from settings files that predate attribution, but ignores it once you set attribution.commit or attribution.pr.",
+   "description_source": "Claude Code still honors includeCoAuthoredBy: false from settings files that predate attribution, but ignores it once you set attribution.commit or attribution.pr.",
    "usage": "{\n  \"includeCoAuthoredBy\": false\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -27238,7 +27305,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Git and attribution",
-   "maj_le": "2026-10-21",
+   "maj_le": "2026-12-04",
    "historique": [
     {
      "date": "2026-09-23",
@@ -27250,6 +27317,10 @@
     },
     {
      "date": "2026-10-21",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-04",
      "changement": "description d'origine modifiée dans la documentation"
     }
    ],
@@ -30796,7 +30867,7 @@
    "nom": "permissions.disableBypassPermissionsMode",
    "gabarit": "court",
    "description": "Réglage qui interdit le mode `bypassPermissions` et rejette `--dangerously-skip-permissions`.",
-   "description_source": "Prevent anyone from entering bypassPermissions mode. Claude Code then rejects the --dangerously-skip-permissions flag, and ignores an agent definition's permissionMode: bypassPermissions, so the subagent runs with the parent session's permission mode.",
+   "description_source": "Prevent anyone from entering bypassPermissions mode. A session started with the --dangerously-skip-permissions flag then opens in another permission mode, such as the one in the permissions.defaultMode setting. Claude Code also ignores an agent definition's permissionMode: bypassPermissions, so the subagent runs with the parent session's permission mode.",
    "usage": "{\n  \"permissions\": {\n    \"disableBypassPermissionsMode\": \"disable\"\n  }\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -30813,11 +30884,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Permission settings",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-04",
    "historique": [
     {
      "date": "2026-09-23",
@@ -30826,6 +30897,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-04",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
@@ -38369,16 +38444,16 @@
    "categorie": "parametres",
    "nom": "Customizing your appearance settings",
    "gabarit": "court",
-   "description": "Réglages d'apparence de claude.ai (Settings > Appearance, ou Settings > General dans l'ancienne disposition), accessibles depuis le menu du compte en bas à gauche : mode de couleur clair, système ou sombre.",
+   "description": "Réglages d'apparence de claude.ai (Settings > Appearance, ou Settings > General dans l'ancienne disposition) : thème System, Light ou Dark, police de l'interface (Interface font) et police des réponses (Response font).",
    "description_source": "1. Log in to your account and click your initials or name in the lower left corner.",
-   "usage": "1. Log in to your account and click your initials or name in the lower left corner.\n2. Navigate to **Settings > Appearance** (or **Settings > General** in the older Settings layout).\n3. Select from Light, Match System, and Dark under **Color mode**.",
+   "usage": "1. Log in to your account and click your initials or name in the lower left corner.\n2. Navigate to **Settings > Appearance** (or **Settings > General** in the older Settings layout).\n3. Next to **Theme**, select System, Light, or Dark.",
    "usage_nature": "etapes",
    "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Sans effet sur ton travail."
+    "pourquoi": "Réglage d'apparence sans effet sur un projet ou un flux de CONTEXTE.md."
    },
    "sources": [
     {
@@ -38391,7 +38466,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-10-24",
+   "maj_le": "2026-12-04",
    "historique": [
     {
      "date": "2026-09-23",
@@ -38416,15 +38491,26 @@
     {
      "date": "2026-10-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-04",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-04",
+     "changement": "commentée"
+    },
+    {
+     "date": "2026-12-04",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-04",
+     "changement": "commentaire révisé"
     }
    ],
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
-   "contexte_sections": {
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Usage de l'app Claude centré sur le développement."
-    }
-   }
+   "contexte_sections": {}
   }
  ]
 }

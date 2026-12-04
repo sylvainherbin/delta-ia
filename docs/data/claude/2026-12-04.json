@@ -1,0 +1,190 @@
+{
+  "date": "2026-12-04",
+  "perimetre": "claude",
+  "agent": "claude-code",
+  "genere_le": "2026-12-04T03:04:00+00:00",
+  "synthese": "Compte et quotas : aucune limite, offre ni tarif nouveau dans les sources ; `rapports/usage.json` (relevé du 04/12 à 03 h 00 UTC) ne donne aucune jauge Claude, `docs/data/etat.json` porte semaine Claude à 49 % et semaine Fable à 65 % (04/12 à 02 h 46 UTC), et ChatGPT semaine est à 19 % (relevé à 02 h 54 UTC, remise à zéro le 10/12 à 07 h 27 UTC), contre 91 % et une remise à zéro annoncée au 09/12 hier, sans que la source en dise la cause. Claude Code 2.1.336, installée et à jour, permet au mode de reprise sans surveillance d'arrêter l'attente d'un sous-agent à certaines limites d'usage, ajoute la recherche dans `/help` et corrige `/btw` en Remote Control, des attentes de `claude -p` et un tour rejoué après redémarrage d'une session en arrière-plan. La plateforme ouvre en bêta un fournisseur Terraform, sans effet sur ce que décrit CONTEXTE.md.",
+  "sources_en_echec": [
+    {
+      "id": "claude-apps-notes",
+      "url": "https://support.claude.com/en/articles/12138966-release-notes.md",
+      "erreur": "FormatInattendu: page HTML reçue alors que du Markdown était attendu",
+      "partiel": false
+    }
+  ],
+  "elements": [
+    {
+      "id": "claude-code-2.1.336",
+      "ids_bruts": [
+        "claude-code-2.1.336"
+      ],
+      "produit": "claude-code",
+      "titre": "Claude Code 2.1.336 : attente d'un sous-agent à une limite d'usage bornable, recherche dans `/help`, correctifs `/btw`, Remote Control et `claude -p`",
+      "version": "2.1.336",
+      "date_publication": "2026-12-03",
+      "type": "nouveaute",
+      "resume": "Limites : `CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS` laisse le mode de reprise sans surveillance mettre fin à l'attente d'un sous-agent à certaines limites d'usage au lieu de dormir jusqu'à leur remise à zéro ; le message de limite n'est plus répété à chaque fin d'agent ou de workflow en arrière-plan ; `/passes` affiche le bon nombre d'invitations ; dans VS Code, `/btw` n'utilise plus de crédits d'usage avant ton accord après une reprise. Autres ajouts : réponse depuis Remote Control à la demande de permission d'un coéquipier d'équipe d'agents lancé dans le même processus ; recherche dans les listes de commandes de `/help` ; noms de fichiers et liens cliquables dans le terminal de Claude Code Desktop (macOS et Linux) ; ligne qui dit quand la compaction automatique renonce ; date de dernière ouverture des artefacts dans la liste de l'outil Artifact ; `BASH_DEFAULT_BACKGROUND_TIMEOUT_MS` (Agent SDK et sessions cloud) ; avertissement de `claude plugin validate` pour un plugin avec des fichiers dans `bin/` ; pour les mods, `$.process.open` et `view.isScrolledBack` ; hooks, status line, `/status` et `allowedAdminConsoleOrgUUIDs` pour les organisations gérées dans l'Enterprise Admin Console, avec connexion par fournisseur d'identité (`/login`, adresse `/gateway-sign-in/callback`). Correctifs : `/btw` posé depuis une app connectée sans réponse avant la fin du tour ; grand message Remote Control jamais reçu sur connexion lente ; tour arrêté par Esc, ou terminé exprès comme un `/goal` à sa limite de Stop hook, rejoué après redémarrage d'une session en arrière-plan ; sous-agents et `/clear` attendant 30 secondes quand `git status` est très lent ; outils des serveurs MCP HTTP retardés jusqu'à 25 secondes ; skills à `disable-model-invocation: true` refusés quand on les demande pendant que Claude travaille ; `claude -p` qui attendait à la sortie ou depuis une session Desktop, cloud ou Remote Control ; session muette (régression de la 2.1.335) ; mémoire réduite sur les sessions reprises, à nombreux serveurs MCP ou avec Remote Control. Changements à surveiller : le mode auto examine davantage de commandes Bash ; `used_percentage` et `remaining_percentage` de la status line se comptent désormais sur la fenêtre de compaction automatique, comme `/context` ; `/model` n'affiche plus les modèles retirés sauf celui en cours ; WebFetch abandonne après 30 secondes sans données. Base de référence : variable `CLAUDE_CODE_WEBFETCH_SILENCE_MS` ajoutée (paramètres), délai maximal d'attente de WebFetch sans données, `0` pour le retirer, avec un plafond de 60 secondes à `0` ou au-delà de 60000 ; sa fiche la dit présente depuis la 2.1.333, alors que le changelog annonce le délai de 30 secondes dans la 2.1.336.",
+      "sources": [
+        {
+          "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21336",
+          "libelle": "Claude Code 2.1.336 — CHANGELOG.md",
+          "officielle": true
+        },
+        {
+          "url": "https://code.claude.com/docs/en/env-vars",
+          "libelle": "Claude Code — env-vars",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "fort",
+      "pour_toi": "Tes limites et ton forfait ne changent pas : la 2.1.336, installée et à jour (`docs/data/versions.json`), ajoute seulement un réglage pour ne pas laisser un sous-agent dormir jusqu'à une remise à zéro. Tu utilises des sous-agents et la chaîne D70 tourne sans surveillance à 04:00 : la variable y aurait un sens si le mode de reprise sans surveillance y est posé, mais ni sa valeur ni les limites visées ne sont encore décrites dans la documentation relevée. Pour ton irritant sur les commandes, `/help` se fouille désormais. Tu tapes `/btw` et pilotes depuis l'iPhone : la question de côté ne devrait plus attendre la fin du tour, et un grand message avec images ne devrait plus se perdre sur connexion lente. OPÉRER vide le contexte du dev avant une mission et débloque par Escape : l'attente de 30 secondes de `/clear` sur un `git status` très lent, le tour rejoué après redémarrage et les vieux résultats gardés en mémoire après `/clear` sont corrigés. Les rôles LLM de JUGER passent par `claude -p`, dont plusieurs attentes sont corrigées, et ton serveur MCP delta-ia, en HTTP, peut profiter du correctif des 25 secondes. La mémoire réduite touche tes sessions durables avec Remote Control. Tu utilises les artefacts : leur liste dit maintenant quand tu les as ouverts. Les noms de fichiers cliquables concernent Claude Desktop sur ta machine Debian. La ligne sur la compaction qui renonce se verrait dans tes sessions longues. Répondre à la permission d'un coéquipier depuis l'iPhone ne servirait que peu : tes sessions locales tournent en bypassPermissions, qui rend aussi sans effet sur elles l'examen élargi du mode auto. `BASH_DEFAULT_BACKGROUND_TIMEOUT_MS` ne vise que l'Agent SDK et les sessions cloud. CONTEXTE.md ne décrit ni status line, ni mods, ni plugin à toi (`claude plugin validate`), ni organisation Enterprise : ces points sont sans objet.",
+      "projets_concernes": [
+        "discipline"
+      ],
+      "action": {
+        "description": "Essayer la recherche de `/help` et `/btw` depuis l'iPhone ; revérifier le 2026-12-11 la documentation de la nouvelle variable avant de la poser quelque part.",
+        "etapes": [
+          "Commande : `/help` ; essai : dans une session ouverte sur un worktree de `discipline`, tape `/help` et cherche « agents » dans la liste des commandes ; résultat attendu : la liste se réduit aux commandes qui correspondent.",
+          "Commande : `/btw où en es-tu ?` ; essai : depuis l'iPhone en Remote Control, pose-la pendant un tour d'une session de `discipline` reprise par `--resume` ou vidée par `/clear` ; résultat attendu : la réponse arrive avant la fin du tour.",
+          "Revérifier le 2026-12-11, aucune échéance publiée : si https://code.claude.com/docs/en/env-vars décrit `CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS` (valeur, limites visées), demande à Dev-delta de dire si l'étape `/delta` de la chaîne D70 doit la poser ; avant cela, ne la pose pas."
+        ],
+        "effort": "5min"
+      },
+      "kb_refs": [
+        "claude-code-commandes-help",
+        "claude-code-commandes-btw",
+        "claude-code-commandes-passes",
+        "claude-code-parametres-claude-code-retry-watchdog",
+        "claude-code-parametres-claude-code-webfetch-silence-ms"
+      ],
+      "contexte_sections": {
+        "profil": {
+          "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
+          "pourquoi": "Forfait Max (20x) ; irritant principal sur la connaissance des commandes."
+        },
+        "env.multi-sessions": {
+          "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
+          "pourquoi": "Sessions durables sous tmux pilotées depuis l'iPhone ; contrainte de mémoire."
+        },
+        "env.machine": {
+          "sha1": "32d47308f4c332cc00a692719ee6cfb6cd844fc9",
+          "pourquoi": "Claude Desktop installé en paquet Debian."
+        },
+        "config.claude-code.mcp": {
+          "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
+          "pourquoi": "Serveur MCP delta-ia ajouté en transport HTTP."
+        },
+        "config.claude-code.mode-auto": {
+          "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
+          "pourquoi": "Sessions locales en bypassPermissions, sauf trading."
+        },
+        "config.claude-code.sous-agents": {
+          "sha1": "5ee183a9303b683bb41985498260b10b233ebba0",
+          "pourquoi": "Sous-agents utilisés : l'attente à une limite les concerne."
+        },
+        "config.claude-code.skills": {
+          "sha1": "ea1c593e91f0effefae69579902550750c762b86",
+          "pourquoi": "`/btw` parmi les commandes tapées ; aucun plugin propre ni mod décrit."
+        },
+        "methode.chaine-nuit": {
+          "sha1": "55ede10fc3a20e1689f47e5a626e0a1aa76ead9a",
+          "pourquoi": "Chaîne de 04:00 sans surveillance, derrière une garde de quota."
+        },
+        "methode.operer": {
+          "sha1": "425acd49cde7e0dfcd53b9c32b7bc485b64fa04f",
+          "pourquoi": "OPÉRER débloque une session figée par Escape."
+        },
+        "methode.missions": {
+          "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
+          "pourquoi": "Le contexte du dev est vidé par `/clear` avant la remise d'une mission."
+        },
+        "methode.juger-design": {
+          "sha1": "a29bfdc69df21b83f21baf17bf47637eb2ce50bd",
+          "pourquoi": "Rôles LLM de JUGER appelés par `claude -p`."
+        },
+        "projet.discipline": {
+          "sha1": "94f7999d4a666931335a8f8526affbd6ca45ac97",
+          "pourquoi": "Delta Core (OPÉRER, JUGER) : projet des essais proposés."
+        },
+        "usage.hors-machine": {
+          "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
+          "pourquoi": "Utilise les artefacts."
+        }
+      }
+    },
+    {
+      "id": "claude-platform-notes-2026-12-03",
+      "ids_bruts": [
+        "claude-platform-notes-2026-12-03",
+        "x-2128621163396088106",
+        "x-2128621165103186256"
+      ],
+      "produit": "claude",
+      "titre": "Fournisseur Terraform pour la Claude Platform en bêta",
+      "version": null,
+      "date_publication": "2026-12-03",
+      "type": "nouveaute",
+      "resume": "Un fournisseur Terraform (`anthropics/anthropic`, en bêta publique) gère comme du code des ressources de la Claude Platform : espaces de travail, comptes de service, Workload Identity Federation, et pour Claude Managed Agents les agents, environnements, coffres et skills. Sur Google Cloud (géré par Anthropic) et Claude Platform on AWS, une partie large de ces ressources est gérable ; sur Claude Managed Agents on Amazon Bedrock, les agents, les memory stores et les memories.",
+      "sources": [
+        {
+          "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+          "libelle": "Claude Platform — notes de version",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/ClaudeDevs/status/2128621163396088106",
+          "libelle": "@ClaudeDevs sur X",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/ClaudeDevs/status/2128621165103186256",
+          "libelle": "@ClaudeDevs sur X (suite)",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {}
+    }
+  ],
+  "ecartes": [
+    {
+      "id": "x-2128634866883604788",
+      "raison": "post X sans rapport (lauréats d'un hackathon au Japon)"
+    },
+    {
+      "id": "x-2128634868456386958",
+      "raison": "post X sans rapport (projets primés du hackathon)"
+    },
+    {
+      "id": "x-2128634870008328600",
+      "raison": "post X sans rapport (projets primés du hackathon)"
+    },
+    {
+      "id": "x-2128554320027066723",
+      "raison": "déjà couvert le 2026-11-06 (x-2118403114890137895) : Personal Finance dans Claude, réservé aux États-Unis ; seule la fin du déploiement s'ajoute"
+    },
+    {
+      "id": "x-2128507514912407674",
+      "raison": "déjà couvert le 2026-12-02 (claude-apps-notes-2026-12-01) : Claude pour Apple Watch"
+    },
+    {
+      "id": "x-2128328091781226844",
+      "raison": "déclaration commune sur la cryptographie post-quantique : politique générale, sans effet sur les modèles, les outils IA ou leurs conditions d'usage"
+    },
+    {
+      "id": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography",
+      "raison": "déclaration commune sur la cryptographie post-quantique : politique générale, sans effet sur les modèles, les outils IA ou leurs conditions d'usage"
+    },
+    {
+      "id": "https://claude.com/blog/understanding-the-business-value-of-claude-code",
+      "raison": "marketing : étude IDC commandée par Anthropic sur la valeur de Claude Code en entreprise, sans changement d'outil ni de conditions"
+    }
+  ],
+  "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6"
+}
