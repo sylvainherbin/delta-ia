@@ -6075,7 +6075,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Essayer `codex exec -C /home/herbin/projets/trading-sim` sur une demande de lecture ; vérifier que la racine affichée est trading-sim."
+    "pourquoi": "Lancer `codex exec -C <dossier du dépôt>` depuis un autre répertoire sur une demande de lecture ; vérifier que la racine de travail affichée est ce dépôt."
    },
    "sources": [
     {
@@ -6088,7 +6088,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "codex exec",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-04",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6105,33 +6105,54 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-04",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "L'option --cd, -C de codex exec fixe la racine de l'espace de travail (workspace root) avant l'exécution de la tâche ; elle prend un chemin (path) en valeur.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-exec",
+       "releve_le": "2026-10-16",
+       "caduc_si": "L'option --cd, -C change de syntaxe ou de rôle, ou disparaît de la documentation de codex exec."
+      },
+      {
+       "affirmation": "Le projet trading-sim conserve 17 rapports d'audit Codex dans docs/audits/.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus ce projet ou ne mentionne plus d'audits Codex dans docs/audits/."
+      },
+      {
+       "affirmation": "trading-sim est décrit comme le projet le plus exigeant, avec un coût élevé en jetons des audits contradictoires et des cycles longs de vérification formelle.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus trading-sim comme exigeant ou ne mentionne plus le coût des audits."
+      }
+     ],
+     "raison": "chemin de dossier personnel retiré du pourquoi ; projet.trading-sim déprécié dans le profil de l'équipe, jugement détaché de cette section"
+    },
+    {
+     "date": "2026-12-04",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Essayer `codex exec -C ~/projets/trading-sim` sur une demande de lecture ; vérifier que la racine affichée est trading-sim."
+     },
+     "raison": "chemin de dossier personnel retiré du pourquoi ; projet.trading-sim déprécié dans le profil de l'équipe, jugement détaché de cette section"
+    },
+    {
+     "date": "2026-12-04",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
-   "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Les audits doivent cibler le dépôt trading-sim."
-    }
-   },
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
    "provenance": [
     {
      "affirmation": "L'option --cd, -C de codex exec fixe la racine de l'espace de travail (workspace root) avant l'exécution de la tâche ; elle prend un chemin (path) en valeur.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-exec",
      "releve_le": "2026-10-16",
      "caduc_si": "L'option --cd, -C change de syntaxe ou de rôle, ou disparaît de la documentation de codex exec."
-    },
-    {
-     "affirmation": "Le projet trading-sim conserve 17 rapports d'audit Codex dans docs/audits/.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus ce projet ou ne mentionne plus d'audits Codex dans docs/audits/."
-    },
-    {
-     "affirmation": "trading-sim est décrit comme le projet le plus exigeant, avec un coût élevé en jetons des audits contradictoires et des cycles longs de vérification formelle.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus trading-sim comme exigeant ou ne mentionne plus le coût des audits."
     }
    ],
    "impact_equipe": null
