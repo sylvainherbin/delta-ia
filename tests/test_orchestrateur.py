@@ -1,6 +1,7 @@
 """D70 : orchestrateur des passages automatiques. Aucun appel réel à `claude` ni à `codex` : les étapes sont de faux agents
 (petits scripts Python) qui modifient un dépôt de test avec son `origin` local. La vraie garde tourne avant chaque étape."""
 
+import errno
 import hashlib
 import json
 import os
@@ -61,6 +62,9 @@ elif mode == "ok-identifiants":   # T-ARRET-PROPRE : plusieurs quotidiens porteu
         ecrire(f"{sys.argv[2]}/{fichier}", json.dumps({"resume": texte}, ensure_ascii=False) + "\n")
     git("add", sys.argv[2]); git("commit", "-qm", "delta(claude): quotidiens"); git("push", "-q", "origin", "HEAD:refs/heads/main")
     claude_ok()
+elif mode == "local-identifiant":   # c1 D1 : quotidien porteur commité par l'agent SANS push (commit local non publié)
+    ecrire(f"{sys.argv[2]}/{sys.argv[3]}", json.dumps({"resume": sys.argv[4]}, ensure_ascii=False) + "\n")
+    git("add", sys.argv[2]); git("commit", "-qm", "delta(claude): quotidien"); claude_ok()
 elif mode == "ok-pyc":   # SUITE 4, point 3 : l'étape réussit et laisse un scripts/json.pyc sans source (ignoré par git)
     import py_compile
     passage(sys.argv[2], sys.argv[3])
@@ -2608,16 +2612,9 @@ def _porteurs(origin: Path, objets: set[str], util: str) -> list[str]:
         ["git", "-C", str(origin), "cat-file", "-p", o], check=True, capture_output=True).stdout.lower()]
 
 
-def test_arret_propre_masquage_impossible_arret_nomme_rien_de_reecrit_rien_de_pousse(depot, cfg, tmp_path, monkeypatch):
-    """T-ARRET-PROPRE : une étape écrit deux quotidiens porteurs ; le second porte une suite que le masquage ne sait pas
-    rendre (incohérence de décodage injectée : chaque U+FFFD sans origine, ce que faisait l'ancien décodeur sur `%C3%de`).
-    Chaine.masquer_passage attrape l'exception nommée : la chaîne s'arrête (126) avec son nom au journal ; masquer_chemins
-    étant tout ou rien, le premier quotidien (masquable, lu d'abord) n'est pas réécrit, l'arbre est propre, aucun commit
-    local. Au passage suivant, la cause persistant, même arrêt, et aucun objet poussé au distant ne porte l'identifiant (tous
-    les objets nouveaux lus) ; la cause levée, le passage d'après masque et pousse des objets sans identifiant.
-    Limite connue, hors de ce ticket : l'agent a poussé son propre commit non masqué avant l'étape de masquage."""
-    util = "dupont"  # utilisateur local de fixture
-    (tmp_path / util).mkdir()
+def _injecter(monkeypatch, tmp_path: Path, util: str) -> Path:
+    """Utilisateur local injecté (HOME et variables d'identité), identité git neutre ; rend le distant de fixture."""
+    (tmp_path / util).mkdir(exist_ok=True)
     monkeypatch.setenv("HOME", str(tmp_path / util))
     for v in ("LOGNAME", "USER", "LNAME", "USERNAME"):
         monkeypatch.setenv(v, util)
@@ -2625,7 +2622,22 @@ def test_arret_propre_masquage_impossible_arret_nomme_rien_de_reecrit_rien_de_po
         monkeypatch.setenv(v, "t")
     for v in ("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"):
         monkeypatch.setenv(v, "t@t")
-    origin, dossier = tmp_path / "origin.git", depot / "docs" / "data" / "claude"
+    return tmp_path / "origin.git"
+
+
+def test_arret_propre_masquage_impossible_arret_nomme_rien_de_reecrit_rien_de_pousse(depot, cfg, tmp_path, monkeypatch):
+    """T-ARRET-PROPRE : une étape écrit deux quotidiens porteurs ; le second porte une suite que le masquage ne sait pas
+    rendre (incohérence de décodage injectée : chaque U+FFFD sans origine, ce que faisait l'ancien décodeur sur `%C3%de`).
+    Chaine.masquer_passage attrape l'exception nommée : la chaîne s'arrête (126) avec son nom au journal ; masquer_chemins
+    étant tout ou rien, le premier quotidien (masquable, lu d'abord) n'est pas réécrit, l'arbre est propre, aucun commit
+    local. Passage 2 (c1 D1), la cause persistant : l'agent écrit un quotidien porteur d'un identifiant construit depuis
+    l'utilisateur injecté et le commite sans le pousser ; l'étape est REFUSÉE (15, avant le masquage et son push de HEAD)
+    et le distant ne reçoit aucun objet. Passage 3 : la garde refuse en 15 avant tout lancement, toujours sans objet
+    nouveau. Le superviseur écarte le commit local ; la cause levée, le passage d'après masque et pousse des objets sans
+    identifiant (tous les objets nouveaux lus).
+    Limite connue, hors de ce ticket : l'agent a poussé son propre commit non masqué avant l'étape de masquage."""
+    util = "dupont"  # utilisateur local de fixture
+    origin, dossier = _injecter(monkeypatch, tmp_path, util), depot / "docs" / "data" / "claude"
     quotidiens = {"2026-10-01.json": f"lancé par {util}-mint", "2026-10-02.json": f"voir /home/{util}/p%C3%de"}
     regle = orc.masquer_identifiants.identifiants
     reel = regle._decoder_avec_carte
@@ -2651,11 +2663,18 @@ def test_arret_propre_masquage_impossible_arret_nomme_rien_de_reecrit_rien_de_po
         assert depot.sh("git", "log", "-1", "--format=%s", "origin/main").stdout.decode().strip() == "delta(claude): quotidiens", \
             "aucun commit de masquage poussé"
         avant = _objets(origin)
-        assert chaine(depot, cfg, [etape(depot, "delta", "ok", "docs/data/claude", "b.json", checkout=DELTA_CLAUDE)]).executer() == 1
-        arret_nomme()
-        nouveaux = _objets(origin) - avant
-        assert nouveaux, "le passage suivant a poussé le commit de son étape"
-        assert _porteurs(origin, nouveaux, util) == [], "aucun objet poussé au passage suivant ne porte l'identifiant"
+        porteur = f"repris par {util}-mint"  # construit depuis l'utilisateur injecté
+        e = etape(depot, "delta", "local-identifiant", "docs/data/claude", "b.json", porteur, checkout=DELTA_CLAUDE)
+        assert chaine(depot, cfg, [e]).executer() == 1
+        cause = [l for l in journal(depot) if l[2] == "delta"][-1][6]
+        assert codes(depot)["delta"] == 15 and "non poussé" in cause and util not in cause
+        assert ahead(depot) == 1 and util in depot.sh("git", "show", "HEAD:docs/data/claude/b.json").stdout.decode(), \
+            "le commit local porte bien l'identifiant"
+        assert _objets(origin) == avant, "étape refusée : aucun objet poussé, donc aucun porteur au distant"
+    assert chaine(depot, cfg, [etape(depot, "delta", "ok", "docs/data/claude", "c.json", checkout=DELTA_CLAUDE)]).executer() == 1
+    assert codes(depot)["delta"] == 15 and not (dossier / "c.json").exists(), "la garde refuse avant tout lancement"
+    assert _objets(origin) == avant, "aucun objet nouveau au distant"
+    depot.sh("git", "reset", "-q", "--hard", "origin/main")  # le superviseur écarte le commit local porteur
     avant = _objets(origin)
     assert chaine(depot, cfg, [etape(depot, "delta", "ok", "docs/data/claude", "c.json", checkout=DELTA_CLAUDE)]).executer() == 0
     assert codes(depot)["delta"] == 0
@@ -2664,3 +2683,127 @@ def test_arret_propre_masquage_impossible_arret_nomme_rien_de_reecrit_rien_de_po
     assert "masquage identifiants-locaux" in depot.sh("git", "log", "-1", "--format=%s").stdout.decode()
     assert _porteurs(origin, _objets(origin) - avant, util) == []
     assert ahead(depot) == 0 and not depot.sh("git", "status", "--porcelain").stdout
+
+
+# --- c1 D1 : T-REPRISE-COMMIT-LOCAL, chemins de push de l'orchestrateur ----------------------------------------------
+# (selection_auto, capteur_x et commun_auto : tests/test_reprise_commit_local.py)
+
+def _porteur_local(depot: Path, util: str) -> None:
+    """Commit local NON publié, porteur d'un identifiant construit depuis l'utilisateur injecté, présent au redémarrage."""
+    (depot / "docs/data/claude/2026-10-03.json").write_text(json.dumps({"resume": f"lancé par {util}-mint"}) + "\n")
+    depot.sh("git", "add", "docs/data/claude")
+    depot.sh("git", "commit", "-qm", "delta(claude): quotidien local")
+
+
+def test_reprise_commit_local_etape_gardee_rien_n_est_pousse(depot, cfg, tmp_path, monkeypatch):
+    """T-REPRISE-COMMIT-LOCAL, étape gardée : son agent pousserait HEAD (commit local compris) ; la garde refuse en 15
+    avant tout lancement (garde.py, contrôle des commits en avance)."""
+    util = "dupont"
+    origin = _injecter(monkeypatch, tmp_path, util)
+    _porteur_local(depot, util)
+    avant = _objets(origin)
+    assert chaine(depot, cfg, [etape(depot, "delta", "ok", "docs/data/claude", "a.json", checkout=DELTA_CLAUDE)]).executer() == 1
+    assert codes(depot)["delta"] == 15 and not (depot / "docs/data/claude/a.json").exists()
+    assert ahead(depot) == 1 and _objets(origin) == avant, "rien n'est poussé"
+    assert _porteurs(origin, _objets(origin), util) == [], "aucun objet porteur au distant"
+
+
+def test_reprise_commit_local_push_du_masque_jamais_atteint(depot, cfg, tmp_path, monkeypatch):
+    """T-REPRISE-COMMIT-LOCAL, push du masque (Chaine.masquer_passage, `push origin HEAD:refs/heads/main`) : étape SANS
+    garde, pour atteindre le contrôle d'après l'étape. Le fichier porteur est masquable : s'il était atteint, le masquage
+    commiterait et pousserait HEAD, commit local porteur compris. L'avance locale arrête l'étape en 15 avant le masquage."""
+    util = "dupont"
+    origin = _injecter(monkeypatch, tmp_path, util)
+    _porteur_local(depot, util)
+    avant, porteur = _objets(origin), (depot / "docs/data/claude/2026-10-03.json").read_bytes()
+    e = etape(depot, "delta", "ok-sans-commit", garde=None, checkout=DELTA_CLAUDE)
+    assert chaine(depot, cfg, [e]).executer() == 1
+    cause = [l for l in journal(depot) if l[2] == "delta"][-1][6]
+    assert codes(depot)["delta"] == 15 and "non poussé" in cause
+    assert (depot / "docs/data/claude/2026-10-03.json").read_bytes() == porteur, "masquage non lancé"
+    assert "masquage" not in depot.sh("git", "log", "-1", "--format=%s").stdout.decode()
+    assert ahead(depot) == 1 and _objets(origin) == avant, "rien n'est poussé"
+    assert _porteurs(origin, _objets(origin), util) == [], "aucun objet porteur au distant"
+
+
+# --- c1 D2 : arbre mélangé par un double échec d'E/S, ou temporaire restant après un arrêt brutal ------------------------
+
+def _refus_masquage(lignes: list[list[str]], nom: str) -> str:
+    """Cause de la ligne orchestrateur de `nom`, vérifiée : code 126 (alerte), préfixe « masquage incomplet : »."""
+    ligne = [l for l in lignes if l[1] == "orchestrateur" and l[2] == nom][-1]
+    assert int(ligne[5]) == orc.CODE_ETAT and ligne[6].startswith("masquage incomplet : "), ligne
+    return ligne[6]
+
+
+def test_double_echec_du_masquage_temoin_puis_arret_d_une_autre_etape_avant_tout_git_add(depot, cfg, tmp_path, monkeypatch):
+    """D2 : l'étape propriétaire (delta) écrit deux quotidiens masquables ; au masquage, le 2e remplacement échoue
+    (E/S), puis le rétablissement du 1er aussi : RetablissementIncomplet, arbre mélangé laissé tel quel. Passage courant :
+    arrêt nommé « masquage incomplet : », témoin durable écrit, rien d'indexé, ni commit de masquage ni push. Passage
+    suivant : une étape AUTRE (codex-delta, dont la garde D83 ne regarde pas docs/data/claude) puis la propriétaire sont
+    refusées avant tout lancement, chacune par une ligne 126 « masquage incomplet : » aux chemins relatifs, sans aucune
+    ligne à 0 ; index, tête et distant inchangés."""
+    util = "dupont"
+    origin = _injecter(monkeypatch, tmp_path, util)
+    dossier = depot / "docs/data/claude"
+    quotidiens = {"2026-10-01.json": f"lancé par {util}-mint", "2026-10-02.json": f"repris par {util}-mint"}
+    vrai, appels = type(Path()).replace, []
+
+    def replace(self, cible):
+        if self.name.endswith(orc.masquer_identifiants.SUFFIXE_TEMPORAIRE):
+            appels.append(Path(cible).name)
+            if len(appels) >= 2:
+                raise OSError(errno.EIO, "écriture simulée en échec")
+        return vrai(self, cible)
+
+    with monkeypatch.context() as m:
+        m.setattr(type(Path()), "replace", replace)
+        e = etape(depot, "delta", "ok-identifiants", "docs/data/claude", json.dumps(quotidiens), checkout=DELTA_CLAUDE)
+        assert chaine(depot, cfg, [e]).executer() == 1
+    assert appels == ["2026-10-01.json", "2026-10-02.json", "2026-10-01.json"], "remplacement, échec, rétablissement en échec"
+    cause = _refus_masquage(journal(depot), "delta")
+    assert "RetablissementIncomplet" in cause and "docs/data/claude/2026-10-01.json" in cause
+    assert str(tmp_path) not in cause and util not in cause
+    temoin = depot / cfg["chaine"]["sortie_dossier"] / orc.MASQUAGE_INCOMPLET
+    assert json.loads(temoin.read_text(encoding="utf-8"))["chemins"] == ["docs/data/claude/2026-10-01.json"]
+    assert json.loads((dossier / "2026-10-01.json").read_text(encoding="utf-8")) == {"resume": "lancé par session-mint"}
+    assert json.loads((dossier / "2026-10-02.json").read_text(encoding="utf-8")) == {"resume": quotidiens["2026-10-02.json"]}
+    assert not list(dossier.glob("*" + orc.masquer_identifiants.SUFFIXE_TEMPORAIRE)), "arbre mélangé, sans temporaire"
+    assert not depot.sh("git", "diff", "--cached", "--name-only").stdout, "rien d'indexé"
+    tete = depot.sh("git", "rev-parse", "HEAD").stdout
+    assert depot.sh("git", "log", "-1", "--format=%s", "origin/main").stdout.decode().strip() == "delta(claude): quotidiens"
+    assert tete == depot.sh("git", "rev-parse", "origin/main").stdout, "ni commit de masquage ni push"
+
+    statut = depot.sh("git", "status", "--porcelain").stdout
+    index, avant, n = depot.sh("git", "ls-files", "-s").stdout, _objets(origin), len(journal(depot))
+    autre = etape(depot, "codex-delta", "ok-codex", "docs/data/openai", "b.json", agent="codex", garde="codex-delta")
+    proprietaire = etape(depot, "delta", "ok", "docs/data/claude", "c.json", checkout=DELTA_CLAUDE)
+    assert chaine(depot, cfg, [autre, proprietaire]).executer() == 1
+    nouvelles = [l for l in journal(depot)[n:] if l[1] == "orchestrateur"]
+    for nom in ("chaine-git", "codex-delta", "delta"):
+        cause = _refus_masquage(nouvelles, nom)
+        assert "docs/data/claude/2026-10-01.json" in cause and str(tmp_path) not in cause and "/home" not in cause
+    assert not [l for l in nouvelles if int(l[5]) == 0], "aucune ligne à 0 après le refus"
+    assert not (depot / "docs/data/openai/b.json").exists() and not (dossier / "c.json").exists(), "aucun agent lancé"
+    assert depot.sh("git", "ls-files", "-s").stdout == index and not depot.sh("git", "diff", "--cached", "--name-only").stdout, \
+        "aucun git add"
+    assert depot.sh("git", "rev-parse", "HEAD").stdout == tete and _objets(origin) == avant, "ni commit ni push"
+    assert depot.sh("git", "status", "--porcelain").stdout == statut and temoin.exists(), "aucune levée automatique"
+
+
+def test_temporaire_de_masquage_restant_arret_nomme_avant_tout_lancement_puis_levee(depot, cfg, tmp_path):
+    """D2, crash simulé : un arrêt brutal entre deux remplacements laisse un `*.masque.tmp`, sans exception ni témoin.
+    Une étape d'un autre périmètre est refusée avant son lancement (126, « masquage incomplet : » et le chemin relatif du
+    temporaire), rien n'est poussé. Après la levée par le superviseur (temporaire retiré), la même étape passe."""
+    origin = tmp_path / "origin.git"
+    tmp = depot / "docs/data/claude" / ("2026-10-01.json" + orc.masquer_identifiants.SUFFIXE_TEMPORAIRE)
+    tmp.write_text("{}\n")
+    avant, n = _objets(origin), len(journal(depot))
+    autre = etape(depot, "codex-delta", "ok-codex", "docs/data/openai", "b.json", agent="codex", garde="codex-delta")
+    assert chaine(depot, cfg, [autre]).executer() == 1
+    cause = _refus_masquage(journal(depot)[n:], "codex-delta")
+    assert "temporaire(s) restant(s) docs/data/claude/2026-10-01.json.masque.tmp" in cause and str(tmp_path) not in cause
+    assert not (depot / "docs/data/openai/b.json").exists() and _objets(origin) == avant
+    assert not (depot / cfg["chaine"]["sortie_dossier"] / orc.MASQUAGE_INCOMPLET).exists()
+    tmp.unlink()  # levée par le superviseur, après constat (procédure au rapport)
+    assert chaine(depot, cfg, [autre]).executer() == 0
+    assert codes(depot)["codex-delta"] == 0 and (depot / "docs/data/openai/b.json").exists()
