@@ -28,9 +28,8 @@ Ce rapport ne recopie aucun identifiant. L'utilisateur local est noté `<utilisa
     (`masque`, 1 → 0), les séparateurs restent bruts, puis la garde accepte ;
   - `:622` `test_r1_jsonl_lu_ligne_a_ligne_sur_le_seul_saut_de_ligne` : un `.jsonl` avec U+2028 dans une chaîne reste
     lisible.
-- Hors règle, relevé sans changement : `valider.verifier_journal` (`scripts/valider.py:1199`) découpe le journal JSONL
-  avec `splitlines`. Il ne lit pas `motifs_json` : un U+2028 brut y donne au pire un refus « JSON invalide », pas une
-  fuite.
+- Reporté au ticket successeur : `splitlines()` des lecteurs JSONL `scripts/valider.py:1199` (`verifier_journal`) et
+  `scripts/deltalib/kb/catalogue.py:249` (`reevaluations`) donne un faux « JSON invalide » sur un U+2028 brut, sans fuite.
 
 ## R2. Tous les conteneurs de `json.dumps`
 
@@ -124,9 +123,12 @@ Chaque correction ferme une divergence à sa source, sans élargir aucune exempt
 
 - `python3 -I -m py_compile` est vert sur chaque `.py` touché, et `git diff --check` est vert.
 - `git grep` sur la tête trouve 0 fichier avec le nom local. Dans les lignes ajoutées depuis la base, le nom local, le
-  nom d'hôte, les chemins personnels réels et les numéros de mission réels sont aussi à 0. La seule adresse privée
-  ajoutée est `10.1.2.3` : elle est fictive, vient du fuzz et se trouve dans `tests/test_identifiants_publies.py`, déjà
-  exempté pour ce seul motif.
+  nom d'hôte, les chemins personnels réels et les numéros de mission réels sont aussi à 0. Le test ajoute une adresse
+  fictive de la plage privée 10/8, tirée du fuzz, dans `tests/test_identifiants_publies.py`, exempté pour ce seul
+  motif.
+- Correction c1 : la tête `3bbc2799` annonçait 0 refus, mais `valider.py` la refusait (code 1). Ce rapport y citait en
+  clair cette adresse, alors qu'il est suivi et non exempté ; la garde l'a refusé à juste titre. Le rapport décrit
+  désormais l'adresse sans l'écrire.
 - Aucun test n'est retiré ni affaibli. Les seuls changements de tests existants ajoutent `--depot` aux appels de
   `masquer_identifiants.main` dans un dossier sans `.git`.
 
@@ -137,3 +139,6 @@ Chaque correction ferme une divergence à sa source, sans élargir aucune exempt
 - Le fuzz est borné à 2 000 cas pour tenir dans le temps de la suite. La relecture précédente en avait fuzzé 100 000 :
   le chef peut relever `CAS_FUZZ` au banc pour une mesure ponctuelle.
 - Le témoin R3 « garde » compte sur une garde qui lit `u=%<nom>` au premier décodage. C'est déjà le cas sur la base.
+- Reporté au ticket successeur : `_decoder_avec_carte` (`scripts/deltalib/identifiants.py:286`) lève une `IndexError` non
+  nommée sur une suite qui finit par deux octets de tête UTF-8 encodés. Le défaut préexiste à la base et ne laisse rien
+  en clair.
