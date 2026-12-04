@@ -1223,7 +1223,7 @@ def verifier_journal(chemin: Path, ou: str, ids: set[str], r: Rapport) -> None:
         return
     texte = chemin.read_text(encoding="utf-8")
     verifier_secrets(texte, ou, r)
-    for n, ligne in enumerate(texte.splitlines(), 1):
+    for n, ligne in enumerate(identifiants.lignes(texte, json_=True), 1):  # règle commune : "\n" seul, U+2028 brut admis
         if not ligne.strip():
             continue
         try:

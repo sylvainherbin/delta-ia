@@ -1069,13 +1069,16 @@ class Chaine:
         `masquer_identifiants.masquer_chemins` ; si l'un change, un commit dédié sur ces seuls fichiers, poussé avec un
         distant. Le masquage ne dépend donc plus de la consigne de l'agent. Un JSON que le masquage rendrait invalide n'est pas
         écrit : son identifiant reste, et la relance de `valider.py` le refuse (131). Rend None, ou le motif d'un échec (git,
-        écriture), qui arrête la chaîne. Limite : l'agent commite et pousse dans son étape ; ce commit-ci suit le sien."""
+        écriture, suite que la règle ne sait pas masquer : `MasquageIncomplet`, dont `DecodageIncoherent`), qui arrête la
+        chaîne (CODE_ETAT) en nommant l'exception. `masquer_chemins` préparant tout le lot en mémoire avant d'écrire, une
+        `MasquageIncomplet` arrête avant toute écriture du lot, sans add, commit ni push. Limite : l'agent commite et pousse
+        dans son étape ; ce commit-ci suit le sien."""
         chemins = [c for c in etape.checkout if c == "docs/data" or c.startswith("docs/data/")]
         if not chemins:
             return None
         try:
             masques, _ = masquer_identifiants.masquer_chemins(self.racine, chemins)
-        except OSError as exc:
+        except (OSError, masquer_identifiants.identifiants.MasquageIncomplet) as exc:
             return f"masquage des identifiants après l'étape impossible ({type(exc).__name__}) ; la chaîne s'arrête"
         if not masques:
             return None

@@ -36,7 +36,6 @@ Aucun nom de machine, de session ou d'utilisateur n'est écrit ici : ils sont lu
 
 from __future__ import annotations
 
-import codecs
 import getpass
 import ipaddress
 import json
@@ -242,9 +241,34 @@ def _masquer_clair(texte: str, regex: re.Pattern | None, adresses: bool, servi: 
     return _appliquer(texte, _remplacements(texte, regex, adresses, servi))
 
 
+def _octets_decodes(octets: bytes) -> list[tuple[str, int, int]]:
+    """Décodage UTF-8 de `octets` en `replace` (celui de `unquote`), caractère par caractère, avec l'intervalle d'octets
+    [début, fin) qui le produit : un caractère valide, ses propres octets ; un U+FFFD, la plage que le décodeur remplace
+    (`UnicodeDecodeError.start`, `.end`), y compris un octet de tête resté en attente en fin de suite. Chaque intervalle est
+    donc non vide. Un décodeur incrémental ne le dit pas : il rend le U+FFFD d'un octet de tête invalide à l'arrivée de
+    l'octet suivant, et celui de l'octet en attente final sans aucun octet neuf (`%C3%de` : `(i, i)`)."""
+    res: list[tuple[str, int, int]] = []
+    pos = 0
+    while pos < len(octets):
+        try:
+            valide, erreur = octets[pos:].decode("utf-8"), None
+        except UnicodeDecodeError as exc:
+            valide, erreur = octets[pos:pos + exc.start].decode("utf-8"), (pos + exc.start, pos + exc.end)
+        for c in valide:
+            fin = pos + len(c.encode("utf-8"))
+            res.append((c, pos, fin))
+            pos = fin
+        if erreur is None:
+            break
+        res.append(("�", *erreur))
+        pos = erreur[1]
+    return res
+
+
 def _decoder_avec_carte(texte: str) -> tuple[str, list[tuple[int, int]]]:
     """Un niveau de `unquote` (UTF-8, `replace`) et, pour chaque caractère décodé, l'intervalle [début, fin) de `texte`
-    dont il provient (`%C3%A9` → `é` : les six caractères)."""
+    dont il provient (`%C3%A9` → `é` : les six caractères ; `%C3%de` → deux U+FFFD : `%C3`, puis `%de`). Une suite de
+    `%XX` est décodée d'un bloc (`_octets_decodes`), comme le fait `unquote`."""
     sortie: list[str] = []
     carte: list[tuple[int, int]] = []
     i, n = 0, len(texte)
@@ -254,17 +278,13 @@ def _decoder_avec_carte(texte: str) -> tuple[str, list[tuple[int, int]]]:
             carte.append((i, i + 1))
             i += 1
             continue
-        decodeur, debut = codecs.getincrementaldecoder("utf-8")("replace"), i
+        debut, octets = i, bytearray()
         while RE_ECHAPPEMENT.match(texte, i):
-            produit = decodeur.decode(bytes([int(texte[i + 1:i + 3], 16)]))
+            octets.append(int(texte[i + 1:i + 3], 16))
             i += 3
-            if produit:
-                sortie += produit
-                carte += [(debut, i)] * len(produit)
-                debut = i
-        produit = decodeur.decode(b"", final=True)
-        sortie += produit
-        carte += [(debut, i)] * len(produit)
+        for c, a, b in _octets_decodes(bytes(octets)):  # l'octet k de la suite : texte[debut + 3k : debut + 3k + 3]
+            sortie.append(c)
+            carte.append((debut + 3 * a, debut + 3 * b))
     return "".join(sortie), carte
 
 
@@ -273,16 +293,23 @@ class MasquageIncomplet(ValueError):
     jamais rendue en clair."""
 
 
+class DecodageIncoherent(MasquageIncomplet):
+    """Le décodage pas à pas d'une suite encodée ne rend pas exactement `unquote`, ou laisse un caractère sans origine
+    (intervalle vide ou hors de la suite) : le remplacement ne saurait où porter. La suite n'est jamais rendue en clair, et
+    l'erreur est nommée (jamais un `IndexError`)."""
+
+
 def _vues_et_origines(brut: str) -> list[tuple[str, list[tuple[int, int]]]]:
     """Chaque forme de `brut` (`formes`, comme la garde), avec, pour chacun de ses caractères, l'intervalle [début, fin)
-    de `brut` dont il provient (niveau 0 : le caractère lui-même)."""
+    de `brut` dont il provient (niveau 0 : le caractère lui-même). Une carte incohérente lève `DecodageIncoherent`."""
     vues = formes(brut)
     origine = [(i, i + 1) for i in range(len(brut))]
     res = [(vues[0], origine)]
     for courant, suivant in zip(vues, vues[1:]):
         decode, carte = _decoder_avec_carte(courant)
-        if decode != suivant:  # le décodage pas à pas doit rendre exactement `unquote`
-            raise ValueError("décodage %XX non reproductible")
+        # le décodage pas à pas doit rendre exactement `unquote`, et chaque caractère une origine non vide dans `courant`
+        if decode != suivant or len(carte) != len(decode) or any(not 0 <= a < b <= len(courant) for a, b in carte):
+            raise DecodageIncoherent(f"règle {REGLE} : décodage %XX pas à pas incohérent ; la suite n'est pas rendue")
         origine = [(origine[a][0], origine[b - 1][1]) for a, b in carte]
         res.append((suivant, origine))
     return res
