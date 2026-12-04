@@ -257,8 +257,9 @@ def resume_echeances(perimetre: str, sources: list, retraits_sources: dict, eche
     signalés ou non. `id` est l'identifiant de l'élément brut quand il en existe un (`-j14`, `-j1`), sinon (jour même) l'identifiant
     sans suffixe. Une source déclarée dont les retraits n'ont pas été lus rend le périmètre `echec`, avec la raison : page
     en échec, extraction en échec (échec partiel), ou page lue sans aucun retrait extrait (gabarit changé). Une liste vide
-    n'y veut jamais dire « aucune échéance ». Les signalements de lecture d'une page qui a donné des retraits (date
-    illisible, borne) restent des signalements."""
+    n'y veut jamais dire « aucune échéance ». c1 S3 (04/12/2026) : tout échec, complet ou partiel, d'une source déclarée met
+    le périmètre en `echec` avec sa raison, même quand la page a donné des retraits (date illisible, borne à venir, trou
+    D4) : les retraits lus restent listés, les signalements restent dans `signalements`."""
     declarees = [s for s in sources if s.options.get("echeances")]
     if not declarees:
         return None
@@ -274,6 +275,8 @@ def resume_echeances(perimetre: str, sources: list, retraits_sources: dict, eche
         if not retraits:  # page lue, aucun retrait : c'est l'échec partiel de `produire_echeances`, pas un « ok »
             autres = [x for x in erreurs if AUCUN_RETRAIT not in x]
             raisons.append(f"{s.id} : {AUCUN_RETRAIT}" + "".join(f" ; {x}" for x in autres))
+        elif erreurs:  # c1 S3 : retraits lus, mais échec partiel (date illisible, borne à venir, trou D4…) : jamais « ok »
+            raisons.append(f"{s.id} : " + " ; ".join(erreurs))
         for r in retraits:
             n = (date.fromisoformat(r.date_retrait) - jour).days
             if not 0 <= n <= HORIZON_JOURS:

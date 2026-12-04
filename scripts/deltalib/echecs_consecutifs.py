@@ -23,6 +23,14 @@ SEUIL_ALERTE = 2
 TAILLE_MAX_MOTIF = 300
 
 
+def motif_publiable(erreur: object) -> str:
+    """c1 S4 (04/12/2026) : `dernier_motif` est écrit dans `state/<périmètre>.json`, public, et dans les alertes. Le texte
+    d'une erreur peut porter un chemin local (fichier lu, dossier d'exécution) : chaque dossier personnel est ramené à `~`
+    (`reduire_chemins_personnels`) avant écriture, puis le motif est borné à `TAILLE_MAX_MOTIF` caractères."""
+    from .couches.sentinelles import reduire_chemins_personnels
+    return reduire_chemins_personnels(" ".join(str(erreur).split()))[:TAILLE_MAX_MOTIF]
+
+
 def avancer(chaine: str, precedent: object, lues: Iterable[str], echecs: Mapping[str, str],
             periode: str) -> tuple[dict, list[dict]]:
     """Compteur de la chaîne après une période. `precedent` : compteur précédent ({source: {n, depuis, derniere_periode,
@@ -37,7 +45,7 @@ def avancer(chaine: str, precedent: object, lues: Iterable[str], echecs: Mapping
         avant = precedent.get(sid) if isinstance(precedent.get(sid), dict) else {}
         n_avant = avant.get("n") if isinstance(avant.get("n"), int) and avant.get("n") > 0 else 0
         n = n_avant if n_avant and avant.get("derniere_periode") == periode else n_avant + 1
-        motif = " ".join(str(echecs[sid]).split())[:TAILLE_MAX_MOTIF]
+        motif = motif_publiable(echecs[sid])
         compteur[sid] = {"n": n, "depuis": (avant.get("depuis") or periode) if n_avant else periode,
                          "derniere_periode": periode, "dernier_motif": motif}
     alertes = [{"perimetre": chaine, "chaine": chaine, "source_id": sid, "echecs_consecutifs": e["n"], "depuis": e["depuis"],

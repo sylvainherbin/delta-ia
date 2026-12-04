@@ -755,6 +755,30 @@ def maj_ajustements(familles: dict, principal: tuple | None, cible: dict, seuil:
 
 # ───────────────────────────── présentation ─────────────────────────────
 
+def resume_boite(rapport: dict, chemin: str) -> str:
+    """Message déposé dans la boîte du chef dev par `scripts/reglages-pont.sh`, en une ligne. c1 S5 (04/12/2026) : il dit,
+    comme `resume_texte`, les sources en échec, les sources désactivées avec leur motif et les alertes d'échecs consécutifs ;
+    il était composé dans le script shell, qui n'en disait que les sources en échec."""
+    echec = [f"{s['source']} ({s.get('motif')})" for s in rapport["sources"] if s["statut"] == "echec"]
+    desactivees = [f"{s['source']} ({s.get('motif')})" for s in rapport["sources"] if s["statut"] == "desactivee"]
+    alertes = [x["texte"] for x in rapport.get("alertes_echecs") or []]
+    e = rapport["ecartes"]
+    texte = (f"{len(rapport['ecrits'])} constats écrits ({len(rapport['inchanges'])} inchangés, {len(rapport['obsoletes'])} "
+             f"obsolètes conservés) ; écartés : {len(e['sous_seuil'])} cellules sous le seuil de {rapport['seuil']} relues, "
+             f"{e['nature_inconnue']} missions de nature inconnue, {e['sans_reglage']} sans modèle ou effort, "
+             f"{len(e['sans_fiche'])} couples sans fiche"
+             + (f" ; SOURCE EN ÉCHEC : {', '.join(echec)}" if echec else "")
+             + (f" ; SOURCE DÉSACTIVÉE : {', '.join(desactivees)}" if desactivees else "")
+             + "".join(f" ; ALERTE {t}" for t in alertes))
+    a = rapport.get("ajustements")
+    if a and a["statut"] != "ok":
+        texte += f" ; AJUSTEMENTS EN ÉCHEC : {a['motif']}"
+    elif a:
+        texte += (f" ; ajustements proposés : {len(a['proposes'])} (nouveaux : {', '.join(a['nouveaux']) or 'aucun'}), "
+                  "à qualifier par Delta Lab avant tout lot, rien n'est appliqué")
+    return texte + f". Rapport : {chemin}"
+
+
 def resume_texte(rapport: dict, collecte: list[dict] | None = None) -> str:
     L = []
     for s in (collecte or []):
@@ -823,11 +847,21 @@ def _parser() -> argparse.ArgumentParser:
             s.add_argument("--sans-ajustements", action="store_true")
         if nom == "maj":
             s.add_argument("--export", action="append", default=[], metavar="SOURCE=CHEMIN")
+    s = sp.add_parser("resume", help="message de boîte (une ligne) d'un rapport `tout --json`")
+    s.add_argument("rapport", type=Path)
     return p
 
 
 def main(argv: list[str] | None = None) -> int:
     a = _parser().parse_args(argv)
+    if a.cmd == "resume":
+        try:
+            rapport = json.loads(a.rapport.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            print(f"reglages_pont : rapport illisible : {e}", file=sys.stderr)
+            return 1
+        print(resume_boite(rapport, str(a.rapport)))
+        return 0
     collecte = None
     alertes: list[dict] = []
     try:

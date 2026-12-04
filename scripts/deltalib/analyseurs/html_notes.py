@@ -512,14 +512,6 @@ PARSEURS = {
 }
 
 
-def _apres_redirection(reponse) -> str:
-    """Attendu 5 (04/12/2026) : un échec après redirection cite l'URL finale (la page des notes des apps Claude
-    redirige vers claude.com/changelog, en HTML, constaté le 04/12/2026) ; chaîne vide sans redirection."""
-    if not reponse.redirections:
-        return ""
-    return f" (URL finale {reponse.url}, après {len(reponse.redirections)} redirection(s))"
-
-
 def analyser(source, client, borne: str | None = None) -> ResultatSource:
     reponse = client.get(source.url, accept="text/markdown, text/html")
     fmt = source.options.get("format")
@@ -528,7 +520,8 @@ def analyser(source, client, borne: str | None = None) -> ResultatSource:
     if fmt not in PARSEURS:
         raise FormatInattendu(f"format d'analyse inconnu : {fmt!r}")
     if fmt in ("markdown_date", "annonces_datees") and "<html" in reponse.texte[:500].lower():
-        raise FormatInattendu("page HTML reçue alors que du Markdown était attendu" + _apres_redirection(reponse))
+        # l'URL finale d'une page redirigée est citée par le passage (`message_echec`), pour tout analyseur (c1 S1)
+        raise FormatInattendu("page HTML reçue alors que du Markdown était attendu")
     if fmt == "annonces_datees" and source.options.get("echeances"):
         elements = PARSEURS[fmt](reponse.texte, source)
         resultat = ResultatSource(elements)
