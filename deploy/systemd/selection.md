@@ -1,6 +1,6 @@
 # Sélection hebdomadaire S1
 
-Installer **après relecture et fusion sur main**, depuis `/home/herbin/projets/delta-ia` :
+Installer **après relecture et fusion sur main**, depuis `~/projets/delta-ia` :
 
 ```sh
 install -Dm644 deploy/systemd/delta-ia-selection.service ~/.config/systemd/user/delta-ia-selection.service

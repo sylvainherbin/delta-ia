@@ -9,13 +9,13 @@ Depuis la racine du worktree, toutes les recettes passent par le verrou :
 ```bash
 sous_verrou() {
   systemd-run --user --scope --quiet -p MemoryMax=5G -p MemorySwapMax=0 \
-    env -u DISPLAY -u WAYLAND_DISPLAY /home/herbin/.local/bin/verrou-tests \
+    env -u DISPLAY -u WAYLAND_DISPLAY ~/.local/bin/verrou-tests \
     --depot "$PWD" -- "$@"
 }
-sous_verrou /home/herbin/.nvm/current/bin/node mcp/mesurer.js
-sous_verrou /home/herbin/projets/delta-ia/.venv/bin/python scripts/mcp_stats.py \
+sous_verrou ~/.nvm/current/bin/node mcp/mesurer.js
+sous_verrou ~/projets/delta-ia/.venv/bin/python scripts/mcp_stats.py \
   --fichier mcp/mesures/2026-10-26-stats.json --semaine 2026-W43
-sous_verrou bash -c 'cd mcp && /home/herbin/.nvm/current/bin/node --test test/*.test.js'
+sous_verrou bash -c 'cd mcp && ~/.nvm/current/bin/node --test test/*.test.js'
 sous_verrou python3 outils/tests/verifier.py --fusion
 ```
 

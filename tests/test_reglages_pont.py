@@ -209,14 +209,14 @@ def test_mediane_et_parts_calculees_sur_les_missions(depot):
 def test_aucun_chemin_machine_compte_ni_identifiant_dans_le_texte_publie(depot):
     ms = [mission(i) for i in range(12)]
     g = groupe(ms, executant="claude:dev-herbin-hp-essai", nature="code")
-    lancer(depot, export(g, groupe(ms, executant="claude:/home/herbin/projets/x", nature="relecture")))
+    lancer(depot, export(g, groupe(ms, executant="claude:/home/exemple/projets/x", nature="relecture")))
     auto = "\n".join(c["constat"] + c["titre"] + c["source"] for c in constats(depot) if c.get("cle_auto"))
     for interdit in ("m-0000000000", "/home", "~/", "herbin", "hp-essai", "dev-", "10.42", "ssh", "sudo", "@"):
         assert interdit not in auto, interdit
 
 
 def test_garde_refuse_un_texte_prive():
-    for t in ("voir /home/herbin/x", "mission m-0123456789ab", "machine 10.42.0.1", "ssh herbin@hote", "~/projets"):
+    for t in ("voir /home/exemple/x", "mission m-0123456789ab", "machine 10.42.0.1", "ssh herbin@hote", "~/projets"):
         with pytest.raises(rp.ErreurPont):
             rp.refuser_si_prive(t)
     rp.refuser_si_prive("Observation interne automatique, poste principal, 12 missions, 54 %.")
