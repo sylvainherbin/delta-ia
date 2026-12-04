@@ -2,10 +2,11 @@
 """Delta — pont du bilan OPÉRER des réglages vers les `constats_internes` des fiches `kb-modeles/*.yaml`.
 
 Usage :
-  reglages_pont.py collecter [--dossier D] [--json]            lance le bilan de chaque source et range l'export daté dans D
+  reglages_pont.py collecter [--dossier D] [--alertes F] [--json]
+                                                               lance le bilan de chaque source et range l'export daté dans D
   reglages_pont.py maj --export SOURCE=CHEMIN [...] [--seuil N] [--dry-run] [--json]
                                                                écrit les constats automatiques dans kb-modeles/*.yaml
-  reglages_pont.py tout [--dossier D] [--seuil N] [--dry-run] [--json]
+  reglages_pont.py tout [--dossier D] [--alertes F] [--seuil N] [--dry-run] [--json]
                                                                collecter, puis maj sur les exports du jour
   maj et tout : [--ajustements FICHIER] [--politique FICHIER] [--sans-ajustements]   ajustements proposés (lot 4)
 
@@ -13,7 +14,15 @@ Sources (`principal`, `essai`) : `principal` lance `operer reglages bilan --json
 seule, sur une autre machine) se déclare, dans ~/.config/delta/reglages-bilans.json : {"essai": ["ssh", …]} (variable
 DELTA_REGLAGES_CONFIG pour un autre fichier). Une source sans commande, injoignable ou à la sortie inattendue est un échec visible :
 elle figure dans le bilan, le code de sortie est 3 et rien de ses constats n'est touché. Un export valide sans mission (instance neuve)
-est une réponse, pas un échec.
+est une réponse, pas un échec. Une source se désactive par exactement {"essai": {"desactive": "<motif>"}} (motif non vide) : elle
+n'est ni lue, ni comptée en échec, ni alertée, et le bilan la dit « desactivee » avec son motif ; toute autre valeur qui n'est pas
+une liste de chaînes reste « commande non configurée », un échec.
+
+Échecs consécutifs (attendu 6 bis du 04/12/2026, une seule voie d'alerte) : chaque collecte avance, par la fonction commune
+`deltalib.echecs_consecutifs.avancer` de la veille, un compteur par source tenu dans l'état du pont
+(`<dossier>/echecs-consecutifs.json`, hors dépôt), une fois par semaine ISO ; au deuxième passage hebdomadaire où la même
+source est en échec, l'alerte (chaîne `reglages-pont`, source, nombre de passages, dernier motif) va dans les `signalements`
+de `raw/echeances.json` (--alertes, canal lu par la supervision de nuit). Un succès remet la source à zéro.
 
 Regroupement : fiche × effort × nature × source. L'exécutant d'une mission décide la famille de fiches (`executants_operer` de chaque
 kb-modeles/<famille>.yaml, `claude:<role>` couvrant tous les rôles) ; le modèle OPÉRER désigne la fiche par `modele`, `modele_operer`
@@ -75,6 +84,9 @@ POSTES = {"principal": "poste principal", "essai": "instance d'essai"}
 COMMANDES_DEFAUT = {"principal": ["operer", "reglages", "bilan", "--json"]}
 DOSSIER_DEFAUT = Path.home() / ".local/state/delta/reglages-bilans"
 CONFIG_DEFAUT = Path.home() / ".config/delta/reglages-bilans.json"
+ALERTES_DEFAUT = RACINE / "raw" / "echeances.json"  # canal de la supervision de nuit ; reglages-pont.sh donne celui du dépôt principal
+FICHIER_ECHECS = "echecs-consecutifs.json"
+CHAINE = "reglages-pont"
 DELAI_COMMANDE_S = 120
 EFFORTS_RANG = ("minimal", "low", "medium", "high", "xhigh", "max")
 Z95 = 1.96
@@ -104,7 +116,7 @@ class ErreurPont(Exception):
 
 # ───────────────────────────── sources et collecte ─────────────────────────────
 
-def commandes_sources(config: Path | None = None) -> dict[str, list[str] | None]:
+def _surcharge(config: Path | None) -> dict:
     chemin = config or Path(os.environ.get("DELTA_REGLAGES_CONFIG") or CONFIG_DEFAUT)
     surcharge: dict = {}
     if chemin.is_file():
@@ -114,8 +126,28 @@ def commandes_sources(config: Path | None = None) -> dict[str, list[str] | None]
             raise ErreurPont(f"{chemin} illisible : {e}") from e
         if not isinstance(surcharge, dict):
             raise ErreurPont(f"{chemin} : objet JSON attendu")
+    return surcharge
+
+
+def motif_desactivation(valeur: object) -> str | None:
+    """Motif d'une source déclarée désactivée : exactement {"desactive": "<motif>"}, motif non vide ; sinon None."""
+    if not (isinstance(valeur, dict) and set(valeur) == {"desactive"} and isinstance(valeur["desactive"], str)):
+        return None
+    return valeur["desactive"].strip() or None
+
+
+def sources_desactivees(config: Path | None = None) -> dict[str, str]:
+    surcharge = _surcharge(config)
+    return {s: m for s in SOURCES if (m := motif_desactivation(surcharge.get(s))) is not None}
+
+
+def commandes_sources(config: Path | None = None) -> dict[str, list[str] | None]:
+    """Commande de chaque source non désactivée ; None = sans commande (échec visible)."""
+    surcharge = _surcharge(config)
     res: dict[str, list[str] | None] = {}
     for s in SOURCES:
+        if motif_desactivation(surcharge.get(s)) is not None:
+            continue
         cmd = surcharge.get(s, COMMANDES_DEFAUT.get(s))
         ok = isinstance(cmd, list) and cmd and all(isinstance(x, str) for x in cmd)
         res[s] = cmd if ok else None
@@ -147,7 +179,7 @@ def verifier_export(doc: object) -> dict:
 
 def collecter(dossier: Path, maintenant: datetime | None = None, config: Path | None = None,
               ranger=None) -> list[dict]:
-    """Un export daté par source ; une entrée {source, statut: ok|echec, chemin, motif, missions}.
+    """Un export daté par source ; une entrée {source, statut: ok|echec|desactivee, chemin, motif, missions}.
     `ranger(commande, doc)` (facultatif) reçoit l'export `principal` valide : la collecte hebdomadaire alimente ainsi
     l'instantané privé partagé de l'instance (deux couches, lot L4) par la même lecture du journal, sans second collecteur ;
     son échec est noté dans `instantane`, sans toucher à l'export."""
@@ -155,7 +187,13 @@ def collecter(dossier: Path, maintenant: datetime | None = None, config: Path | 
     dossier.mkdir(parents=True, exist_ok=True)
     horodatage = maintenant.strftime("%Y-%m-%d_%H%M")
     resultats = []
-    for source, cmd in commandes_sources(config).items():
+    commandes, desactivees = commandes_sources(config), sources_desactivees(config)
+    for source in SOURCES:
+        if source in desactivees:  # ni lue, ni comptée en échec, ni alertée
+            resultats.append({"source": source, "statut": "desactivee", "chemin": None, "motif": desactivees[source],
+                              "missions": None})
+            continue
+        cmd = commandes[source]
         res = {"source": source, "statut": "echec", "chemin": None, "motif": None, "missions": None}
         resultats.append(res)
         if cmd is None:
@@ -183,6 +221,34 @@ def collecter(dossier: Path, maintenant: datetime | None = None, config: Path | 
             except Exception as e:  # noqa: BLE001 — l'export reste valable ; l'instantané garde sa dernière version
                 res["instantane"] = f"non rangé : {e}"[:160]
     return resultats
+
+
+def suivre_echecs(collecte: list[dict], dossier: Path, alertes: Path, maintenant: datetime | None = None,
+                  ecrire: bool = True) -> list[dict]:
+    """Attendu 6 bis : avance le compteur d'échecs consécutifs du pont (une période = une semaine ISO) par la fonction commune
+    de la veille et dépose ses alertes dans le même canal. Une source désactivée n'est pas lue : elle sort du compteur.
+    Compteur illisible : repris à zéro, et dit. Retourne les alertes."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from deltalib.echecs_consecutifs import avancer, ecrire_alertes
+    maintenant = maintenant or datetime.now().astimezone()
+    annee, semaine, _ = maintenant.isocalendar()
+    chemin = dossier / FICHIER_ECHECS
+    precedent: object = {}
+    if chemin.is_file():
+        try:
+            precedent = json.loads(chemin.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            print(f"reglages_pont : compteur d'échecs {chemin} illisible ({e}), repris à zéro", file=sys.stderr)
+    lues = [c["source"] for c in collecte if c["statut"] in ("ok", "echec")]
+    echecs = {c["source"]: c.get("motif") or "échec" for c in collecte if c["statut"] == "echec"}
+    compteur, res = avancer(CHAINE, precedent, lues, echecs, f"{annee}-W{semaine:02d}")
+    if ecrire:
+        dossier.mkdir(parents=True, exist_ok=True)
+        chemin.write_text(json.dumps(compteur, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        ecrire_alertes(alertes, CHAINE, res)
+    for a in res:
+        print(f"reglages_pont : ALERTE {a['texte']}", file=sys.stderr)
+    return res
 
 
 def ranger_instance(cmd: list[str], doc: dict) -> str:
@@ -625,8 +691,10 @@ def appliquer_constats(texte: str, fiche: str, nouveaux: dict[str, dict]) -> tup
 # ───────────────────────────── mise à jour ─────────────────────────────
 
 def mettre_a_jour(racine: Path, exports: dict[str, Path], seuil: int = SEUIL_DEFAUT, aujourd_hui: date | None = None,
-                  dry_run: bool = False, echecs_collecte: list[dict] | None = None, ajustements: dict | None = None) -> dict:
-    """`ajustements` ({chemin, politique}, facultatif) : propose aussi les ajustements de la source `principal` (lot 4)."""
+                  dry_run: bool = False, echecs_collecte: list[dict] | None = None, ajustements: dict | None = None,
+                  desactivees: list[dict] | None = None) -> dict:
+    """`ajustements` ({chemin, politique}, facultatif) : propose aussi les ajustements de la source `principal` (lot 4).
+    `desactivees` : entrées de collecte des sources désactivées, dites dans le bilan, jamais en échec."""
     familles = charger_familles(racine)
     principal = None  # (cellules, jour) de l'export principal valide
     aujourd_hui = aujourd_hui or date.today()
@@ -635,6 +703,8 @@ def mettre_a_jour(racine: Path, exports: dict[str, Path], seuil: int = SEUIL_DEF
     a_ecrire: dict[tuple, dict[str, dict]] = {}  # (famille, fiche) → {cle_auto: item}
     for c in echecs_collecte or []:
         rapport["sources"].append({"source": c["source"], "statut": "echec", "motif": c["motif"]})
+    for c in desactivees or []:
+        rapport["sources"].append({"source": c["source"], "statut": "desactivee", "motif": c["motif"]})
     for source, chemin in exports.items():
         if source not in POSTES:
             raise ErreurPont(f"source inconnue : {source}")
@@ -710,12 +780,38 @@ def maj_ajustements(familles: dict, principal: tuple | None, cible: dict, seuil:
 
 # ───────────────────────────── présentation ─────────────────────────────
 
+def resume_boite(rapport: dict, chemin: str) -> str:
+    """Message déposé dans la boîte du chef dev par `scripts/reglages-pont.sh`, en une ligne. c1 S5 (04/12/2026) : il dit,
+    comme `resume_texte`, les sources en échec, les sources désactivées avec leur motif et les alertes d'échecs consécutifs ;
+    il était composé dans le script shell, qui n'en disait que les sources en échec."""
+    echec = [f"{s['source']} ({s.get('motif')})" for s in rapport["sources"] if s["statut"] == "echec"]
+    desactivees = [f"{s['source']} ({s.get('motif')})" for s in rapport["sources"] if s["statut"] == "desactivee"]
+    alertes = [x["texte"] for x in rapport.get("alertes_echecs") or []]
+    e = rapport["ecartes"]
+    texte = (f"{len(rapport['ecrits'])} constats écrits ({len(rapport['inchanges'])} inchangés, {len(rapport['obsoletes'])} "
+             f"obsolètes conservés) ; écartés : {len(e['sous_seuil'])} cellules sous le seuil de {rapport['seuil']} relues, "
+             f"{e['nature_inconnue']} missions de nature inconnue, {e['sans_reglage']} sans modèle ou effort, "
+             f"{len(e['sans_fiche'])} couples sans fiche"
+             + (f" ; SOURCE EN ÉCHEC : {', '.join(echec)}" if echec else "")
+             + (f" ; SOURCE DÉSACTIVÉE : {', '.join(desactivees)}" if desactivees else "")
+             + "".join(f" ; ALERTE {t}" for t in alertes))
+    a = rapport.get("ajustements")
+    if a and a["statut"] != "ok":
+        texte += f" ; AJUSTEMENTS EN ÉCHEC : {a['motif']}"
+    elif a:
+        texte += (f" ; ajustements proposés : {len(a['proposes'])} (nouveaux : {', '.join(a['nouveaux']) or 'aucun'}), "
+                  "à qualifier par Delta Lab avant tout lot, rien n'est appliqué")
+    return texte + f". Rapport : {chemin}"
+
+
 def resume_texte(rapport: dict, collecte: list[dict] | None = None) -> str:
     L = []
     for s in (collecte or []):
         L.append(f"collecte {s['source']} : {s['statut']}" + (f" ({s['motif']})" if s.get("motif") else ""))
     for s in rapport["sources"]:
         L.append(f"source {s['source']} : {s['statut']}" + (f" ({s['motif']})" if s.get("motif") else f", {s.get('missions')} missions"))
+    for x in rapport.get("alertes_echecs") or []:
+        L.append(f"ALERTE {x['texte']}")
     L.append(f"seuil : {rapport['seuil']} missions relues")
     L.append(f"constats écrits : {len(rapport['ecrits'])} ; inchangés : {len(rapport['inchanges'])} ; obsolètes (conservés) : {len(rapport['obsoletes'])}")
     for c in rapport["ecrits"]:
@@ -762,6 +858,9 @@ def _parser() -> argparse.ArgumentParser:
         s = sp.add_parser(nom)
         s.add_argument("--racine", type=Path, default=RACINE)
         s.add_argument("--dossier", type=Path, default=DOSSIER_DEFAUT)
+        if nom != "maj":
+            s.add_argument("--alertes", type=Path, default=ALERTES_DEFAUT, metavar="FICHIER",
+                           help="canal des alertes d'échecs consécutifs (défaut : raw/echeances.json du dépôt)")
         s.add_argument("--json", action="store_true")
         if nom != "collecter":
             s.add_argument("--seuil", type=int, default=SEUIL_DEFAUT)
@@ -773,19 +872,32 @@ def _parser() -> argparse.ArgumentParser:
             s.add_argument("--sans-ajustements", action="store_true")
         if nom == "maj":
             s.add_argument("--export", action="append", default=[], metavar="SOURCE=CHEMIN")
+    s = sp.add_parser("resume", help="message de boîte (une ligne) d'un rapport `tout --json`")
+    s.add_argument("rapport", type=Path)
     return p
 
 
 def main(argv: list[str] | None = None) -> int:
     a = _parser().parse_args(argv)
+    if a.cmd == "resume":
+        try:
+            rapport = json.loads(a.rapport.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            print(f"reglages_pont : rapport illisible : {e}", file=sys.stderr)
+            return 1
+        print(resume_boite(rapport, str(a.rapport)))
+        return 0
     collecte = None
+    alertes: list[dict] = []
     try:
         if a.cmd in ("collecter", "tout"):
-            collecte = collecter(a.dossier, ranger=ranger_instance)
+            maintenant = datetime.now().astimezone()
+            collecte = collecter(a.dossier, maintenant=maintenant, ranger=ranger_instance)
+            alertes = suivre_echecs(collecte, a.dossier, a.alertes, maintenant, ecrire=not getattr(a, "dry_run", False))
         if a.cmd == "collecter":
             print(json.dumps(collecte, ensure_ascii=False) if a.json else "\n".join(
                 f"{c['source']} : {c['statut']} {c['chemin'] or c['motif']}" for c in collecte))
-            return 3 if any(c["statut"] != "ok" for c in collecte) else 0
+            return 3 if any(c["statut"] == "echec" for c in collecte) else 0
         if a.cmd == "tout":
             exports = {c["source"]: Path(c["chemin"]) for c in collecte if c["statut"] == "ok"}
         else:
@@ -800,8 +912,11 @@ def main(argv: list[str] | None = None) -> int:
                 print("maj : au moins un --export est requis", file=sys.stderr)
                 return 2
         rapport = mettre_a_jour(a.racine, exports, a.seuil, dry_run=a.dry_run,
-                                echecs_collecte=[c for c in collecte or [] if c["statut"] != "ok"],
-                                ajustements=None if a.sans_ajustements else cible_ajustements(a.ajustements, a.politique))
+                                echecs_collecte=[c for c in collecte or [] if c["statut"] == "echec"],
+                                ajustements=None if a.sans_ajustements else cible_ajustements(a.ajustements, a.politique),
+                                desactivees=[c for c in collecte or [] if c["statut"] == "desactivee"])
+        if collecte is not None:
+            rapport["alertes_echecs"] = alertes
     except ErreurPont as e:
         print(f"reglages_pont : {e}", file=sys.stderr)
         return 1

@@ -6,6 +6,7 @@ Formats (option `format`) :
 - `html_date`     : même logique sur une page HTML (<h3> datés, <p><b>Titre</b></p>).
 - `html_time_liens` : entrée datée dans un lien ou une carte <article> : le lien est l'URL et l'identifiant, le titre est l'intertitre.
 - `html_resources_liste` : liste d'articles de claude.com/resources/articles (ex-blog, 07/10/2026) : un élément par carte de la première page.
+- `html_changelog` : claude.com/changelog (notes des apps Claude, 04/12/2026) : cartes `article[data-post]`, une entrée par date.
 - `annonces_datees` : pages de dépréciations des modèles (étape 2c) : une annonce par titre `### AAAA-MM-JJ: titre` sous les
   sections parentes déclarées, plus, si déclarées, des sections suivies en entier (tableau d'état des modèles, préavis).
   Option `echeances: true` (étape 2d) : les retraits des tableaux de chaque annonce sont aussi extraits (`deltalib.echeances`).
@@ -16,11 +17,13 @@ from __future__ import annotations
 
 import re
 import logging
+from dataclasses import dataclass
 from urllib.parse import urljoin, urlparse
 
 from bs4 import BeautifulSoup
 
 from ..dates import analyser_date
+from ..kb.markdown import nettoyer
 from ..modeles import Element, FormatInattendu, ResultatSource
 
 _RE_H3 = re.compile(r"^###\s+(.+?)\s*$", re.M)
@@ -225,6 +228,38 @@ def parser_resources_liste(html: str, source) -> tuple[list[Element], str | None
     return elements, min(dates)
 
 
+def parser_html_changelog(html: str, source) -> list[Element]:
+    """Notes des apps Claude, 04/12/2026 : l'article d'aide des notes de version (variante `.md` comprise) redirige vers
+    claude.com/changelog, page HTML sans Markdown ni flux (`/changelog.md` et `/changelog/rss.xml` : 404). Chaque entrée
+    est une carte `article[data-post]` : date en toutes lettres (`Dec 2, 2026`) dans un <span>, titre et lien
+    `/changelog/<slug>` dans le <h2>, résumé dans les <p>, étiquettes en liens `?product=…`. Une entrée par date (D1,
+    comme `markdown_date`) : l'identifiant `<source>-<date>` reste celui des notes lues sur le centre d'aide, une date
+    déjà vue n'est pas réannoncée ; une carte par puce (« **titre** : résumé (lien) »). Aucune carte, carte sans titre,
+    sans lien ou sans date lisible : FormatInattendu, jamais une liste vide silencieuse."""
+    soup = BeautifulSoup(html, "html.parser")
+    cartes = soup.select("article[data-post]")
+    if not cartes:
+        raise FormatInattendu("aucune carte `article[data-post]` : gabarit de claude.com/changelog changé ?")
+    par_date: dict[str, tuple[str, list[str], list[str]]] = {}
+    for c in cartes:
+        lien = c.select_one("h2 a[href]")
+        if lien is None or not lien.get_text(strip=True):
+            raise FormatInattendu("carte du changelog sans titre ni lien : gabarit changé ?")
+        url = urljoin(source.url, lien["href"])
+        titre = lien.get_text(" ", strip=True)
+        date_txt = next((s.get_text(" ", strip=True) for s in c.find_all("span")
+                         if analyser_date(s.get_text(" ", strip=True))), None)
+        if date_txt is None:
+            raise FormatInattendu(f"carte {url} sans date lisible : gabarit changé ?")
+        resume = " ".join(p.get_text(" ", strip=True) for p in c.find_all("p"))
+        date_iso = analyser_date(date_txt)
+        _, titres, puces = par_date.setdefault(date_iso, (date_txt, [], []))
+        titres.append(titre)
+        puces.append(f"- **{titre}**" + (f" : {resume}" if resume else "") + f" ({url})")
+    return [_element_date(source, date_txt, "\n".join(puces), None, titres)
+            for date_txt, titres, puces in par_date.values()]
+
+
 TAILLE_MAX_ARTICLE = 20000  # caractères gardés du texte principal d'un article (le début porte l'essentiel)
 TAILLE_MIN_ARTICLE = 200
 
@@ -293,15 +328,53 @@ def _slug(texte: str) -> str:
 _RE_TITRE_ANNONCE = re.compile(r"^(\d{4}-\d{2}-\d{2})\s*:\s*(.*)$")
 
 
-def _annonces(secs, source):
-    """Annonces des sections parentes déclarées (`options.parents`) : (section, date ISO ou None, identifiant de base).
-    Une annonce sans date n'est retenue que sous un parent `sans_date: true`. Parent introuvable ou date invalide :
-    FormatInattendu. Partagé par `parser_annonces_datees` et l'extraction des retraits (`deltalib.echeances`)."""
+def _parents(secs, source):
+    """(déclaration, section) de chaque parent de `options.parents`. Parent introuvable : FormatInattendu, sauf s'il est
+    déclaré `facultatif: true` (section apparue avec un gabarit, absente des pages plus anciennes)."""
     for conf in source.options.get("parents") or []:
         rx = re.compile(conf["titre"], re.I)
         parent = next((s for s in secs if rx.search(s.titre)), None)
         if parent is None:
+            if conf.get("facultatif"):
+                continue
             raise FormatInattendu(f"section « {conf['titre']} » introuvable : gabarit changé ?")
+        yield conf, parent
+
+
+@dataclass
+class RangeeParent:
+    """Une ligne d'un tableau de retraits posé directement sous un parent (gabarit OpenAI du 13/11/2026)."""
+    parent: object  # kb.markdown.Section
+    entetes: list[str]
+    cellules: list[str]  # complétée à la largeur des en-têtes
+    colonnes: dict  # `echeances._colonnes` : date, modele, remplacement, update, annonce
+    prose: str  # texte du parent hors tableaux
+
+
+def rangees_parents(lignes: list[str], secs, source):
+    """Lignes des tableaux de retraits posés directement sous un parent déclaré, avant son premier sous-titre : la page
+    des dépréciations OpenAI n'a plus, depuis le 13/11/2026, de titre `### AAAA-MM-JJ: …` ; chaque parent porte UN tableau
+    « Shutdown date | Affected model | … | Notice date ». Un tableau sans colonne de date n'est pas un tableau de retraits.
+    Partagé par `parser_annonces_datees` (une annonce par ligne) et `echeances.extraire_retraits` (un retrait par ligne)."""
+    from ..echeances import _colonnes, _prose, _tableaux
+    for _, parent in _parents(secs, source):
+        fin = next((s.debut for s in secs if parent.debut < s.debut < parent.fin), parent.fin)
+        corps = lignes[parent.debut + 1:fin]
+        prose = _prose(corps)
+        for entetes, rangees in _tableaux(corps):
+            col = _colonnes(entetes)
+            if col is None:
+                continue
+            for r in rangees:
+                yield RangeeParent(parent, entetes, r + [""] * (len(entetes) - len(r)), col, prose)
+
+
+def _annonces(secs, source):
+    """Annonces des sections parentes déclarées (`options.parents`) : (section, date ISO ou None, identifiant de base).
+    Une annonce sans date n'est retenue que sous un parent `sans_date: true`. Parent introuvable ou date invalide :
+    FormatInattendu. Partagé par `parser_annonces_datees` et l'extraction des retraits (`deltalib.echeances`). Les
+    tableaux posés directement sous un parent sont lus par `rangees_parents`."""
+    for conf, parent in _parents(secs, source):
         for sec in secs:
             if sec.niveau != parent.niveau + 1 or not (parent.debut < sec.debut < parent.fin):
                 continue
@@ -313,6 +386,34 @@ def _annonces(secs, source):
                 yield sec, date_iso, f"{source.id}-{date_iso}-{_slug(m.group(2)) or 'annonce'}"
             elif conf.get("sans_date"):
                 yield sec, None, f"{source.id}-{_slug(sec.titre) or 'annonce'}"
+
+
+def _annonces_des_rangees(lignes: list[str], secs, source, base: str, vus: set[str]) -> list[Element]:
+    """Gabarit à tableau sous le parent : une annonce par ligne datée, `<source>-<date de retrait>-<modèle normalisé>`
+    (identifiant stable, indépendant de l'ordre de la page), datée de sa colonne « Notice date » (`null` sans elle).
+    Le corps est la ligne, colonne par colonne, précédée du parent : un changement de statut, de remplacement, ou le
+    passage de « Upcoming » à « Past » la fait revenir en révision (`suivre_revisions`). Une date de retrait illisible
+    ne donne pas d'annonce : `echeances.extraire_retraits` la signale (`date_illisible`), jamais devinée."""
+    from ..echeances import ancre, lire_date_retrait, normaliser_modele
+    res: list[Element] = []
+    for rangee in rangees_parents(lignes, secs, source):
+        col, r = rangee.colonnes, rangee.cellules
+        modele = nettoyer(r[col["modele"]]) if col["modele"] is not None else rangee.parent.titre
+        iso, _ = lire_date_retrait(r[col["date"]])
+        if not normaliser_modele(modele) or iso is None:
+            continue
+        annonce = lire_date_retrait(r[col["annonce"]])[0] if col["annonce"] is not None else None
+        ident = unique = f"{source.id}-{iso}-{normaliser_modele(modele)}"
+        n = 2
+        while unique in vus:  # même modèle et même date deux fois : suffixe stable selon l'ordre de la page
+            unique, n = f"{ident}-{n}", n + 1
+        vus.add(unique)
+        corps = [f"Retrait de {modele} le {iso} (section « {rangee.parent.titre} »)."]
+        corps += [f"{nettoyer(h)} : {nettoyer(v)}" for h, v in zip(rangee.entetes, r) if nettoyer(h)]
+        res.append(Element(id=unique, produit=source.produit, titre=f"{_nom(source)} — {modele} : retrait le {iso}",
+                           version=None, date_publication=annonce, url=f"{base}#{ancre(rangee.parent.titre, source)}",
+                           contenu="\n".join(corps), source_id=source.id, officielle=source.officielle))
+    return res
 
 
 def parser_annonces_datees(texte: str, source) -> list[Element]:
@@ -341,6 +442,7 @@ def parser_annonces_datees(texte: str, source) -> list[Element]:
         res.append(Element(id=unique, produit=source.produit, titre=f"{_nom(source)} — {sec.titre}", version=None,
                            date_publication=date_iso, url=base, contenu=corps, source_id=source.id,
                            officielle=source.officielle))
+    res += _annonces_des_rangees(lignes, secs, source, base, vus)
     if not res:
         raise FormatInattendu("aucune annonce ni section suivie trouvée : gabarit changé ?")
     return res
@@ -406,6 +508,7 @@ PARSEURS = {
     "index_articles": parser_index_articles,
     "annonces_datees": parser_annonces_datees,
     "html_resources_liste": lambda html, source: parser_resources_liste(html, source)[0],
+    "html_changelog": parser_html_changelog,
 }
 
 
@@ -417,6 +520,7 @@ def analyser(source, client, borne: str | None = None) -> ResultatSource:
     if fmt not in PARSEURS:
         raise FormatInattendu(f"format d'analyse inconnu : {fmt!r}")
     if fmt in ("markdown_date", "annonces_datees") and "<html" in reponse.texte[:500].lower():
+        # l'URL finale d'une page redirigée est citée par le passage (`message_echec`), pour tout analyseur (c1 S1)
         raise FormatInattendu("page HTML reçue alors que du Markdown était attendu")
     if fmt == "annonces_datees" and source.options.get("echeances"):
         elements = PARSEURS[fmt](reponse.texte, source)

@@ -163,8 +163,9 @@ def test_d4_borne_vient_de_l_etat(tmp_path, monkeypatch, date_figee):
 
 def test_suivre_revisions_de_bout_en_bout(tmp_path, monkeypatch, date_figee, sources):
     (tmp_path / "state").mkdir(); (tmp_path / "raw").mkdir()
-    url = sources["claude-apps-notes"].url
-    original = (FIXTURES / "claude_apps.md").read_text()
+    # notes datées en Markdown : claude-platform-notes (claude-apps-notes lit du HTML depuis le 04/12/2026)
+    url = sources["claude-platform-notes"].url
+    original = (FIXTURES / "claude_platform.md").read_text()
     monkeypatch.setattr(fetch, "Client", lambda: FauxClient())
     fetch.main(["--racine", str(tmp_path), "--perimetre", "claude"])
     brut = json.loads((tmp_path / "raw" / "claude-nouveautes.json").read_text())
@@ -174,16 +175,17 @@ def test_suivre_revisions_de_bout_en_bout(tmp_path, monkeypatch, date_figee, sou
     ecrire_quotidien(tmp_path, "claude", brut, JOUR)
     fetch.main(["--racine", str(tmp_path), "--perimetre", "claude", "--valider"])
     etat = json.loads((tmp_path / "state" / "claude.json").read_text())
-    assert etat["vus"]["claude-apps-notes-2026-09-22"]["empreinte"]
+    assert etat["vus"]["claude-platform-notes-2026-09-22"]["empreinte"]
     # contenu inchangé : rien
     fetch.main(["--racine", str(tmp_path), "--perimetre", "claude"])
     assert json.loads((tmp_path / "raw" / "claude-nouveautes.json").read_text())["nouveautes"] == []
     # l'éditeur complète l'entrée du 22 septembre : elle revient, marquée révision, même identifiant
-    modifie = original.replace("costs 40% less to run than Opus 5.", "costs 40% less to run than Opus 5. Correction ajoutée.")
+    assert original.count("128k max output tokens") == 1
+    modifie = original.replace("128k max output tokens", "128k max output tokens. Correction ajoutée.")
     monkeypatch.setattr(fetch, "Client", lambda: FauxClient({url: (modifie, "text/markdown")}))
     fetch.main(["--racine", str(tmp_path), "--perimetre", "claude"])
     brut = json.loads((tmp_path / "raw" / "claude-nouveautes.json").read_text())
-    assert [(e["id"], e["revision"]) for e in brut["nouveautes"]] == [("claude-apps-notes-2026-09-22", True)]
+    assert [(e["id"], e["revision"]) for e in brut["nouveautes"]] == [("claude-platform-notes-2026-09-22", True)]
     ecrire_quotidien(tmp_path, "claude", brut, JOUR)
     fetch.main(["--racine", str(tmp_path), "--perimetre", "claude", "--valider"])
     fetch.main(["--racine", str(tmp_path), "--perimetre", "claude"])
@@ -301,9 +303,11 @@ def test_d30_source_tracee_sans_couverture_n_est_pas_reamorcee(tmp_path, monkeyp
     monkeypatch.setattr(fetch, "Client", lambda: FauxClient())
     fetch.main(["--racine", str(tmp_path), "--perimetre", "claude", "--depuis", "2026-09-01"])
     brut = json.loads((tmp_path / "raw" / "claude-nouveautes.json").read_text())
-    autres = [n["id"] for n in brut["nouveautes"] if n["source_id"] != "claude-apps-notes"]
-    apps = sorted(n["id"] for n in brut["nouveautes"] if n["source_id"] == "claude-apps-notes")
-    assert apps and any(n["date_publication"] < "2026-09-16" for n in brut["nouveautes"] if n["source_id"] == "claude-apps-notes")
+    # source datée laissée sans couverture : claude-platform-notes (claude-apps-notes lit claude.com/changelog depuis le
+    # 04/12/2026 ; son échantillon ne date que de novembre et décembre)
+    autres = [n["id"] for n in brut["nouveautes"] if n["source_id"] != "claude-platform-notes"]
+    apps = sorted(n["id"] for n in brut["nouveautes"] if n["source_id"] == "claude-platform-notes")
+    assert apps and any(n["date_publication"] < "2026-09-16" for n in brut["nouveautes"] if n["source_id"] == "claude-platform-notes")
     ecrire_quotidien(tmp_path, "claude", brut, JOUR, couvrir=autres)
     assert fetch.main(["--racine", str(tmp_path), "--perimetre", "claude", "--valider"]) == 4
     fetch.main(["--racine", str(tmp_path), "--perimetre", "claude"])

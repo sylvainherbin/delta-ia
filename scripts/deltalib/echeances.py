@@ -25,6 +25,7 @@ PREFIXE = "echeance-"
 PALIERS = ((1, "j1"), (14, "j14"))  # jours restants au plus -> suffixe ; le plus urgent d'abord
 MAX_SIGNALES = 8  # lignes détaillées dans un message de signalement
 TAILLE_MAX_PROSE = 700
+AUCUN_RETRAIT = "aucun retrait extrait de la page : gabarit changé ?"
 
 _RE_TRAITS = re.compile("[‐-―−]")  # tirets typographiques (U+2011 dans « 2026‑08‑26 »)
 _RE_BORNE = re.compile(r"\b(at earliest|earliest|not sooner than|no sooner than|no earlier than|approximately|tentative)\b|~", re.I)
@@ -90,12 +91,14 @@ def _colonnes(entetes: list[str]) -> dict | None:
         return None
     rempl = next((i for i, h in enumerate(bas) if re.search(r"replacement|substitute", h)), None)
     update = next((i for i, h in enumerate(bas) if h == "update"), None)
-    exclus = {date_i, rempl, update} | {i for i, h in enumerate(bas) if "price" in h}
+    # gabarit du 13/11/2026 : « Notice date » donne la date d'annonce de chaque ligne (plus de titre `### AAAA-MM-JJ`)
+    annonce = next((i for i, h in enumerate(bas) if i != date_i and re.search(r"notice|announce", h)), None)
+    exclus = {date_i, rempl, update, annonce} | {i for i, h in enumerate(bas) if "price" in h}
     libres = [i for i in range(len(bas)) if i not in exclus]
     modele = next((i for i in libres if re.search(r"model|system|snapshot|endpoint", bas[i])), libres[0] if libres else None)
     if modele is None and update is None:
         return None
-    return {"date": date_i, "modele": modele, "remplacement": rempl, "update": update}
+    return {"date": date_i, "modele": modele, "remplacement": rempl, "update": update, "annonce": annonce}
 
 
 def _tableaux(lignes: list[str]):
@@ -117,10 +120,44 @@ def _prose(lignes: list[str]) -> str:
     return t if len(t) <= TAILLE_MAX_PROSE else t[:TAILLE_MAX_PROSE - 1].rsplit(" ", 1)[0] + "…"
 
 
+def _lire_rangee(r: list[str], col: dict, annonce: str, date_annonce: str | None, url: str, prose: str,
+                 retraits: dict[str, Retrait], signales: list[Signalement]) -> bool:
+    """Une ligne d'un tableau de retraits : ajoute le retrait (ou le signalement) ; False si la ligne ne nomme rien."""
+    cellule_date = r[col["date"]]
+    modele = nettoyer(r[col["modele"]]) if col["modele"] is not None else annonce
+    if not modele or not normaliser_modele(modele):
+        return False
+    iso, ferme = lire_date_retrait(cellule_date)
+    if iso is None:
+        signales.append(Signalement("date_illisible", f"« {modele} » (annonce {date_annonce or 'sans date'}) : "
+                                    f"date {nettoyer(cellule_date)!r} illisible", None, date_annonce))
+        return True
+    if not ferme:
+        signales.append(Signalement("date_non_ferme", f"« {modele} » (annonce {date_annonce or 'sans date'}) : "
+                                    f"{nettoyer(cellule_date)!r} n'est qu'une borne", iso, date_annonce))
+        return True
+    rempl = nettoyer(r[col["remplacement"]]) if col["remplacement"] is not None else ""
+    detail = nettoyer(r[col["update"]]) if col["update"] is not None else ""
+    cle = f"{normaliser_modele(modele)}-{iso}"
+    if cle in retraits:  # même modèle, même date : un seul retrait, informations fusionnées
+        exist = retraits[cle]
+        exist.remplacement = exist.remplacement or (rempl if rempl.lower() not in _ABSENT else None)
+        if detail and detail not in (exist.detail or ""):
+            exist.detail = f"{exist.detail} ; {detail}" if exist.detail else detail
+        return True
+    retraits[cle] = Retrait(modele=modele, cle=normaliser_modele(modele), date_retrait=iso, ferme=True,
+                            date_annonce=date_annonce, annonce=annonce,
+                            remplacement=None if rempl.lower() in _ABSENT else rempl,
+                            detail=detail or None, url=url, prose=prose, brut=nettoyer(cellule_date))
+    return True
+
+
 def extraire_retraits(texte: str, source) -> tuple[list[Retrait], list[Signalement]]:
     """Retraits de toutes les annonces de la page, et signalements (date illisible, date non ferme, annonce sans retrait
-    lisible). Ne lève jamais d'erreur de format : la page a déjà été validée par `parser_annonces_datees`."""
-    from .analyseurs.html_notes import _annonces
+    lisible). Deux gabarits : une annonce par titre `### AAAA-MM-JJ: …` (son tableau), et, depuis le 13/11/2026 chez
+    OpenAI, un tableau posé directement sous le parent (`rangees_parents`), dont chaque ligne porte sa date d'annonce
+    (« Notice date »). Ne lève jamais d'erreur de format : la page a déjà été validée par `parser_annonces_datees`."""
+    from .analyseurs.html_notes import _annonces, rangees_parents
     lignes, secs = decouper(texte)
     base = re.sub(r"\.md(?=\?|$)", "", source.options.get("url_publique", source.url))
     retraits: dict[str, Retrait] = {}
@@ -138,36 +175,15 @@ def extraire_retraits(texte: str, source) -> tuple[list[Retrait], list[Signaleme
                 continue
             for r in rangees:
                 r = r + [""] * (len(entetes) - len(r))
-                cellule_date = r[col["date"]]
-                modele = nettoyer(r[col["modele"]]) if col["modele"] is not None else annonce
-                if not modele or not normaliser_modele(modele):
-                    continue
-                trouve = True
-                iso, ferme = lire_date_retrait(cellule_date)
-                if iso is None:
-                    signales.append(Signalement("date_illisible", f"« {modele} » (annonce {date_annonce or 'sans date'}) : "
-                                                f"date {nettoyer(cellule_date)!r} illisible", None, date_annonce))
-                    continue
-                if not ferme:
-                    signales.append(Signalement("date_non_ferme", f"« {modele} » (annonce {date_annonce or 'sans date'}) : "
-                                                f"{nettoyer(cellule_date)!r} n'est qu'une borne", iso, date_annonce))
-                    continue
-                rempl = nettoyer(r[col["remplacement"]]) if col["remplacement"] is not None else ""
-                detail = nettoyer(r[col["update"]]) if col["update"] is not None else ""
-                cle = f"{normaliser_modele(modele)}-{iso}"
-                if cle in retraits:  # même modèle, même date : un seul retrait, informations fusionnées
-                    exist = retraits[cle]
-                    exist.remplacement = exist.remplacement or (rempl if rempl.lower() not in _ABSENT else None)
-                    if detail and detail not in (exist.detail or ""):
-                        exist.detail = f"{exist.detail} ; {detail}" if exist.detail else detail
-                    continue
-                retraits[cle] = Retrait(modele=modele, cle=normaliser_modele(modele), date_retrait=iso, ferme=True,
-                                        date_annonce=date_annonce, annonce=annonce,
-                                        remplacement=None if rempl.lower() in _ABSENT else rempl,
-                                        detail=detail or None, url=url, prose=prose, brut=nettoyer(cellule_date))
+                trouve = _lire_rangee(r, col, annonce, date_annonce, url, prose, retraits, signales) or trouve
         if not trouve:
             signales.append(Signalement("annonce_sans_retrait", f"annonce « {annonce} » ({date_annonce or 'sans date'}) : "
                                         "aucun retrait lisible", None, date_annonce))
+    for rangee in rangees_parents(lignes, secs, source):
+        col = rangee.colonnes
+        date_annonce = lire_date_retrait(rangee.cellules[col["annonce"]])[0] if col["annonce"] is not None else None
+        _lire_rangee(rangee.cellules, col, rangee.parent.titre, date_annonce, f"{base}#{ancre(rangee.parent.titre, source)}",
+                     rangee.prose, retraits, signales)
     return list(retraits.values()), signales
 
 
@@ -224,7 +240,7 @@ def produire_echeances(source, retraits: list[Retrait], signales: list[Signaleme
             elements.append(element_echeance(source, r, jour, p))
     messages = signalements_retenus(signales, jour, recent_jours)
     if not retraits and not messages:
-        messages.append("aucun retrait extrait de la page : gabarit changé ?")
+        messages.append(AUCUN_RETRAIT)
     if not messages:
         return elements, None
     vus = "; ".join(messages[:MAX_SIGNALES]) + (f" ; … et {len(messages) - MAX_SIGNALES} autre(s)" if len(messages) > MAX_SIGNALES else "")
@@ -239,8 +255,11 @@ def resume_echeances(perimetre: str, sources: list, retraits_sources: dict, eche
     """Résumé léger des échéances à 14 jours d'un périmètre, pour la supervision (D71) : `None` si aucune de ses sources ne
     déclare `echeances`. Contrairement aux éléments bruts, il liste tous les retraits de l'horizon (0 à 14 jours), déjà
     signalés ou non. `id` est l'identifiant de l'élément brut quand il en existe un (`-j14`, `-j1`), sinon (jour même) l'identifiant
-    sans suffixe. Une source déclarée dont la page n'a pas été lue (échec) rend le périmètre `echec`, avec la raison : une
-    liste vide n'y veut jamais dire « aucune échéance »."""
+    sans suffixe. Une source déclarée dont les retraits n'ont pas été lus rend le périmètre `echec`, avec la raison : page
+    en échec, extraction en échec (échec partiel), ou page lue sans aucun retrait extrait (gabarit changé). Une liste vide
+    n'y veut jamais dire « aucune échéance ». c1 S3 (04/12/2026) : tout échec, complet ou partiel, d'une source déclarée met
+    le périmètre en `echec` avec sa raison, même quand la page a donné des retraits (date illisible, borne à venir, trou
+    D4) : les retraits lus restent listés, les signalements restent dans `signalements`."""
     declarees = [s for s in sources if s.options.get("echeances")]
     if not declarees:
         return None
@@ -248,11 +267,16 @@ def resume_echeances(perimetre: str, sources: list, retraits_sources: dict, eche
     signalements: list[dict] = []
     raisons: list[str] = []
     for s in declarees:
+        erreurs = [e.erreur for e in echecs if e.id == s.id]  # échecs complets et partiels : aucun n'est tu
         if s.id not in retraits_sources:
-            erreurs = [e.erreur for e in echecs if e.id == s.id and not e.partiel]
             raisons.append(f"{s.id} : " + (" ; ".join(erreurs) or "page des retraits non lue"))
             continue
         _, retraits, signales = retraits_sources[s.id]
+        if not retraits:  # page lue, aucun retrait : c'est l'échec partiel de `produire_echeances`, pas un « ok »
+            autres = [x for x in erreurs if AUCUN_RETRAIT not in x]
+            raisons.append(f"{s.id} : {AUCUN_RETRAIT}" + "".join(f" ; {x}" for x in autres))
+        elif erreurs:  # c1 S3 : retraits lus, mais échec partiel (date illisible, borne à venir, trou D4…) : jamais « ok »
+            raisons.append(f"{s.id} : " + " ; ".join(erreurs))
         for r in retraits:
             n = (date.fromisoformat(r.date_retrait) - jour).days
             if not 0 <= n <= HORIZON_JOURS:

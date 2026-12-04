@@ -94,27 +94,14 @@ git worktree add -q -b "$BRANCHE" "$WT" "${DELTA_PONT_BASE:-main}" || { prevenir
 cd "$WT" || exit 16
 
 rapport="$DOSSIER/$(date +%Y-%m-%d_%H%M)-rapport.json"
-"$PYTHON" -B scripts/reglages_pont.py tout --racine "$WT" --json > "$rapport"
+# Alertes d'échecs consécutifs (attendu 6 bis) : canal de la supervision de nuit, raw/echeances.json du dépôt principal,
+# jamais celui du worktree jetable ; le verrou du passage, tenu ici, exclut une écriture concurrente de la chaîne.
+"$PYTHON" -B scripts/reglages_pont.py tout --racine "$WT" --alertes "$RACINE/raw/echeances.json" --json > "$rapport"
 code=$?
 [ "$code" -eq 0 ] || [ "$code" -eq 3 ] || echec "reglages_pont.py code $code"
-resume="$("$PYTHON" -B - "$rapport" <<'PY'
-import json, sys
-r = json.load(open(sys.argv[1], encoding="utf-8"))
-echec = [f"{s['source']} ({s.get('motif')})" for s in r["sources"] if s["statut"] == "echec"]
-e = r["ecartes"]
-print(f"{len(r['ecrits'])} constats écrits ({len(r['inchanges'])} inchangés, {len(r['obsoletes'])} obsolètes conservés) ; "
-      f"écartés : {len(e['sous_seuil'])} cellules sous le seuil de {r['seuil']} relues, {e['nature_inconnue']} missions de nature inconnue, "
-      f"{e['sans_reglage']} sans modèle ou effort, {len(e['sans_fiche'])} couples sans fiche"
-      + (f" ; SOURCE EN ÉCHEC : {', '.join(echec)}" if echec else ""), end="")
-a = r.get("ajustements")
-if a and a["statut"] != "ok":
-    print(f" ; AJUSTEMENTS EN ÉCHEC : {a['motif']}", end="")
-elif a:
-    print(f" ; ajustements proposés : {len(a['proposes'])} (nouveaux : {', '.join(a['nouveaux']) or 'aucun'}), "
-          "à qualifier par Delta Lab avant tout lot, rien n'est appliqué", end="")
-print(f". Rapport : {sys.argv[1]}")
-PY
-)"
+# Message de boîte : composé par `reglages_pont.resume_boite` (sources en échec, désactivées avec leur motif, alertes
+# d'échecs consécutifs), le même code que celui des tests ; un rapport illisible arrête le pont comme un échec.
+resume="$("$PYTHON" -B scripts/reglages_pont.py resume "$rapport")" || echec "résumé du rapport $rapport illisible"
 
 nouveaux="$("$PYTHON" -B -c 'import json, sys; print(len((json.load(open(sys.argv[1], encoding="utf-8")).get("ajustements") or {}).get("nouveaux") or []))' "$rapport")"
 if [ -z "$(git status --porcelain -- kb-modeles)" ]; then

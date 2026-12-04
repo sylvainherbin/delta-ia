@@ -32,16 +32,31 @@ sources:
     perimetre: claude
     produit: claude
     type: html
-    url: https://support.claude.com/en/articles/12138966-release-notes.md
-    statut: ok
+    url: https://claude.com/changelog?product=claude
+    statut: a_valider
     officielle: true
     note: >-
       Testé le 2026-09-23 : 200, text/markdown, 37 Ko, 57 entrées `### September 22, 2026` suivies d'un
       titre en gras et de paragraphes, depuis août 2025. Variante Markdown de la page du centre d'aide ;
       repli HTML : https://support.claude.com/en/articles/12138966-release-notes (484 Ko, titres <h3> datés).
+      Échec constaté au passage du 2026-12-04 (« page HTML reçue alors que du Markdown était attendu ») ; dernière
+      lecture réussie validée le 2026-12-03, entrée la plus récente du 2026-12-01. URL testées le 2026-12-04 à 17:59
+      CET : support.claude.com/en/articles/12138966-release-notes.md : 200 après 1 redirection, URL finale
+      https://claude.com/changelog, text/html, 700 356 octets ; la même sans `.md` : idem ;
+      https://claude.com/changelog : 200, text/html, 700 356 octets ; https://claude.com/changelog.md : 404,
+      text/html, 114 792 octets ; https://claude.com/changelog/rss.xml : 404, text/plain, 34 octets ;
+      https://claude.com/changelog/rss : 404 ; https://claude.com/changelog/feed.xml : 404 ;
+      https://claude.com/changelog.rss : 404 ; https://claude.com/rss.xml : 404 (pages HTML d'erreur, 109 à 115 Ko) ;
+      https://claude.com/sitemap.xml : 200, application/xml, 462 593 octets (274 pages /changelog/, sans date) ;
+      https://claude.com/changelog?product=claude : 200, text/html, 700 878 octets, sans redirection, filtré côté
+      serveur (20 cartes, toutes étiquetées `product=claude`, du 2026-11-20 au 2026-12-02). Aucune forme Markdown ni
+      flux : lue en HTML (`html_changelog`, cartes `article[data-post]`), une entrée par date comme avant, donc
+      mêmes identifiants `claude-apps-notes-<date>` : une date déjà vue ne revient qu'en révision si son texte change
+      (les dates du 20/11 au 01/12 reviennent une fois en révision, le texte du changelog n'étant pas celui du centre
+      d'aide). Repasse `a_valider` : 7 passages réels avant `ok`.
     options:
       puces: true
-      format: markdown_date
+      format: html_changelog
       nom: Claude (apps)
       suivre_revisions: true
 
@@ -479,16 +494,24 @@ sources:
       (27/09), puis 2 révisions le 30/09 (plans-credits, parrainage : nouveaux forfaits Pro et règles de parrainage, des
       changements réels et non du bruit). Critère de la SPEC (7 passages sans échec ni bruit anormal) non rempli :
       il manque 3 passages, soit le 2026-10-03 à raison d'un passage par jour. Reste `a_valider`.
+      Relu le 2026-12-04 : 200, text/markdown, 50 200 octets, sans redirection. Gabarit changé : le chapeau de « Pricing »
+      est vide (premier sous-titre « Pricing options ») et deux questions suivies sont devenues des sections, qui gardent
+      leur ancienne ancre (« Included usage » porte `what-are-the-usage-limits-for-my-plan`, « Token rates » porte
+      `what-are-tokens-and-credits`). Identifiants gardés, même sens : `plans-credits` (« Pricing options »),
+      `limites` (« Included usage »), `credits` (« Token rates »), `parrainage`, `limites-atteintes`. Ajouté :
+      `limites-consultation` (« Where can I see my current usage limits? »). Au premier passage qui suit, les cinq
+      sections gardées reviennent en révision (texte réellement changé), la sixième arrive une fois. Reste `a_valider`.
     options:
       format: sections_suivies
       nom: Tarifs ChatGPT Work et Codex
       suivre_revisions: true
       sections:
-        - {id: plans-credits, titre: "^Pricing$", portee: chapeau}
+        - {id: plans-credits, titre: "^Pricing options$"}
+        - {id: limites, titre: "^Included usage$"}
+        - {id: credits, titre: "^Token rates$"}
         - {id: parrainage, titre: "^Invite friends and coworkers$"}
-        - {id: limites, titre: "^What are the usage limits for my plan\\?$"}
         - {id: limites-atteintes, titre: "^What happens when you hit usage limits\\?$"}
-        - {id: credits, titre: "^What are tokens and credits\\?$"}
+        - {id: limites-consultation, titre: "^Where can I see my current usage limits\\?$"}
 
   - id: openai-deprecations
     perimetre: openai
@@ -521,7 +544,16 @@ sources:
       retraits des tableaux (« Shutdown date »), et les étapes datées des tableaux « Date / Update » (fonctionnalités :
       Evals, Agent Builder, prompts réutilisables, fine-tuning), donnent des éléments
       `echeance-openai-deprecations-<modèle>-<date>-j14` et `-j1` (`deltalib/echeances.py`). Ancres vérifiées le 2026-10-01
-      sur la page HTML : `5.4` donne `54` (réglage par défaut).
+      sur la page HTML : `5.4` donne `54` (réglage par défaut). Relu le 2026-12-04 : 200, text/markdown, 64 811 octets,
+      sans redirection. Gabarit changé (constaté le 13/11/2026) : plus de titre `### AAAA-MM-JJ`, chaque parent porte
+      un tableau « Shutdown date | Affected model | Status | Recommended replacement | Notice date » ; une ligne datée
+      donne une annonce `<source>-<date de retrait>-<modèle>`, datée de « Notice date », et un retrait. Parent
+      « Feature and endpoint deprecations » apparu avec ce gabarit (retraits du 15/12/2026, du 11/01/2027 et du
+      26/02/2027), déclaré `facultatif` parce que les pages plus anciennes ne l'ont pas. La section « Update to OpenAI’s
+      self-serve fine-tuning » est désormais de niveau `##`, hors des parents : son retrait du 15/12/2026 est couvert par
+      la ligne « Self-serve fine-tuning job creation » du parent des fonctionnalités. Au premier passage sous ce gabarit,
+      aucun identifiant n'est connu : la source est relue comme au premier passage (`identifiants_renouveles`), en un
+      élément « état initial ».
     options:
       format: annonces_datees
       nom: Dépréciations des modèles OpenAI
@@ -533,6 +565,7 @@ sources:
         - {id: preavis, titre: "^Model deprecation notice periods$"}
       parents:
         - {titre: "^Upcoming deprecations$", sans_date: true}
+        - {titre: "^Feature and endpoint deprecations$", facultatif: true}
         - {titre: "^Past deprecations$"}
 
   - id: openai-usage-commande

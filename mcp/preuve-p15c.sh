@@ -3,7 +3,8 @@
 # Usage : bash mcp/preuve-p15c.sh /chemin/absolu/vers/copie-neuve
 set -euo pipefail
 cd "$(dirname "$0")/.."
-noeud="$HOME/.nvm/current/bin/node"
+noeud="${DELTA_NODE:-$(command -v node || true)}"  # résolution unique : DELTA_NODE, puis PATH (tests/noeud.py)
+[[ -n "$noeud" && -x "$noeud" ]] || { echo "node introuvable : définir DELTA_NODE ou placer node dans le PATH" >&2; exit 2; }
 base=389bf95a068cd43e369d14b3a47a7e136e85eb30
 copie="${1:?dossier de copie neuf requis}"
 [[ "$copie" = /* && ! -e "$copie" ]] || { echo "Copie absolue neuve requise" >&2; exit 2; }

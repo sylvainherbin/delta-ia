@@ -1,9 +1,7 @@
 """m-944fab565b10 : bouton « Envoyer à ORQYRA » de l'onglet Référence et relais local vers la porte des idées."""
 
 import json
-import os
 import re
-import shutil
 import subprocess
 import threading
 import urllib.error
@@ -16,6 +14,7 @@ import pytest
 
 import relais_reference as rr
 from textes_site import FR, t_js
+from noeud import noeud as trouver_node
 
 RACINE = Path(__file__).resolve().parent.parent
 APP = (RACINE / "docs" / "assets" / "app.js").read_text(encoding="utf-8")
@@ -329,21 +328,9 @@ def test_aide_dit_la_regle_d_une_heure():
 
 # ---- m-94f3b7e1274b : exécution du bouton, sans appeler le service installé ----
 
-def trouver_node():
-    """Node du PATH, sinon ~/.nvm/current/bin (absent du PATH des sessions et de verrou-tests), jamais un chemin de version."""
-    du_path = shutil.which("node")
-    if du_path:
-        return du_path
-    nvm = Path.home() / ".nvm/current/bin/node"
-    return str(nvm) if os.access(nvm, os.X_OK) else None
-
-
 def bouton_execute(**options):
     """Le vrai code du bouton sous Node : réseau, onglets, horloge et presse-papier simulés."""
     node = trouver_node()
-    if not node:
-        assert not os.environ.get("CI"), "Node est nécessaire aux tests du bouton (présent sur ubuntu-24.04 en CI)"
-        pytest.skip("Node introuvable (PATH, ~/.nvm/current/bin/node) : tests du bouton lancés par la CI")
     code = APP[APP.index("const RELAIS"):APP.index("// D64-bis : péremption")]
     script = r"""
 const vm = require('node:vm');
@@ -416,28 +403,6 @@ vm.runInContext(T_JS + code + ';globalThis.api = {envoyerADelta, blocEnvoi, urlC
     assert res.returncode == 0, res.stderr
     return json.loads(res.stdout)
 
-
-def test_node_de_nvm_current_hors_path(tmp_path, monkeypatch):
-    version = tmp_path / ".nvm/versions/node/v24.3.1/bin/node"
-    version.parent.mkdir(parents=True); version.write_text("#!/bin/sh\n"); version.chmod(0o755)
-    monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setattr(shutil, "which", lambda nom: None)
-    assert trouver_node() is None  # une version installée hors du lien current n'est jamais prise
-    (tmp_path / ".nvm/current").symlink_to(version.parent.parent)
-    assert trouver_node() == str(tmp_path / ".nvm/current/bin/node")
-    monkeypatch.setattr(shutil, "which", lambda nom: "/usr/bin/node")
-    assert trouver_node() == "/usr/bin/node"
-
-
-def test_sans_node_skip_en_local_echec_en_ci(tmp_path, monkeypatch):
-    monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setattr(shutil, "which", lambda nom: None)
-    monkeypatch.delenv("CI", raising=False)
-    with pytest.raises(pytest.skip.Exception, match="Node introuvable"):
-        bouton_execute()
-    monkeypatch.setenv("CI", "true")
-    with pytest.raises(AssertionError, match="Node est nécessaire"):
-        bouton_execute()
 
 
 def test_bureau_relais_prioritaire_meme_console_reliee():
