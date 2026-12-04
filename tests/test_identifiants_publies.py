@@ -455,3 +455,124 @@ def test_ecrire_ne_modifie_pas_les_donnees_de_l_appelant(util, depot):
     avant = copy.deepcopy(doc)
     sel.ecrire(depot / "rapports" / "selection", doc)
     assert doc == avant
+
+
+# ------------------------------------------------------------------- c2 : chaînes JSON décodées (K1)
+
+MISSION = "m-0123456789ab"  # numéro de mission de fixture (forme `m-` et 12 chiffres hexadécimaux)
+
+
+@pytest.mark.parametrize("sep", ["\n", "\t"], ids=["saut-de-ligne", "tabulation"])
+def test_jeton_et_mission_apres_echappement_masques_a_l_ecriture(util, depot, sep):
+    """K1 : une description multiligne (ou tabulée) porte un jeton et un numéro de mission juste après le séparateur ;
+    sérialisés, `\\n` et `\\t` collent une lettre au motif. L'écrivain masque les valeurs décodées, sur une copie."""
+    e = cat.nouvelle_entree(EntreeExtraite(
+        produit="claude-code", categorie="commandes", nom="add-dir", usage="claude --add-dir ../autre",
+        description_source=f"a{sep}{UTIL}-mint et b{sep}{MISSION}", url="https://example.org/doc", libelle="Doc",
+        origine="test", usage_nature="syntaxe"), "2026-10-05")
+    avant = copy.deepcopy(e)
+    cat.ecrire(depot, "claude", {e["id"]: e})
+    texte = (depot / "docs" / "data" / "kb" / "claude" / "commandes.json").read_text(encoding="utf-8")
+    assert UTIL not in texte.lower() and MISSION not in texte
+    publiee = json.loads(texte)["entrees"][0]["description_source"]
+    assert publiee == f"a{sep}session-mint et b{sep}mission interne", "séparateur gardé, motifs masqués"
+    assert e["description_source"] == avant["description_source"], "C8 : la valeur de l'appelant reste intacte"
+    r = valider.Rapport()
+    valider.verifier_chemins_personnels(depot, r)
+    assert r.erreurs == []
+
+
+@pytest.mark.parametrize("sep", ["\n", "\t"], ids=["saut-de-ligne", "tabulation"])
+def test_jeton_et_mission_apres_echappement_refuses_par_la_garde(util, depot, capsys, sep):
+    """K1 : un fichier écrit à la main porte, juste après `\\n` ou `\\t` sérialisés, un jeton dans une valeur et un numéro
+    de mission dans une clé : la garde lit les chaînes décodées et refuse les deux ; le masquage du dossier les retire."""
+    cible = depot / "docs" / "data" / "kb" / "openai" / "notes.json"
+    cible.parent.mkdir(parents=True, exist_ok=True)
+    cible.write_text(json.dumps({"texte": f"a{sep}{UTIL}-mint", f"cle{sep}{MISSION}": "x"}) + "\n", encoding="utf-8")
+    assert f"{sep}{UTIL}" not in cible.read_text(encoding="utf-8"), "le séparateur est bien sérialisé en échappement"
+    assert valider.main(args(depot)) == 1
+    err = capsys.readouterr().err
+    assert "docs/data/kb/openai/notes.json:1: nom de machine interdit" in err
+    assert "docs/data/kb/openai/notes.json:1: numéro de mission interdit" in err
+    assert UTIL not in err.lower() and MISSION not in err
+    assert mi.main(["--racine", str(depot / "docs" / "data" / "kb" / "openai")]) == 0
+    capsys.readouterr()
+    assert json.loads(cible.read_text(encoding="utf-8")) == {"texte": f"a{sep}session-mint", f"cle{sep}mission interne": "x"}
+    assert valider.main(args(depot)) == 0
+
+
+def test_json_illisible_refuse_par_la_garde(util, depot, capsys):
+    """K1 : un fichier JSON publié qui ne se lit pas est refusé, motif nommé : la règle ne s'y contrôlerait pas sur les
+    chaînes décodées."""
+    cible = depot / "docs" / "data" / "kb" / "openai" / "casse.json"
+    cible.parent.mkdir(parents=True, exist_ok=True)
+    cible.write_text('{"texte": "neutre",\n', encoding="utf-8")
+    assert valider.main(args(depot)) == 1
+    assert "docs/data/kb/openai/casse.json: JSON illisible" in capsys.readouterr().err
+
+
+# ------------------------------------------------------------------- c2 : missions d'un fichier servi (K2)
+
+def test_quotidien_porteur_d_un_numero_de_mission_masque_par_l_etape(util, depot, capsys):
+    """K2 : l'étape de la chaîne (masquer_chemins, appelée par Chaine.masquer_passage) masque aussi les numéros de mission
+    d'un fichier servi sous docs/data ; la garde accepte ensuite le quotidien."""
+    quotidien = depot / "docs" / "data" / "openai" / "2026-10-04.json"
+    q = json.loads(quotidien.read_text(encoding="utf-8"))
+    q["synthese"] = f"Suite de {MISSION}, sans effet."
+    quotidien.write_text(json.dumps(q, ensure_ascii=False, indent=1), encoding="utf-8")
+    assert valider.main(args(depot)) == 1
+    assert "docs/data/openai/2026-10-04.json:" in capsys.readouterr().err
+    masques, invalides = mi.masquer_chemins(depot, ["docs/data/openai"], (UTIL,))
+    assert masques == ["docs/data/openai/2026-10-04.json"] and invalides == []
+    assert json.loads(quotidien.read_text(encoding="utf-8"))["synthese"] == "Suite de mission interne, sans effet."
+    assert valider.main(args(depot)) == 0
+
+
+# ------------------------------------------------------------------- c2 : vues légères par l'écriture masquée (K3)
+
+def test_recent_a_tester_et_noms_ecrits_masques(util, depot, monkeypatch):
+    """K3 : recent.json, a-tester.json et noms.json passent par l'écriture masquée (copie masquée, clés comprises) ; les
+    fichiers restent du JSON valide et gardent leur forme."""
+    e = cat.nouvelle_entree(EntreeExtraite(
+        produit="claude-code", categorie="commandes", nom=f"{UTIL}-mint", usage=f"a\n{UTIL}-mint",
+        description_source="neutre", url="https://example.org/doc", libelle="Doc", origine="test",
+        usage_nature="syntaxe"), "2026-10-05")
+    e.update(commentee=True, recommandation={"verdict": "tester", "pourquoi": f"essai\n{UTIL}-mint, voir {MISSION}"})
+    avant = copy.deepcopy(e)
+    monkeypatch.setattr(cat, "_toutes_les_entrees", lambda racine: [e])
+    docs = {"recent": cat.ecrire_recent(depot, jour="2026-10-06"), "a-tester": cat.ecrire_a_tester(depot, jour="2026-10-06"),
+            "noms": cat.ecrire_noms(depot)}
+    assert docs["recent"]["total"] == 1 and docs["a-tester"]["total"] == 1 and len(docs["noms"]) == 1
+    for nom in docs:
+        texte = (depot / "docs" / "data" / "kb" / f"{nom}.json").read_text(encoding="utf-8")
+        assert UTIL not in texte.lower() and MISSION not in texte, nom
+        json.loads(texte)
+    a_tester = json.loads((depot / "docs" / "data" / "kb" / "a-tester.json").read_text(encoding="utf-8"))
+    assert a_tester["entrees"][0]["pourquoi"] == "essai\nsession-mint, voir mission interne"
+    assert list(json.loads((depot / "docs" / "data" / "kb" / "noms.json").read_text(encoding="utf-8"))) == ["session-mint"]
+    assert e == avant, "les entrées de la base ne sont pas modifiées"
+
+
+# ------------------------------------------------------------------- c2 : niveau d'encodage gardé (K5)
+
+@pytest.mark.parametrize("brut, attendu", [
+    (f"p=%2Fhome%2F{UTIL}%2Frepo%2Fx&y=1", "p=~%2Frepo%2Fx&y=1"),
+    (f"p=%252Fhome%252F{UTIL}%252Frepo", "p=~%252Frepo"),
+    (f"p=/home/{UTIL}/repo", "p=~/repo"),
+    (f"q=%2Fsrv%2F{UTIL}-mint%2Fa", "q=%2Fsrv%2Fsession-mint%2Fa"),
+], ids=["%2F", "%252F", "non-encode", "jeton-encode"])
+def test_masquage_garde_le_niveau_d_encodage(util, brut, attendu):
+    """K5 : le motif se détecte sur la forme décodée et se remplace dans le texte d'origine, à son niveau d'encodage ; le
+    reste de la valeur est gardé octet pour octet, et un second masquage ne change rien."""
+    assert identifiants.masquer_texte(brut, (UTIL,)) == attendu
+    assert identifiants.masquer_texte(attendu, (UTIL,)) == attendu
+    assert identifiants.motifs(attendu, (UTIL,)) == []
+
+
+def test_masquage_encode_d_une_mission_servie_reste_encode(util):
+    """K5 : un remplaçant qui porte un caractère à encoder (l'espace de `mission interne`) est encodé au niveau de la
+    suite : l'URL garde sa forme."""
+    brut = f"u=%2Fm%2F{MISSION}%2Fx"
+    masque = identifiants.masquer_texte(brut, (UTIL,), servi=True)
+    assert masque == "u=%2Fm%2Fmission%20interne%2Fx"
+    assert identifiants.motifs(masque, (UTIL,), servi=True) == []

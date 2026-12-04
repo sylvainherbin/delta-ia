@@ -2559,3 +2559,32 @@ def test_quotidien_porteur_d_identifiant_masque_par_la_chaine_avant_valider(depo
     assert (depot / "rapports" / "valider-appels.txt").read_text().splitlines() == ["0 erreur(s)"]
     assert "masquage identifiants-locaux" in depot.sh("git", "log", "-1", "--format=%s").stdout.decode()
     assert ahead(depot) == 0 and not depot.sh("git", "status", "--porcelain").stdout
+
+
+def test_quotidien_porteur_d_un_numero_de_mission_masque_par_la_chaine(depot, cfg, tmp_path, monkeypatch):
+    """K2 : un quotidien qui porte un numéro de mission, écrit et poussé par l'agent sans masquage, traverse l'étape de
+    masquage de la chaîne : le numéro devient « mission interne » (fichier servi), puis la garde de valider.py l'accepte."""
+    util = "dupont"  # utilisateur local de fixture
+    (tmp_path / util).mkdir()
+    monkeypatch.setenv("HOME", str(tmp_path / util))
+    for v in ("LOGNAME", "USER", "LNAME", "USERNAME"):
+        monkeypatch.setenv(v, util)
+    for v in ("GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"):
+        monkeypatch.setenv(v, "t")
+    for v in ("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"):
+        monkeypatch.setenv(v, "t@t")
+    script = tmp_path / "garde_identifiants.py"
+    script.write_text(GARDE_IDENTIFIANTS.replace("@UTIL@", util).replace("@SCRIPTS@", str(RACINE / "scripts")))
+    reel = orc.commande_valider
+    monkeypatch.setattr(orc, "commande_valider",
+                        lambda racine, perimetre, jour, kb=False: [sys.executable, str(script), *reel(racine, perimetre, jour, kb)[2:]])
+    mission = "m-0123456789ab"  # numéro de mission de fixture
+    e = avec_valider(etape(depot, "delta", "ok-identifiant", "docs/data/claude", "2026-10-02.json", f"suite de {mission}.",
+                           checkout=DELTA_CLAUDE), "claude")
+    assert chaine(depot, cfg, [e]).executer() == 0
+    assert codes(depot)["delta"] == 0
+    publie = json.loads((depot / "docs/data/claude/2026-10-02.json").read_text(encoding="utf-8"))
+    assert publie == {"resume": "suite de mission interne."}
+    assert (depot / "rapports" / "valider-appels.txt").read_text().splitlines() == ["0 erreur(s)"]
+    assert "masquage identifiants-locaux" in depot.sh("git", "log", "-1", "--format=%s").stdout.decode()
+    assert ahead(depot) == 0 and not depot.sh("git", "status", "--porcelain").stdout
