@@ -390,7 +390,7 @@ La table conserve la chronologie des décisions et leurs raisons. Pour les consi
 | D14 | `ecartes` (hors sujet) distinct de `impact: nul` (pertinent pour le produit, affiché) | §7.1 |
 | D15 | `scripts/valider.py` : schéma §7, cohérences, projets de CONTEXTE.md (sections de niveau 3 au ctx-id `projet.<nom>`, D81), couverture du brut, secrets, `index.json` | §6 |
 | D16 | Lancement : `/delta` selon le mécanisme de la version installée de Claude Code ; Codex par skill de dépôt si la documentation le permet, sinon `prompts/codex-delta.md` collé à la main | §3, phase 2a |
-| D18 | `CONTEXTE.md` commité à part (`contexte: mise à jour herbin-mint du 23/09`) | — |
+| D18 | `CONTEXTE.md` commité à part (`contexte: mise à jour` par la session de gestion de la machine, 23/09) | — |
 | D19 | La date du passage `J` est calculée une fois à l'étape 0 et passée à `valider.py --date J` et `fetch.py --valider --date J` | §6, skills |
 | D20 | Identifiant web : `web-<sha1(url + "\|" + date_publication + "\|" + titre normalisé)[:12]>`, l'URL seule fait entrer en collision les entrées d'une même page | §7.2, skills |
 | D21 | Étape 0 : si `.git/index.lock` existe, arrêt et signalement ; les passages Claude Code et Codex ne tournent jamais en même temps | §6, skills |
