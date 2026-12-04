@@ -3,7 +3,7 @@
   "perimetre": "claude",
   "agent": "claude-code",
   "genere_le": "2026-09-29T05:05:00+00:00",
-  "synthese": "Claude Sonnet 5.5 sort : même prix que Sonnet 5, sortie plus de 30 % plus rapide que Sonnet 5 d'après Anthropic, et c'est le modèle à essayer pour la piste 11 (herbin-mint sur Sonnet pour épargner tes limites hebdomadaires). Claude Code 2.1.284, déjà installée, fait démarrer en mode auto les sessions de terminal sans mode de permission configuré : vérifie `permissions.defaultMode` avant que tes sessions tmux ne changent de comportement au prochain redémarrage. Elle corrige aussi les appels MCP qui échouaient juste après un `--resume`.",
+  "synthese": "Claude Sonnet 5.5 sort : même prix que Sonnet 5, sortie plus de 30 % plus rapide que Sonnet 5 d'après Anthropic, et c'est le modèle à essayer pour la piste 11 (session-mint sur Sonnet pour épargner tes limites hebdomadaires). Claude Code 2.1.284, déjà installée, fait démarrer en mode auto les sessions de terminal sans mode de permission configuré : vérifie `permissions.defaultMode` avant que tes sessions tmux ne changent de comportement au prochain redémarrage. Elle corrige aussi les appels MCP qui échouaient juste après un `--resume`.",
   "sources_en_echec": [],
   "elements": [
     {
@@ -38,13 +38,13 @@
       ],
       "certitude": "officiel",
       "impact": "moyen",
-      "pour_toi": "C'est le candidat direct de la piste 11 : passer les sessions de tâches machine simples, comme herbin-mint, sur Sonnet pour garder Opus ou Fable à herbin-trading et étaler tes limites hebdomadaires. Ton modèle Claude Code par défaut reste `opus` (etat.json) : rien ne change tant que tu ne choisis pas Sonnet. Côté effort, c'est un point que ta formation garde à travailler : Sonnet 5.5 démarre en Medium dans Claude Code, et Anthropic indique qu'en Low ou Medium il dépasse le meilleur score de Sonnet 5 sur plusieurs tests pour environ un dixième du coût par tâche de Sonnet 5. Monte l'effort seulement quand la session doit découvrir quelque chose (un bug intermittent), pas pour une consigne claire. Les changements d'API cassants ne te concernent pas : tu n'appelles pas l'API directement.",
+      "pour_toi": "C'est le candidat direct de la piste 11 : passer les sessions de tâches machine simples, comme session-mint, sur Sonnet pour garder Opus ou Fable à session-trading et étaler tes limites hebdomadaires. Ton modèle Claude Code par défaut reste `opus` (etat.json) : rien ne change tant que tu ne choisis pas Sonnet. Côté effort, c'est un point que ta formation garde à travailler : Sonnet 5.5 démarre en Medium dans Claude Code, et Anthropic indique qu'en Low ou Medium il dépasse le meilleur score de Sonnet 5 sur plusieurs tests pour environ un dixième du coût par tâche de Sonnet 5. Monte l'effort seulement quand la session doit découvrir quelque chose (un bug intermittent), pas pour une consigne claire. Les changements d'API cassants ne te concernent pas : tu n'appelles pas l'API directement.",
       "projets_concernes": [],
       "action": {
-        "description": "Essayer Sonnet 5.5 sur herbin-mint pour une tâche machine simple, sans changer le défaut des autres sessions.",
+        "description": "Essayer Sonnet 5.5 sur session-mint pour une tâche machine simple, sans changer le défaut des autres sessions.",
         "etapes": [
-          "Dans herbin-mint, tape `/model` sans argument : le sélecteur s'ouvre.",
-          "Place-toi sur la ligne Sonnet et appuie sur `s` : le changement ne vaut que pour cette session. `/model sonnet` tapé directement l'enregistrerait comme défaut de toutes les nouvelles sessions, herbin-trading comprise.",
+          "Dans session-mint, tape `/model` sans argument : le sélecteur s'ouvre.",
+          "Place-toi sur la ligne Sonnet et appuie sur `s` : le changement ne vaut que pour cette session. `/model sonnet` tapé directement l'enregistrerait comme défaut de toutes les nouvelles sessions, session-trading comprise.",
           "Tape `/effort status` : tu dois lire le niveau en vigueur (Medium par défaut pour Sonnet 5.5, d'après Anthropic). Laisse-le pour une tâche de routine.",
           "Donne-lui une tâche que tu sais juger, par exemple un bilan d'espace disque, puis compare la réponse et la consommation affichée par `/usage` à une tâche équivalente faite sur Opus.",
           "Note le résultat dans un rapport daté : un essai unique ne suffit pas à changer ta configuration."
@@ -63,7 +63,7 @@
         },
         "env.multi-sessions": {
           "sha1": "ed09aece97334b3647314b21c924226298790c41",
-          "pourquoi": "Rôles de herbin-mint (tâches machine) et herbin-trading (calculs exigeants)."
+          "pourquoi": "Rôles de session-mint (tâches machine) et session-trading (calculs exigeants)."
         },
         "methode.travail": {
           "sha1": "9020d04cf1671edf67d940e6a547e5777279dd35",
@@ -96,7 +96,7 @@
       "action": {
         "description": "Vérifier quel mode de permission tes sessions prendront au prochain démarrage, et le fixer explicitement si tu veux garder le comportement actuel.",
         "etapes": [
-          "Dans herbin-mint, demande-lui de lire `~/.claude/settings.json` et de dire si `permissions.defaultMode` y figure, et avec quelle valeur.",
+          "Dans session-mint, demande-lui de lire `~/.claude/settings.json` et de dire si `permissions.defaultMode` y figure, et avec quelle valeur.",
           "Si la clé est présente, rien ne change pour tes sessions.",
           "Si elle est absente et que tu veux garder le mode manuel, fais ajouter `\"permissions\": { \"defaultMode\": \"default\" }` dans `~/.claude/settings.json`, sans toucher aux autres entrées, puis vérifie le diff.",
           "Si tu préfères essayer le mode auto, ne change rien : au redémarrage d'une session, le mode affiché en pied d'invite doit indiquer auto ; observe les blocages du classificateur pendant quelques jours avant de décider.",

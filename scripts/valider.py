@@ -38,7 +38,7 @@ from deltalib.modeles import OUTILS_SUIVIS, PERIMETRES, PRODUITS, id_web  # noqa
 from deltalib.sujet_d71 import mots_trouves_element  # noqa: E402
 from deltalib import recherche as index_recherche  # noqa: E402
 from deltalib.confidentialite import RE_ORGANISATION_PRIVEE, RE_SECRETS  # noqa: E402
-from deltalib.couches.sentinelles import chemin_personnel  # noqa: E402
+from deltalib.couches.sentinelles import chemin_personnel, nom_de_machine, nom_instance  # noqa: E402
 from deltalib import semaine as bilan_semaine  # noqa: E402
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -553,7 +553,9 @@ def fichiers_publies(racine: Path) -> list[Path]:
 
 def verifier_chemins_personnels(racine: Path, r: Rapport) -> None:
     """Aucun chemin de dossier personnel (`RE_DOSSIER_PERSONNEL`, hors noms d'exemple de la documentation) dans un fichier
-    publié de `docs/` ou de `rapports/`, quel qu'en soit l'écrivain. Le chemin n'est pas recopié dans l'erreur."""
+    publié de `docs/` ou de `rapports/`, quel qu'en soit l'écrivain. Le chemin n'est pas recopié dans l'erreur.
+    Ni nom de machine ou de session de l'instance (`<nom du HOME>-…`, lu à l'exécution) : le nom n'est pas recopié non plus."""
+    instance = nom_instance()
     for chemin in fichiers_publies(racine):
         ou = str(chemin.relative_to(racine))
         try:
@@ -564,6 +566,8 @@ def verifier_chemins_personnels(racine: Path, r: Rapport) -> None:
         for n, ligne in enumerate(texte.splitlines(), 1):
             if chemin_personnel(ligne):
                 r.erreur(f"{ou}:{n}", "chemin personnel interdit dans un fichier publié (écrire ~/… ou un chemin relatif)")
+            if nom_de_machine(ligne, instance):
+                r.erreur(f"{ou}:{n}", "nom de machine interdit dans un fichier publié (nommer le rôle ou la session de façon générique)")
 
 
 def verifier_couverture(q: dict, chemin_brut: Path, r: Rapport) -> None:

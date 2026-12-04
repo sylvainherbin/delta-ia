@@ -395,6 +395,38 @@ def test_correction_d_un_ancien_commentaire_ramene_son_chemin_personnel_a_tilde_
     assert cat.champ_avec_chemin_personnel(e) is None
 
 
+@pytest.mark.parametrize("champ,patch", [
+    ("recommandation.pourquoi", {"recommandation": {"verdict": "tester", "pourquoi": "Lancer depuis camille-mint."}}),
+    ("description", {"description": "Rapports NEXT-CAMILLE-MINT-*."}),
+    ("exemple", {"exemple": "tmux attach -t Camille-trading", "exemple_origine": "compose"}),
+])
+def test_commentaire_avec_nom_de_machine_refuse_sans_rien_ecrire(champ, patch):
+    """C5 : un nom de poste ou de session de l'instance (`<nom du HOME>-…`) n'entre pas dans la base publiée."""
+    e = entree(commentee=False)
+    c = {"description": "Reprend une session.", "statut_usage": "inconnu",
+         "recommandation": {"verdict": "ignorer", "pourquoi": "Sans objet."}, "contexte_sections": {}, **patch}
+    avant = json.dumps(e, sort_keys=True)
+    erreurs = cat.appliquer_commentaires(base(e), {e["id"]: c}, jour=JOUR, contexte="a" * 40, resoudre=lambda cs: cs,
+                                         instance="camille")
+    assert erreurs == [f"{e['id']}: nom de machine refusé dans `{champ}` (nommer le rôle ou la session de façon générique)"]
+    assert json.dumps(e, sort_keys=True) == avant
+    assert cat.champ_avec_chemin_personnel(c, porte=lambda t: cat.nom_de_machine(t, "")) is None, "sans nom d'instance (CI)"
+
+
+def test_correction_d_un_ancien_commentaire_ramene_son_nom_de_machine_a_session_dans_l_historique(monkeypatch):
+    monkeypatch.setattr(cat, "nom_instance", lambda: "camille")
+    e = entree()
+    e["recommandation"]["pourquoi"] = "Lancer depuis camille-mint, garder Opus à camille-trading."
+    c = {"description": "Reprend une session.", "statut_usage": "inconnu",
+         "recommandation": {"verdict": "utiliser", "pourquoi": "Lancer depuis la session de maintenance."},
+         "contexte_sections": {}, "raison_correction": "nom de machine retiré"}
+    assert cat.appliquer_commentaires(base(e), {e["id"]: c}, jour=JOUR, contexte="a" * 40, resoudre=lambda cs: cs) == []
+    correction = [h for h in e["historique"] if h["changement"] == "recommandation corrigée"]
+    assert correction == [{"date": JOUR, "changement": "recommandation corrigée", "raison": "nom de machine retiré",
+                           "avant": {"verdict": "utiliser",
+                                     "pourquoi": "Lancer depuis session-mint, garder Opus à session-trading."}}]
+
+
 def test_cli_appliquer_lit_le_profil(tmp_path, capsys):
     e = entree(nom="desktop", usage="/desktop")
     e["disponibilite"] = "macOS ou Windows x64"

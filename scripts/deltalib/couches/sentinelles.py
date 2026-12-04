@@ -12,10 +12,12 @@ from __future__ import annotations
 import re
 import subprocess
 from pathlib import Path
+from urllib.parse import unquote
 
 from ..confidentialite import RE_ORGANISATION_PRIVEE, RE_SECRETS
 
 RE_DOSSIER_PERSONNEL = re.compile(r"(?:/home/|/Users/|[A-Za-z]:\\+Users\\+)([A-Za-z0-9_][\w.-]*)")
+RE_DOSSIER_ENCODE = re.compile(r"%2F(?:home|Users)%2F([A-Za-z0-9_][\w.-]*?)(?=%2F|[^\w.-]|$)", re.I)  # dans une URL
 # Noms d'exemple de la documentation publique (`/Users/me/.codex`, `/Users/my-project/src`) : pas le dossier d'une personne.
 RE_NOM_EXEMPLE = re.compile(r"(?:me|you|user|username|name|example|alice|bob|jane|john|runner|(?:my|your)-[\w.-]*)", re.I)
 RE_COURRIEL = re.compile(r"[\w.+-]+@([\w-]+(?:\.[\w-]+)+)")
@@ -27,15 +29,55 @@ TLD_RESERVES = ("test", "invalid", "localhost", "example")
 
 def chemin_personnel(texte: str) -> str | None:
     """Premier chemin de dossier personnel de `texte` (`/home/<nom>`, `/Users/<nom>`, `C:\\Users\\<nom>`), hors noms
-    d'exemple de la documentation, ou None. Commun à la projection, aux commentaires de la base et à valider.py."""
-    return next((m.group(0) for m in RE_DOSSIER_PERSONNEL.finditer(texte) if not RE_NOM_EXEMPLE.fullmatch(m.group(1))), None)
+    d'exemple de la documentation, ou None. Commun à la projection, aux commentaires de la base et à valider.py.
+    Un chemin encodé dans une URL (`path=%2Fhome%2F<nom>`) est lu décodé : l'encodage ne le rend pas anonyme."""
+    for t in (texte, unquote(texte)) if "%" in texte else (texte,):
+        trouve = next((m.group(0) for m in RE_DOSSIER_PERSONNEL.finditer(t) if not RE_NOM_EXEMPLE.fullmatch(m.group(1))), None)
+        if trouve:
+            return trouve
+    return None
+
+
+def nom_instance(home: Path | None = None) -> str | None:
+    """Nom du HOME de l'instance qui lit les données, sauf compte générique ou nom d'exemple ; lu à l'exécution, jamais écrit
+    dans un fichier suivi. En CI (`runner`), aucun."""
+    nom = (home or Path.home()).name
+    if len(nom) >= 3 and nom.lower() not in COMPTES_GENERIQUES and not RE_NOM_EXEMPLE.fullmatch(nom):
+        return nom
+    return None
+
+
+def _re_machine(nom: str):
+    return re.compile(r"(?<![A-Za-z0-9_])" + re.escape(nom) + r"-", re.I)
+
+
+def nom_de_machine(texte: str, nom: str | None) -> bool:
+    """Vrai si `texte` porte un nom de machine ou de session de l'instance : le nom du HOME suivi d'un tiret
+    (`<nom>-mint`, `<NOM>-MINT-*`). Ces noms désignent un poste ou une session, pas un rôle de l'équipe : la base est publiée."""
+    return bool(nom) and bool(_re_machine(nom).search(texte))
+
+
+def reduire_noms_de_machine(valeur, nom: str | None):
+    """`valeur` (texte, liste ou objet) où le préfixe `<nom>-` d'un nom de machine ou de session devient `session-`
+    (`<nom>-mint` → `session-mint`, même casse). Sert, comme `reduire_chemins_personnels`, aux valeurs écrites avant la
+    garde que l'on recopie ou que rien ne réécrit."""
+    if not nom:
+        return valeur
+    if isinstance(valeur, str):
+        return _re_machine(nom).sub(lambda m: "SESSION-" if m.group(0).isupper() else "session-", valeur)
+    if isinstance(valeur, list):
+        return [reduire_noms_de_machine(v, nom) for v in valeur]
+    if isinstance(valeur, dict):
+        return {k: reduire_noms_de_machine(v, nom) for k, v in valeur.items()}
+    return valeur
 
 
 def reduire_chemins_personnels(valeur):
     """`valeur` (texte, liste ou objet) où chaque dossier personnel est ramené à `~` (`/home/<nom>/x` → `~/x`), hors noms
     d'exemple. Sert aux valeurs antérieures à la garde que l'on recopie (historique) : rien de neuf n'y entre ainsi."""
     if isinstance(valeur, str):
-        return RE_DOSSIER_PERSONNEL.sub(lambda m: m.group(0) if RE_NOM_EXEMPLE.fullmatch(m.group(1)) else "~", valeur)
+        garder = lambda m: m.group(0) if RE_NOM_EXEMPLE.fullmatch(m.group(1)) else "~"  # noqa: E731
+        return RE_DOSSIER_ENCODE.sub(garder, RE_DOSSIER_PERSONNEL.sub(garder, valeur))
     if isinstance(valeur, list):
         return [reduire_chemins_personnels(v) for v in valeur]
     if isinstance(valeur, dict):
@@ -61,9 +103,8 @@ def termes_instance(depot: Path | None, home: Path | None = None, contexte: Path
     """Termes propres à l'instance qui lit les données : nom du HOME, courriel git du dépôt, projets composés de CONTEXTE.md.
     Un fichier absent n'est pas une erreur (profil absent accepté)."""
     termes: set[str] = set()
-    home = home or Path.home()
-    if len(home.name) >= 3 and home.name.lower() not in COMPTES_GENERIQUES and not RE_NOM_EXEMPLE.fullmatch(home.name):
-        termes.add(home.name)
+    if (nom := nom_instance(home)):
+        termes.add(nom)
     if depot is not None:
         try:
             courriel = subprocess.run(["git", "-C", str(depot), "config", "user.email"], capture_output=True,

@@ -28,7 +28,8 @@ import yaml
 from ..dates import maintenant_iso
 from .. import profil
 from ..couches import classement
-from ..couches.sentinelles import chemin_personnel, reduire_chemins_personnels
+from ..couches.sentinelles import (chemin_personnel, nom_de_machine, nom_instance, reduire_chemins_personnels,
+                                   reduire_noms_de_machine)
 from ..equipe import erreur_impact
 from ..contexte import deprecies as deprecies_contexte, empreintes as empreintes_sections, format_valide, sections_perimees
 from ..modeles import FormatInattendu, empreinte_contexte
@@ -894,10 +895,11 @@ def revoir_echu(prov, jour: str) -> bool:
 
 def noter_correction(e: dict, jour: str, champ: str, avant, raison: str) -> None:
     """D127 : historique des corrections d'une fiche qui recommande : l'ancienne valeur et la raison restent lisibles dans
-    `historique` ({date, changement, avant, raison}). L'ancienne valeur, écrite avant la garde des chemins personnels
-    d'`appliquer_commentaires`, est recopiée avec ses dossiers personnels ramenés à `~` : la base est publiée."""
+    `historique` ({date, changement, avant, raison}). L'ancienne valeur, écrite avant les gardes d'`appliquer_commentaires`,
+    est recopiée avec ses dossiers personnels ramenés à `~` et ses noms de machine à `session-…` : la base est publiée."""
+    avant = reduire_noms_de_machine(reduire_chemins_personnels(avant), nom_instance())
     e["historique"] = e.get("historique", []) + [
-        {"date": jour, "changement": f"{champ} corrigée", "avant": reduire_chemins_personnels(avant), "raison": raison}]
+        {"date": jour, "changement": f"{champ} corrigée", "avant": avant, "raison": raison}]
 
 
 EXEMPLES_MAX = 50  # D91 : exemples à produire par lancement, en plus de `perimees` et des lots ordinaires
@@ -1176,16 +1178,17 @@ def _poser_provenance(e: dict, c: dict, jour: str, essais: set[str] | None) -> s
     return None
 
 
-def champ_avec_chemin_personnel(valeur, chemin: str = "") -> str | None:
+def champ_avec_chemin_personnel(valeur, chemin: str = "", porte=None) -> str | None:
     """Premier champ texte (chemin pointé, `recommandation.pourquoi`, `provenance[0].affirmation`) qui porte un chemin de
-    dossier personnel au sens de `RE_DOSSIER_PERSONNEL`, ou None."""
+    dossier personnel au sens de `RE_DOSSIER_PERSONNEL` (ou, avec `porte`, ce que ce prédicat reconnaît), ou None."""
+    porte = porte or chemin_personnel
     if isinstance(valeur, str):
-        return (chemin or "commentaire") if chemin_personnel(valeur) else None
+        return (chemin or "commentaire") if porte(valeur) else None
     enfants = (valeur.items() if isinstance(valeur, dict)
                else ((f"[{i}]", v) for i, v in enumerate(valeur)) if isinstance(valeur, list) else ())
     for cle, v in enfants:
         sous = f"{chemin}{cle}" if str(cle).startswith("[") else f"{chemin}.{cle}" if chemin else str(cle)
-        if (trouve := champ_avec_chemin_personnel(v, sous)):
+        if (trouve := champ_avec_chemin_personnel(v, sous, porte)):
             return trouve
     return None
 
@@ -1193,7 +1196,8 @@ def champ_avec_chemin_personnel(valeur, chemin: str = "") -> str | None:
 def appliquer_commentaires(entrees: dict[str, dict], commentaires: dict, jour: str | None = None,
                            contexte: str | None = None, resoudre=None, journal: list | None = None,
                            motif_de=None, exclure_systemes: list[str] | None = None,
-                           essais: set[str] | None = None, exiger_provenance: bool = False) -> list[str]:
+                           essais: set[str] | None = None, exiger_provenance: bool = False,
+                           instance: str | None = None) -> list[str]:
     """Applique {id: {description, statut_usage, recommandation, exemple?, exemple_origine?, disponibilite?}} ; jamais `usage`.
     D113 : `exclure_systemes` (`profil.yaml`, `base.exclure_systemes`) permet de refuser l'exemple d'une fiche dont la
     `disponibilite` exclut tous les systèmes du profil.
@@ -1209,8 +1213,10 @@ def appliquer_commentaires(entrees: dict[str, dict], commentaires: dict, jour: s
     `resoudre` (D64-bis) : fonction {ctx-id: pourquoi} -> {ctx-id: {sha1, pourquoi}} ; quand elle est fournie, chaque
     commentaire doit citer `contexte_sections` ({} si le jugement ne dépend d'aucune section).
     `journal` (B3) : reçoit une ligne {date, id, verdict_avant, verdict_apres, motif} par réévaluation ; `motif_de(entrée)`
-    donne le motif (section:<ctx-id>, adoption, rejugement demandé (<motif>))."""
+    donne le motif (section:<ctx-id>, adoption, rejugement demandé (<motif>)).
+    `instance` : nom du HOME dont un nom de machine (`<nom>-…`) est refusé ; par défaut celui de l'instance qui écrit."""
     jour = jour or date.today().isoformat()
+    instance = nom_instance() if instance is None else instance
     erreurs = []
     for k, c in commentaires.items():
         e = entrees.get(k)
@@ -1225,6 +1231,10 @@ def appliquer_commentaires(entrees: dict[str, dict], commentaires: dict, jour: s
         champ = champ_avec_chemin_personnel(c)
         if champ:  # la base est publiée : un chemin de dossier personnel n'y entre pas, quel que soit le champ
             erreurs.append(f"{k}: chemin personnel refusé dans `{champ}` (écrire ~/… ou un chemin relatif au dépôt)")
+            continue
+        champ = champ_avec_chemin_personnel(c, porte=lambda t: nom_de_machine(t, instance))
+        if champ:  # un nom de poste ou de session n'est pas un rôle de l'équipe : il ne se publie pas
+            erreurs.append(f"{k}: nom de machine refusé dans `{champ}` (nommer le rôle ou la session de façon générique)")
             continue
         if CHAMP_IMPOSSIBLE in c and set(c) != {CHAMP_IMPOSSIBLE}:
             erreurs.append(f"{k}: `exemple_impossible` se pose seul ({{id: {{exemple_impossible: raison}}}})")

@@ -121,7 +121,7 @@
       "action": {
         "description": "Créer une skill `verify` dans carnet pour que Claude lance tests et lint avant chaque commit.",
         "etapes": [
-          "Dans la session herbin-carnet, demande : « Crée `.claude/skills/verify/SKILL.md` : nom `verify`, description \"Lance les tests et le lint de carnet avant un commit\", corps : lancer `node --test` puis `oxlint`, et ne pas commiter si l'un échoue. »",
+          "Dans la session session-carnet, demande : « Crée `.claude/skills/verify/SKILL.md` : nom `verify`, description \"Lance les tests et le lint de carnet avant un commit\", corps : lancer `node --test` puis `oxlint`, et ne pas commiter si l'un échoue. »",
           "Pourquoi une skill et pas un hook : Claude Code 2.1.286 dit à Claude de lancer une skill nommée `verify` juste avant de commiter ; Claude la déclenche lui-même, et elle est ignorée pour un commit qui ne touche que la doc ou les tests.",
           "Pour vérifier : demande ensuite une petite correction dans carnet avec commit ; avant le `git commit`, la session doit invoquer la skill `verify` et afficher le résultat des tests.",
           "Si ça te gêne pour les commits de données automatiques (« Synchro carnet »), précise dans la description de la skill qu'elle ne s'applique qu'aux commits de code."
