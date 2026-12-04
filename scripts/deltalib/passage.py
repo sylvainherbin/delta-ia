@@ -51,6 +51,9 @@ class Bilan:
     ignores_raisons: dict[str, str] = field(default_factory=dict)
     contenus_suivis: dict[str, str] = field(default_factory=dict)
     echeances: dict | None = None  # D71 : résumé à 14 jours (`echeances.resume_echeances`), écrit par fetch.py dans raw/echeances.json
+    # attendu 6 (04/12/2026) : compteur projeté (copié dans l'état par --valider seulement) et alertes du deuxième échec
+    echecs_consecutifs: dict = field(default_factory=dict)
+    alertes_echecs: list[dict] = field(default_factory=list)
 
     def en_dict(self) -> dict:
         return {
@@ -68,6 +71,8 @@ class Bilan:
             "empreintes": self.empreintes,
             "contenus_suivis": self.contenus_suivis,
             "sources_en_echec": [e.en_dict() for e in self.echecs],
+            "echecs_consecutifs": self.echecs_consecutifs,
+            "alertes_echecs": self.alertes_echecs,
         }
 
 
@@ -212,8 +217,13 @@ def executer(perimetre: str, sources: list[Source], chemin_etat: Path, client: C
     contenus_suivis = {e.id: normaliser_contenu(e.contenu).strip() for e in elements if e.empreinte}
     from .echeances import resume_echeances
     resume = resume_echeances(perimetre, sources, retraits_sources, echecs, jour, maintenant_iso())
+    # attendu 6 : compteur d'échecs consécutifs projeté depuis l'état validé (un jour = une période) ; seules les sources
+    # actives sont lues, une source `bloque` ou `desactive` n'est donc ni comptée ni alertée
+    from .echecs_consecutifs import avancer, motifs
+    compteur, alertes = avancer(perimetre, etat.get("echecs_consecutifs"), [s.id for s in sources if s.active],
+                                motifs(echecs), jour.isoformat())
     return Bilan(perimetre, fenetre, borne, nouveautes, ignores, echecs, traitees, len(elements), empreintes,
-                 ignores_sources, amorcees, ignores_raisons, contenus_suivis, resume)
+                 ignores_sources, amorcees, ignores_raisons, contenus_suivis, resume, compteur, alertes)
 
 
 _RE_DATE_ECHEANCE = re.compile(r"(\d{4}-\d{2}-\d{2})-j\d+$")

@@ -180,6 +180,8 @@ def valider(etat: dict, brut: dict, quotidien: dict, *, racine: Path | None = No
             empreinte = (par_id.get(ident) or {}).get("empreinte") or empreintes.get(ident)
             if empreinte and vus.get(ident, {}).get("empreinte") == empreinte and ident not in bilan["en_attente"]:
                 ecrire_cache(racine, brut["perimetre"], ident, texte)
+    if isinstance(brut.get("echecs_consecutifs"), dict):  # attendu 6 : le compteur projeté au fetch n'avance qu'ici
+        etat["echecs_consecutifs"] = dict(sorted(brut["echecs_consecutifs"].items()))
     traces = etat.setdefault("sources", {})
     for sid in brut.get("sources_traitees", []):  # D30 : trace de chaque source traitée, couverte ou non
         traces.setdefault(sid, {"vue_le": horodatage})

@@ -94,7 +94,9 @@ git worktree add -q -b "$BRANCHE" "$WT" "${DELTA_PONT_BASE:-main}" || { prevenir
 cd "$WT" || exit 16
 
 rapport="$DOSSIER/$(date +%Y-%m-%d_%H%M)-rapport.json"
-"$PYTHON" -B scripts/reglages_pont.py tout --racine "$WT" --json > "$rapport"
+# Alertes d'échecs consécutifs (attendu 6 bis) : canal de la supervision de nuit, raw/echeances.json du dépôt principal,
+# jamais celui du worktree jetable ; le verrou du passage, tenu ici, exclut une écriture concurrente de la chaîne.
+"$PYTHON" -B scripts/reglages_pont.py tout --racine "$WT" --alertes "$RACINE/raw/echeances.json" --json > "$rapport"
 code=$?
 [ "$code" -eq 0 ] || [ "$code" -eq 3 ] || echec "reglages_pont.py code $code"
 resume="$("$PYTHON" -B - "$rapport" <<'PY'

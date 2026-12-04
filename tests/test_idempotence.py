@@ -103,4 +103,5 @@ def test_nouveautes_triees_et_format(racine):
     assert {e["produit"] for e in brut["nouveautes"]} <= {"chatgpt", "codex"}
     assert set(brut) - {"reevaluer_erreur"} == {"perimetre", "genere_le", "fenetre_depuis", "borne", "sources_traitees", "elements_total",
                          "nouveautes", "ignores", "ignores_sources", "ignores_raisons", "sources_amorcees",
-                         "empreintes", "contenus_suivis", "sources_en_echec", "reevaluer", "reevaluer_total"}  # D96 ; reevaluer_erreur : racine de test sans CONTEXTE.md
+                         "empreintes", "contenus_suivis", "sources_en_echec", "reevaluer", "reevaluer_total",
+                         "echecs_consecutifs", "alertes_echecs"}  # D96 ; attendu 6 du 04/12/2026 ; reevaluer_erreur : racine de test sans CONTEXTE.md
