@@ -444,9 +444,12 @@ def test_ecrire_ne_modifie_pas_les_donnees_de_l_appelant(util, depot):
         description_source=f"Lancé depuis {UTIL}-mint.", url="https://example.org/doc", libelle="Doc",
         origine="test", usage_nature="syntaxe"), "2026-10-05")
     entrees = {e["id"]: e}
-    avant = copy.deepcopy(entrees)
+    avant = copy.deepcopy(e)
     cat.ecrire(depot, "claude", entrees)
-    assert entrees == avant
+    # Même objet (l'appelant continue de le modifier : tests/test_kb.py:851) et aucune valeur masquée ; seuls les champs
+    # absents reçoivent leur défaut null, normalisation antérieure (D64-bis).
+    assert entrees[e["id"]] is e
+    assert {k: e[k] for k in avant} == avant and all(e[k] is None for k in set(e) - set(avant))
     assert UTIL not in (depot / "docs" / "data" / "kb" / "claude" / "commandes.json").read_text(encoding="utf-8").lower()
     doc = {"semaine": "2026-W50", "entrees": [{"id": "x", "nom": f"Essai sur {UTIL}-mint", "pourquoi": f"/home/{UTIL}/p"}]}
     avant = copy.deepcopy(doc)
