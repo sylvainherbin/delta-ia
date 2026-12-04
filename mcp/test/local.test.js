@@ -576,8 +576,14 @@ test("lot 2 — vue « Utile pour mon ORQYRA » : raisons sourcées, avis couran
     const reglage = c.raisons.find((x) => x.type === "reglage_courant");
     assert.deepEqual([reglage.statut, reglage.cases], ["courant", [{ famille: "codex", nature: "code", taille: "*", motif_reglage: "mesuré" }]]);
     assert.deepEqual([c.raisons.find((x) => x.type === "constats_operer").missions, c.recommandation.verdict], [12, "utiliser"]);
-    // aucune raison et aucun avis : réponse valable, dite telle quelle
-    const autre = lireGen("kb/openai/commandes.json").entrees[0].id;
+    // aucune raison et aucun avis : réponse valable, dite telle quelle. Fiche prise parmi celles que le connecteur sert :
+    // D130 (3) retire les fiches d’une documentation désactivée (`retiree`), que le connecteur exclut (identifiant inconnu).
+    const commandes = lireGen("kb/openai/commandes.json").entrees;
+    for (const e of commandes.filter((x) => x.retiree)) {
+      await assert.rejects(() => donnees("fiche_reference", { id: e.id }, ctx), (x) => x.cle === "param.id_inconnu", e.id);
+    }
+    const autre = commandes.find((e) => !e.retiree)?.id;
+    assert.ok(autre, "au moins une fiche servie");
     const n = (await donnees("fiche_reference", { id: autre }, ctx)).fiche.utile_pour_instance;
     assert.deepEqual([n.concerne, n.raisons, n.recommandation, n.sans_recommandation], [false, [], null, "aucun_avis"]);
     assert.match(n.avis, /^Rien ne relie cette fiche à cette instance/);
@@ -606,7 +612,8 @@ test("lot 2 — consultation courte : quelques résumés, validité, référence
     assert.ok(f.references.length >= 1 && f.references.length <= 3 && f.references.every((x) => typeof x.url === "string"));
     assert.ok("validite" in f && "perimee" in f && "verifie_le" in f);
     assert.ok(f.resume.length <= 282 && f.syntaxe.startsWith("/add-dir"));
-    assert.deepEqual(f.personnel, { statut: "importe", verdict: "tester" });
+    // D133 : l’attribution impact_equipe sourcée accompagne le statut et le verdict ; le texte de l’avis reste absent.
+    assert.deepEqual(f.personnel, { statut: "importe", verdict: "tester", impact_equipe: IMPACT_EQUIPE });
     assert.equal(JSON.stringify(c1).includes(SENTINELLE), false, "aucun texte d'avis dans un résumé de consultation");
     assert.match(c1.suite, /fiche_reference/);
     // même question, même catalogue, même magasin : réponse gardée, même clé ; en-tête recalculé
