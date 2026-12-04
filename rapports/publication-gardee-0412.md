@@ -69,8 +69,8 @@ test n'a été lancé sur le poste de développement : les preuves sont au banc 
   - `valider.py --publication docs/commun/v1`, désormais gardé ;
   - `urls.py --verifier` et `site_langues.py --verifier` : les copies servies sous `docs/` égalent leur source.
 - **Ce qu'elle exclut** :
-  - Ni pytest ni `npm test`. Un test rouge sans rapport avec ce qui est servi ne gèle pas le site : la CI de
-    `tests.yml` est rouge depuis le 28/10 (ticket ci-verte).
+  - Ni pytest ni `npm test`. Un test rouge sans rapport avec ce qui est servi ne gèle pas le site. La CI de
+    `tests.yml` a été rouge du 28/10 jusqu'à l'entrée de ci-verte : c'est le cas que cette frontière écarte.
   - `tests.yml` n'est pas modifié et garde son rôle de suite complète.
 - **Pourquoi cette frontière** : chaque contrôle retenu porte sur le contenu servi lui-même. Une erreur y veut dire que
   `docs/` ne doit pas partir.
@@ -210,9 +210,17 @@ l'exigeait, donc aucune QUESTION n'a été posée. `--publication` n'est appelé
   dernier SHA publié après.
 - **La bascule est un geste de Sylvain.** Tant qu'il n'est pas fait, Pages publie encore main sans garde.
 
-## Comparaison nominale à main
+## CI verte requise
 
-(Réservée au chef.)
+Règle du superviseur du 04/12 : main est vert depuis l'entrée de ci-verte.
+- La branche, composée avec main (`git merge origin/main`, sans rebase, à la demande du pilote), doit passer une CI
+  entièrement verte avant l'entrée : pytest, `valider.py`, `npm test` sous l'outillage et sous `engines.node`.
+- Composition prévue sans conflit : `git merge-tree --write-tree HEAD origin/main` (main en `2325007`) rend un arbre
+  sans conflit.
+- Main n'a touché ni `scripts/valider.py` ni les lignes `--publication` des tests. Son `tests.yml` ajoute seulement
+  `setup-node` et la suite sous `engines.node`.
+- `pages.yml` n'a besoin ni de node ni de npm.
+- Fusion faite à la demande du pilote seulement. Résultat de la CI : (au pilote).
 
 ## Pourquoi ce n'est pas une rustine
 
