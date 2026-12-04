@@ -17,6 +17,7 @@ from pathlib import Path
 from .racines import Racines
 
 BOOTSTRAP = Path(__file__).with_name("bootstrap.json")
+BOOTSTRAP_RELATIF = Path("scripts", "deltalib", "couches", "bootstrap.json")  # même fichier, vu de la racine d'un dépôt
 MODES = ("lecteur", "producteur")
 LANGUES = ("en", "fr")
 
@@ -34,8 +35,12 @@ def _fusion(base: dict, local: dict, ou: str) -> dict:
     return sortie
 
 
-def charger(racines: Racines | None = None) -> dict:
-    base = json.loads(BOOTSTRAP.read_text(encoding="utf-8"))
+def charger(racines: Racines | None = None, bootstrap: Path | None = None) -> dict:
+    """Configuration validée. `bootstrap` : autre fichier de bootstrap, lu comme une donnée et validé par ce module (garde
+    de confiance : `--racine` de `urls.py` et `site_langues.py` lit celui du dépôt contrôlé) ; défaut : `BOOTSTRAP`."""
+    base = json.loads((BOOTSTRAP if bootstrap is None else bootstrap).read_text(encoding="utf-8"))
+    if not isinstance(base, dict):
+        raise ConfigInvalide("bootstrap : objet attendu")
     local = {}
     if racines is not None and racines.config.is_file():
         try:

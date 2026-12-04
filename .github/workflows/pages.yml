@@ -1,14 +1,18 @@
 name: pages
 
 # Publication gardée du site : Pages ne sert que `docs/` d'un SHA de main dont la garde a réussi, dans le même run.
-# - `garde` : checkout de CE SHA (`ref: github.sha`), arbre prouvé égal aux objets du SHA avant et après les contrôles,
-#   garde des identifiants et contrôles de publication (valider.py sur les trois périmètres, --publication gardé,
-#   urls.py et site_langues.py --verifier), puis paquet de `docs/` pris dans ce même checkout. Ni pytest ni npm : un test
-#   rouge sans rapport avec ce qui est servi ne gèle pas le site (tests.yml les joue).
+# Garde de confiance (deploy/pages/garde-de-confiance.md) : le code qui juge un SHA ne vient jamais de ce SHA.
+# - `garde` : checkout de CE SHA (`ref: github.sha`) dans `controle/`, comme une DONNÉE : arbre prouvé égal aux objets
+#   du SHA avant et après les contrôles. La référence de confiance (main : `github.event.before`, le parent publié ;
+#   `claude/**` : `origin/main`) est extraite dans `confiance/` ; ses scripts, lancés par `python -I`, lisent le SHA par
+#   `--racine`. Référence absente, nulle, non ancêtre, inextractible ou sans interface : échec nommé, jamais de repli sur
+#   le SHA. Paquet de `docs/` pris dans `controle/`. Ni pytest ni npm : un test rouge sans rapport avec ce qui est servi
+#   ne gèle pas le site (tests.yml les joue).
 # - `source` : lecture seule du mode de Pages (`build_type`). Tant que la source reste « Deploy from a branch »
 #   (`legacy`), rien n'est déployé par ce workflow : la bascule est le geste de deploy/pages/bascule.md.
 # - `deployer` : `needs: [garde, source]` ; ne tourne que sur main, garde verte et source `workflow`. Garde rouge : aucun
 #   paquet, aucun déploiement, le site reste sur le dernier SHA publié.
+# Limite (GitHub) : la définition de CE fichier est celle du SHA poussé ; voir deploy/pages/garde-de-confiance.md.
 on:
   push:
     branches: [main, "claude/**"]
@@ -29,18 +33,18 @@ jobs:
   garde:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      CONTROLE: ${{ github.workspace }}/controle    # SHA contrôlé : donnée seulement, jamais importé ni exécuté
+      CONFIANCE: ${{ github.workspace }}/confiance  # référence de confiance : seul code exécuté par la garde
     steps:
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.sha }}
+          path: controle
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-          cache: pip
-      - run: pip install -r requirements.txt
       - name: Arbre égal aux objets du SHA
+        working-directory: controle
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
@@ -52,18 +56,105 @@ jobs:
             echo "::error::lien symbolique suivi sous docs/ : le paquet de Pages le suivrait, la garde non"
             exit 1
           fi
-      - name: Garde et contrôles de publication
+      - name: Référence de confiance
+        id: reference
+        env:
+          AVANT: ${{ github.event.before }}
         run: |
           set -euo pipefail
-          for p in claude openai actu; do
-            python scripts/valider.py --perimetre "$p"
+          refus() { echo "::error title=garde de confiance::$1"; exit 1; }
+          [ -n "${CONTROLE:-}" ] && [ -n "${CONFIANCE:-}" ] && [ "$CONTROLE" != "$CONFIANCE" ] \
+            || refus "dossiers de la garde non définis ou confondus"
+          superficiel="$(git -C "$CONTROLE" rev-parse --is-shallow-repository)"
+          [ "$superficiel" = false ] || refus "historique incomplet : la référence ne peut pas être vérifiée"
+          case "$GITHUB_REF" in
+            refs/heads/main)
+              if [ -z "${AVANT:-}" ] || [ -z "${AVANT//0/}" ]; then
+                refus "référence absente : before nul (${AVANT:-vide}), aucun repli sur le SHA contrôlé"
+              fi
+              reference="$AVANT" ;;
+            refs/heads/claude/*)
+              reference="$(git -C "$CONTROLE" rev-parse --verify --quiet 'refs/remotes/origin/main^{commit}')" \
+                || refus "référence absente : origin/main introuvable, aucun repli sur le SHA contrôlé" ;;
+            *) refus "branche hors du déclencheur : ${GITHUB_REF}" ;;
+          esac
+          [[ "$reference" =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]] || refus "référence invalide : ${reference}"
+          git -C "$CONTROLE" cat-file -e "${reference}^{commit}" 2>/dev/null \
+            || refus "extraction de la référence impossible : commit ${reference} absent du clone"
+          if ! git -C "$CONTROLE" merge-base --is-ancestor "$reference" "$GITHUB_SHA"; then
+            refus "référence ${reference} non ancêtre du SHA contrôlé ${GITHUB_SHA}"
+          fi
+          # Interface (`--racine` de valider.py, urls.py et site_langues.py) : lue dans la RÉFÉRENCE, jamais dans le SHA.
+          # Présente : mode confiance. Jamais présente dans l'histoire de la référence (`--full-history` : aucune fusion ne
+          # la masque) : amorçage. Retirée après l'amorçage : refus.
+          marque=scripts/interface_garde.json
+          if git -C "$CONTROLE" cat-file -e "${reference}:${marque}" 2>/dev/null; then
+            mode=confiance
+          else
+            histoire="$(git -C "$CONTROLE" log --full-history --format=%H -1 "$reference" -- "$marque")"
+            [ -z "$histoire" ] \
+              || refus "interface absente dans la référence : ${marque} retiré après l'amorçage (${histoire}), aucun repli sur le SHA contrôlé"
+            mode=amorcage
+          fi
+          # Arbre entier de la référence (ses modules lisent aussi leurs données par `__file__`), depuis les objets du clone :
+          # aucun fichier du SHA contrôlé n'y entre.
+          mkdir -- "$CONFIANCE" || refus "extraction de la référence impossible : ${CONFIANCE} existe déjà"
+          git -C "$CONTROLE" archive --format=tar "$reference" | tar -x -C "$CONFIANCE" \
+            || refus "extraction de la référence impossible : ${reference}"
+          for f in scripts/valider.py scripts/urls.py scripts/site_langues.py requirements.txt; do
+            [ -f "$CONFIANCE/$f" ] || refus "interface absente dans la référence : ${f}"
           done
-          python scripts/urls.py --verifier
-          python scripts/site_langues.py --verifier
-          if [ -f docs/commun/v1/index.json ]; then
-            python scripts/valider.py --publication docs/commun/v1
+          liens="$(find "$CONFIANCE" -type l)"
+          [ -z "$liens" ] || refus "lien symbolique dans la référence extraite : la garde n'exécute que ses propres fichiers"
+          gardes="$(git -C "$CONTROLE" diff --name-only "$reference" "$GITHUB_SHA" -- scripts requirements.txt .github/workflows/pages.yml)"
+          if [ -n "$gardes" ]; then
+            echo "::notice title=garde de confiance::code de garde modifié par ce push, jugé par la référence et appliqué au push suivant : ${gardes//$'\n'/ }"
+          fi
+          {
+            echo "reference=${reference}"
+            echo "mode=${mode}"
+          } >> "$GITHUB_OUTPUT"
+          echo "::notice title=garde de confiance::référence ${reference} (${mode}), SHA contrôlé ${GITHUB_SHA}"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Dépendances de la référence
+        run: python -I -m pip install -r "$CONFIANCE/requirements.txt"
+      - name: Garde et contrôles de publication
+        env:
+          MODE: ${{ steps.reference.outputs.mode }}
+          REFERENCE: ${{ steps.reference.outputs.reference }}
+        run: |
+          set -euo pipefail
+          case "${MODE:-}" in
+            confiance|amorcage) ;;
+            *) echo "::error title=garde de confiance::mode de garde inconnu : ${MODE:-vide}"; exit 1 ;;
+          esac
+          if [ "$MODE" = amorcage ]; then
+            # La référence précède `--racine` de urls.py et site_langues.py : elle se contrôle elle-même, et le SHA doit
+            # porter exactement ses entrées et ses copies (même code, mêmes entrées, même verdict).
+            copies=(scripts/deltalib/couches/bootstrap.json docs/assets/textes.js docs/assets/config.js mcp/lib/config.js
+                    docs/index.html docs/fr/index.html docs/manifest.webmanifest docs/fr/manifest.webmanifest
+                    docs/sitemap.xml docs/robots.txt)
+            if ! git -C "$CONTROLE" diff --quiet "$REFERENCE" "$GITHUB_SHA" -- "${copies[@]}"; then
+              echo "::error title=garde de confiance::amorçage : entrées ou copies du site modifiées par le SHA, illisibles par la référence ; les pousser après l'amorçage"
+              exit 1
+            fi
+            python -I "$CONFIANCE/scripts/urls.py" --verifier
+            python -I "$CONFIANCE/scripts/site_langues.py" --verifier
+          fi
+          for p in claude openai actu; do
+            python -I "$CONFIANCE/scripts/valider.py" --racine "$CONTROLE" --perimetre "$p"
+          done
+          if [ "$MODE" = confiance ]; then
+            python -I "$CONFIANCE/scripts/urls.py" --racine "$CONTROLE" --verifier
+            python -I "$CONFIANCE/scripts/site_langues.py" --racine "$CONTROLE" --verifier
+          fi
+          if [ -f "$CONTROLE/docs/commun/v1/index.json" ]; then
+            python -I "$CONFIANCE/scripts/valider.py" --racine "$CONTROLE" --publication "$CONTROLE/docs/commun/v1"
           fi
       - name: docs/ inchangé par les contrôles
+        working-directory: controle
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
@@ -73,7 +164,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: docs
+          path: controle/docs
 
   source:
     runs-on: ubuntu-24.04

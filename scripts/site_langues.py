@@ -10,6 +10,10 @@ Aucune redirection selon la langue du navigateur : chaque page est servie telle 
 
     .venv/bin/python scripts/site_langues.py            # écrit les fichiers
     .venv/bin/python scripts/site_langues.py --verifier # rend 1 si un fichier diffère de ce que le gabarit produit
+    python -I <référence>/scripts/site_langues.py --racine <dépôt contrôlé> --verifier   # garde de confiance (pages.yml)
+
+`--racine` (avec `--verifier` seulement) : dépôt dont on lit le bootstrap, les dictionnaires et les pages, comme des
+données ; le gabarit et le code restent ceux de ce script. Rien du dépôt contrôlé n'est importé ni écrit.
 """
 
 from __future__ import annotations
@@ -98,8 +102,8 @@ GABARIT = """<!doctype html>
 """
 
 
-def charger_textes() -> dict:
-    s = TEXTES.read_text(encoding="utf-8")
+def charger_textes(chemin: Path | None = None) -> dict:
+    s = (TEXTES if chemin is None else chemin).read_text(encoding="utf-8")
     return json.loads(s[s.index(PREFIXE) + len(PREFIXE):s.rindex(";")])
 
 
@@ -147,36 +151,51 @@ def sitemap(base: str) -> str:
             f"{urls}\n</urlset>\n")
 
 
-def fichiers(conf: dict | None = None) -> dict[Path, str]:
+def fichiers(conf: dict | None = None, racine: Path | None = None) -> dict[Path, str]:
+    """Fichiers attendus. `racine` : autre dépôt, dont le bootstrap et les dictionnaires sont lus comme des données et où
+    les fichiers sont attendus."""
+    docs = DOCS if racine is None else racine / DOCS.relative_to(RACINE)
+    if racine is not None:
+        conf = conf or mod_config.charger(bootstrap=racine / mod_config.BOOTSTRAP_RELATIF)
     conf = conf or mod_config.charger()
     base = conf["site_public_url"]
     if not base.endswith("/"):
         base += "/"
-    textes = charger_textes()
+    textes = charger_textes(None if racine is None else docs / TEXTES.relative_to(DOCS))
     sortie = {}
     for langue, (dossier, _, _) in LANGUES.items():
-        sortie[DOCS / dossier / "index.html"] = page(langue, textes, base)
-        sortie[DOCS / dossier / "manifest.webmanifest"] = manifeste(langue, textes)
-    sortie[DOCS / "sitemap.xml"] = sitemap(base)
-    sortie[DOCS / "robots.txt"] = f"User-agent: *\nAllow: /\n\nSitemap: {base}sitemap.xml\n"
+        sortie[docs / dossier / "index.html"] = page(langue, textes, base)
+        sortie[docs / dossier / "manifest.webmanifest"] = manifeste(langue, textes)
+    sortie[docs / "sitemap.xml"] = sitemap(base)
+    sortie[docs / "robots.txt"] = f"User-agent: *\nAllow: /\n\nSitemap: {base}sitemap.xml\n"
     return sortie
 
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--verifier", action="store_true", help="contrôler les fichiers sans écrire")
+    p.add_argument("--racine", type=Path, default=None,
+                   help="dépôt contrôlé, lu comme une donnée (défaut : le dépôt de ce script)")
     a = p.parse_args(argv)
+    if a.racine is not None and not a.verifier:
+        p.error("--racine ne s'emploie qu'avec --verifier : le dépôt contrôlé n'est jamais écrit")
+    racine = RACINE if a.racine is None else a.racine.resolve()
+    try:
+        attendus = fichiers(racine=None if a.racine is None else racine)
+    except (OSError, ValueError, KeyError) as e:  # bootstrap ou dictionnaires absents, illisibles ou invalides
+        print(f"site_langues.py : entrées illisibles ({type(e).__name__})", file=sys.stderr)
+        return 1
     ecarts = []
-    for chemin, contenu in fichiers().items():
+    for chemin, contenu in attendus.items():
         actuel = chemin.read_text(encoding="utf-8") if chemin.is_file() else None
         if actuel == contenu:
             continue
         if a.verifier:
-            ecarts.append(str(chemin.relative_to(RACINE)))
+            ecarts.append(str(chemin.relative_to(racine)))
         else:
             chemin.parent.mkdir(parents=True, exist_ok=True)
             chemin.write_text(contenu, encoding="utf-8")
-            print(f"écrit : {chemin.relative_to(RACINE)}")
+            print(f"écrit : {chemin.relative_to(racine)}")
     if ecarts:
         print("pages par langue périmées (lancer scripts/site_langues.py) : " + ", ".join(ecarts), file=sys.stderr)
         return 1

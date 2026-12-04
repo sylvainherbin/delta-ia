@@ -7,6 +7,10 @@ adresses et de la langue commune. `--verifier` rend 1 si une copie diffère de l
 
     .venv/bin/python scripts/urls.py            # écrit les copies
     .venv/bin/python scripts/urls.py --verifier # contrôle sans écrire
+    python -I <référence>/scripts/urls.py --racine <dépôt contrôlé> --verifier   # garde de confiance (pages.yml)
+
+`--racine` : dépôt dont on lit le bootstrap et les copies, comme des données ; le code reste celui de ce script (défaut :
+le dépôt de ce script). Rien du dépôt contrôlé n'est importé.
 """
 
 from __future__ import annotations
@@ -33,19 +37,35 @@ def publiques(conf: dict | None = None) -> dict:
     return {cle: conf[cle] for cle in CLES}
 
 
-def copies(conf: dict | None = None) -> dict[Path, str]:
+def copies(conf: dict | None = None, racine: Path | None = None) -> dict[Path, str]:
+    """Copies attendues. `racine` : autre dépôt, dont le bootstrap est lu comme une donnée et où les copies sont attendues."""
+    if racine is None:
+        site, mcp = SITE, MCP
+    else:
+        site, mcp = racine / SITE.relative_to(RACINE), racine / MCP.relative_to(RACINE)
+        conf = conf or mod_config.charger(bootstrap=racine / mod_config.BOOTSTRAP_RELATIF)
     donnees = json.dumps(publiques(conf), ensure_ascii=False, indent=1)
-    return {SITE: f"{ENTETE_SITE}window.DELTA_CONFIG = Object.freeze({donnees});\n",
-            MCP: f"{ENTETE_SITE.replace('/* ', '// ').replace(' */', '')}export default Object.freeze({donnees});\n"}
+    return {site: f"{ENTETE_SITE}window.DELTA_CONFIG = Object.freeze({donnees});\n",
+            mcp: f"{ENTETE_SITE.replace('/* ', '// ').replace(' */', '')}export default Object.freeze({donnees});\n"}
 
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--verifier", action="store_true", help="contrôler les copies sans écrire")
+    p.add_argument("--racine", type=Path, default=None,
+                   help="dépôt contrôlé, lu comme une donnée (défaut : le dépôt de ce script)")
     a = p.parse_args(argv)
+    if a.racine is not None and not a.verifier:
+        p.error("--racine ne s'emploie qu'avec --verifier : le dépôt contrôlé n'est jamais écrit")
+    racine = RACINE if a.racine is None else a.racine.resolve()
     ecarts = []
-    nom = lambda c: str(c.relative_to(RACINE)) if c.is_relative_to(RACINE) else str(c)  # noqa: E731
-    for chemin, contenu in copies().items():
+    nom = lambda c: str(c.relative_to(racine)) if c.is_relative_to(racine) else str(c)  # noqa: E731
+    try:
+        attendues = copies(racine=None if a.racine is None else racine)
+    except (OSError, ValueError, KeyError) as e:  # bootstrap absent, illisible ou invalide : échec nommé
+        print(f"urls.py : bootstrap illisible ({type(e).__name__})", file=sys.stderr)
+        return 1
+    for chemin, contenu in attendues.items():
         actuel = chemin.read_text(encoding="utf-8") if chemin.is_file() else None
         if actuel == contenu:
             continue
