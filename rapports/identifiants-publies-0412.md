@@ -196,7 +196,7 @@ Les corrections sont faites sur la tête b513202, sans rebase. Je n'ai rien exé
 
 ### C3 : aucun numéro de mission dans un fichier servi
 
-- **Correction** : `docs/assets/app.js:104`, `:868`, `:1123` et `:1317`. Les cinq numéros de mission y deviennent « (décision interne) ».
+- **Correction** : `docs/assets/app.js:104`, `:294`, `:868`, `:1123` et `:1317`. Les cinq numéros de mission y deviennent « (décision interne) », ou « Décision interne » en tête de commentaire (`:294`). Liste corrigée en c2 (K4) : `:294` manquait.
 - **Garde** : `identifiants.py:67` et `:179`. Le motif « numéro de mission » ne s'applique qu'aux fichiers servis sous `docs/` (`motifs(..., servi=...)`, `valider.py:590`).
 - **Témoin** : `tests/test_identifiants_publies.py:354`. Le numéro de forme `m-` suivi de 12 chiffres hexadécimaux est refusé sous `docs/assets/app.js` ; il est accepté hors `docs/`, de même que les variantes qui ne sont pas des numéros.
 
@@ -290,6 +290,114 @@ Un heredoc vide a été lancé pendant la c1, sans effet sur les fichiers. C'est
 ### Pourquoi ce n'est pas une rustine (c1)
 
 Chaque correction ferme une cause nommée : une garde bornée à `docs/` (`valider.py:539-552`), un seul décodage (`identifiants.py:84`), des numéros de mission écrits dans un fichier servi (`app.js`), une IP réelle et un nom de compte écrits en dur (`test_reglages_pont.py:230`, `reglages_pont.py:97`), et un masquage qui dépendait d'une consigne d'agent, que des écrivains contournaient ou qui réaffectait les données de l'appelant (`catalogue.py:95-96`). Aucune garde n'est relâchée, aucun test retiré, et l'historique n'est pas réécrit.
+
+## c2 — corrections K1 à K5 (consigne et addendum du 04/12/2026)
+
+Les corrections sont faites sur la tête 90f16d2, sans rebase. Je n'ai rien exécuté au K8 : les preuves passent par le banc.
+
+### K1 : la règle s'applique aux chaînes JSON décodées (défaut D1)
+
+- **Cause** : la garde (`valider.py:590` en c1) et l'écriture JSON masquée (`identifiants.py:258-262` en c1 : `ecrire_json_masque` masquait le texte sérialisé) lisaient le texte brut. Dans ce texte, `\n`, `\t` ou `\r` collent une lettre au jeton ou au numéro de mission, qui perd sa borne de mot.
+- **Lecture décodée** (`scripts/deltalib/identifiants.py`) :
+  - `chaines_json` (`:357`) décode chaque littéral de chaîne d'une ligne, clés comprises (`RE_CHAINE_JSON`, `:78`) ;
+  - `motifs_json` (`:369`) réunit les motifs de la ligne brute et ceux de chaque chaîne décodée ;
+  - `masquer_json` (`:378`) masque chaque chaîne décodée, puis la réécrit ; une chaîne sans motif et la mise en forme restent telles quelles.
+- **Écriture sur une copie** : `ecrire_json_masque` (`:415`) masque une copie des valeurs (`masquer_valeur`, `:319`), puis la sérialise. Un paramètre `serialiser` garde la mise en forme propre à chaque écrivain. `ecrire_masque` (`:406`) passe un fichier JSON par `masquer_json`. L'écriture atomique est factorisée dans `_ecrire` (`:395`).
+- **Garde** : `scripts/valider.py:590-596`.
+  - Un fichier `.json` ou `.jsonl` (`est_json`, `:333`) se lit avec `motifs_json`.
+  - Un JSON illisible (`json_lisible`, `:343`) est refusé, motif nommé « JSON illisible ».
+  - Les autres fichiers restent lus en texte, et les numéros de ligne sont conservés.
+- **Validation alignée** : `valider.py:1094`, `:1138` et `:1146` comparent à l'attendu masqué avec le même `servi` que l'écrivain (`servi_par`, `identifiants.py:338`).
+- **Témoins** (`tests/test_identifiants_publies.py`) :
+  - `:466` : avec `\n` puis `\t`, `catalogue.ecrire` publie `session-mint` et `mission interne` en gardant le séparateur ; la valeur de l'appelant reste intacte (C8) ;
+  - `:486` : avec `\n` puis `\t`, un fichier écrit à la main porte le jeton dans une valeur et le numéro dans une clé. La garde refuse les deux (`notes.json:1`, motifs nommés, sans recopier les valeurs) ; le masquage du dossier les retire, puis la garde accepte ;
+  - `:504` : un JSON illisible est refusé.
+
+### K2 : l'étape de la chaîne masque les numéros de mission d'un fichier servi
+
+- **Cause** : `masquer_fichier` appelait `compter` et `masquer_texte` sans `servi`.
+- **Correction** :
+  - `masquer_texte` remplace chaque numéro de mission par « mission interne » quand `servi` est vrai (`identifiants.py:75`, `_remplacements` à `:212`) ;
+  - `masquer_fichier` reçoit `servi` (`scripts/masquer_identifiants.py:55`) et compte comme la garde (`compter`, `:82`) ;
+  - `masquer_chemins`, appelée par `Chaine.masquer_passage` (`orchestrateur.py:1077`), passe `servi=True` (`:104`), car tout ce qu'elle traite est sous `docs/data` ;
+  - en ligne de commande, `servi` se déduit du chemin du fichier (`:130`).
+- **Témoins** :
+  - `tests/test_identifiants_publies.py:516` : un quotidien de fixture porte un numéro ; l'étape le masque, puis la garde l'accepte ;
+  - `tests/test_orchestrateur.py:2564` : le même cas traverse la chaîne (faux agent qui commite et pousse, étape de masquage, vraie garde à « 0 erreur(s) »).
+
+### K3 : recent, a-tester et noms passent par l'écriture masquée
+
+- **Correction** : `scripts/deltalib/kb/catalogue.py`.
+  - `_ecrire_fichier_leger` (`:300-302`, pour recent et a-tester) et `ecrire_noms` (`:461`) passent par `ecrire_json_masque`.
+  - La mise en forme est inchangée (`_serialiser_leger`, `:293` ; `_serialiser_noms`, `:465`, où les clés restent triées après masquage).
+- **Validation** : `valider.py` contrôle le schéma de ces trois fichiers sans les recalculer (`verifier_recent`, `:889` ; `verifier_a_tester`, `:956` ; `verifier_noms`, `:1150`). Il n'y a donc pas d'attendu à masquer.
+- **Mêmes motifs, autres écrivains** :
+  - `scripts/etat.py:289` passe à `ecrire_json_masque` ; son essai à blanc imprime la copie masquée (`:286`) ;
+  - `selection.py:534` compare avec le même `servi` que l'écriture.
+- **Témoin** : `tests/test_identifiants_publies.py:533`. Une entrée porteuse d'un jeton (nom, usage après `\n`) et d'un numéro donne trois fichiers sans l'un ni l'autre, en JSON valide ; l'entrée n'est pas modifiée.
+
+### K5 : le masquage garde le niveau d'encodage (addendum)
+
+- **Cause** : C2 avait appliqué le décodage au remplacement et pas seulement à la détection. Une suite encodée était décodée, masquée puis réencodée avec `/` sûr. `%2Fhome%2F<x>%2Fprojets` devenait `~/projets`, d'où la régression de `tests/test_valider_chemins_personnels.py:112`.
+- **Correction** :
+  - `_masquer_encode` (`identifiants.py:270`) détecte sur la forme décodée (`formes`, comme la garde) ;
+  - `_decoder_avec_carte` (`:244`) rattache chaque caractère décodé aux caractères encodés dont il provient ;
+  - le remplacement se fait dans le texte d'origine, sur ces seuls caractères, avec un remplaçant encodé au niveau de la suite. `%2Fhome%2F<x>%2F…` devient `~%2F…`, `%252F…` devient `~%252F…`, et le reste est gardé octet pour octet ;
+  - `_masquer_clair` et `_masquer_encode` partagent les mêmes remplacements (`_remplacements`, `:212`).
+- **Témoins** :
+  - `tests/test_valider_chemins_personnels.py:112` est inchangé ;
+  - `tests/test_identifiants_publies.py:564` couvre `%2F`, `%252F`, une valeur non encodée et un jeton encodé ; chacun garde sa forme, et un second masquage ne change rien ;
+  - `:572` : une mission servie encodée devient `mission%20interne`.
+
+### K4 : rapport
+
+- La liste de la section C3 est corrigée : `app.js:294` y manquait.
+- Cette section est ajoutée.
+
+### Comptes sur la tête c2 (sans valeurs)
+
+Comptes faits par la règle elle-même sur tout l'arbre suivi, formes décodées comprises.
+
+| Critère | Tête c1 | Tête c2 |
+|---|---|---|
+| Jeton d'utilisateur local (ligne brute) | 0 | **0** |
+| IPv4 privée, CGNAT ou lien local hors témoins | 0 | **0** |
+| Numéro de mission sous `docs/` | 0 | **0** |
+| `%252F` vers un dossier personnel | 0 | **0** |
+| Fichiers JSON suivis illisibles (354 suivis) | non contrôlé | **0** |
+| Lignes JSON dont une chaîne décodée porte un motif (hors exemptions) | non contrôlé | **0** |
+
+- **Garde du dépôt** (`valider.verifier_chemins_personnels`) sur l'arbre de travail : 0 erreur.
+- **Occurrences brutes du nom de compte** : 11 lignes, toujours le seul compte public.
+- **Numéros de mission hors `docs/`** : admis par la règle. Les témoins c2 utilisent un numéro de fixture.
+
+### Mutants n9 à n11
+
+- **Emplacement et ordre** : les patchs et `PREDICTIONS.md` sont dans le dossier `mutants/` du brief ; les prédictions sont écrites avant la CI de la tête c2.
+- **Régénération** : les onze patchs sont régénérés sur la tête c2. Seule la ligne visée par n1 a changé : la garde appelle `lire`.
+- **Mutants ajoutés** :
+  - n9 : garde et masquage reviennent au texte JSON brut. Attendu : les témoins K1 `\n` et `\t` (écriture et garde) et le témoin K3 en FAIL ;
+  - n10 : `masquer_fichier` ignore `servi`. Attendu : les témoins K2 (étape et chaîne) en FAIL ;
+  - n11 : remplacement sur le texte décodé. Attendu : `test_cli_refuse_un_chemin_personnel_encode_dans_une_url` (2 cas) et les témoins K5 en FAIL.
+- **Vérification** : `git apply --check` est vert pour n1 à n11.
+
+### Contrôles faits (c2)
+
+- `python3 -I -m py_compile` des `.py` touchés ;
+- `git diff --check` ;
+- `git apply --check` de n1 à n11 ;
+- garde du dépôt : 0 erreur.
+
+Les points tranchés par le chef ne sont pas rouverts : exemption de `test_securite_http`, ordre de C6 admis comme filet, nom du compte d'essai.
+
+### Limites
+
+- **Collision de clés** : une clé d'objet JSON est masquée comme une valeur. Deux clés qui ne diffèrent que par un identifiant se confondraient après masquage (`masquer_valeur`). Aucun fichier suivi n'est dans ce cas.
+- **Décodage pas à pas** : il doit rendre exactement `unquote`, sinon le masquage lève une erreur au lieu d'écrire une forme différente.
+
+### Pourquoi ce n'est pas une rustine (c2)
+
+L'angle mort vient de ce que la règle s'appliquait au texte sérialisé, où l'échappement JSON colle une lettre au jeton. La règle s'applique désormais aux valeurs décodées, pour la garde comme pour le masquage. Elle n'élargit aucune borne : elle lit la donnée réelle. Les deux autres points ferment la divergence entre garde et masquage, et la dernière écriture hors de la voie unique. Pour K5, la cause est nommée (`identifiants.py`, remplacement fait sur la forme décodée) : la détection garde son décodage, et seul le lieu du remplacement change. Le test `:112` n'est pas modifié.
 
 ## Comparaison nominale à main
 
