@@ -56,6 +56,11 @@ elif mode == "ok-identifiant":   # C6 : quotidien porteur d'un identifiant local
     ecrire(f"{sys.argv[2]}/{sys.argv[3]}", json.dumps({"resume": sys.argv[4]}, ensure_ascii=False) + "\n")
     git("add", sys.argv[2]); git("commit", "-qm", "delta(claude): quotidien"); git("push", "-q", "origin", "HEAD:refs/heads/main")
     claude_ok()
+elif mode == "ok-identifiants":   # T-ARRET-NOMME : plusieurs quotidiens porteurs ({fichier: résumé}), commités et poussés sans masquage
+    for fichier, texte in json.loads(sys.argv[3]).items():
+        ecrire(f"{sys.argv[2]}/{fichier}", json.dumps({"resume": texte}, ensure_ascii=False) + "\n")
+    git("add", sys.argv[2]); git("commit", "-qm", "delta(claude): quotidiens"); git("push", "-q", "origin", "HEAD:refs/heads/main")
+    claude_ok()
 elif mode == "ok-pyc":   # SUITE 4, point 3 : l'étape réussit et laisse un scripts/json.pyc sans source (ignoré par git)
     import py_compile
     passage(sys.argv[2], sys.argv[3])
@@ -2587,4 +2592,63 @@ def test_quotidien_porteur_d_un_numero_de_mission_masque_par_la_chaine(depot, cf
     assert publie == {"resume": "suite de mission interne."}
     assert (depot / "rapports" / "valider-appels.txt").read_text().splitlines() == ["0 erreur(s)"]
     assert "masquage identifiants-locaux" in depot.sh("git", "log", "-1", "--format=%s").stdout.decode()
+    assert ahead(depot) == 0 and not depot.sh("git", "status", "--porcelain").stdout
+
+
+def test_arret_nomme_masquage_impossible_avant_toute_ecriture_sans_add_commit_ni_push(depot, cfg, tmp_path, monkeypatch):
+    """T-ARRET-NOMME : l'étape écrit un lot de deux quotidiens porteurs ; le premier est masquable, le second porte une suite
+    que le masquage ne sait pas rendre (incohérence de décodage injectée : chaque U+FFFD sans origine, ce que faisait
+    l'ancien décodeur sur `%C3%de`). Chaine.masquer_passage attrape `DecodageIncoherent` (classe `MasquageIncomplet`) et
+    arrête la chaîne par son nom (CODE_ETAT, chaîne 1), avant toute écriture du lot : les deux quotidiens sont ceux de
+    l'agent, octet pour octet, et masquer_passage ne lance ni add, ni commit, ni push.
+    Limite connue, hors de ce lot : l'agent a commité et poussé son propre commit avant l'étape de masquage."""
+    util = "dupont"  # utilisateur local de fixture, injecté
+    (tmp_path / util).mkdir()
+    monkeypatch.setenv("HOME", str(tmp_path / util))
+    for v in ("LOGNAME", "USER", "LNAME", "USERNAME"):
+        monkeypatch.setenv(v, util)
+    for v in ("GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"):
+        monkeypatch.setenv(v, "t")
+    for v in ("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"):
+        monkeypatch.setenv(v, "t@t")
+    dossier = depot / "docs" / "data" / "claude"
+    quotidiens = {"2026-10-01.json": f"lancé par {util}-mint", "2026-10-02.json": f"voir /home/{util}/p%C3%de"}
+    regle = orc.masquer_identifiants.identifiants
+    reel_decoder, reel_git, reel_masquer = regle._decoder_avec_carte, orc.git, orc.Chaine.masquer_passage
+    appels_git, dans_masquage, passages = [], [], []
+
+    def incoherent(texte):
+        decode, carte = reel_decoder(texte)
+        return decode, [(a, a) if c == "�" else (a, b) for c, (a, b) in zip(decode, carte)]
+
+    def git_note(racine, *args, **kw):
+        if dans_masquage:
+            appels_git.append(args[0])
+        return reel_git(racine, *args, **kw)
+
+    def masquer_note(self, e):
+        passages.append(e.nom)
+        dans_masquage.append(True)
+        try:
+            return reel_masquer(self, e)
+        finally:
+            dans_masquage.clear()
+
+    monkeypatch.setattr(regle, "_decoder_avec_carte", incoherent)
+    monkeypatch.setattr(orc, "git", git_note)
+    monkeypatch.setattr(orc.Chaine, "masquer_passage", masquer_note)
+    e = etape(depot, "delta", "ok-identifiants", "docs/data/claude", json.dumps(quotidiens), checkout=DELTA_CLAUDE)
+    assert chaine(depot, cfg, [e]).executer() == 1
+    assert passages == ["delta"], "l'étape de masquage a bien été jouée"
+    assert appels_git == [], "masquer_passage s'arrête sans add, commit ni push"
+    assert codes(depot)["delta"] == orc.CODE_ETAT and codes(depot)["chaine"] == 1
+    cause = [l for l in journal(depot) if l[2] == "delta"][-1][6]
+    assert "DecodageIncoherent" in cause and util not in cause, "arrêt nommé, sans recopier l'identifiant"
+    for nom, texte in quotidiens.items():
+        agent = depot.sh("git", "show", f"HEAD:docs/data/claude/{nom}").stdout
+        assert (dossier / nom).read_bytes() == agent, "quotidien de l'agent intact, octet pour octet"
+        assert json.loads(agent.decode("utf-8")) == {"resume": texte}
+    assert not list(dossier.glob("*.tmp"))
+    assert depot.sh("git", "log", "-1", "--format=%s", "origin/main").stdout.decode().strip() == "delta(claude): quotidiens", \
+        "aucun commit de masquage poussé"
     assert ahead(depot) == 0 and not depot.sh("git", "status", "--porcelain").stdout
