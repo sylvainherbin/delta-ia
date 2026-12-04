@@ -1,7 +1,8 @@
 """Sources en défaut du 04/12/2026 : tableau des dépréciations OpenAI sous parent (gabarit du 13/11/2026), relecture au
 changement de gabarit, résumé des échéances en échec, URL finale après redirection, échecs consécutifs par source (veille
-et pont des réglages). Échantillon réel du 04/12/2026 (tests/fixtures/deprec_openai_20261204.md), client simulé, aucun
-réseau. Les symboles ajoutés par la branche sont importés dans les tests : sur la base, chaque test échoue par son nom."""
+et pont des réglages) ; corrections c1 (URL finale dans tout échec, changelog des apps Claude, partiel avec retraits, motif
+masqué, message de boîte du pont, premières annonces). Échantillons réels du 04/12/2026 (tests/fixtures/deprec_openai_20261204.md,
+tests/fixtures/claude_changelog_20261204.html), client simulé, aucun réseau. Les symboles ajoutés par la branche sont importés dans les tests : sur la base, chaque test échoue par son nom."""
 
 import io
 import json
@@ -140,19 +141,117 @@ def test_sans_inondation_apres_changement_de_gabarit(racine, monkeypatch):
 
 # --- T-REDIRECTION -----------------------------------------------------------------------------------------------
 
+FINALE = "https://claude.com/changelog"
+MENTION_FINALE = f" (URL finale {FINALE}, après 1 redirection(s))"
+PAGE_SANS_CARTE = "<!DOCTYPE html><html><body></body></html>"
+
+
+class Redirige:
+    """Client simulé : toute URL demandée est servie après une redirection 301 vers `FINALE`."""
+
+    def __init__(self, texte=PAGE_SANS_CARTE):
+        self.texte = texte
+
+    def get(self, url, accept=None):
+        from deltalib.http import Reponse
+        return Reponse(FINALE, 200, "text/html; charset=utf-8", self.texte, ((301, url),))
+
+
 def test_redirection_page_html_cite_l_url_finale(sources):
-    """T-REDIRECTION (attendu 5) : Markdown attendu, HTML reçu après redirection : le message cite l'URL finale."""
-    from deltalib.analyseurs import html_notes
-    from deltalib.http import Reponse
+    """T-REDIRECTION (attendu 5) : Markdown attendu, HTML reçu après redirection : le message cite l'URL finale. c1 S1 : la
+    mention est composée par le passage (`message_echec`) et non plus par l'analyseur, d'où l'appel par `recuperer`."""
+    from deltalib.passage import recuperer
     s = sources["claude-platform-notes"]
-    finale = "https://claude.com/changelog"
+    _, echecs, traitees, _ = recuperer([s], Redirige())
+    assert traitees == [] and [(e.id, e.partiel) for e in echecs] == [(s.id, False)]
+    assert echecs[0].erreur == "FormatInattendu: page HTML reçue alors que du Markdown était attendu" + MENTION_FINALE
 
-    class Redirige:
+
+def test_redirection_tout_analyseur_cite_l_url_finale(sources):
+    """T-REDIRECTION-TOUT (c1 S1) : sur la base, seul le cas « Markdown attendu » de `html_notes` citait l'URL finale ; le
+    changelog redirigé sans carte (`html_changelog`) levait FormatInattendu sans elle."""
+    from deltalib.passage import recuperer
+    s = sources["claude-apps-notes"]
+    _, echecs, _, _ = recuperer([s], Redirige())
+    (e,) = echecs
+    assert e.erreur == ("FormatInattendu: aucune carte `article[data-post]` : gabarit de claude.com/changelog changé ?"
+                        + MENTION_FINALE)
+
+
+def test_redirection_echec_partiel_d_echeances_cite_l_url_finale(sources):
+    """T-REDIRECTION-TOUT (c1 S1) : l'échec partiel des échéances, signalé après `recuperer`, cite l'URL finale de la page lue ;
+    sans redirection, le message reste nu."""
+    from deltalib.http import Reponse
+    from deltalib.passage import echeances_du_jour
+    s = sources["openai-deprecations"]
+    redirigee = Reponse(FINALE, 200, "text/markdown", "", ((301, s.url),))
+    for reponse, suffixe in ((redirigee, MENTION_FINALE), (Reponse(s.url, 200, "text/markdown", ""), "")):
+        echecs = []
+        echeances_du_jour({s.id: (s, [], [])}, {"vus": {}}, date(2026, 12, 4), echecs, {s.id: reponse})
+        assert [(e.id, e.partiel, e.erreur) for e in echecs] == [(s.id, True, f"échéances : 1 signalement(s) — {AUCUN_RETRAIT}"
+                                                                  + suffixe)]
+
+
+def test_redirection_refus_http_ne_reprend_pas_la_reponse_precedente(sources, monkeypatch):
+    """T-REDIRECTION-TOUT (c1 S1) : un refus HTTP cite lui-même son URL finale (`Client.get`) ; le passage n'y ajoute pas
+    celle d'une requête précédente, redirigée, de la même source."""
+    import deltalib.passage as P
+    s = sources["claude-platform-notes"]
+
+    def deux_pages(source, client, borne=None):
+        client.get("https://exemple.test/index")
+        client.get("https://exemple.test/article")
+
+    class IndexPuisRefus(Redirige):
         def get(self, url, accept=None):
-            return Reponse(finale, 200, "text/html; charset=utf-8", "<!DOCTYPE html><html><body></body></html>", ((301, url),))
+            if url.endswith("/article"):
+                raise ErreurReseau(f"HTTP 404 pour {url}")
+            return super().get(url, accept)
 
-    with pytest.raises(FormatInattendu, match=re.escape(f"URL finale {finale}, après 1 redirection(s)")):
-        html_notes.analyser(s, Redirige())
+    monkeypatch.setitem(P.ANALYSEURS, s.type, deux_pages)
+    _, echecs, _, _ = P.recuperer([s], IndexPuisRefus())
+    assert [e.erreur for e in echecs] == ["ErreurReseau: HTTP 404 pour https://exemple.test/article"]
+
+
+# --- T-CHANGELOG (c1 S2) : notes des apps Claude lues sur claude.com/changelog --------------------------------------
+
+CHANGELOG_1204 = (FIXTURES / "claude_changelog_20261204.html").read_text(encoding="utf-8")
+DATES_CHANGELOG = ["2026-12-02", "2026-12-01", "2026-11-30", "2026-11-24", "2026-11-20"]
+
+
+def test_changelog_une_entree_par_date_meme_identifiants(sources, client):
+    """T-CHANGELOG (c1 S2) : échantillon réel du 04/12/2026, 20 cartes sur 5 dates : une entrée par date (D1), identifiant
+    `claude-apps-notes-<date>` des notes du centre d'aide, `version` null, une puce par carte ; même résultat par `analyser`."""
+    from deltalib.analyseurs import html_notes
+    s = sources["claude-apps-notes"]
+    els = html_notes.parser_html_changelog(CHANGELOG_1204, s)
+    assert [e.id for e in els] == [f"claude-apps-notes-{d}" for d in DATES_CHANGELOG]
+    assert [e.date_publication for e in els] == DATES_CHANGELOG
+    assert all(e.version is None and e.produit == "claude" and e.source_id == s.id for e in els)
+    assert [sum(ligne.startswith("- **") for ligne in e.contenu.splitlines()) for e in els] == [3, 3, 2, 7, 5]
+    assert els[0].titre.startswith("Control mobile app access for your organization ; ")
+    assert "(https://claude.com/changelog/control-claude-mobile-access)" in els[0].contenu
+    assert [e.id for e in html_notes.analyser(s, client).elements] == [e.id for e in els]
+
+
+def test_changelog_sans_carte_leve_format_inattendu(sources):
+    """T-CHANGELOG (c1 S2) : aucune carte `article[data-post]` : FormatInattendu nommé, jamais une liste vide."""
+    from deltalib.analyseurs.html_notes import parser_html_changelog
+    with pytest.raises(FormatInattendu, match=re.escape("aucune carte `article[data-post]`")) as e:
+        parser_html_changelog(PAGE_SANS_CARTE, sources["claude-apps-notes"])
+    assert type(e.value).__name__ == "FormatInattendu"
+
+
+def test_changelog_carte_sans_date_leve_format_inattendu(sources):
+    """T-CHANGELOG (c1 S2) : une carte sans date lisible (date de la première carte effacée) : FormatInattendu qui nomme la
+    carte, jamais une carte ignorée."""
+    from deltalib.analyseurs.html_notes import parser_html_changelog
+    sans_date = CHANGELOG_1204.replace('postDate text-caption">Dec 2, 2026<', 'postDate text-caption">bientôt<', 1)
+    assert sans_date != CHANGELOG_1204
+    with pytest.raises(FormatInattendu, match=re.escape(
+            "carte https://claude.com/changelog/control-claude-mobile-access sans date lisible")) as e:
+        parser_html_changelog(sans_date, sources["claude-apps-notes"])
+    assert type(e.value).__name__ == "FormatInattendu"
 
 
 class SessionRedirigee:
@@ -361,3 +460,88 @@ def test_pont_source_desactivee_ni_echec_ni_alerte(pont, capsys):
     for forme in ({"desactive": ""}, {"desactive": "  "}, {"desactive": "x", "autre": 1}, {"desactive": None}, "desactive", None):
         code, r = pont(SEMAINE_51, {"principal": OK, "essai": forme}, capsys)
         assert code == 3 and {"source": "essai", "statut": "echec", "motif": "commande non configurée"} in r["sources"], forme
+
+
+def test_pont_message_de_boite_dit_desactivees_et_alertes(pont, capsys, tmp_path):
+    """T-PONT-BOITE (c1 S5) : le message déposé dans la boîte du chef dev (une ligne, `reglages_pont.py resume`, appelé par
+    scripts/reglages-pont.sh) nomme les sources en échec, les sources désactivées avec leur motif et les alertes d'échecs
+    consécutifs. Sur la base, le script ne disait que « SOURCE EN ÉCHEC »."""
+    import reglages_pont as rp
+    config = {"principal": OK, "essai": KO}
+    pont(SEMAINE_49, config, capsys)
+    _, r = pont(SEMAINE_50, config, capsys)
+    texte = rp.resume_boite(r, "bilan.json")
+    assert "SOURCE EN ÉCHEC : essai (code 255)" in texte
+    assert ("ALERTE reglages-pont : source essai en échec à 2 passages consécutifs (depuis 2026-W49) ; dernier motif : code 255"
+            in texte)
+    _, r = pont(SEMAINE_51, {"principal": OK, "essai": {"desactive": "instance d'essai arrêtée"}}, capsys)
+    chemin = tmp_path / "bilan.json"
+    chemin.write_text(json.dumps(r, ensure_ascii=False), encoding="utf-8")
+    assert rp.main(["resume", str(chemin)]) == 0
+    sortie = capsys.readouterr().out
+    assert "SOURCE DÉSACTIVÉE : essai (instance d'essai arrêtée)" in sortie
+    assert "SOURCE EN ÉCHEC" not in sortie and "ALERTE" not in sortie
+    assert sortie.endswith(f". Rapport : {chemin}\n") and sortie.count("\n") == 1
+    assert rp.main(["resume", str(tmp_path / "absent.json")]) == 1, "rapport illisible : échec, pas un message vide"
+    script = (RACINE / "scripts/reglages-pont.sh").read_text(encoding="utf-8")
+    assert 'scripts/reglages_pont.py resume "$rapport"' in script and "SOURCE EN ÉCHEC" not in script
+
+
+# --- c1 S3 : échec partiel avec retraits -------------------------------------------------------------------------
+
+def test_resume_partiel_avec_retraits_n_est_jamais_ok(sources):
+    """T-RESUME-PARTIEL-RETRAITS (c1 S3) : la page a donné ses retraits, mais la source est en échec partiel (date illisible) :
+    le périmètre est `echec` avec la raison, et les retraits lus restent listés. Sur la base : « ok », raison nulle."""
+    s = sources["openai-deprecations"]
+    retraits, signales = extraire_retraits(PAGE_1204, s)
+    jour = date(2026, 12, 4)
+    sain = resume_echeances("openai", [s], {s.id: (s, retraits, signales)}, [], jour, "2026-12-04T05:00:00+00:00")
+    assert sain["statut"] == "ok" and sain["raison"] is None, "témoin : sans échec, la même page est ok"
+    erreur = "échéances : 1 signalement(s) — date de retrait illisible : « early 2027 »"
+    r = resume_echeances("openai", [s], {s.id: (s, retraits, signales)}, [Echec(s.id, s.url, erreur, partiel=True)], jour,
+                         "2026-12-04T05:00:00+00:00")
+    assert r["statut"] == "echec" and r["raison"] == f"openai-deprecations : {erreur}"
+    assert r["echeances"] == sain["echeances"] and {id_ech(m, "j14") for m in MODELES_11_12} <= {l["id"] for l in r["echeances"]}
+
+
+# --- c1 S4 : motif masqué avant écriture -------------------------------------------------------------------------
+
+def test_consecutifs_motif_masque_et_borne():
+    """T-MOTIF-MASQUE (c1 S4) : un motif portant un dossier personnel est ramené à `~` avant d'être écrit (compteur, alerte),
+    puis borné à `TAILLE_MAX_MOTIF` caractères."""
+    import deltalib.echecs_consecutifs as EC
+    motif = "FormatInattendu: fichier /home/exemple/projets/delta/raw/x.json illisible " + "z" * 500
+    precedent = {"s": {"n": 1, "depuis": "2026-11-19", "derniere_periode": "2026-11-19", "dernier_motif": "x"}}
+    compteur, (alerte,) = EC.avancer("claude", precedent, ["s"], {"s": motif}, "2026-11-20")
+    ecrit = compteur["s"]["dernier_motif"]
+    assert ecrit.startswith("FormatInattendu: fichier ~/projets/delta/raw/x.json illisible z")
+    assert len(ecrit) == EC.TAILLE_MAX_MOTIF and alerte["dernier_motif"] == ecrit
+    assert "/home/" not in json.dumps([compteur, alerte])
+
+
+def test_consecutifs_motif_masque_dans_l_etat_valide(racine, monkeypatch):
+    """T-MOTIF-MASQUE (c1 S4) : par le passage et `--valider`, `state/claude.json` (public) ne porte aucun dossier personnel."""
+    message = f"HTTP 503 pour {URL_ANTHROPIC} (journal /home/exemple/.cache/delta/x.log)"
+    etat(racine, "claude")
+    brut = avancer_jour(racine, monkeypatch, "claude", "2026-11-20", {URL_ANTHROPIC: ErreurReseau(message)})
+    assert "~/.cache/delta/x.log" in brut["echecs_consecutifs"]["anthropic-deprecations"]["dernier_motif"]
+    texte = (racine / "state" / "claude.json").read_text(encoding="utf-8")
+    assert "~/.cache/delta/x.log" in texte and "/home/" not in texte
+
+
+# --- c1 S6 : premières annonces d'une source déjà tracée ---------------------------------------------------------
+
+def test_premieres_annonces_d_une_source_tracee_ne_sont_pas_un_gabarit_change(racine, monkeypatch):
+    """T-PREMIERES-ANNONCES (c1 S6) : `openai-deprecations` est tracée dans l'état (`sources`, D30) sans qu'aucune de ses
+    annonces n'y soit inscrite : sa première lecture est regroupée (aucune nouveauté par annonce) sous un élément qui le dit,
+    distinct d'un changement de gabarit. Sur la base : « Gabarit de page changé »."""
+    etat(racine, "openai", sources={"openai-deprecations": {"vue_le": "2026-11-01T10:00:00+00:00"}})
+    page = {URL_OPENAI: (PAGE_1204, "text/markdown; charset=utf-8")}
+    b = avancer_jour(racine, monkeypatch, "openai", "2026-12-04", page)
+    annonces = [n["id"] for n in b["nouveautes"] if re.match(r"openai-deprecations-\d{4}-\d{2}-\d{2}-", n["id"])]
+    assert annonces == [], "aucune nouveauté par annonce"
+    assert not [n for n in b["nouveautes"] if "-gabarit-" in n["id"] or "Gabarit de page changé" in (n["contenu"] or "")]
+    (groupe,) = [n for n in b["nouveautes"] if "-premieres-" in n["id"]]
+    assert groupe["id"].startswith("etat-initial-openai-")
+    assert "Premières annonces d'une source déjà suivie (openai-deprecations)" in groupe["contenu"]
+    assert "openai-deprecations-2026-12-11-gpt-5" in b["ignores"]

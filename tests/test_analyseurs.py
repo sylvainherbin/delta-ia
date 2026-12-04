@@ -98,7 +98,8 @@ def test_releases_reponse_inattendue(sources):
 
 def test_notes_apps_markdown(sources, fixture_texte):
     """Format `markdown_date` sur les notes du centre d'aide (échantillon du 23/09/2026). Depuis le 04/12/2026, la source
-    lit claude.com/changelog (`html_changelog`, tests/test_sources_defaut.py) : l'analyseur est appelé directement."""
+    lit claude.com/changelog (`html_changelog`, testé par `test_changelog_*` de tests/test_sources_defaut.py) : cet ancien
+    format reste testé ici en appelant `parser_markdown_date` directement."""
     els = html_notes.parser_markdown_date(fixture_texte("claude_apps.md"), sources["claude-apps-notes"])
     assert [(e.date_publication, e.titre) for e in els] == [
         ("2026-09-22", "Claude Opus 5.5 launch"),
