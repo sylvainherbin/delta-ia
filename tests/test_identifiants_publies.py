@@ -15,6 +15,7 @@ import masquer_identifiants as mi
 import valider
 from conftest import FIXTURES_PROFILS, RACINE, ecrire_quotidien
 from deltalib import identifiants
+from deltalib import selection as sel
 from deltalib.kb import catalogue as cat
 from deltalib.kb.modeles import EntreeExtraite
 
@@ -135,6 +136,21 @@ def test_masquage_a_l_ecriture_de_la_base(util, depot):
     texte = (depot / "docs" / "data" / "kb" / "claude" / "commandes.json").read_text(encoding="utf-8")
     assert UTIL not in texte.lower()
     assert "claude --add-dir ~/projets" in texte and "session-mint par utilisateur" in texte
+    r = valider.Rapport()
+    valider.verifier_chemins_personnels(depot, r)
+    assert r.erreurs == []
+
+
+def test_masquage_a_l_ecriture_de_la_selection_publiee(util, depot):
+    """T-MASQUE (sélection) : `rapports/selection/` est publié ; son JSON et son Markdown sont masqués à l'écriture."""
+    dossier = depot / "rapports" / "selection"
+    doc = {"semaine": "2026-W50", "entrees": [{"id": "x", "nom": f"Essai sur {UTIL}-mint",
+                                              "pourquoi": f"dossier /home/{UTIL}/projets, compte {UTIL}"}]}
+    sel.ecrire(dossier, doc)
+    for f in ("2026-W50.json", "2026-W50.md"):
+        texte = (dossier / f).read_text(encoding="utf-8")
+        assert UTIL not in texte.lower() and "session-mint" in texte and "~/projets" in texte, f
+    assert json.loads((dossier / "2026-W50.json").read_text(encoding="utf-8"))["entrees"][0]["id"] == "x"
     r = valider.Rapport()
     valider.verifier_chemins_personnels(depot, r)
     assert r.erreurs == []

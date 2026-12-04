@@ -38,6 +38,7 @@ from pathlib import Path
 
 import yaml
 
+from . import identifiants
 from . import profil as profil_mod
 from . import semaine as sem
 from .kb import catalogue
@@ -508,6 +509,7 @@ def lire_figee(dossier: Path, semaine: str) -> dict | None:
 
 def ecrire(dossier: Path, doc: dict) -> Path:
     dossier.mkdir(parents=True, exist_ok=True)
+    doc = identifiants.masquer_valeur(doc)  # règle identifiants-locaux : la sélection est publiée (valider.py reste la dernière défense)
     chemin = chemin_semaine(dossier, doc["semaine"])
     tmp = chemin.with_name(chemin.name + ".tmp")
     tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -529,7 +531,7 @@ def rendre_markdown(doc: dict) -> str:
 
 def ecrire_markdown(dossier: Path, doc: dict) -> None:
     chemin = dossier / f"{doc['semaine']}.md"
-    contenu = rendre_markdown(doc)
+    contenu = identifiants.masquer_texte(rendre_markdown(doc))  # règle identifiants-locaux, comme le JSON
     if chemin.exists() and chemin.read_text(encoding="utf-8") == contenu:
         return
     tmp = chemin.with_name(chemin.name + ".tmp")
