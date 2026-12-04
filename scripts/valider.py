@@ -26,6 +26,7 @@ import subprocess
 import sys
 from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -49,6 +50,7 @@ CERTITUDES = {"officiel", "rapporte", "non_confirme"}
 IMPACTS = {"fort", "moyen", "faible", "nul"}
 EFFORTS = {"5min", "30min", "plus"}
 RE_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+PARIS = ZoneInfo("Europe/Paris")  # fuseau du `J` des passages (`date +%F` sur la machine des passages)
 DATE_D58 = "2026-09-23"
 DATE_ID_WEB = "2026-09-25"  # fichiers datés après ce jour : identifiant `web-` recalculé (D20, audit du 25/09)
 DATE_D64 = "2026-09-24"  # éléments quotidiens datés après ce jour : `contexte_sections` obligatoire, format D64-bis
@@ -453,6 +455,9 @@ def verifier_quotidien(chemin: Path, perimetre: str, projets: set[str], r: Rappo
     elif "contrat" not in q and debut_equipe and chemin.stem >= debut_equipe:
         r.erreur(ou, f"`contrat` absent : un quotidien daté à partir du premier sous contrat ({debut_equipe}) "
                      f"déclare {profil.CONTRAT_EQUIPE!r} (SPEC §7.7)")
+    # SPEC §7.7 : sans contrat, le quotidien garde son schéma d'origine, même daté du jour validé (un projet ou une
+    # section retirés depuis de CONTEXTE.md ne le rendent pas invalide) ; sous contrat, le fichier du jour reste strict.
+    ctx_disparu_permis = ctx_disparu_permis or not sous_contrat
     if q.get("agent") != AGENTS[perimetre]:
         r.erreur(ou, f"`agent` {q.get('agent')!r} au lieu de {AGENTS[perimetre]!r}")
     if not isinstance(q.get("genere_le"), str) or "T" not in q.get("genere_le", ""):
@@ -1338,6 +1343,15 @@ def verifier_comptes(c, ou: str, r: Rapport) -> None:
                 r.erreur(oq, f"`{champ}` doit être un horodatage ISO 8601 ou null")
 
 
+def jour_du_releve(releve_le) -> str | None:
+    """Jour AAAA-MM-JJ, à Paris comme le `J` des passages (`date +%F`), d'un horodatage ISO 8601 ; None s'il est illisible."""
+    try:
+        moment = datetime.fromisoformat(str(releve_le).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return (moment.astimezone(PARIS) if moment.tzinfo else moment).date().isoformat()
+
+
 def verifier_etat(racine: Path, r: Rapport) -> None:
     """D65 : docs/data/etat.json, écrit par scripts/etat.py. Chaque relevé {valeur, source, raison} ; raison si null."""
     chemin = racine / "docs" / "data" / "etat.json"
@@ -1365,7 +1379,10 @@ def verifier_etat(racine: Path, r: Rapport) -> None:
 
     if "comptes" in e:
         verifier_comptes(e["comptes"], ou, r)
-    if "conseils_roles" in e or profil.debut_equipe(racine):
+    # SPEC §7.7 : un relevé daté du jour du premier quotidien sous contrat, ou après, porte les conseils. Un relevé
+    # antérieur reste tel quel : la route Codex, qui peut écrire ce premier quotidien, n'écrit pas etat.json (SPEC §3).
+    debut = profil.debut_equipe(racine)
+    if "conseils_roles" in e or (debut and (jour_du_releve(e["releve_le"]) or debut) >= debut):
         if e.get("conseils_roles") != equipe.conseils(racine):
             r.erreur(ou, "conseils_roles doit reproduire les pratiques déclarées rattachées aux fiches sourcées")
 

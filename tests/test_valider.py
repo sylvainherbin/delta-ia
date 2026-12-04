@@ -171,7 +171,7 @@ def test_contexte_sans_projet_valide(tmp_path):
 
 
 def test_contexte_sans_projet_bout_en_bout(racine, capsys):
-    chemin, q = _quotidien_valide(racine)
+    chemin, q = _quotidien_valide(racine, sous_contrat=True)
     for e in q["elements"]:
         e.update(projets_concernes=[], contexte_sections={})
     _reecrire(chemin, q)
@@ -184,10 +184,18 @@ def test_contexte_sans_projet_bout_en_bout(racine, capsys):
     assert "hors de CONTEXTE.md" in capsys.readouterr().err
 
 
-def _quotidien_valide(racine, perimetre="claude"):
+def _quotidien_valide(racine, perimetre="claude", sous_contrat=False):
+    """`sous_contrat` : le fichier du jour déclare le contrat (SPEC §7.7) ; seul un tel fichier garde le refus strict
+    d'un projet ou d'une section absents de CONTEXTE.md, un fichier sans contrat garde son schéma d'origine."""
     brut = brut_de(racine, perimetre)
     chemin = ecrire_quotidien(racine, perimetre, brut, JOUR)
-    return chemin, json.loads(chemin.read_text())
+    q = json.loads(chemin.read_text())
+    if sous_contrat:
+        q["contrat"] = "equipe-1"
+        for e in q["elements"]:
+            e["impact_equipe"] = None
+        _reecrire(chemin, q)
+    return chemin, q
 
 
 def _reecrire(chemin, q):
@@ -213,7 +221,7 @@ CAS_INVALIDES = {
 
 @pytest.mark.parametrize("cas", list(CAS_INVALIDES))
 def test_valider_py_element_invalide(racine, capsys, cas):
-    chemin, q = _quotidien_valide(racine)
+    chemin, q = _quotidien_valide(racine, sous_contrat=cas == "projet inconnu")
     modif, attendu = CAS_INVALIDES[cas]
     modif(q["elements"][0])
     _reecrire(chemin, q)
@@ -335,7 +343,7 @@ def test_d58_contexte_empreinte(racine, capsys):
 
 def test_d64bis_contexte_sections_des_elements(racine, capsys):
     import valider as v
-    chemin, q = _quotidien_valide(racine)
+    chemin, q = _quotidien_valide(racine, sous_contrat=True)
     q["contexte_empreinte"] = "0" * 40
     projets = {"carnet", "trading-sim", "chatgpt-trading-sim"}
     f24 = racine / "docs" / "data" / "claude" / "2026-09-24.json"
@@ -439,14 +447,14 @@ def test_id_web_historique_non_verifie():
 def test_section_disparue_toleree_dans_les_anciens_fichiers_du_jour(racine, capsys):
     """D58 et D64-bis amendées le 29/09/2026 : un ancien fichier du jour qui cite une section retirée de CONTEXTE.md
     ne bloque plus le passage suivant ; le fichier du jour (--date) garde le refus strict."""
-    chemin, q = _quotidien_valide(racine)
+    chemin, q = _quotidien_valide(racine, sous_contrat=True)
     disparue = {"projet.disparu": {"sha1": "a" * 40, "pourquoi": "Section retirée depuis de CONTEXTE.md."}}
     ancien = copy.deepcopy(q)
     ancien["date"] = "2026-09-01"
     for e in ancien["elements"]:
         e["contexte_sections"] = disparue
     (chemin.parent / "2026-09-01.json").write_text(json.dumps(ancien, ensure_ascii=False))
-    chemin, q = _quotidien_valide(racine)  # réécrit le fichier du jour et l'index, qui couvre maintenant 2026-09-01
+    chemin, q = _quotidien_valide(racine, sous_contrat=True)  # réécrit le fichier du jour et l'index, qui couvre maintenant 2026-09-01
     capsys.readouterr()
     assert validation(racine, "claude", brut=False) == 0, capsys.readouterr()
     for e in q["elements"]:
@@ -461,13 +469,13 @@ def test_section_disparue_toleree_dans_les_anciens_fichiers_du_jour(racine, caps
 def test_projet_retire_tolere_dans_les_anciens_fichiers_du_jour(racine, capsys):
     """29/09/2026 : un ancien fichier du jour qui cite un projet retiré de CONTEXTE.md §2 ne bloque plus le passage
     suivant ; le fichier du jour garde le refus strict."""
-    chemin, q = _quotidien_valide(racine)
+    chemin, q = _quotidien_valide(racine, sous_contrat=True)
     ancien = copy.deepcopy(q)
     ancien["date"] = "2026-09-01"
     for e in ancien["elements"]:
         e["projets_concernes"] = ["projet-retire"]
     (chemin.parent / "2026-09-01.json").write_text(json.dumps(ancien, ensure_ascii=False))
-    chemin, q = _quotidien_valide(racine)  # réécrit le fichier du jour et l'index, qui couvre maintenant 2026-09-01
+    chemin, q = _quotidien_valide(racine, sous_contrat=True)  # réécrit le fichier du jour et l'index, qui couvre maintenant 2026-09-01
     capsys.readouterr()
     assert validation(racine, "claude", brut=False) == 0, capsys.readouterr()
     for e in q["elements"]:
@@ -649,7 +657,7 @@ def test_avertissements_de_bout_en_bout_sans_changer_le_code(racine, capsys):
 
 
 def test_avertissements_accompagnent_une_erreur_sans_la_masquer(racine, capsys):
-    chemin, q = _quotidien_valide(racine)
+    chemin, q = _quotidien_valide(racine, sous_contrat=True)
     q["elements"][0].update(type="nouveaute", action=None, projets_concernes=["projet-fantome"])
     _reecrire(chemin, q)
     assert validation(racine, "claude", brut=False) == 1

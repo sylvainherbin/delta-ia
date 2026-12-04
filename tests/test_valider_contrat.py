@@ -8,10 +8,12 @@ from datetime import date
 
 import pytest
 
+import etat
 import valider
 from conftest import FIXTURES_PROFILS, RACINE, ecrire_quotidien, element_depuis_brut
-from deltalib import profil
+from deltalib import equipe, profil
 from deltalib.couches import classement as cl
+from test_etat import faux_mcp, maison_factice
 
 URL = "https://example.org/notes"
 IMPACT = {"roles": ["chef-banc"], "outil": "Codex CLI", "niveau": "agir", "action": "Vérifier au banc.",
@@ -132,3 +134,142 @@ def test_contrat_classe_personnel_dans_la_couche_commune():
 def test_passages_ecrivent_le_contrat():
     for texte in (".claude/skills/delta/SKILL.md", ".agents/skills/delta/SKILL.md", "prompts/codex-delta.md"):
         assert '`"contrat": "equipe-1"`' in (RACINE / texte).read_text(encoding="utf-8"), texte
+
+
+# --- C2 : le quotidien du jour sans contrat garde son schéma d'origine ; sous contrat, le refus reste strict ---------
+
+def test_quotidien_du_jour_sans_contrat_juge_sous_son_schema_d_origine(tmp_path):
+    racine = _racine(tmp_path)
+    element = element_depuis_brut({"id": "entree", "produit": "codex", "titre": "Nouveauté", "url": URL})
+    element.update(projets_concernes=["projet-retire"],
+                   contexte_sections={"projet.retire": {"sha1": "a" * 40, "pourquoi": "Section retirée depuis."}})
+    f = ecrire_quotidien(racine, "openai", {}, "2026-01-12", extra_elements=[element])
+    hors_contexte = ("hors de CONTEXTE.md §2", "ctx-id inconnu de CONTEXTE.md")
+    assert [e for e in _erreurs(racine) if any(m in e for m in hors_contexte)] == []
+    doc = json.loads(f.read_text(encoding="utf-8"))
+    doc["contrat"] = profil.CONTRAT_EQUIPE
+    doc["elements"][0]["impact_equipe"] = None
+    f.write_text(json.dumps(doc), encoding="utf-8")
+    refus = [e for e in _erreurs(racine) if any(m in e for m in hors_contexte)]
+    assert len(refus) == 2 and all(e.startswith("2026-01-12.json elements[0]") for e in refus), refus
+
+
+# --- C1 : T-PREMIER-PASSAGE, le premier passage sous contrat rejoué avec les vrais scripts dans l'ordre du skill -----
+
+SKILL_CLAUDE = RACINE / ".claude" / "skills" / "delta" / "SKILL.md"
+REPERES = {  # repère du skill (commande ou titre d'étape) -> étape rejouée
+    "`.venv/bin/python scripts/etat.py`": "etat",
+    "3. **Synthèse** dans `docs/data/p/J.json`": "quotidien",
+    "`.venv/bin/python scripts/fetch.py --kb claude-code claude`": "base",
+    "`.venv/bin/python scripts/valider.py --perimetre p --date $J": "valider",
+}
+PRATIQUE = ("## Pratiques\n<!-- ctx-id: methode.modeles-equipe -->\n"
+            "| relecteur-codex | relecture-diff | modele-exemple | high | fiche-exemple |\n")
+FICHE = {"id": "fiche-exemple", "usage": "claude --model modele-exemple",
+         "sources": [{"url": "https://example.org/modeles", "officielle": True}]}
+PRODUIT = {"claude": "claude-code", "openai": "codex"}
+RELEVER = etat.relever  # le vrai relevé, gardé avant que le témoin n'en fige l'horodatage
+
+
+def ordre_du_skill(texte):
+    """Étapes du périmètre `claude` de /delta (section 1 du skill), dans l'ordre où le skill les écrit."""
+    section = texte[texte.index("## 1. Pour chaque périmètre"):texte.index("## 2. Fin de passage")]
+    vus = []
+    for repere, etape in REPERES.items():
+        i = section.find(repere)
+        while i >= 0:
+            vus.append((i, etape))
+            i = section.find(repere, i + 1)
+    return [etape for _, etape in sorted(vus)]
+
+
+def _passage(racine, perimetre, jour, contrat):
+    element = element_depuis_brut({"id": f"entree-{jour}", "produit": PRODUIT[perimetre], "titre": "Nouveauté",
+                                   "url": URL}, impact="nul")
+    if contrat:
+        element["impact_equipe"] = IMPACT
+    f = ecrire_quotidien(racine, perimetre, {}, jour, extra_elements=[element])
+    if contrat:
+        f.write_text(json.dumps({**json.loads(f.read_text(encoding="utf-8")), "contrat": profil.CONTRAT_EQUIPE}),
+                     encoding="utf-8")
+
+
+def _releve(racine, monkeypatch, releve_le):
+    """Les vrais etat.main et equipe.conseils ; seuls la lecture de la machine et l'écriture d'OPÉRER sont remplacées."""
+    maison = racine.parent / "maison"
+    releve = RELEVER(maison if maison.exists() else maison_factice(maison), lister_mcp=faux_mcp)
+    monkeypatch.setattr(etat, "relever", lambda: {**releve, "releve_le": releve_le})
+    monkeypatch.setattr(etat.organisation, "ecrire_releve", lambda racine: None)
+    assert etat.main(["--racine", str(racine)]) == 0
+
+
+def _racine_du_passage(tmp_path, monkeypatch):
+    racine = tmp_path / "depot"
+    racine.mkdir()
+    (racine / "CONTEXTE.md").write_text((FIXTURES_PROFILS / "camille" / "CONTEXTE.md").read_text(encoding="utf-8")
+                                         + "\n" + PRATIQUE, encoding="utf-8")
+    _passage(racine, "claude", "2026-12-04", contrat=False)  # veille : archive sans contrat
+    _releve(racine, monkeypatch, "2026-12-04T03:30:00+00:00")
+    assert profil.debut_equipe(racine) is None and "conseils_roles" not in _etat(racine)
+    return racine
+
+
+def _etat(racine):
+    return json.loads((racine / "docs" / "data" / "etat.json").read_text(encoding="utf-8"))
+
+
+def _valider_jour(racine, perimetre, jour):
+    """Erreurs d'etat.json et du contrat : celles que l'ordre des étapes décide (le reste dépend des fixtures)."""
+    erreurs = _erreurs(racine, perimetre, jour)
+    return [e for e in erreurs if e.startswith("etat.json")] + _contrat(erreurs)
+
+
+def test_T_PREMIER_PASSAGE_route_claude(tmp_path, monkeypatch):
+    """Premier quotidien sous contrat écrit par /delta : étapes du skill rejouées dans son ordre, puis valider.py vert,
+    et etat.json porte les conseils calculés sur le quotidien du jour et sur la base mise à jour."""
+    racine = _racine_du_passage(tmp_path, monkeypatch)
+    jour, erreurs = "2026-12-05", None
+    for etape in ordre_du_skill(SKILL_CLAUDE.read_text(encoding="utf-8")):
+        if etape == "etat":
+            _releve(racine, monkeypatch, f"{jour}T03:30:00+00:00")
+        elif etape == "quotidien":
+            _passage(racine, "claude", jour, contrat=True)
+        elif etape == "base":  # la base ajoute la fiche citée par la pratique : les conseils changent ici
+            base = racine / "docs" / "data" / "kb" / "claude"
+            base.mkdir(parents=True, exist_ok=True)
+            (base / "fonctionnalites.json").write_text(json.dumps({"entrees": [FICHE]}), encoding="utf-8")
+        else:
+            erreurs = _valider_jour(racine, "claude", jour)
+    assert profil.debut_equipe(racine) == jour
+    assert erreurs == [], erreurs
+    assert _etat(racine)["conseils_roles"] == equipe.conseils(racine) != []
+
+
+def test_T_PREMIER_PASSAGE_route_openai(tmp_path, monkeypatch):
+    """Premier quotidien sous contrat écrit par $delta (Claude sauté) : la route Codex n'écrit pas etat.json (SPEC §3) ;
+    l'état relevé la veille reste valide, et les deux validations sont vertes."""
+    racine = _racine_du_passage(tmp_path, monkeypatch)
+    jour = "2026-12-05"
+    _passage(racine, "openai", jour, contrat=True)
+    assert profil.debut_equipe(racine) == jour
+    assert _valider_jour(racine, "openai", jour) == []
+    assert _valider_jour(racine, "claude", jour) == []
+    _releve(racine, monkeypatch, f"{jour}T23:30:00+00:00")  # relevé suivant (lendemain à Paris) : conseils exigés
+    etat_json = racine / "docs" / "data" / "etat.json"
+    etat_json.write_text(json.dumps({k: v for k, v in _etat(racine).items() if k != "conseils_roles"}), encoding="utf-8")
+    assert _valider_jour(racine, "claude", jour) == [
+        "etat.json: conseils_roles doit reproduire les pratiques déclarées rattachées aux fiches sourcées"]
+
+
+def test_ordre_du_skill_etat_releve_apres_le_quotidien_et_la_base():
+    """Le second relevé de /delta suit le fichier du jour et la base, et précède la validation ; la route Codex
+    (skill et sa copie) ne lance pas etat.py, qu'elle ne peut pas écrire (SPEC §3)."""
+    assert ordre_du_skill(SKILL_CLAUDE.read_text(encoding="utf-8")) == ["etat", "quotidien", "base", "etat", "valider"]
+    for texte in (".agents/skills/delta/SKILL.md", "prompts/codex-delta.md"):
+        assert "scripts/etat.py" not in (RACINE / texte).read_text(encoding="utf-8"), texte
+
+
+def test_jour_du_releve_a_paris():
+    assert valider.jour_du_releve("2026-12-04T23:30:00+00:00") == "2026-12-05"
+    assert valider.jour_du_releve("2026-12-04T03:30:00Z") == "2026-12-04"
+    assert valider.jour_du_releve("illisible") is None
