@@ -157,7 +157,7 @@ def detecter(racine: Path, client=None) -> list[dict]:
           "claude-code-changelog")
     stables_cli = publications(racine, "codex-cli-releases", r"rust-v(\d+\.\d+\.\d+)", "openai")
     ligne("Codex CLI (terminal)", codex_terminal(), stables_cli, "codex-cli-releases",
-          note="CLI autonome de l’équipe. "
+          note="CLI autonome de l’équipe, mise à jour par npm : un retard ne se rattrape pas tout seul. "
                + (f"Comparée à la dernière stable publiée {next(reversed(stables_cli))}." if stables_cli else
                   "Aucune stable publiée connue d'ORQYRA AI : pas de comparaison."))
     return res

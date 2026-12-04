@@ -51,6 +51,26 @@ def test_skill_verify_fusionne_sans_rebase_apres_la_preuve():
     assert "git pull --rebase && git push" not in texte
 
 
+def test_skill_verify_applique_ci_preuve():
+    """D94 sur le dépôt public : ciblé, push de branche, CI verte sur le hash exact, contrôle machine, fusion --ff-only,
+    et repli sur la suite complète sans CI verte exploitable."""
+    texte = SKILL.read_text(encoding="utf-8")
+    section = texte[texte.index("## Preuve par la CI (dépôt public)"):]
+    ordre = ["verifier.py --cible", "git push origin <branche>", "verifier.py --ci <branche>", "verifier.py --local",
+             "git merge --ff-only"]
+    positions = [section.index(motif) for motif in ordre]
+    assert positions == sorted(positions)
+    assert "headSha" in section and "hash exact" in section
+    assert "**Repli**" in section and "la suite complète redevient exigée" in section
+    assert "jamais au K8" in section and "jamais `--force`" in section
+
+
+def test_skill_verify_fusionne_par_fetch_ff_push_et_abandonne_le_rebase():
+    texte = SKILL.read_text(encoding="utf-8")
+    assert "git fetch origin && git merge --ff-only <branche> && git push origin main" in texte
+    assert "`git rebase --abort` si un rebase est en cours" in texte
+
+
 def test_skill_verify_passe_par_le_verrou_commun():
     """VERROU-COMMUN (D94) : verifier.py sous verrou-tests, npm test du serveur MCP aussi, code 75, CI hors verrou."""
     texte = SKILL.read_text(encoding="utf-8")

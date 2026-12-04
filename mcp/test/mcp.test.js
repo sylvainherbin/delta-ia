@@ -149,6 +149,7 @@ test("chercher_reference et fiche_reference", async () => {
   const f = (await appel("fiche_reference", { id: "claude-code-commandes-model" })).corps.result.structuredContent.fiche;
   assert.equal(f.usage, "/model [model]");
   assert.match(f.description_documentation, /press s on a row to switch for the current session only/i);
+  assert.ok(f.pourquoi.includes("`s`"));
   const diff = (await appel("fiche_reference", { id: "claude-code-commandes-diff" })).corps.result.structuredContent.fiche;
   assert.equal(diff.verdict, "tester");
   assert.match(diff.pourquoi, /\/diff/);
@@ -410,8 +411,9 @@ test("nouveautes_base : champs, fenêtre, plafond de 30 et défaut de 7 jours", 
   assert.equal(s.total, attendu.length);
   for (const e of s.entrees) {
     const origine = attendu.find((x) => x.id === e.id);
-    const champs = origine.impact_equipe ? [...CLES_LIGNE, "impact_equipe"] : CLES_LIGNE;
-    assert.deepEqual(Object.keys(e).sort(), [...champs].sort());
+    // ordre des clés de ligneBase : impact_equipe, s'il y en a un, se place juste avant date_ajout
+    const champs = origine.impact_equipe ? [...CLES_LIGNE.slice(0, -1), "impact_equipe", "date_ajout"] : CLES_LIGNE;
+    assert.deepEqual(Object.keys(e), champs);
     assert.deepEqual(e.impact_equipe, origine.impact_equipe);
     assert.ok(e.date_ajout >= s.depuis);
   }

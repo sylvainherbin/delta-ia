@@ -119,7 +119,7 @@ def test_cli_codex_suivie_normalement(tmp_path, monkeypatch):
     lignes = {l["outil"]: l for l in v.detecter(tmp_path)}
     cli = lignes["Codex CLI (terminal)"]
     assert cli["statut"] == "en_retard" and cli["derniere_publiee"] == "0.156.1" and cli["source_derniere"] == "codex-cli-releases", "D75 : alerte de retard"
-    assert "CLI autonome de l’équipe" in cli["note"] and "dernière stable publiée 0.156.1" in cli["note"]
+    assert "CLI autonome de l’équipe" in cli["note"] and "dernière stable publiée 0.156.1" in cli["note"] and "un retard ne se rattrape pas tout seul" in cli["note"]
     assert cli["ecart"] == [{"version": "0.156.1", "ids_nouveautes": None}]
     assert "non_utilise" not in {l["statut"] for l in v.detecter(tmp_path)}
     assert [l["outil"] for l in v.detecter(tmp_path)] == list(OUTILS_SUIVIS)
