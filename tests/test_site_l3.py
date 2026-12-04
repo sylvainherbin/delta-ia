@@ -451,13 +451,24 @@ def test_affichage_impact_equipe_sur_la_fiche_et_la_veille():
               "action": "Vérifier le diff avant la remise.", "commande": "/diff", "url": "https://example.org/commands"}
     base = json.loads((DOCS / "data/kb/claude/commandes.json").read_text(encoding="utf-8"))
     fiche = next(e for e in base["entrees"] if e["nom"] == "/diff")
-    fiche.update(impact_equipe=impact, commentee=True, recommandation={"verdict": "tester", "pourquoi": "Relecture."})
+    # D131 (SPEC, 29/11/2026) : les sections retirées de CONTEXTE restent dépréciées pour la réévaluation des fiches. La
+    # fiche réelle /diff en cite une et est « à revoir » depuis la régénération 7c22f69 ; le site masque alors l'impact
+    # (app.js, carte de référence). Le test pose donc lui-même une fiche à jour, puis vérifie qu'une fiche périmée masque
+    # le bloc.
+    cle = next(k for k in base["contexte_sections"] if k not in base.get("contexte_deprecies", []))
+    a_jour = {cle: {"sha1": base["contexte_sections"][cle], "pourquoi": "Relecture."}}
+    fiche.update(impact_equipe=impact, commentee=True, recommandation={"verdict": "tester", "pourquoi": "Relecture."},
+                 contexte_sections=a_jour)
     remplacer = vue_compatible(vide=False)
     remplacer["data/kb/claude/commandes.json"] = base
     remplacer["data/claude/2026-11-02.json"]["elements"][0]["impact_equipe"] = impact
     for etape in executer(langue="fr", ancres=["#aujourdhui", "#reference?id=" + fiche["id"]], remplacer=remplacer)["etapes"]:
         assert FR["equipe.titre"] in etape["texte"] and FR["equipe.role.dev-claude"] in etape["texte"]
         assert impact["action"] in etape["texte"] and "/diff" in etape["texte"]
+    fiche["contexte_sections"] = {cle: {"sha1": "0" * 40, "pourquoi": "Relecture."}}
+    perime = executer(langue="fr", ancres=["#reference?id=" + fiche["id"]], remplacer=remplacer)["etapes"][0]["texte"]
+    assert impact["action"] not in perime and FR["equipe.titre"] not in perime, "fiche à revoir : impact masqué"
+    fiche["contexte_sections"] = a_jour
     del fiche["impact_equipe"]
     ancien = executer(langue="fr", ancres=["#reference?id=" + fiche["id"]], remplacer=remplacer)
     assert FR["equipe.titre"] not in ancien["etapes"][0]["texte"]
