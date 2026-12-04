@@ -65,19 +65,27 @@ Après le retour arrière, le job `source` relit `legacy` et `deployer` est de n
 Si Sylvain décide de l'activer malgré tout :
 
 1. Settings > Rules > Rulesets, cliquer sur :
-   New ruleset > New branch ruleset
-2. Nom :
+   New ruleset
+2. Dans le menu, choisir :
+   New branch ruleset
+3. Nom :
    garde-main
-3. Enforcement status :
+4. Enforcement status :
    Active
-4. Target branches, ajouter :
+5. Target branches, ajouter :
    Include default branch
-5. Cocher :
+6. Cocher :
    Require status checks to pass
-6. Ajouter le contrôle :
+7. Ajouter le contrôle :
    garde
-7. Cliquer sur :
+8. Cliquer sur :
    Create
 
-Retour arrière : Settings > Rules > Rulesets > `garde-main`, Enforcement status, choisir :
+Retour arrière :
+
+1. Settings > Rules > Rulesets, ouvrir :
+   garde-main
+2. Enforcement status, choisir :
    Disabled
+3. Cliquer sur :
+   Save changes

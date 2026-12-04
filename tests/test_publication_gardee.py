@@ -1,12 +1,12 @@
 """Publication gardée : Pages ne sert que `docs/` d'un SHA dont la garde a réussi, et `--publication` applique la garde.
 
 Hermétique : le workflow se lit en YAML (aucun appel à GitHub), la route témoin est une copie de la route commune suivie,
-le jeton fictif (adresse privée) est formé à l'exécution et n'est jamais écrit dans ce fichier.
+et l'identifiant qu'elle porte vient de l'utilisateur local injecté (convention de `deltalib.identifiants`).
 """
 
-import ipaddress
 import json
 import shutil
+from pathlib import Path
 
 import pytest
 import yaml
@@ -16,9 +16,13 @@ from conftest import RACINE
 from deltalib import identifiants
 from deltalib.couches.publication import valider_route
 from deltalib.couches.stockage import sha256_fichier
+from test_reglages_pont import utilisateur_injecte
 
 WORKFLOW = RACINE / ".github" / "workflows" / "pages.yml"
 ROUTE = RACINE / "docs" / "commun" / "v1"
+# Condition exacte du déploiement (espaces réduits) : toute autre expression, même élargie (`|| true`), est refusée.
+CONDITION_DEPLOIEMENT = ("github.ref == 'refs/heads/main' && needs.garde.result == 'success' "
+                         "&& needs.source.outputs.build_type == 'workflow'")
 
 
 def _workflow() -> dict:
@@ -58,11 +62,8 @@ def test_deploiement_conditionne_a_la_garde_du_meme_run():
     needs = [needs] if isinstance(needs, str) else list(needs or [])
     assert "garde" in needs, "T-DEPLOIEMENT-CONDITIONNE : `deployer` sans `needs: garde`"
     condition = " ".join(str(deployer.get("if", "")).split())
-    for terme in ("needs.garde.result == 'success'", "github.ref == 'refs/heads/main'",
-                  "needs.source.outputs.build_type == 'workflow'"):
-        assert terme in condition, f"T-DEPLOIEMENT-CONDITIONNE : condition `{terme}` absente du déploiement"
-    assert "always()" not in condition and "failure()" not in condition and "cancelled()" not in condition, \
-        "T-DEPLOIEMENT-CONDITIONNE : une fonction de statut contourne l'échec de la garde"
+    assert condition == CONDITION_DEPLOIEMENT, \
+        f"T-DEPLOIEMENT-CONDITIONNE : condition de déploiement différente de l'expression attendue : {condition!r}"
     etapes = _etapes(deployer)
     assert [str(e.get("uses", "")).split("@")[0] for e in etapes] == ["actions/deploy-pages"], \
         "T-DEPLOIEMENT-CONDITIONNE : `deployer` ne fait que déployer le paquet du run"
@@ -123,7 +124,10 @@ def test_garde_sur_le_checkout_exact_du_sha_deploye():
     i_apres = _indice(etapes, _lance("git diff --quiet HEAD -- docs"))
     i_paquet = _indice(etapes, _utilise("actions/upload-pages-artifact"))
     assert i_checkout < i_arbre < i_garde < i_apres < i_paquet, "T-SHA-EXACT : ordre checkout, arbre, garde, docs, paquet"
-    assert 'awk \'$1 == "120000"\'' in etapes[i_arbre]["run"], "T-SHA-EXACT : lien symbolique sous docs/ non refusé"
+    arbre = etapes[i_arbre]["run"]
+    assert 'liens="$(git ls-files -s -- docs | awk \'$1 == "120000"\')"' in arbre and '[ -n "$liens" ]' in arbre, \
+        "T-SHA-EXACT : lien symbolique sous docs/ non refusé"
+    assert "grep -q" not in arbre, "T-SHA-EXACT : sortie anticipée dans un tube : le contrôle peut échouer ouvert"
     for nom, job in jobs.items():
         if nom != "garde":
             assert not any(_utilise("actions/checkout")(e) for e in _etapes(job)), f"T-SHA-EXACT : checkout dans {nom}"
@@ -131,16 +135,16 @@ def test_garde_sur_le_checkout_exact_du_sha_deploye():
 
 # ------------------------------------------------------------------------------------------- T-PUBLICATION-GARDEE
 
-def _route_temoin(cible, adresse: str | None):
-    """Copie valide de la génération servie par la route suivie (sans précédente) ; avec `adresse`, la porte dans le
+def _route_temoin(cible, identifiant: str | None):
+    """Copie valide de la génération servie par la route suivie (sans précédente) ; avec `identifiant`, le porte dans le
     manifeste (`couverture_sources`, non contrôlé par le schéma) et réannonce son empreinte : la route reste valide."""
     index = json.loads((ROUTE / "index.json").read_text(encoding="utf-8"))
     generation = index["generation"]
     shutil.copytree(ROUTE / generation, cible / generation)
     manifeste = cible / generation / "manifest.json"
-    if adresse is not None:
+    if identifiant is not None:
         doc = json.loads(manifeste.read_text(encoding="utf-8"))
-        doc["couverture_sources"]["temoin"] = {"echecs": [f"source injoignable depuis {adresse}:8080"]}
+        doc["couverture_sources"]["temoin"] = {"echecs": [f"cache illisible : {identifiant}"]}
         manifeste.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     index["precedente"] = None
     index["manifest_sha256"] = sha256_fichier(manifeste)
@@ -149,15 +153,17 @@ def _route_temoin(cible, adresse: str | None):
 
 
 @pytest.mark.parametrize("sous_la_racine", [True, False], ids=["route-sous-la-racine", "route-hors-racine"])
-def test_publication_refuse_une_route_valide_qui_porte_un_identifiant(tmp_path, capsys, sous_la_racine):
+def test_publication_refuse_une_route_valide_qui_porte_un_identifiant(tmp_path, capsys, monkeypatch, sous_la_racine):
     """T-PUBLICATION-GARDEE : une route commune valide (`valider_route` sans erreur) qui porte un identifiant est refusée
     par `valider.py --publication` ; la même route sans identifiant est acceptée. Route sous la racine (garde globale)
-    ou hors de la racine (garde de la route)."""
+    ou hors de la racine (garde de la route). L'identifiant est un chemin sous le HOME de l'utilisateur injecté."""
     assert (ROUTE / "index.json").is_file(), "route commune suivie absente : docs/commun/v1/index.json"
-    adresse = str(ipaddress.IPv4Network("10.0.0.0/8").network_address + 7)
+    nom = utilisateur_injecte(monkeypatch)
+    chemin = str(Path.home() / "veille" / "cache.json")
+    assert nom in chemin and identifiants.CHEMIN_PERSONNEL in identifiants.motifs(chemin, (nom,))
     racine = tmp_path / "depot"
     (racine / "docs" / "data").mkdir(parents=True)
-    for porte, attendu in ((None, 0), (adresse, 1)):
+    for porte, attendu in ((None, 0), (chemin, 1)):
         base = racine / "docs" / "commun" if sous_la_racine else tmp_path / "ailleurs"
         shutil.rmtree(base, ignore_errors=True)
         route = _route_temoin(base / "v1", porte)
@@ -166,9 +172,9 @@ def test_publication_refuse_une_route_valide_qui_porte_un_identifiant(tmp_path, 
         sortie = capsys.readouterr()
         assert code == attendu, f"T-PUBLICATION-GARDEE : code {code} pour une route {'avec' if porte else 'sans'} " \
                                 f"identifiant ({sortie.err.strip()[:300]})"
-    assert f"{identifiants.ADRESSE_PRIVEE} interdit dans un fichier publié" in sortie.err
-    assert "/manifest.json:" in sortie.err and adresse not in sortie.err + sortie.out
-    assert sortie.err.count(f"{identifiants.ADRESSE_PRIVEE} interdit") == 1, "une erreur par ligne, sans doublon"
+    assert f"{identifiants.CHEMIN_PERSONNEL} interdit dans un fichier publié" in sortie.err
+    assert "/manifest.json:" in sortie.err and nom not in sortie.err + sortie.out, "identifiant recopié dans la sortie"
+    assert sortie.err.count(f"{identifiants.CHEMIN_PERSONNEL} interdit") == 1, "une erreur par ligne, sans doublon"
 
 
 def test_route_publiee_lien_symbolique_refuse(tmp_path):

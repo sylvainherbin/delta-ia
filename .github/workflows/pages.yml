@@ -45,7 +45,10 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git status --porcelain --untracked-files=all --ignored)"
-          if git ls-files -s -- docs | awk '$1 == "120000"' | grep -q .; then
+          # Échoue fermé : awk lit toute l'entrée (aucune sortie anticipée, donc aucun SIGPIPE en amont) ; une erreur de
+          # git fait échouer l'affectation sous `set -e` et `pipefail` ; seule une sortie vide laisse passer.
+          liens="$(git ls-files -s -- docs | awk '$1 == "120000"')"
+          if [ -n "$liens" ]; then
             echo "::error::lien symbolique suivi sous docs/ : le paquet de Pages le suivrait, la garde non"
             exit 1
           fi
