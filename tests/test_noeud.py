@@ -1,4 +1,4 @@
-"""Résolution unique de Node (mission ci-verte-0412, brief approuvé le 04/12/2026, DECISIONS.md 17:55).
+"""Résolution unique de Node (CI remise au vert, règle approuvée le 04/12/2026).
 
 Remplace l'ancienne résolution de test_relais_reference (PATH, puis ~/.nvm/current/bin/node, sinon saut hors CI) :
 la suite trouve node par DELTA_NODE puis par le PATH, jamais par un chemin de machine, et son absence est un échec

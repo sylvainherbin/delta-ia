@@ -1,4 +1,4 @@
-"""Résolution unique de Node pour la suite (mission ci-verte-0412).
+"""Résolution unique de Node pour la suite (CI remise au vert, 04/12/2026).
 
 Ordre : la variable DELTA_NODE (chemin d'un exécutable), puis `node` du PATH. Aucun chemin de machine n'est essayé
 (ni ~/.nvm, ni un dossier de version). Node absent : échec nommé NodeIntrouvable, jamais un saut de test.
