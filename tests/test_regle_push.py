@@ -41,4 +41,30 @@ def test_le_reste_de_la_regle_est_garde():
     assert "lancer `/delta` ou le prompt Codex vaut accord de push, sur les seuls chemins de l'agent" in _bloc_git_spec(spec)
     regles = (RACINE / "REGLES.md").read_text(encoding="utf-8")
     assert "**Jamais de `--force`**, jamais de réécriture d'historique." in regles
-    assert "Ne pas pousser si `scripts/valider.py` échoue." in regles
+
+
+# L'ancienne garde « un seul push, après les tests et `valider.py` » (CLAUDE.md et SPEC §6, D9) portait sur le push du
+# développeur, que D132 retire. La règle qu'elle protégeait, aucun push sans validation, est écrite aujourd'hui dans
+# REGLES §6 et l'étape 5 de SPEC §5, et D129 (SPEC, 15/10/2026) la précise pour le mode automatique : un push par lot,
+# seulement après sa validation et son commit, avant le lot suivant.
+PUSH_APRES_VALIDATION = "Ne pas pousser si `scripts/valider.py` échoue."
+PUSH_PAR_LOT = ("En mode automatique (D70, D129), chaque lot validé et commité est poussé et journalisé avant le lot "
+                "suivant ; une erreur ultérieure ne laisse pas un commit valide local (sauf échec du push lui-même, à signaler).")
+SPEC_ETAPE_VALIDER = "Ne pas pousser s'il échoue."
+D129_POUSSE = ("(4) Chaque lot validé et commité est poussé et journalisé avant toute commande du lot suivant "
+               "(exception matérielle : échec du push, à signaler)")
+
+
+def _section(texte: str, debut: str, fin: str) -> str:
+    i = texte.index(debut)
+    return texte[i:texte.index(fin, i)]
+
+
+def test_push_seulement_apres_validation():
+    regles = _section((RACINE / "REGLES.md").read_text(encoding="utf-8"), "## 6. Git", "## 7.")
+    spec = (RACINE / "SPEC.md").read_text(encoding="utf-8")
+    assert regles.count(PUSH_APRES_VALIDATION + " " + PUSH_PAR_LOT) == 1, "REGLES §6 : push après valider.py, par lot (D129)"
+    etape = next(l for l in spec.splitlines() if l.startswith("5. `python scripts/valider.py"))
+    assert etape.endswith(SPEC_ETAPE_VALIDER), "SPEC §5 étape 5 : pas de push si valider.py échoue"
+    d129 = next(l for l in spec.splitlines() if l.startswith("| D129 |"))
+    assert d129.count(D129_POUSSE) == 1, "D129 (4) : push par lot validé et commité"

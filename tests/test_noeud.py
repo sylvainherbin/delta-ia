@@ -7,6 +7,7 @@ nommé. La CI installe la version que mcp/package.json déclare.
 
 import json
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -16,6 +17,7 @@ import noeud
 from noeud import NodeIntrouvable, VARIABLE
 
 RACINE = Path(__file__).resolve().parent.parent
+RESOLVEUR = "noeud.py"
 
 
 class NodeDeMachinePris(AssertionError):
@@ -75,7 +77,8 @@ def test_aucun_saut_ni_chemin_de_machine_pour_node():
         texte = chemin.read_text(encoding="utf-8")
         assert not re.search(r"pytest\.skip\([^)]*[Nn]ode", texte), chemin.name
         assert ".nvm/current/bin/node" not in texte and '"current" / "bin" / "node"' not in texte, chemin.name
-        assert 'shutil.which("node")' not in texte, f"{chemin.name} : passer par tests/noeud.py"
+        if chemin.name != RESOLVEUR:  # seule exemption : le résolveur porte la recherche dans le PATH
+            assert 'shutil.which("node")' not in texte, f"{chemin.name} : passer par tests/noeud.py"
     for chemin in sorted((RACINE / "mcp").glob("preuve-p15*.sh")):
         texte = chemin.read_text(encoding="utf-8")
         assert ".nvm" not in texte, chemin.name
@@ -83,14 +86,61 @@ def test_aucun_saut_ni_chemin_de_machine_pour_node():
         assert "node introuvable : définir DELTA_NODE ou placer node dans le PATH" in texte, chemin.name
 
 
-def test_la_ci_installe_la_version_declaree():
-    paquet = json.loads((RACINE / "mcp/package.json").read_text(encoding="utf-8"))
-    # entryFile des événements node:test (lu par mcp/preuve-p15d.sh) : Node 24.20.0 et 26.6.0 (nodejs/node#64309).
-    assert paquet["engines"]["node"] == ">=24.20.0"
+OUTILLAGE = ">=24.20.0"  # entryFile des événements node:test, lu par mcp/preuve-p15d.sh : Node 24.20.0 et 26.6.0 (nodejs/node#64309)
+
+# Code servi par le connecteur (déployé depuis mcp/vercel.json, ou lancé en local par stdio.js et bureau.js) et version de
+# Node où chaque fonction qu'il appelle existe sans option. engines.node doit valoir le maximum de ce qu'il emploie.
+SERVI = ("api/*.js", "lib/*.js", "stdio.js", "bureau.js")
+FONCTIONS_NODE = {
+    r"\bfetch\(": (18, 0, 0),
+    r"AbortSignal\.timeout\(": (17, 3, 0),
+    r"structuredClone\(": (17, 0, 0),
+    r"Object\.hasOwn\(": (16, 9, 0),
+    r"\.at\(-?\d": (16, 6, 0),
+    r"\.replaceAll\(": (15, 0, 0),
+    r"\.findLast(Index)?\(": (18, 0, 0),
+    r"\.to(Sorted|Reversed|Spliced)\(": (20, 0, 0),
+    r"import\.meta\.(dirname|filename)": (20, 11, 0),
+    r"(Object|Map)\.groupBy\(": (21, 0, 0),
+    r"Promise\.withResolvers\(": (22, 0, 0),
+    r"\.(union|intersection|difference|symmetricDifference)\(": (22, 0, 0),
+    r"\bentryFile\b": (24, 20, 0),
+}
+
+
+def _paquet():
+    return json.loads((RACINE / "mcp/package.json").read_text(encoding="utf-8"))
+
+
+def test_la_ci_installe_la_version_de_l_outillage():
+    runtime = _paquet()["devEngines"]["runtime"]
+    assert runtime["name"] == "node" and runtime["version"] == OUTILLAGE
     flux = yaml.safe_load((RACINE / ".github/workflows/tests.yml").read_text(encoding="utf-8"))
     etapes = flux["jobs"]["tests"]["steps"]
     noeuds = [e for e in etapes if str(e.get("uses", "")).startswith("actions/setup-node@")]
+    # setup-node lit devEngines.runtime avant engines.node dans le package.json désigné.
     assert len(noeuds) == 1 and noeuds[0]["with"] == {"node-version-file": "mcp/package.json"}
     pytest_etape = next(i for i, e in enumerate(etapes) if str(e.get("name", "")).startswith("pytest"))
     assert etapes.index(noeuds[0]) < pytest_etape, "node installé avant pytest"
     assert VARIABLE not in json.dumps(flux), "la CI trouve node par le PATH"
+
+
+def test_engines_dit_la_version_du_code_servi():
+    exige, motifs = (0, 0, 0), []
+    for motif in SERVI:
+        for chemin in sorted((RACINE / "mcp").glob(motif)):
+            texte = chemin.read_text(encoding="utf-8")
+            for regle, version in FONCTIONS_NODE.items():
+                if re.search(regle, texte):
+                    motifs.append((version, regle, chemin.name))
+                    exige = max(exige, version)
+    assert motifs, "code servi introuvable"
+    attendu = ">=" + ".".join(map(str, exige))
+    assert _paquet()["engines"]["node"] == attendu, f"engines.node doit valoir {attendu} : {max(motifs)}"
+
+
+def test_le_node_resolu_satisfait_l_outillage():
+    sortie = subprocess.run([noeud.noeud(), "--version"], capture_output=True, text=True, check=True).stdout.strip()
+    version = tuple(int(x) for x in sortie.lstrip("v").split("."))
+    minimum = tuple(int(x) for x in OUTILLAGE.lstrip(">=").split("."))
+    assert version >= minimum, f"node {sortie} : l'outillage de test exige {OUTILLAGE} (devEngines.runtime)"

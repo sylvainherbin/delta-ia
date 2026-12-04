@@ -39,19 +39,64 @@ def test_capture_reelle_trois_zones_et_champs(sources):
     assert (opus.titre, opus.date_publication) == ("Introducing Claude Opus 5.5", "2026-09-22")
 
 
-def test_identifiants_deja_publies_inchanges(sources):
-    # Lecture seule des ids_bruts historiques : aucune réécriture de docs/data ou state. Seules les journées publiées au
-    # plus tard le jour de la capture peuvent figurer dans la capture : un article paru ensuite (fable-and-mythos-5-2, le
-    # 09/11, publié le 10/11) n'y est pas par construction et ne dit rien de la stabilité des identifiants.
+# Identifiants publiés que contient la capture du 03/11, figés par inclusion (décision du superviseur du 04/12/2026) :
+# chacun doit encore être extrait à l'identique de la capture et figurer dans les journées publiées. Un élément publié
+# après la capture (fable-and-mythos-5-2, le 09/11, publié le 10/11) n'y est pas par construction et reste admis.
+CAPTURE_PUBLIES = frozenset(BASE + chemin for chemin in (
+    "/claude-haiku-5-5",
+    "/claude-opus-5-5",
+    "/claude-sonnet-5-5",
+    "/news/2026-usage-policy-update",
+    "/news/anthropic-cyber-mission",
+    "/news/cyber-verification-program",
+    "/news/donating-agent-skills-to-the-agentic-ai-foundation",
+))
+
+
+class IdentifiantCaptureModifie(AssertionError):
+    """Un identifiant publié et capturé le 03/11 n'est plus extrait à l'identique, ou n'est plus publié."""
+
+
+def ids_publies(dossier):
     publies = set()
-    for chemin in (RACINE / "docs/data/claude").glob("????-??-??.json"):
-        if chemin.stem > JOUR_CAPTURE:
-            continue
+    for chemin in dossier.glob("????-??-??.json"):
         for element in json.loads(chemin.read_text(encoding="utf-8")).get("elements", []):
             publies.update(i for i in element.get("ids_bruts", []) if i.startswith(BASE + "/"))
-    extraits = {e.id for e in parser_html_time_liens(CAPTURE, sources["anthropic-newsroom"])}
-    assert len(publies) >= 7
-    assert publies <= extraits
+    return publies
+
+
+def verifier_inclusion(publies, extraits):
+    for ident in sorted(CAPTURE_PUBLIES):
+        if ident not in extraits:
+            raise IdentifiantCaptureModifie(f"{ident} n'est plus extrait à l'identique de la capture du {JOUR_CAPTURE}")
+        if ident not in publies:
+            raise IdentifiantCaptureModifie(f"{ident} n'est plus dans les journées publiées")
+
+
+def _extraits(sources):
+    return {e.id for e in parser_html_time_liens(CAPTURE, sources["anthropic-newsroom"])}
+
+
+def test_identifiants_deja_publies_inchanges(sources):
+    # Lecture seule des ids_bruts historiques : aucune réécriture de docs/data ou state.
+    assert len(CAPTURE_PUBLIES) == 7
+    verifier_inclusion(ids_publies(RACINE / "docs/data/claude"), _extraits(sources))
+
+
+def test_inclusion_temoins_identifiant_modifie_et_element_nouveau(tmp_path, sources):
+    extraits = _extraits(sources)
+    capture = {"elements": [{"ids_bruts": sorted(CAPTURE_PUBLIES)}]}
+    (tmp_path / f"{JOUR_CAPTURE}.json").write_text(json.dumps(capture), encoding="utf-8")
+    nouveau = {"elements": [{"ids_bruts": [BASE + "/claude-fable-and-mythos-5-2"]}]}
+    (tmp_path / "2026-11-10.json").write_text(json.dumps(nouveau), encoding="utf-8")
+    verifier_inclusion(ids_publies(tmp_path), extraits)  # un élément hors capture n'échoue pas
+    modifie = BASE + "/claude-opus-5-5"
+    with pytest.raises(IdentifiantCaptureModifie, match="claude-opus-5-5 n'est plus extrait à l'identique"):
+        verifier_inclusion(ids_publies(tmp_path), (extraits - {modifie}) | {modifie + "/"})
+    capture["elements"][0]["ids_bruts"] = [i + "/" if i == modifie else i for i in sorted(CAPTURE_PUBLIES)]
+    (tmp_path / f"{JOUR_CAPTURE}.json").write_text(json.dumps(capture), encoding="utf-8")
+    with pytest.raises(IdentifiantCaptureModifie, match="claude-opus-5-5 n'est plus dans les journées publiées"):
+        verifier_inclusion(ids_publies(tmp_path), extraits)
 
 
 @pytest.mark.parametrize("nom, nombre", [("anthropic_news.html", 6), ("anthropic_news_current.html", 3)])

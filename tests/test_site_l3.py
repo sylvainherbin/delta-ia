@@ -461,6 +461,8 @@ def test_affichage_impact_equipe_sur_la_fiche_et_la_veille():
     for etape in executer(langue="fr", ancres=["#aujourdhui", "#reference?id=" + fiche["id"]], remplacer=remplacer)["etapes"]:
         assert FR["equipe.titre"] in etape["texte"] and FR["equipe.role.dev-claude"] in etape["texte"]
         assert impact["action"] in etape["texte"] and "/diff" in etape["texte"]
+    # Une fiche périmée masque son impact (docs/assets/app.js:1117) : comportement voulu, décision du superviseur du
+    # 04/12/2026 (un impact calculé sur une fiche périmée n’est pas fiable). D131 seule rend périmée la fiche /diff réelle.
     fiche["contexte_sections"] = {cle: {"sha1": "0" * 40, "pourquoi": "Relecture."}}
     perime = executer(langue="fr", ancres=["#reference?id=" + fiche["id"]], remplacer=remplacer)["etapes"][0]["texte"]
     assert impact["action"] not in perime and FR["equipe.titre"] not in perime, "fiche à revoir : impact masqué"
