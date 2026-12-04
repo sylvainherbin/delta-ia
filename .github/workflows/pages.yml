@@ -1,0 +1,115 @@
+name: pages
+
+# Publication gardée du site : Pages ne sert que `docs/` d'un SHA de main dont la garde a réussi, dans le même run.
+# - `garde` : checkout de CE SHA (`ref: github.sha`), arbre prouvé égal aux objets du SHA avant et après les contrôles,
+#   garde des identifiants et contrôles de publication (valider.py sur les trois périmètres, --publication gardé,
+#   urls.py et site_langues.py --verifier), puis paquet de `docs/` pris dans ce même checkout. Ni pytest ni npm : un test
+#   rouge sans rapport avec ce qui est servi ne gèle pas le site (tests.yml les joue).
+# - `source` : lecture seule du mode de Pages (`build_type`). Tant que la source reste « Deploy from a branch »
+#   (`legacy`), rien n'est déployé par ce workflow : la bascule est le geste de deploy/pages/bascule.md.
+# - `deployer` : `needs: [garde, source]` ; ne tourne que sur main, garde verte et source `workflow`. Garde rouge : aucun
+#   paquet, aucun déploiement, le site reste sur le dernier SHA publié.
+on:
+  push:
+    branches: [main, "claude/**"]
+
+permissions:
+  contents: read
+
+# Runs d'une même branche l'un après l'autre, dans l'ordre des pushes : un SHA plus ancien ne se déploie jamais après
+# un plus récent. Rien n'est annulé en cours (un déploiement commencé va à son terme).
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TZ: Europe/Amsterdam  # même fuseau que tests.yml : la validation en dépend
+
+jobs:
+  garde:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Arbre égal aux objets du SHA
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=all --ignored)"
+          # Échoue fermé : awk lit toute l'entrée (aucune sortie anticipée, donc aucun SIGPIPE en amont) ; une erreur de
+          # git fait échouer l'affectation sous `set -e` et `pipefail` ; seule une sortie vide laisse passer.
+          liens="$(git ls-files -s -- docs | awk '$1 == "120000"')"
+          if [ -n "$liens" ]; then
+            echo "::error::lien symbolique suivi sous docs/ : le paquet de Pages le suivrait, la garde non"
+            exit 1
+          fi
+      - name: Garde et contrôles de publication
+        run: |
+          set -euo pipefail
+          for p in claude openai actu; do
+            python scripts/valider.py --perimetre "$p"
+          done
+          python scripts/urls.py --verifier
+          python scripts/site_langues.py --verifier
+          if [ -f docs/commun/v1/index.json ]; then
+            python scripts/valider.py --publication docs/commun/v1
+          fi
+      - name: docs/ inchangé par les contrôles
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --quiet HEAD -- docs
+          test -z "$(git status --porcelain --untracked-files=all --ignored -- docs)"
+      - name: Paquet de docs/ (ce SHA)
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pages: read
+    outputs:
+      build_type: ${{ steps.lire.outputs.build_type }}
+    steps:
+      - id: lire
+        name: Mode de Pages (legacy ou workflow)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          type="$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq .build_type)"
+          case "$type" in
+            legacy|workflow) ;;
+            *) echo "::error::build_type inattendu : ${type}"; exit 1 ;;
+          esac
+          echo "build_type=${type}" >> "$GITHUB_OUTPUT"
+          if [ "$type" = legacy ]; then
+            echo "::notice::Pages sert encore la branche (legacy) : aucun déploiement par ce workflow avant la bascule"
+          fi
+
+  deployer:
+    needs: [garde, source]
+    if: github.ref == 'refs/heads/main' && needs.garde.result == 'success' && needs.source.outputs.build_type == 'workflow'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v5

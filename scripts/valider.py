@@ -6,7 +6,8 @@ Usage :
              [--contexte CONTEXTE.md] [--racine <dossier>]
   valider.py --perimetre {claude,openai} --kb         base de référence (SPEC §7.4)
   valider.py --commun <dossier de génération>           génération commune des deux couches (delta.commun v1)
-  valider.py --publication <route>                      route versionnée publiée (index, génération servie et précédente)
+  valider.py --publication <route>                      route versionnée publiée (index, génération servie et précédente),
+                                                        après la garde globale et celle de la route (identifiants-locaux)
 
 Vérifie tous les fichiers quotidiens du dossier `docs/data/<p>/` (schéma, énumérations, dates, unicité des
 identifiants, cohérences, secrets), la couverture des nouveautés brutes par le fichier du jour (`--brut`),
@@ -582,25 +583,51 @@ def verifier_chemins_personnels(racine: Path, r: Rapport) -> None:
     utilisateurs = tuple(sorted(utilisateurs_publies()))
     for chemin in fichiers_publies(racine):
         ou = str(chemin.relative_to(racine))
-        try:
-            texte = chemin.read_bytes().decode("utf-8", errors="replace")
-        except OSError:
-            r.erreur(ou, "fichier illisible pour le contrôle des chemins personnels")
-            continue
-        lire = identifiants.motifs  # K1 : un fichier JSON se lit aussi sur ses chaînes décodées (clés comprises)
-        json_ = identifiants.est_json(chemin)
-        if json_:
-            lire = identifiants.motifs_json
-            if not identifiants.json_lisible(texte, chemin):
-                r.erreur(ou, f"JSON illisible : la règle {identifiants.REGLE} se contrôle sur les chaînes décodées ; "
-                             "corriger le fichier")
-        servi = identifiants.servi_par(ou)  # R4 : `ou` est relatif à la racine, comme pour les écrivains
-        for n, ligne in enumerate(identifiants.lignes(texte, json_), 1):  # R1 : un JSON sur "\n" seulement
-            for motif in lire(ligne, utilisateurs, servi=servi):
-                if identifiants.exempte(ou, motif):
-                    continue
-                r.erreur(f"{ou}:{n}", f"{motif} interdit dans un fichier publié (règle {identifiants.REGLE} ; "
-                                       f"{CONSIGNES_IDENTIFIANTS[motif]})")
+        garder_fichier(chemin, ou, identifiants.servi_par(ou), utilisateurs, r)  # R4 : `ou` relatif à la racine
+
+
+def garder_fichier(chemin: Path, ou: str, servi: bool, utilisateurs: tuple[str, ...], r: Rapport) -> None:
+    """Règle `identifiants-locaux` sur un fichier : seule lecture de la garde, commune à la garde globale
+    (`verifier_chemins_personnels`) et à celle de la route publiée (`verifier_route_publiee`)."""
+    try:
+        texte = chemin.read_bytes().decode("utf-8", errors="replace")
+    except OSError:
+        r.erreur(ou, "fichier illisible pour le contrôle des chemins personnels")
+        return
+    lire = identifiants.motifs  # K1 : un fichier JSON se lit aussi sur ses chaînes décodées (clés comprises)
+    json_ = identifiants.est_json(chemin)
+    if json_:
+        lire = identifiants.motifs_json
+        if not identifiants.json_lisible(texte, chemin):
+            r.erreur(ou, f"JSON illisible : la règle {identifiants.REGLE} se contrôle sur les chaînes décodées ; "
+                         "corriger le fichier")
+    for n, ligne in enumerate(identifiants.lignes(texte, json_), 1):  # R1 : un JSON sur "\n" seulement
+        for motif in lire(ligne, utilisateurs, servi=servi):
+            if identifiants.exempte(ou, motif):
+                continue
+            r.erreur(f"{ou}:{n}", f"{motif} interdit dans un fichier publié (règle {identifiants.REGLE} ; "
+                                   f"{CONSIGNES_IDENTIFIANTS[motif]})")
+
+
+def verifier_route_publiee(route: Path, racine: Path, r: Rapport) -> None:
+    """Garde de `--publication` sur la route commune elle-même, par la même règle (`garder_fichier`) : chaque fichier de
+    la route est servi par le site (numéro de mission compris), qu'il soit ou non sous la racine du dépôt ; un lien
+    symbolique est refusé (le paquet de Pages le suivrait, la garde non). Nommé relativement à la racine s'il est dessous,
+    sinon relativement au dossier parent de la route."""
+    if not route.is_dir():
+        return  # `valider_route` signale la route illisible
+    utilisateurs = tuple(sorted(utilisateurs_publies()))
+    base = route.resolve()
+    try:
+        prefixe = base.relative_to(racine.resolve())
+    except ValueError:
+        prefixe = Path(route.name)
+    for chemin in sorted(route.rglob("*")):
+        ou = (prefixe / chemin.relative_to(route)).as_posix()
+        if chemin.is_symlink():
+            r.erreur(ou, "lien symbolique dans la route publiée")
+        elif chemin.is_file():
+            garder_fichier(chemin, ou, True, utilisateurs, r)
 
 
 def verifier_couverture(q: dict, chemin_brut: Path, r: Rapport) -> None:
@@ -1724,12 +1751,19 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--commun", type=Path, metavar="DOSSIER",
                    help="valider une génération commune (manifeste, empreintes, aucun champ P ni inconnu, aucune donnée personnelle)")
     p.add_argument("--publication", type=Path, metavar="ROUTE",
-                   help="valider une route commune publiée (docs/commun/v1 : index.json et générations annoncées)")
+                   help="valider une route commune publiée (docs/commun/v1 : index.json et générations annoncées), "
+                        "garde des identifiants comprise (dépôt de --racine et route)")
     p.add_argument("--racine", type=Path, default=RACINE, help=argparse.SUPPRESS)
     args = p.parse_args(argv)
     if args.publication is not None:
         from deltalib.couches.publication import valider_route
-        erreurs = valider_route(args.publication)
+        # Garde globale (comme `valider`) puis garde de la route, AVANT tout succès : une route bien formée ne prouve rien
+        # sur les identifiants qu'elle porte, et c'est ce contrôle qui conditionne le déploiement de Pages.
+        garde = Rapport()
+        verifier_organisation_privee(args.racine, garde)
+        verifier_chemins_personnels(args.racine, garde)
+        verifier_route_publiee(args.publication, args.racine, garde)
+        erreurs = list(dict.fromkeys(garde.erreurs)) + valider_route(args.publication)
         if not erreurs:
             print(f"valider.py : route commune {args.publication} valide")
             return 0
