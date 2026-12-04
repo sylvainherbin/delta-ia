@@ -227,11 +227,12 @@ code ; aucune QUESTION n'a donc été nécessaire.
 - `test_temporaire_de_masquage_restant_arret_nomme_avant_tout_lancement_puis_levee` (`:2793`) : crash simulé (un
   `*.masque.tmp` resté). Refus 126 nommé avant tout lancement, puis, le temporaire retiré, la chaîne repart en 0.
 
-### Procédure du superviseur (point 7)
+### Constat puis levée (point 7)
 
-La levée appartient au superviseur seul. Le routage de l'alerte côté OPÉRER est hors de cette mission.
+Le chef-ia établit l'état de l'arbre ; la levée appartient ensuite au superviseur seul. Le routage de l'alerte côté OPÉRER
+est hors de cette mission.
 
-**Constat**, à la racine du dépôt :
+**Constat**, par le chef-ia, à la racine du dépôt :
 1. Lire le témoin : `cat rapports/auto/masquage-incomplet.json` (jour, cause, `chemins`).
 2. Lister les temporaires : `find docs/data -name '*.masque.tmp'`.
 3. Pour chaque chemin listé, dire s'il est masqué ou non : `git diff -- <chemin>` (une différence = masqué, pas encore
@@ -239,7 +240,7 @@ La levée appartient au superviseur seul. Le routage de l'alerte côté OPÉRER 
 4. Vérifier que rien n'est parti : `git fetch origin main`, puis `git log --oneline origin/main..HEAD` (vide attendu),
    `git diff --cached --name-only` (vide attendu) et `git status --porcelain`.
 
-**Levée**, une fois le constat écrit :
+**Levée**, par le superviseur seul, une fois le constat écrit :
 1. Remettre chaque chemin dans un état cohérent : `git checkout -- <chemin>` (le prochain passage le masquera) ; ne rien
    commiter à la main.
 2. Retirer les temporaires listés, chacun par son chemin : `rm -- docs/data/<…>.masque.tmp`.
