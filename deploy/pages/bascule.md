@@ -6,7 +6,8 @@ Le geste revient à Sylvain : ce sont des réglages du dépôt sur GitHub. Le co
 
 - **Job `garde`** :
   - il prend le checkout du SHA poussé et vérifie que l'arbre est égal aux objets de ce SHA ;
-  - il joue la garde des identifiants et les contrôles de publication ;
+  - il joue la garde des identifiants et les contrôles de publication avec le code d'une référence de confiance (la tête de
+    main d'avant le push), jamais avec celui du SHA poussé : voir `deploy/pages/garde-de-confiance.md` ;
   - sur main, il emballe `docs/` de ce même checkout.
 - **Job `source`** : il lit le mode de Pages (`build_type`), en lecture seule.
 - **Job `deployer`** : il publie ce paquet seulement si trois conditions sont réunies :

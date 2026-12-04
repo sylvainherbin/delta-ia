@@ -23,6 +23,8 @@ ROUTE = RACINE / "docs" / "commun" / "v1"
 # Condition exacte du déploiement (espaces réduits) : toute autre expression, même élargie (`|| true`), est refusée.
 CONDITION_DEPLOIEMENT = ("github.ref == 'refs/heads/main' && needs.garde.result == 'success' "
                          "&& needs.source.outputs.build_type == 'workflow'")
+# Garde de la route commune : code de la référence de confiance, dépôt contrôlé lu par `--racine` (test_garde_de_confiance).
+PUBLICATION = '"$CONFIANCE/scripts/valider.py" --racine "$CONTROLE" --publication'
 
 
 def _workflow() -> dict:
@@ -71,10 +73,11 @@ def test_deploiement_conditionne_a_la_garde_du_meme_run():
     assert deployer.get("environment", {}).get("name") == "github-pages"
     # Le paquet vient de la garde, après ses contrôles, sur main seulement.
     etapes = _etapes(garde)
-    i_garde = _indice(etapes, _lance("scripts/valider.py --publication"))
+    i_garde = _indice(etapes, _lance(PUBLICATION))
     i_paquet = _indice(etapes, _utilise("actions/upload-pages-artifact"))
     assert i_garde < i_paquet, "T-DEPLOIEMENT-CONDITIONNE : paquet de Pages produit avant la garde"
-    assert etapes[i_paquet].get("with", {}).get("path") == "docs"
+    assert etapes[i_paquet].get("with", {}).get("path") == "controle/docs", \
+        "T-DEPLOIEMENT-CONDITIONNE : paquet hors du checkout du SHA contrôlé"
     assert etapes[i_paquet].get("if") == "github.ref == 'refs/heads/main'"
     assert all(not _utilise("actions/upload-pages-artifact")(e) for j, job in jobs.items() if j != "garde"
                for e in _etapes(job)), "T-DEPLOIEMENT-CONDITIONNE : un autre job produit un paquet de Pages"
@@ -86,9 +89,11 @@ def test_garde_contient_les_controles_de_publication_et_pas_la_suite():
     qui est servi ne gèle pas le site)."""
     garde = _workflow()["jobs"]["garde"]
     script = "\n".join(str(e.get("run", "")) for e in _etapes(garde))
-    assert "for p in claude openai actu; do" in script and 'scripts/valider.py --perimetre "$p"' in script
-    for commande in ("scripts/valider.py --publication docs/commun/v1", "scripts/urls.py --verifier",
-                     "scripts/site_langues.py --verifier"):
+    assert "for p in claude openai actu; do" in script
+    assert 'python -I "$CONFIANCE/scripts/valider.py" --racine "$CONTROLE" --perimetre "$p"' in script
+    for commande in (f'python -I {PUBLICATION} "$CONTROLE/docs/commun/v1"',
+                     'python -I "$CONFIANCE/scripts/urls.py" --racine "$CONTROLE" --verifier',
+                     'python -I "$CONFIANCE/scripts/site_langues.py" --racine "$CONTROLE" --verifier'):
         assert commande in script, commande
     assert "pytest" not in script and "npm" not in script
 
@@ -120,7 +125,7 @@ def test_garde_sur_le_checkout_exact_du_sha_deploye():
     i_arbre = _indice(etapes, _lance("git status --porcelain --untracked-files=all --ignored)"))
     assert 'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"' in etapes[i_arbre]["run"], \
         "T-SHA-EXACT : HEAD non comparé au SHA du run"
-    i_garde = _indice(etapes, _lance("scripts/valider.py --publication"))
+    i_garde = _indice(etapes, _lance(PUBLICATION))
     i_apres = _indice(etapes, _lance("git diff --quiet HEAD -- docs"))
     i_paquet = _indice(etapes, _utilise("actions/upload-pages-artifact"))
     assert i_checkout < i_arbre < i_garde < i_apres < i_paquet, "T-SHA-EXACT : ordre checkout, arbre, garde, docs, paquet"
