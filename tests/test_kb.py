@@ -989,10 +989,19 @@ def test_fetch_kb_signale_les_redirections(racine_kb, monkeypatch, capsys):
     assert fetch.main(args + ["--dry-run"]) == 0 and "→ REDIRECTION" in capsys.readouterr().out, "signalée aussi en dry-run"
 
 
+DOSAGE_D67 = ("**Profondeur selon le profil (D67)**. Si `progression` désigne un document, adapte le détail de `pour_toi` "
+              "et de `action` aux connaissances qu’il décrit. Si la valeur est nulle, ne consulte aucun document de "
+              "progression. Ce réglage n'agit ni sur `impact` ni sur la sélection et n’a pas d'empreinte.")
+
+
 def test_skills_redirections_et_consolidation():
+    # D131 (SPEC, 29/11/2026) amende D67 : le document de progression est une archive hors profil, le dosage par
+    # sections (acquis, en consolidation, à travailler) est retiré. La garde porte sur la règle en vigueur, identique
+    # dans les trois consignes, et sur l'absence de l'ancien dosage par sections.
     for f in (".claude/skills/delta/SKILL.md", "prompts/codex-delta.md", ".agents/skills/delta/SKILL.md"):
         t = (RACINE / f).read_text(encoding="utf-8")
-        assert "→ REDIRECTION" in t and "**en consolidation**" in t and "ni allégée comme un acquis" in t, f
+        assert "→ REDIRECTION" in t and t.count(DOSAGE_D67) == 1, f
+        assert "**en consolidation**" not in t and "**acquis**" not in t, f
 
 
 def test_fetch_kb_echec_total_code_5(racine_kb, monkeypatch, capsys):
