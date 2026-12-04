@@ -54,6 +54,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from deltalib import identifiants  # noqa: E402
 from deltalib.kb import catalogue as cat  # noqa: E402
 from deltalib.kb.documentation import charger_documentation  # noqa: E402
 from deltalib.kb import fiches_modeles  # noqa: E402
@@ -246,7 +247,8 @@ def main(argv=None) -> int:
     if a.commande == "reevaluations":
         depuis = a.depuis or date.today().isoformat()
         f = cat.dossier(a.racine, a.perimetre) / "reevaluations.jsonl"
-        lignes = [json.loads(l) for l in f.read_text(encoding="utf-8").splitlines() if l.strip()] if f.exists() else []
+        lignes = ([json.loads(l) for l in identifiants.lignes(f.read_text(encoding="utf-8"), json_=True) if l.strip()]
+                  if f.exists() else [])  # découpe sur "\n" seul : U+2028 brut admis dans une chaîne JSON
         lignes = [l for l in lignes if l["date"] >= depuis]
         changes = [l for l in lignes if l["verdict_avant"] != l["verdict_apres"]]
         taux = f"{100 * len(changes) / len(lignes):.0f} %" if lignes else "sans objet"

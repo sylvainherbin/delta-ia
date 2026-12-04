@@ -58,31 +58,69 @@ def depot_de(dossier: Path) -> Path | None:
     return next((d for d in (dossier, *dossier.parents) if (d / ".git").exists()), None)
 
 
-def masquer_fichier(f: Path, utilisateurs, ecrire: bool, servi: bool = False) -> tuple[str, int, int]:
-    """(issue, occurrences avant, occurrences après) ; issue : `inchange`, `masque`, `binaire`, `json-invalide`.
-    Même lecture que la garde : un fichier JSON sur ses chaînes décodées (`masquer_json`) ; `servi` (fichier servi sous
-    `docs/`) : les numéros de mission sont aussi masqués, en `mission interne`."""
+def _masquage(f: Path, utilisateurs, servi: bool) -> tuple[str, int, int, str | None, str | None]:
+    """Le calcul de `masquer_fichier`, sans aucune écriture : (issue, avant, après, texte lu, texte à écrire) ; les deux
+    textes valent None hors de l'issue `masque`. Une suite que la règle ne sait pas masquer lève
+    (`identifiants.MasquageIncomplet`, dont `DecodageIncoherent`)."""
     try:
         texte = f.read_bytes().decode("utf-8")
     except (OSError, UnicodeDecodeError):
-        return "binaire", 0, 0
+        return "binaire", 0, 0, None, None
     json_ = identifiants.est_json(f)
     avant = compter(texte, utilisateurs, servi=servi, json_=json_)
     if not avant:
-        return "inchange", 0, 0
+        return "inchange", 0, 0, None, None
     masquer = identifiants.masquer_json if json_ else identifiants.masquer_texte
     nouveau = masquer(texte, utilisateurs, servi=servi)
     apres = compter(nouveau, utilisateurs, servi=servi, json_=json_)
     if nouveau == texte:
-        return "inchange", avant, apres
+        return "inchange", avant, apres, None, None
     if json_ and identifiants.json_lisible(texte, f) and not identifiants.json_lisible(nouveau, f):
-        return "json-invalide", avant, avant
-    if ecrire:
-        tmp = f.with_name(f.name + ".masque.tmp")
-        tmp.write_text(nouveau, encoding="utf-8")
+        return "json-invalide", avant, avant, None, None
+    return "masque", avant, apres, texte, nouveau
+
+
+def _preparer(f: Path, texte: str) -> Path:
+    """Écrit `texte` dans le fichier temporaire de `f` (mêmes droits), sans toucher `f` ; rend ce temporaire. Un échec
+    d'écriture ne laisse pas de temporaire."""
+    tmp = f.with_name(f.name + ".masque.tmp")
+    try:
+        tmp.write_text(texte, encoding="utf-8")
         os.chmod(tmp, f.stat().st_mode & 0o7777)
-        tmp.replace(f)
-    return "masque", avant, apres
+    except OSError:
+        tmp.unlink(missing_ok=True)
+        raise
+    return tmp
+
+
+def masquer_fichier(f: Path, utilisateurs, ecrire: bool, servi: bool = False) -> tuple[str, int, int]:
+    """(issue, occurrences avant, occurrences après) ; issue : `inchange`, `masque`, `binaire`, `json-invalide`.
+    Même lecture que la garde : un fichier JSON sur ses chaînes décodées (`masquer_json`) ; `servi` (fichier servi sous
+    `docs/`) : les numéros de mission sont aussi masqués, en `mission interne`."""
+    issue, avant, apres, _, nouveau = _masquage(f, utilisateurs, servi)
+    if ecrire and nouveau is not None:
+        _preparer(f, nouveau).replace(f)
+    return issue, avant, apres
+
+
+def _ecrire_tout(a_ecrire: list[tuple[Path, str, str]]) -> None:
+    """Tout ou rien : chaque (fichier, texte lu, texte masqué) est d'abord écrit en temporaire, puis tous les temporaires
+    remplacent leur fichier. Un échec d'écriture (OSError) retire les temporaires et rétablit les fichiers déjà remplacés
+    (texte lu) avant de remonter : l'arbre reste tel que l'agent l'a laissé."""
+    prets: list[tuple[Path, str, Path]] = []
+    faits: list[tuple[Path, str]] = []
+    try:
+        for f, ancien, nouveau in a_ecrire:
+            prets.append((f, ancien, _preparer(f, nouveau)))
+        for f, ancien, tmp in prets:
+            tmp.replace(f)
+            faits.append((f, ancien))
+    except OSError:
+        for _, _, tmp in prets:
+            tmp.unlink(missing_ok=True)
+        for f, ancien in faits:
+            _preparer(f, ancien).replace(f)
+        raise
 
 
 def compter(texte: str, utilisateurs, *, servi: bool = False, json_: bool = False) -> int:
@@ -94,10 +132,14 @@ def compter(texte: str, utilisateurs, *, servi: bool = False, json_: bool = Fals
 def masquer_chemins(racine: Path, chemins, utilisateurs=None) -> tuple[list[str], list[str]]:
     """Étape de code du passage (orchestrateur.Chaine.masquer_passage) : masque chaque fichier des `chemins` (relatifs à
     `racine`, fichiers ou dossiers) qui se trouve sous `docs/data/`, hors `docs/commun`. Rend (fichiers masqués, JSON qui
-    deviendraient invalides et restent non écrits), chemins relatifs à `racine`, jamais leur contenu."""
+    deviendraient invalides et restent non écrits), chemins relatifs à `racine`, jamais leur contenu. Tout ou rien : tous les
+    textes masqués sont calculés avant la première écriture, si bien qu'une suite que la règle ne sait pas masquer
+    (`identifiants.MasquageIncomplet`, dont `DecodageIncoherent`) remonte sans qu'aucun fichier ait changé ; l'écriture
+    elle-même est rétablie en cas d'échec (`_ecrire_tout`)."""
     racine = Path(racine).resolve()
     utilisateurs = identifiants.utilisateurs_locaux() if utilisateurs is None else tuple(utilisateurs)
     masques, invalides, vus = [], [], set()
+    a_ecrire: list[tuple[Path, str, str]] = []
     for c in chemins:
         base = (racine / c).resolve()
         if not base.is_relative_to(racine / "docs" / "data") or protege(base.relative_to(racine)):
@@ -107,11 +149,13 @@ def masquer_chemins(racine: Path, chemins, utilisateurs=None) -> tuple[list[str]
             if rel in vus or f.name.endswith(".tmp"):
                 continue
             vus.add(rel)
-            issue, _, _ = masquer_fichier(f, utilisateurs, ecrire=True, servi=identifiants.servi_par(rel))  # K2, R4
+            issue, _, _, ancien, nouveau = _masquage(f, utilisateurs, servi=identifiants.servi_par(rel))  # K2, R4
             if issue == "masque":
                 masques.append(rel)
+                a_ecrire.append((f, ancien, nouveau))
             elif issue == "json-invalide":
                 invalides.append(rel)
+    _ecrire_tout(a_ecrire)
     return masques, invalides
 
 
