@@ -26,7 +26,9 @@ arbre propre hors de la route commune, avance origin/main en avance rapide, puis
 import dans les racines de l'installation historique (`~/.local/state/delta/delta-ia/`, `~/.cache/delta/delta-ia/`),
 extraction de la base sans filtre de système depuis `raw/kb/`, génération commune isolée, publication dans
 `docs/commun/v1/` (servie à `https://ai.orqyra.io/commun/v1/`), validation de la route, commit des seuls chemins
-`docs/commun/v1/` et `kb-traductions/fr.json`, push sans force.
+`docs/commun/v1/` et `kb-traductions/fr.json`, push sans force. Pour le seul dépôt de l'équipe (`debut_equipe` dans
+`profil.yaml`), le miroir de l'équipe est alimenté ensuite : s'il échoue, la publication commune est déjà faite, le bilan
+reste sur la sortie standard, l'erreur « miroir de l’équipe en échec » est nommée sur la sortie d'erreur et le code vaut 3.
 
 Mode : le service publie toujours depuis l'installation historique, productrice par construction (même exception que
 `couches.py publier`) ; il ne lit pas `mode` et n'exige aucun `config.json`. `mode: producteur` ne sert qu'à une autre

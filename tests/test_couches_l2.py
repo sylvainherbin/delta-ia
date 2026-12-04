@@ -534,7 +534,8 @@ def test_raccord_local_reprise_conserve_le_miroir_les_essais_et_les_reglages(dep
           "commun_generation": None, "profil_empreinte": None, "objets": {"version:claude-code": obj}})
     _json(equipe.config, {"reglage": "propre"})
     origine = (equipe.personnel / "overlay.json").read_bytes()
-    avant = importer(depot2, instance, equipe=equipe, debut_equipe="2026-10-20")
+    avant = importer(depot2, instance)
+    projection.alimenter_equipe(depot2, instance, avant, equipe, "2026-10-20")
     assert SENTINELLE.encode() not in _octets(equipe.personnel / "equipe")
     versions = depot2 / "docs/data/versions.json"
     v = json.loads(versions.read_text())
@@ -550,9 +551,10 @@ def test_raccord_local_reprise_conserve_le_miroir_les_essais_et_les_reglages(dep
     with monkeypatch.context() as mp:
         mp.setattr(projection, "_activer", interruption)
         with pytest.raises(OSError, match="interruption avant bascule"):
-            importer(depot2, instance, equipe=equipe, debut_equipe="2026-10-20")
+            projection.alimenter_equipe(depot2, instance, importer(depot2, instance), equipe, "2026-10-20")
     assert _generation(equipe).name == avant.generation
-    apres = importer(depot2, instance, equipe=equipe, debut_equipe="2026-10-20")
+    apres = importer(depot2, instance)
+    projection.alimenter_equipe(depot2, instance, apres, equipe, "2026-10-20")
     assert _generation(equipe).name == apres.generation == _generation(instance).name != avant.generation
     assert (equipe.personnel / "overlay.json").read_bytes() == origine
     assert json.loads(equipe.config.read_text()) == {"reglage": "propre"}
@@ -629,3 +631,55 @@ def test_commun_auto_commit_limite_a_la_route(depot2, instance, monkeypatch, tmp
     g("checkout", "-q", "-b", "autre")
     with pytest.raises(RuntimeError, match="main"):
         commun_auto.publier(depot2, t0)
+
+
+@pytest.mark.parametrize("panne", ["profil", "ecriture"])
+def test_commun_auto_miroir_en_echec_apres_la_publication_commune(depot2, instance, monkeypatch, tmp_path, capsys, panne):
+    """Un `instance.json` invalide ou une écriture du miroir en échec : la couche commune est publiée et commitée
+    d'abord, puis l'échec du miroir de l'équipe est rendu, nommé, avec le code 3."""
+    installation = tmp_path / "installation"
+    _json(installation / "configuration/instance.json",
+          {"schema": "delta.instance", "version": 1, "identite": "equipe", "mode": "essai", "home": str(installation),
+           **({"compte": "inconnu"} if panne == "profil" else {})})
+    (installation / "projets").mkdir()
+    (installation / "projets/delta-ia").symlink_to(depot2, target_is_directory=True)
+    monkeypatch.setattr(commun_auto.organisation, "INSTANCE_EQUIPE", installation)
+    (depot2 / "profil.yaml").write_text(yaml.safe_dump({"base": {"exclure_systemes": ["windows", "macos"]},
+                                                        "debut_equipe": "2026-10-20"}), encoding="utf-8")
+    if panne == "ecriture":
+        ecrire_generation = projection._ecrire_generation
+
+        def refuser(destination, *args, **kwargs):
+            if destination != instance:
+                raise OSError("écriture du miroir refusée")
+            return ecrire_generation(destination, *args, **kwargs)
+
+        monkeypatch.setattr(projection, "_ecrire_generation", refuser)
+    import subprocess
+
+    def g(*args):
+        return subprocess.run(["git", "-C", str(depot2), *args], capture_output=True, text=True, check=True).stdout
+    g("init", "-q", "-b", "main")
+    g("-c", "user.name=t", "-c", "user.email=t@example.com", "add", "-A")
+    g("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "base")
+    monkeypatch.setattr(commun_auto.mod_racines, "resoudre", lambda **_: instance)
+    for var in ("GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"):
+        monkeypatch.setenv(var, "t")
+    for var in ("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"):
+        monkeypatch.setenv(var, "t@example.com")
+    t0 = datetime(2026, 10, 24, 6, 45, tzinfo=timezone.utc)
+    cause = {"profil": "RacinesInvalides", "ecriture": "OSError"}[panne]
+    with pytest.raises(commun_auto.MiroirEquipeEnEchec, match=f"^miroir de l’équipe en échec : {cause}: ") as err:
+        commun_auto.publier(depot2, t0)
+    assert err.value.bilan.startswith("commun-auto : g-")
+    publies = g("show", "--name-only", "--format=%s", "HEAD").split("\n")
+    assert publies[0] == f"delta(commun): 2026-10-24 — génération {_generation(instance).name}"
+    assert any(p.startswith("docs/commun/v1/") for p in publies[1:])
+    assert publication.valider_route(depot2 / "docs" / "commun" / "v1") == []
+    assert g("status", "--porcelain") == ""
+    assert not (installation / mod_racines.DEFAUTS_K1["etat"] / "equipe" / mod_racines.COMPOSANT / "commun-actif.json").exists()
+    monkeypatch.setattr(commun_auto, "executer", lambda racine, maintenant: commun_auto.publier(racine, t0))
+    assert commun_auto.main(["--racine", str(depot2)]) == commun_auto.CODE_MIROIR == 3
+    sortie = capsys.readouterr()
+    assert sortie.out.startswith("commun-auto : g-")
+    assert sortie.err.startswith(f"commun-auto : miroir de l’équipe en échec : {cause}: ")

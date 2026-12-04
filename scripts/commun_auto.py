@@ -5,9 +5,10 @@ Appelé par delta-ia-commun.service depuis le dépôt principal après fusion, u
 1. import dans les racines de l'installation historique (magasin personnel et génération commune hors du dépôt) ;
    extraction de la base sans filtre de système depuis `raw/kb/`, traductions dans `kb-traductions/fr.json` au plus
    `production.budget_traduction` textes nouveaux (0 par défaut : cache seul) ;
-   Pour le dépôt de l’équipe, le même import alimente son miroir et ses seuls conseils, impacts et versions ;
 2. publication dans la route versionnée `docs/commun/v1/` (génération active et précédente, `index.json`) ;
-3. validation de la route, commit des seuls chemins `docs/commun/v1/` et `kb-traductions/fr.json`, push.
+3. validation de la route, commit des seuls chemins `docs/commun/v1/` et `kb-traductions/fr.json`, push ;
+4. pour le dépôt de l’équipe seulement, le même import alimente ensuite son miroir et ses seuls conseils, impacts et
+   versions. Son échec ne retient pas la publication commune : il est rendu après elle, nommé, code 3.
 Les routes actuelles (`docs/data`) ne sont ni lues autrement qu'en entrée ni modifiées. Une erreur laisse les fichiers
 en place, sans reset ni rebase automatique. Sans distant, commit local seulement.
 `--diagnostic` lit seulement la route locale et l'état systemd utilisateur : aucun verrou, import, Git ni réseau.
@@ -30,13 +31,24 @@ from deltalib import profil as mod_profil
 from deltalib.couches import config as mod_config
 from deltalib.couches import publication
 from deltalib.couches import racines as mod_racines
-from deltalib.couches.projection import importer
+from deltalib.couches.projection import alimenter_equipe, importer
 from deltalib.couches.traduction import RedacteurClaude
 from deltalib.sentinelle import est_sentinelle_codex
 
 RACINE = Path(__file__).resolve().parent.parent
 ROUTE = Path("docs/commun/v1")
 CACHE = Path("kb-traductions/fr.json")
+
+
+CODE_MIROIR = 3  # couche commune publiée, miroir de l'équipe en échec
+
+
+class MiroirEquipeEnEchec(RuntimeError):
+    """La couche commune est publiée (`bilan`) ; le miroir de l'équipe, étape suivante, a échoué (`cause`)."""
+
+    def __init__(self, bilan: str, cause: BaseException):
+        super().__init__(f"miroir de l’équipe en échec : {type(cause).__name__}: {cause}")
+        self.bilan = bilan
 
 
 def git(racine: Path, *args: str, brut: bool = False) -> str:
@@ -78,14 +90,7 @@ def publier(racine: Path, maintenant: datetime) -> str:
     conf = mod_config.charger(racines)
     budget = conf["production"]["budget_traduction"]
     redacteur = RedacteurClaude(conf["production"]["modele_traduction"]) if budget > 0 else None
-    equipe = None
-    installation = organisation.INSTANCE_EQUIPE
-    depot_equipe = (installation / "projets/delta-ia").resolve() == racine.resolve()
-    debut = mod_profil.charger(racine).get("debut_equipe") if depot_equipe else None
-    if debut:
-        equipe = mod_racines.depuis_profil(installation / "configuration/instance.json")
-    res = importer(racine, racines, traductions=racine / CACHE, redacteur=redacteur, budget=budget, equipe=equipe,
-                   debut_equipe=debut)
+    res = importer(racine, racines, traductions=racine / CACHE, redacteur=redacteur, budget=budget)
     pub = publication.publier(racines, racine / ROUTE, maintenant, conf["production"]["cycle_attendu_h"])
     erreurs = publication.valider_route(racine / ROUTE)
     if erreurs:
@@ -102,9 +107,27 @@ def publier(racine: Path, maintenant: datetime) -> str:
         if distant:
             git(racine, "push", "origin", f"{git(racine, 'rev-parse', 'HEAD')}:refs/heads/main")
     trad = res.traduction or {}
-    return (f"commun-auto : {pub['generation']} ({'nouvelle' if pub['nouvelle'] else 'inchangée'}), "
-            f"{res.textes['traduits_fr']}/{res.textes['textes']} textes en français, "
-            f"{trad.get('acceptees', 0)} traduits ce jour")
+    bilan = (f"commun-auto : {pub['generation']} ({'nouvelle' if pub['nouvelle'] else 'inchangée'}), "
+             f"{res.textes['traduits_fr']}/{res.textes['textes']} textes en français, "
+             f"{trad.get('acceptees', 0)} traduits ce jour")
+    try:
+        miroir = alimenter_miroir_equipe(racine, racines, res)
+    except Exception as err:  # la couche commune est publiée : l'échec du miroir est rendu, nommé, jamais avalé
+        raise MiroirEquipeEnEchec(bilan, err) from err
+    return f"{bilan}, miroir de l’équipe {miroir}" if miroir else bilan
+
+
+def alimenter_miroir_equipe(racine: Path, racines, res) -> str | None:
+    """Miroir de l'équipe, seulement pour son dépôt et quand `profil.yaml` porte `debut_equipe`. Rend la génération
+    miroir, ou None quand ce dépôt n'est pas celui de l'équipe."""
+    installation = organisation.INSTANCE_EQUIPE
+    if (installation / "projets/delta-ia").resolve() != racine.resolve():
+        return None
+    debut = mod_profil.charger(racine).get("debut_equipe")
+    if not debut:
+        return None
+    equipe = mod_racines.depuis_profil(installation / "configuration/instance.json")
+    return alimenter_equipe(racine, racines, res, equipe, debut).name
 
 
 def executer(racine: Path, maintenant: datetime) -> str:
@@ -160,6 +183,10 @@ def main(argv=None) -> int:
         return 0 if bilan["ok"] else 1
     try:
         print(executer(args.racine.resolve(), datetime.now(ZoneInfo("Europe/Paris"))))
+    except MiroirEquipeEnEchec as err:
+        print(err.bilan)
+        print(f"commun-auto : {err}", file=sys.stderr)
+        return CODE_MIROIR
     except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as err:
         print(f"commun-auto : {err}", file=sys.stderr)
         return 1

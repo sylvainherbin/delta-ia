@@ -75,6 +75,8 @@ class Resultat:
     changements: list[str]
     traduction: dict | None = None
     textes: dict | None = None
+    # Génération validée et relevés de l'import, en mémoire, pour `alimenter_equipe` ; jamais écrits tels quels.
+    miroir: tuple | None = field(default=None, repr=False, compare=False)
 
 
 def slug_outil(outil) -> str | None:
@@ -439,27 +441,26 @@ def projeter(entrees: list[Entree], detecteur: Detecteur,
     return communs, overlay, attente, p, inconnus
 
 
+def _hors_du_depot(depot: Path, destination: Racines) -> None:
+    for nom in ("configuration", "etat", "cache", "runtime"):
+        p = getattr(destination, nom).resolve()
+        if p == depot or depot in p.parents:
+            raise ImportImpossible(f"racine {nom} dans le dépôt producteur : aucune écriture n'y est permise")
+
+
 def importer(depot: Path, racines: Racines, detecteur: Detecteur | None = None, brut: Path | None = None,
-             traductions: Path | None = None, redacteur=None, budget: int = 0, *,
-             equipe: Racines | None = None, debut_equipe: str | None = None) -> Resultat:
+             traductions: Path | None = None, redacteur=None, budget: int = 0) -> Resultat:
     """Import complet, sous le verrou du magasin. `ImportImpossible` si une règle de sûreté n'est pas tenue.
     `brut` : dépôt dont `raw/kb/` porte les pages de documentation (défaut : `depot`) ; `traductions` : cache de
     traductions (défaut : `<etat>/delta-ia/production/traductions-fr.json`) ; `budget` : unités au plus envoyées au
-    rédacteur, 0 pour le seul cache."""
+    rédacteur, 0 pour le seul cache. Le miroir de l'équipe n'en fait pas partie : `alimenter_equipe`, après."""
     try:
         for rel in ("docs/data", ESSAIS, REJUGEMENTS, PROFIL, SOURCES, CATALOGUE_LOCAL, *SOURCES_SCINDEES):
             refuser_liens(depot, depot / rel)
     except ValueError as exc:
         raise ImportImpossible(str(exc)) from exc
     depot = depot.resolve()
-    for destination in (racines, equipe) if equipe else (racines,):
-        for nom in ("configuration", "etat", "cache", "runtime"):
-            p = getattr(destination, nom).resolve()
-            if p == depot or depot in p.parents:
-                raise ImportImpossible(f"racine {nom} dans le dépôt producteur : aucune écriture n'y est permise")
-    if equipe and (not debut_equipe or any(getattr(equipe, k).resolve() == getattr(racines, k).resolve()
-                                          for k in ("etat", "cache", "runtime"))):
-        raise ImportImpossible("raccord équipe : date et magasins distincts requis")
+    _hors_du_depot(depot, racines)
     if not (depot / "docs" / "data").is_dir():
         raise ImportImpossible(f"{depot}: docs/data introuvable")
     detecteur = detecteur or Detecteur(termes_instance(depot))
@@ -468,7 +469,33 @@ def importer(depot: Path, racines: Racines, detecteur: Detecteur | None = None, 
         extraction = extraire_tous_systemes((brut or depot).resolve(), depot / SOURCES)
     traductions = traductions or racines.production / "traductions-fr.json"
     with verrou(racines.verrous, "couches-import"):
-        return _importer(depot, racines, detecteur, extraction, traductions, redacteur, budget, equipe, debut_equipe)
+        return _importer(depot, racines, detecteur, extraction, traductions, redacteur, budget)
+
+
+def alimenter_equipe(depot: Path, racines: Racines, res: Resultat, equipe: Racines, debut_equipe: str) -> Path:
+    """Miroir de la génération `res` et relevés de l'équipe (`_suivi_equipe`), sous le verrou du magasin de l'équipe.
+    Étape distincte de l'import, appelée après la publication commune : son échec ne touche ni l'import ni la route.
+    `ImportImpossible` si une règle de sûreté n'est pas tenue. Rend le dossier de la génération miroir."""
+    if res.miroir is None:
+        raise ImportImpossible("raccord équipe : résultat d'import sans données de génération")
+    depot = depot.resolve()
+    _hors_du_depot(depot, equipe)
+    if not debut_equipe or any(getattr(equipe, k).resolve() == getattr(racines, k).resolve()
+                               for k in ("etat", "cache", "runtime")):
+        raise ImportImpossible("raccord équipe : date et magasins distincts requis")
+    communs, manifest, detecteur, overlay = res.miroir
+    with verrou(equipe.verrous, "couches-import"):
+        miroir = _ecrire_generation(equipe, communs, manifest, detecteur, [])
+        suivi = _suivi_equipe(overlay, res.generation, debut_equipe)
+        if schemas.valider_personnel(suivi, "overlay", "suivi équipe"):
+            raise ImportImpossible("relevés de l’équipe invalides")
+        dossier_suivi = dossier_prive(dossier_prive(equipe.personnel) / "equipe")
+        ecrire(dossier_suivi / f"{res.generation}.json", suivi)
+        _activer(equipe, res.generation, miroir, [])
+        for ancien in dossier_suivi.glob("g-*.json"):
+            if schemas.RE_GENERATION.fullmatch(ancien.stem) and not (equipe.commun / ancien.stem).is_dir():
+                ancien.unlink()
+    return miroir
 
 
 def _couverture_sources(extraction: Extraction | None, p: Projection) -> dict:
@@ -512,7 +539,7 @@ def _journaliser(racines: Racines, bilan, le: str) -> None:
 
 
 def _importer(depot: Path, racines: Racines, detecteur: Detecteur, extraction: Extraction | None, traductions: Path,
-              redacteur, budget: int, equipe: Racines | None = None, debut_equipe: str | None = None) -> Resultat:
+              redacteur, budget: int) -> Resultat:
     from datetime import datetime, timezone
     entrees = lire_entrees(depot)
     avant = {e.rel: e.sha256 for e in entrees}
@@ -563,23 +590,11 @@ def _importer(depot: Path, racines: Racines, detecteur: Detecteur, extraction: E
                                                                "vue": "sources", "fichiers": publique}):
         changements.append("production/sources-publiques.json")
     _activer(racines, generation, dossier, changements)
-    if equipe:
-        with verrou(equipe.verrous, "couches-import"):
-            miroir = _ecrire_generation(equipe, communs, manifest, detecteur, [])
-            suivi = _suivi_equipe(overlay, generation, debut_equipe)
-            if schemas.valider_personnel(suivi, "overlay", "suivi équipe"):
-                raise ImportImpossible("relevés de l’équipe invalides")
-            dossier_suivi = dossier_prive(dossier_prive(equipe.personnel) / "equipe")
-            ecrire(dossier_suivi / f"{generation}.json", suivi)
-            _activer(equipe, generation, miroir, [])
-            for ancien in dossier_suivi.glob("g-*.json"):
-                if schemas.RE_GENERATION.fullmatch(ancien.stem) and not (equipe.commun / ancien.stem).is_dir():
-                    ancien.unlink()
     if _empreintes(depot, avant) != avant:
         raise ImportImpossible("entrées modifiées pendant l'import : relancer l'import")
     return Resultat(generation, dossier, comptes, refus, changements, gen.bilan.resume() if gen.bilan.appels else None,
                     {"textes": gen.textes, "traduits_fr": gen.traduits, "cache_modifie": gen.cache_modifie,
-                     "lectures_generateur": len(gen.lus)})
+                     "lectures_generateur": len(gen.lus)}, (communs, manifest, detecteur, overlay))
 
 
 def champs_suivi_equipe(ident: str) -> tuple:

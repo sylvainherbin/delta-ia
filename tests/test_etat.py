@@ -105,7 +105,7 @@ def test_valider_etat(tmp_path):
 def test_etat_dans_skill_et_spec():
     import fetch
     racine = Path(fetch.RACINE)
-    skill = (racine / "claude" / "skills" / "delta" / "SKILL.md").read_text(encoding="utf-8")
+    skill = (racine / ".claude" / "skills" / "delta" / "SKILL.md").read_text(encoding="utf-8")
     assert "scripts/etat.py" in skill and "docs/data/etat.json" in skill
     assert skill.index("scripts/versions.py") < skill.index("scripts/etat.py")
     assert "docs/data/etat.json" in (racine / "SPEC.md").read_text(encoding="utf-8")
