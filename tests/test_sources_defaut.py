@@ -22,7 +22,7 @@ from deltalib.passage import Echec
 from test_etape_2c import URL_ANTHROPIC, URL_OPENAI, PAGE_OPENAI, dossiers, lire, passage, valider
 from test_etape_2d import avancer as avancer_jour
 from test_etape_2d import ech, ids_ech, jour_fige
-from test_reglages_pont import FAMILLE
+from test_reglages_pont import FAMILLE, utilisateur_injecte
 
 PAGE_1204 = (FIXTURES / "deprec_openai_20261204.md").read_text(encoding="utf-8")
 MODELES_11_12 = ["gpt-5", "gpt-5-mini", "gpt-5-nano", "gpt-5-pro", "o3", "o3-pro"]
@@ -506,27 +506,42 @@ def test_resume_partiel_avec_retraits_n_est_jamais_ok(sources):
 
 # --- c1 S4 : motif masqué avant écriture -------------------------------------------------------------------------
 
-def test_consecutifs_motif_masque_et_borne():
-    """T-MOTIF-MASQUE (c1 S4) : un motif portant un dossier personnel est ramené à `~` avant d'être écrit (compteur, alerte),
-    puis borné à `TAILLE_MAX_MOTIF` caractères."""
+def dossier_de_l_utilisateur(monkeypatch):
+    """c2 S7 : utilisateur fictif injecté (`utilisateur_injecte`, convention de la règle `identifiants-locaux`) ; rend son
+    nom et son dossier personnel, lu par `Path.home()` comme la règle le lit à l'exécution. Aucun dossier personnel
+    littéral dans ce fichier suivi."""
+    from pathlib import Path
+    from deltalib import identifiants
+    nom = utilisateur_injecte(monkeypatch)
+    assert identifiants.utilisateurs_locaux() == (nom,)
+    return nom, Path.home()
+
+
+def test_consecutifs_motif_masque_et_borne(monkeypatch):
+    """T-MOTIF-MASQUE (c1 S4, c2 S7) : un motif portant le dossier personnel de l'utilisateur de la machine est ramené à `~`
+    avant d'être écrit (compteur, alerte), puis borné à `TAILLE_MAX_MOTIF` caractères."""
     import deltalib.echecs_consecutifs as EC
-    motif = "FormatInattendu: fichier /home/exemple/projets/delta/raw/x.json illisible " + "z" * 500
+    nom, maison = dossier_de_l_utilisateur(monkeypatch)
+    motif = f"FormatInattendu: fichier {maison / 'projets/delta/raw/x.json'} illisible " + "z" * 500
     precedent = {"s": {"n": 1, "depuis": "2026-11-19", "derniere_periode": "2026-11-19", "dernier_motif": "x"}}
     compteur, (alerte,) = EC.avancer("claude", precedent, ["s"], {"s": motif}, "2026-11-20")
     ecrit = compteur["s"]["dernier_motif"]
     assert ecrit.startswith("FormatInattendu: fichier ~/projets/delta/raw/x.json illisible z")
     assert len(ecrit) == EC.TAILLE_MAX_MOTIF and alerte["dernier_motif"] == ecrit
-    assert "/home/" not in json.dumps([compteur, alerte])
+    publie = json.dumps([compteur, alerte])
+    assert "/home/" not in publie and str(maison) not in publie and nom not in publie
 
 
 def test_consecutifs_motif_masque_dans_l_etat_valide(racine, monkeypatch):
-    """T-MOTIF-MASQUE (c1 S4) : par le passage et `--valider`, `state/claude.json` (public) ne porte aucun dossier personnel."""
-    message = f"HTTP 503 pour {URL_ANTHROPIC} (journal /home/exemple/.cache/delta/x.log)"
+    """T-MOTIF-MASQUE (c1 S4, c2 S7) : par le passage et `--valider`, `state/claude.json` (public) ne porte pas le dossier
+    personnel de l'utilisateur de la machine."""
+    nom, maison = dossier_de_l_utilisateur(monkeypatch)
+    message = f"HTTP 503 pour {URL_ANTHROPIC} (journal {maison / '.cache/delta/x.log'})"
     etat(racine, "claude")
     brut = avancer_jour(racine, monkeypatch, "claude", "2026-11-20", {URL_ANTHROPIC: ErreurReseau(message)})
     assert "~/.cache/delta/x.log" in brut["echecs_consecutifs"]["anthropic-deprecations"]["dernier_motif"]
     texte = (racine / "state" / "claude.json").read_text(encoding="utf-8")
-    assert "~/.cache/delta/x.log" in texte and "/home/" not in texte
+    assert "~/.cache/delta/x.log" in texte and "/home/" not in texte and str(maison) not in texte and nom not in texte
 
 
 # --- c1 S6 : premières annonces d'une source déjà tracée ---------------------------------------------------------
