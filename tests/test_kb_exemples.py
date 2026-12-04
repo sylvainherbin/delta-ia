@@ -358,10 +358,41 @@ def test_exemple_compose_chemin_du_projet_nomme():
     assert cat.verifier_exemple(e, "/subtask relire ~/projets/trading-sim/scripts/garde.py", "compose") is None
     msg = cat.verifier_exemple(e, "/subtask relire ~/projets/delta-ia/scripts/garde.py", "compose")
     assert msg and "delta-ia" in msg and "trading-sim" in msg
-    assert cat.verifier_exemple(e, "/subtask relire /home/herbin/projets/delta-ia/scripts/garde.py", "compose")
+    assert cat.verifier_exemple(e, "/subtask relire /home/exemple/projets/delta-ia/scripts/garde.py", "compose")
     assert cat.verifier_exemple(e, "/subtask relire ~/projets/delta-ia/scripts/garde.py", "source") is None, "contrôle des seuls composés"
     e["recommandation"] = {"verdict": "utiliser", "pourquoi": "Pour les audits de la veille."}
     assert cat.verifier_exemple(e, "/subtask relire ~/projets/delta-ia/scripts/garde.py", "compose") is None, "aucun projet nommé par chemin"
+
+
+@pytest.mark.parametrize("champ,patch", [
+    ("recommandation.pourquoi", {"recommandation": {"verdict": "tester", "pourquoi": "codex exec -C /home/exemple/projets/veille"}}),
+    ("description", {"description": "Lit C:\\Users\\exemple\\projets."}),
+    ("exemple", {"exemple": "claude --add-dir /Users/exemple/projets", "exemple_origine": "compose"}),
+])
+def test_commentaire_avec_chemin_personnel_refuse_sans_rien_ecrire(champ, patch):
+    e = entree(commentee=False)
+    c = {"description": "Reprend une session.", "statut_usage": "inconnu",
+         "recommandation": {"verdict": "ignorer", "pourquoi": "Sans objet."}, "contexte_sections": {}, **patch}
+    avant = json.dumps(e, sort_keys=True)
+    erreurs = cat.appliquer_commentaires(base(e), {e["id"]: c}, jour=JOUR, contexte="a" * 40, resoudre=lambda cs: cs)
+    assert erreurs == [f"{e['id']}: chemin personnel refusé dans `{champ}` (écrire ~/… ou un chemin relatif au dépôt)"]
+    assert json.dumps(e, sort_keys=True) == avant
+    assert cat.champ_avec_chemin_personnel({"recommandation": {"pourquoi": "codex exec -C ~/projets/veille"}}) is None
+    assert cat.champ_avec_chemin_personnel({"exemple": "cat /Users/me/.codex/config.toml"}) is None, "nom d'exemple documenté"
+
+
+def test_correction_d_un_ancien_commentaire_ramene_son_chemin_personnel_a_tilde_dans_l_historique():
+    e = entree()
+    e["recommandation"]["pourquoi"] = "Essayer `codex exec -C /home/exemple/projets/veille` (doc : /Users/me/.codex)."
+    c = {"description": "Reprend une session.", "statut_usage": "inconnu",
+         "recommandation": {"verdict": "utiliser", "pourquoi": "Essayer `codex exec -C <dossier du dépôt>`."},
+         "contexte_sections": {}, "raison_correction": "chemin personnel retiré"}
+    assert cat.appliquer_commentaires(base(e), {e["id"]: c}, jour=JOUR, contexte="a" * 40, resoudre=lambda cs: cs) == []
+    correction = [h for h in e["historique"] if h["changement"] == "recommandation corrigée"]
+    assert correction == [{"date": JOUR, "changement": "recommandation corrigée", "raison": "chemin personnel retiré",
+                           "avant": {"verdict": "utiliser",
+                                     "pourquoi": "Essayer `codex exec -C ~/projets/veille` (doc : /Users/me/.codex)."}}]
+    assert cat.champ_avec_chemin_personnel(e) is None
 
 
 def test_cli_appliquer_lit_le_profil(tmp_path, capsys):

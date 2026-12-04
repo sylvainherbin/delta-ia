@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from datetime import date, datetime
 from pathlib import Path
@@ -36,6 +37,7 @@ from deltalib.modeles import OUTILS_SUIVIS, PERIMETRES, PRODUITS, id_web  # noqa
 from deltalib.sujet_d71 import mots_trouves_element  # noqa: E402
 from deltalib import recherche as index_recherche  # noqa: E402
 from deltalib.confidentialite import RE_ORGANISATION_PRIVEE, RE_SECRETS  # noqa: E402
+from deltalib.couches.sentinelles import chemin_personnel  # noqa: E402
 from deltalib import semaine as bilan_semaine  # noqa: E402
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -519,6 +521,37 @@ def verifier_organisation_privee(racine: Path, r: Rapport) -> None:
         for motif in RE_ORGANISATION_PRIVEE:
             if motif.search(contenu):
                 r.erreur(ou, f"donnée OPÉRER interdite (D77), motif : {motif.pattern.decode('ascii')}")
+
+
+DOSSIERS_PUBLIES = ("docs", "rapports")
+
+
+def fichiers_publies(racine: Path) -> list[Path]:
+    """Fichiers de `docs/` et de `rapports/` que le dépôt publie : suivis ou non ignorés par .gitignore (les rapports de
+    passage, ignorés, restent locaux). Hors dépôt Git, tous les fichiers de ces dossiers."""
+    try:
+        res = subprocess.run(["git", "-C", str(racine), "ls-files", "-z", "--cached", "--others", "--exclude-standard",
+                              "--", *DOSSIERS_PUBLIES], capture_output=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        res = None
+    if res is not None and res.returncode == 0 and (racine / ".git").exists():
+        return sorted({racine / p for p in res.stdout.decode("utf-8").split("\0") if p and (racine / p).is_file()})
+    return sorted(f for d in DOSSIERS_PUBLIES for f in (racine / d).rglob("*") if f.is_file())
+
+
+def verifier_chemins_personnels(racine: Path, r: Rapport) -> None:
+    """Aucun chemin de dossier personnel (`RE_DOSSIER_PERSONNEL`, hors noms d'exemple de la documentation) dans un fichier
+    publié de `docs/` ou de `rapports/`, quel qu'en soit l'écrivain. Le chemin n'est pas recopié dans l'erreur."""
+    for chemin in fichiers_publies(racine):
+        ou = str(chemin.relative_to(racine))
+        try:
+            texte = chemin.read_bytes().decode("utf-8", errors="replace")
+        except OSError:
+            r.erreur(ou, "fichier illisible pour le contrôle des chemins personnels")
+            continue
+        for n, ligne in enumerate(texte.splitlines(), 1):
+            if chemin_personnel(ligne):
+                r.erreur(f"{ou}:{n}", "chemin personnel interdit dans un fichier publié (écrire ~/… ou un chemin relatif)")
 
 
 def verifier_couverture(q: dict, chemin_brut: Path, r: Rapport) -> None:
@@ -1566,6 +1599,7 @@ def ids_kb(racine: Path, perimetre: str) -> set[str] | None:
 def valider(perimetre: str, racine: Path, jour: date | None, brut: Path | None, contexte: Path) -> Rapport:
     r = Rapport()
     verifier_organisation_privee(racine, r)
+    verifier_chemins_personnels(racine, r)
     charger_ctx_ids(racine, r)
     dossier = racine / "docs" / "data" / DOSSIERS[perimetre]
     projets = projets_du_contexte(contexte)
@@ -1658,6 +1692,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.kb:
         rapport = Rapport()
         verifier_organisation_privee(args.racine, rapport)
+        verifier_chemins_personnels(args.racine, rapport)
         charger_ctx_ids(args.racine, rapport)
         ids = verifier_kb(args.racine, args.perimetre, rapport)
         if rapport.ok:

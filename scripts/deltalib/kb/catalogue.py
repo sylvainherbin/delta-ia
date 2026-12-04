@@ -28,6 +28,7 @@ import yaml
 from ..dates import maintenant_iso
 from .. import profil
 from ..couches import classement
+from ..couches.sentinelles import chemin_personnel, reduire_chemins_personnels
 from ..equipe import erreur_impact
 from ..contexte import deprecies as deprecies_contexte, empreintes as empreintes_sections, format_valide, sections_perimees
 from ..modeles import FormatInattendu, empreinte_contexte
@@ -893,9 +894,10 @@ def revoir_echu(prov, jour: str) -> bool:
 
 def noter_correction(e: dict, jour: str, champ: str, avant, raison: str) -> None:
     """D127 : historique des corrections d'une fiche qui recommande : l'ancienne valeur et la raison restent lisibles dans
-    `historique` ({date, changement, avant, raison})."""
+    `historique` ({date, changement, avant, raison}). L'ancienne valeur, écrite avant la garde des chemins personnels
+    d'`appliquer_commentaires`, est recopiée avec ses dossiers personnels ramenés à `~` : la base est publiée."""
     e["historique"] = e.get("historique", []) + [
-        {"date": jour, "changement": f"{champ} corrigée", "avant": avant, "raison": raison}]
+        {"date": jour, "changement": f"{champ} corrigée", "avant": reduire_chemins_personnels(avant), "raison": raison}]
 
 
 EXEMPLES_MAX = 50  # D91 : exemples à produire par lancement, en plus de `perimees` et des lots ordinaires
@@ -1174,6 +1176,20 @@ def _poser_provenance(e: dict, c: dict, jour: str, essais: set[str] | None) -> s
     return None
 
 
+def champ_avec_chemin_personnel(valeur, chemin: str = "") -> str | None:
+    """Premier champ texte (chemin pointé, `recommandation.pourquoi`, `provenance[0].affirmation`) qui porte un chemin de
+    dossier personnel au sens de `RE_DOSSIER_PERSONNEL`, ou None."""
+    if isinstance(valeur, str):
+        return (chemin or "commentaire") if chemin_personnel(valeur) else None
+    enfants = (valeur.items() if isinstance(valeur, dict)
+               else ((f"[{i}]", v) for i, v in enumerate(valeur)) if isinstance(valeur, list) else ())
+    for cle, v in enfants:
+        sous = f"{chemin}{cle}" if str(cle).startswith("[") else f"{chemin}.{cle}" if chemin else str(cle)
+        if (trouve := champ_avec_chemin_personnel(v, sous)):
+            return trouve
+    return None
+
+
 def appliquer_commentaires(entrees: dict[str, dict], commentaires: dict, jour: str | None = None,
                            contexte: str | None = None, resoudre=None, journal: list | None = None,
                            motif_de=None, exclure_systemes: list[str] | None = None,
@@ -1205,6 +1221,10 @@ def appliquer_commentaires(entrees: dict[str, dict], commentaires: dict, jour: s
                               "contexte_sections", CHAMP_IMPOSSIBLE, *CHAMPS_PROVENANCE_SEULE}
         if interdits:
             erreurs.append(f"{k}: champs non modifiables par le commentaire : {sorted(interdits)}")
+            continue
+        champ = champ_avec_chemin_personnel(c)
+        if champ:  # la base est publiée : un chemin de dossier personnel n'y entre pas, quel que soit le champ
+            erreurs.append(f"{k}: chemin personnel refusé dans `{champ}` (écrire ~/… ou un chemin relatif au dépôt)")
             continue
         if CHAMP_IMPOSSIBLE in c and set(c) != {CHAMP_IMPOSSIBLE}:
             erreurs.append(f"{k}: `exemple_impossible` se pose seul ({{id: {{exemple_impossible: raison}}}})")

@@ -25,6 +25,24 @@ DOMAINES_EXEMPLE = ("example.com", "example.org", "example.net")
 TLD_RESERVES = ("test", "invalid", "localhost", "example")
 
 
+def chemin_personnel(texte: str) -> str | None:
+    """Premier chemin de dossier personnel de `texte` (`/home/<nom>`, `/Users/<nom>`, `C:\\Users\\<nom>`), hors noms
+    d'exemple de la documentation, ou None. Commun à la projection, aux commentaires de la base et à valider.py."""
+    return next((m.group(0) for m in RE_DOSSIER_PERSONNEL.finditer(texte) if not RE_NOM_EXEMPLE.fullmatch(m.group(1))), None)
+
+
+def reduire_chemins_personnels(valeur):
+    """`valeur` (texte, liste ou objet) où chaque dossier personnel est ramené à `~` (`/home/<nom>/x` → `~/x`), hors noms
+    d'exemple. Sert aux valeurs antérieures à la garde que l'on recopie (historique) : rien de neuf n'y entre ainsi."""
+    if isinstance(valeur, str):
+        return RE_DOSSIER_PERSONNEL.sub(lambda m: m.group(0) if RE_NOM_EXEMPLE.fullmatch(m.group(1)) else "~", valeur)
+    if isinstance(valeur, list):
+        return [reduire_chemins_personnels(v) for v in valeur]
+    if isinstance(valeur, dict):
+        return {k: reduire_chemins_personnels(v) for k, v in valeur.items()}
+    return valeur
+
+
 def courriel_reel(texte: str) -> bool:
     for m in RE_COURRIEL.finditer(texte):
         domaine = m.group(1).lower().rstrip(".")
@@ -79,7 +97,7 @@ class Detecteur:
                     return f"secret ({libelle})"
             if any(r.search(texte) for r in RE_ORGANISATION):
                 return "trace OPÉRER"
-            if any(not RE_NOM_EXEMPLE.fullmatch(m.group(1)) for m in RE_DOSSIER_PERSONNEL.finditer(texte)):
+            if chemin_personnel(texte):
                 return "chemin personnel"
             if courriel_reel(texte):
                 return "courriel"
