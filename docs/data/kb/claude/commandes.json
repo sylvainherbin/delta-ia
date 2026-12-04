@@ -42,7 +42,7 @@
  },
  "contexte_deprecies": [],
  "total": 138,
- "commentees": 136,
+ "commentees": 137,
  "entrees": [
   {
    "id": "claude-code-commandes-access",
@@ -3256,7 +3256,7 @@
    "categorie": "commandes",
    "nom": "claude purge [path]",
    "gabarit": "complet",
-   "description": "Supprime tout l'état local de Claude Code pour un projet : transcriptions, listes de tâches, journaux de débogage, historique d'édition de fichiers, lignes d'historique de prompts et l'entrée du projet dans `~/.claude.json`. Sans `[path]`, ouvre une liste interactive ; `--dry-run` prévisualise, `-y` saute la confirmation, `-i` confirme chaque élément, `--all` vise tous les projets.",
+   "description": "Supprime l'état local de Claude Code pour un projet : transcriptions et mémoire automatique, listes de tâches, journaux de débogage, historique d'édition de fichiers, lignes d'historique de prompts et l'entrée du projet dans `~/.claude.json`. La commande affiche le plan et demande confirmation ; sans `[path]`, elle ouvre une liste interactive. `--dry-run` prévisualise, `-y` saute la confirmation, `-i` confirme chaque élément, `--all` vise tous les projets.",
    "description_source": "Delete local Claude Code state for a project, such as transcripts, task lists, debug logs, file-edit history, prompt history lines, and the project's entry in ~/.claude.json. Omit [path] to pick from an interactive list. Flags: --dry-run to preview, -y/--yes to skip confirmation, -i/--interactive to confirm each item, --all for every project. See Clear local data — claude purge ~/work/repo --dry-run",
    "usage": "claude purge [path]",
    "usage_nature": "syntaxe",
@@ -3265,7 +3265,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Destructif et sans scénario d'essai dans CONTEXTE.md : sur `~/projets/delta-ia`, l'entrée du projet dans `~/.claude.json` partirait avec le serveur MCP delta-ia en portée locale, et les sessions durables reprises par `claude --resume` perdraient leurs transcriptions. Si tu y recours un jour, lance d'abord `--dry-run`."
+    "pourquoi": "Suppression irréversible, sans besoin décrit dans CONTEXTE.md : sur `~/projets/delta-ia`, elle emporterait la mémoire automatique, le serveur MCP delta-ia en portée locale et les transcriptions dont dépend `claude --resume`. Si tu y recours un jour, lance d'abord `--dry-run`, qui ne supprime rien."
    },
    "sources": [
     {
@@ -3274,12 +3274,16 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
    "contexte_sections": {
     "config.claude-code.mcp": {
      "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "MCP en portée locale rattachés au dossier de travail (delta-ia dans ~/projets et ~/projets/delta-ia)."
+     "pourquoi": "Serveur MCP delta-ia en portée locale, rattaché au dossier ~/projets/delta-ia."
+    },
+    "config.claude-code.interface": {
+     "sha1": "585bf9bde6f77d1a08b743563de158ea53fe1360",
+     "pourquoi": "Mémoire automatique très utilisée, que la commande supprime avec les transcriptions."
     },
     "env.multi-sessions": {
      "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
@@ -3318,6 +3322,10 @@
     {
      "date": "2026-12-04",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-04",
+     "changement": "commentée"
     }
    ],
    "exemple_origine": "compose"
