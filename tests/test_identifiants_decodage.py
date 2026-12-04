@@ -168,6 +168,7 @@ def test_masquer_chemins_suite_non_masquable_rien_d_ecrit(tmp_path, monkeypatch)
         mi.masquer_chemins(tmp_path, ["docs/data/claude"], NOMS)
     assert {f: f.read_bytes() for f in (a, b)} == avant
     assert not list(a.parent.glob("*.tmp"))
+    assert not mi.masquage_etat.marqueur(tmp_path).exists(), "erreur de la règle : aucun marqueur, rien n'a commencé"
 
 
 def test_masquer_chemins_echec_d_ecriture_retablit(tmp_path, monkeypatch):
@@ -188,6 +189,7 @@ def test_masquer_chemins_echec_d_ecriture_retablit(tmp_path, monkeypatch):
     assert appels[:2] == ["a.json", "b.json"] and appels[2:] == ["a.json"], "a.json remplacé, puis rétabli"
     assert {f: f.read_bytes() for f in (a, b)} == avant
     assert not list(a.parent.glob("*.tmp"))
+    assert not mi.masquage_etat.marqueur(tmp_path).exists(), "rétablissement vérifié : marqueur retiré"
 
 
 def test_masquer_chemins_masque_la_suite_fautive(tmp_path):
@@ -196,6 +198,7 @@ def test_masquer_chemins_masque_la_suite_fautive(tmp_path):
     assert mi.masquer_chemins(tmp_path, ["docs/data/claude"], NOMS) == (["docs/data/claude/a.json", "docs/data/claude/b.json"], [])
     assert json.loads(a.read_text(encoding="utf-8")) == {"resume": "lancé par session-mint"}
     assert json.loads(b.read_text(encoding="utf-8")) == {"lien": "~/p%C3%de"}
+    assert not mi.masquage_etat.marqueur(tmp_path).exists(), "lot vérifié : marqueur retiré"
 
 
 # ------------------------------------------------------------------------------------------- T-JSONL
