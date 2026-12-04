@@ -151,7 +151,9 @@ def test_essai_declare_porte_dans_a_tester_sans_toucher_la_fiche(tmp_path):
     assert r.erreurs == [], "D77 : ni l'id de mission ni le rapport ne passent dans docs/data"
     fiche = cat.charger(tmp_path, "claude")[a["id"]]
     assert fiche["statut_usage"] == "inconnu" and "essai" not in fiche, "D69 : un essai ne change ni la fiche ni statut_usage"
-    (tmp_path / "profil.yaml").write_text("debut_equipe: '2026-10-12'\n", encoding="utf-8")
+    sous_contrat = tmp_path / "docs" / "data" / "openai" / "2026-10-12.json"  # SPEC §7.7 : premier quotidien sous contrat
+    sous_contrat.parent.mkdir(parents=True, exist_ok=True)
+    sous_contrat.write_text(json.dumps({"date": "2026-10-12", "contrat": "equipe-1"}), encoding="utf-8")
     declarer(tmp_path, (tmp_path / cat.ESSAIS_FICHIER).read_text() +
              f"- {{date: '2026-10-12', id: {b['id']}, par: agent}}\n")
     recentre = cat.ecrire_a_tester(tmp_path)

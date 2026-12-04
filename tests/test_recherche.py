@@ -78,14 +78,15 @@ def test_champ_vide_ou_absent_ne_laisse_pas_de_separateur(tmp_path):
 
 
 def test_index_avant_et_apres_la_bascule_conserve_la_documentation_et_les_ids(tmp_path):
-    (tmp_path / "profil.yaml").write_text("debut_equipe: '2026-10-09'\n", encoding="utf-8")
     route = "La documentation expose /v1/organizations/users/{user_id}/sign_out."
     dossier_prive = str(Path("/" + "home") / "lectrice-fictive" / "dossier")
     element_commun = element("meme-id", titre="Titre public.", resume=route,
                              pour_toi="Concerne la relecture.", action={"description": "Relire la branche."})
     archive = ecrire_jour(tmp_path, "claude", "2026-10-08", [{**element_commun,
         "resume": f"{route} Exemple privé dans {dossier_prive}. Le compte de Camille demeure inconnu."}])
-    ecrire_jour(tmp_path, "claude", "2026-10-09", [element_commun])
+    courant = ecrire_jour(tmp_path, "claude", "2026-10-09", [element_commun])
+    courant.write_text(json.dumps({**json.loads(courant.read_text(encoding="utf-8")), "contrat": "equipe-1"}),
+                       encoding="utf-8")  # SPEC §7.7 : premier quotidien sous contrat, debut_equipe = 2026-10-09
     original = archive.read_bytes()
     actuel, ancien = rech.construire(tmp_path, MAINTENANT)["elements"]
     assert ancien == {"id": "meme-id", "date": "2026-10-08", "perimetre": "claude", "titre": "Titre public.",

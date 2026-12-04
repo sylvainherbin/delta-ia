@@ -278,7 +278,7 @@ def main(argv=None) -> int:
     etat = {"pertinent_pour_profil": configuration["releves_machine"], **relever()}  # D79 : false sans profil.yaml
     if etat["pertinent_pour_profil"]:
         etat["comptes"] = comptes()  # D93, D120 : même condition que les relevés de la machine
-    if configuration.get("debut_equipe"):
+    if profil.debut_equipe(a.racine):  # SPEC §7.7 : à partir du premier quotidien sous contrat
         etat["conseils_roles"] = equipe.conseils(a.racine)
     texte = json.dumps(etat, ensure_ascii=False, indent=2) + "\n"
     if a.dry_run:

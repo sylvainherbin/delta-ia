@@ -322,7 +322,7 @@ def _lignes_veille(racine: Path, jour: date) -> tuple[list[dict], list[str]]:
     """Éléments `fort` ou `moyen` à action des sept derniers jours (bilans de la semaine en cours et de la précédente), hors
     revérifications (`RE_REVERIFICATION`)."""
     debut = (jour - timedelta(days=FENETRE_VEILLE_J)).isoformat()
-    debut = max(debut, profil_mod.charger(racine).get("debut_equipe", ""))
+    debut = max(debut, profil_mod.debut_equipe(racine) or "")
     lignes, avertissements = {}, []
     for semaine in dict.fromkeys([sem.semaine_de(jour - timedelta(days=7)), sem.semaine_de(jour)]):
         doc = sem.construire(racine, semaine)
@@ -341,7 +341,7 @@ def candidats(racine: Path, jour: date) -> tuple[list[dict], list[str]]:
         raise SelectionInvalide("base de référence vide ou absente (docs/data/kb/)")
     essais = catalogue.lire_essais(racine)
     par_id = {e["id"]: e for e in entrees}
-    a_tester = catalogue.construire_a_tester(entrees, jour.isoformat(), essais, profil_mod.charger(racine).get("debut_equipe"))
+    a_tester = catalogue.construire_a_tester(entrees, jour.isoformat(), essais, profil_mod.debut_equipe(racine))
     pool = [_candidat_fiche(par_id[x["id"]], jour) for x in a_tester["entrees"] if not x["essai"] and x["id"] in par_id]
     lignes, avertissements = _lignes_veille(racine, jour)
     deja = {c["id"] for c in pool}

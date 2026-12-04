@@ -118,12 +118,13 @@ def publier(racine: Path, maintenant: datetime) -> str:
 
 
 def alimenter_miroir_equipe(racine: Path, racines, res) -> str | None:
-    """Miroir de l'équipe, seulement pour son dépôt et quand `profil.yaml` porte `debut_equipe`. Rend la génération
-    miroir, ou None quand ce dépôt n'est pas celui de l'équipe."""
+    """Miroir de l'équipe, seulement pour son dépôt et à partir du premier quotidien sous contrat (`debut_equipe`,
+    SPEC §7.7). Rend la génération miroir, ou None quand ce dépôt n'est pas celui de l'équipe ou sans quotidien sous
+    contrat."""
     installation = organisation.INSTANCE_EQUIPE
     if (installation / "projets/delta-ia").resolve() != racine.resolve():
         return None
-    debut = mod_profil.charger(racine).get("debut_equipe")
+    debut = mod_profil.debut_equipe(racine)
     if not debut:
         return None
     equipe = mod_racines.depuis_profil(installation / "configuration/instance.json")

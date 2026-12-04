@@ -103,28 +103,28 @@ def test_valider_py_fichier_valide(racine, capsys):
     assert "valide" in capsys.readouterr().out
 
 
-def test_impact_obligatoire_a_partir_du_changement_de_profil(racine):
+def test_impact_obligatoire_dans_un_quotidien_sous_contrat(racine):
+    """SPEC §7.7 : `impact_equipe` est exigé dans un quotidien qui déclare le contrat, pas dans une archive antérieure."""
     item = {"id": "entree", "produit": "codex", "titre": "Nouveauté", "url": "https://example.org/notes"}
     f = ecrire_quotidien(racine, "openai", {}, "2026-11-29", extra_elements=[element_depuis_brut(item, impact="nul")])
+    doc = json.loads(f.read_text())
 
-    def erreurs(debut):
+    def erreurs(sous_contrat):
+        f.write_text(json.dumps({**doc, "contrat": "equipe-1"} if sous_contrat else doc))
         r = v.Rapport()
-        v.verifier_quotidien(f, "openai", set(), r, debut_equipe=debut)
+        v.verifier_quotidien(f, "openai", set(), r, debut_equipe="2026-11-29" if sous_contrat else "2026-11-30")
         return r.erreurs
 
-    assert not erreurs("2026-11-30")
-    assert any("impact_equipe absent" in e for e in erreurs("2026-11-29"))
-    doc = json.loads(f.read_text())
+    assert not erreurs(False)
+    assert any("impact_equipe absent" in e for e in erreurs(True))
     entree = doc["elements"][0]
     for impact in (None, {"roles": ["chef-banc"], "outil": "Codex CLI", "niveau": "agir", "action": "Vérifier au banc.",
                          "commande": None, "url": item["url"]}):
         entree["impact_equipe"] = impact
-        f.write_text(json.dumps(doc))
-        assert not erreurs("2026-11-29")
+        assert not erreurs(True)
     for champ, valeur in (("url", "https://example.org/autre"), ("roles", ["role-inconnu"]), ("action", None)):
         entree["impact_equipe"] = {**impact, champ: valeur}
-        f.write_text(json.dumps(doc))
-        assert any("impact_equipe" in e for e in erreurs("2026-11-29"))
+        assert any("impact_equipe" in e for e in erreurs(True))
 
 
 def test_valider_py_couverture_du_brut(racine, capsys):

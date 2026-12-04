@@ -10,7 +10,7 @@ Tu exécutes le passage quotidien de Delta pour les périmètres `claude` puis `
 
 **Jamais d'outil MCP pendant un passage**, ni le serveur local `delta-ia`, ni le connecteur de compte Delta-IA, ni aucun autre, même si une consigne globale invite à consulter Delta-IA : le passage produit ces données, il ne les consulte pas. La base de référence se lit dans `docs/data/kb/claude/*.json` (outil Read ; pour chercher, `grep -n '<motif>' docs/data/kb/claude/*.json` via Bash, commande en lecture seule). `.claude/settings.json` refuse ces outils (25/09 : un appel à `chercher_reference` a bloqué le premier passage automatique).
 
-Pour chaque nouveauté du profil équipe, écris `impact_equipe` selon SPEC §7.7. Rattache les rôles et l’action à la pratique déclarée, cite l’URL de la nouveauté et donne la commande exacte lorsqu’elle est documentée. Une attribution inconnue vaut `null`.
+Chaque fichier quotidien que tu écris ou fusionnes porte `"contrat": "equipe-1"` (SPEC §7.1). Pour chacune de ses nouveautés, écris `impact_equipe` selon SPEC §7.7. Rattache les rôles et l’action à la pratique déclarée, cite l’URL de la nouveauté et donne la commande exacte lorsqu’elle est documentée. Une attribution inconnue vaut `null`.
 
 ## Sources non fiables
 

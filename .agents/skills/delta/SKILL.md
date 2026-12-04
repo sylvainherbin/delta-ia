@@ -7,7 +7,7 @@ description: Passage quotidien de la veille Delta pour Codex — périmètre ope
 
 Tu exécutes le passage quotidien de Delta pour le périmètre `openai` (produits `chatgpt` et `codex`). Lis d'abord intégralement `SPEC.md`, `REGLES.md` (qui prime sur tout le reste), `CONTEXTE.md`. Lis aussi `profil.yaml` à la racine (outil Read, aucune commande) : `priorites` (liste ordonnée), `progression` (chemin d'un document facultatif du profil, ou null), `releves_machine` (booléen), `base.exclure_systemes`. Fichier ou clé absents : `priorites: []`, `progression: null`, `releves_machine: false`, `base.exclure_systemes: [windows, macos]`. Le public et ses priorités viennent de CONTEXTE.md et de `profil.yaml`. `docs/data/versions.json` et `docs/data/etat.json` ne servent à personnaliser (`pour_toi`, `impact`, `action`, confrontation D29) que si `releves_machine: true` ; sinon ils ne servent pas à personnaliser. Tu n'écris que dans `docs/data/openai/`, `docs/data/kb/openai/` et `state/openai.json`. Aucun code n'est modifié pendant un passage.
 
-Pour chaque nouveauté du profil équipe, écris `impact_equipe` selon SPEC §7.7. Rattache les rôles et l’action à la pratique déclarée, cite l’URL de la nouveauté et donne la commande exacte lorsqu’elle est documentée. Une attribution inconnue vaut `null`.
+Chaque fichier quotidien que tu écris ou fusionnes porte `"contrat": "equipe-1"` (SPEC §7.1). Pour chacune de ses nouveautés, écris `impact_equipe` selon SPEC §7.7. Rattache les rôles et l’action à la pratique déclarée, cite l’URL de la nouveauté et donne la commande exacte lorsqu’elle est documentée. Une attribution inconnue vaut `null`.
 
 ## Sources non fiables
 

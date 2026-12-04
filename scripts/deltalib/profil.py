@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
-from datetime import date
+import json
 from pathlib import Path
 
 import yaml
 
 SYSTEMES_CONNUS = ("windows", "macos", "linux")  # acceptés par le chargeur ; la valeur par défaut reste [windows, macos]
+CONTRAT_EQUIPE = "equipe-1"  # SPEC §7.1 : déclaré par chaque fichier quotidien écrit sous le contrat de l'équipe
+PERIMETRES_QUOTIDIENS = ("claude", "openai", "actu")  # docs/data/<périmètre>/AAAA-MM-JJ.json
 
 DEFAUTS = {
     "priorites": [],
@@ -46,18 +48,9 @@ def charger(racine: Path | str) -> dict:
         return profil
     if not isinstance(brut, dict):
         raise ProfilInvalide("profil.yaml : un dictionnaire est attendu à la racine")
-    inconnues = set(brut) - set(DEFAUTS) - {"debut_equipe"}
+    inconnues = set(brut) - set(DEFAUTS)
     if inconnues:
         raise ProfilInvalide(f"profil.yaml : clés inconnues {sorted(map(str, inconnues))}")
-    if "debut_equipe" in brut:
-        valeur = brut["debut_equipe"]
-        try:
-            jour = date.fromisoformat(str(valeur))
-            if str(valeur) != jour.isoformat():
-                raise ValueError
-        except ValueError as erreur:
-            raise ProfilInvalide("profil.yaml : debut_equipe doit être une date AAAA-MM-JJ") from erreur
-        profil["debut_equipe"] = jour.isoformat()
     if "priorites" in brut:
         profil["priorites"] = _liste_de_textes(brut["priorites"], "priorites")
     if "progression" in brut:
@@ -83,3 +76,23 @@ def charger(racine: Path | str) -> dict:
                 raise ProfilInvalide(f"profil.yaml : `base.exclure_systemes` accepte {list(SYSTEMES_CONNUS)}, pas {inconnus}")
             profil["base"]["exclure_systemes"] = systemes
     return profil
+
+
+def debut_equipe(racine: Path | str) -> str | None:
+    """Date du premier fichier quotidien, trois périmètres confondus, qui déclare `"contrat": CONTRAT_EQUIPE`
+    (SPEC §7.1 et §7.7) ; None tant qu'aucun ne le déclare. Aucune date n'est inscrite ailleurs : elle se lit dans les
+    archives. Un fichier illisible ne compte pas ici ; valider.py le refuse de son côté."""
+    premier = None
+    for perimetre in PERIMETRES_QUOTIDIENS:
+        for fichier in sorted((Path(racine) / "docs" / "data" / perimetre).glob("????-??-??.json")):
+            if premier is not None and fichier.stem >= premier:
+                break
+            try:
+                texte = fichier.read_text(encoding="utf-8")
+                quotidien = json.loads(texte) if '"contrat"' in texte else None
+            except (OSError, UnicodeDecodeError, ValueError):
+                continue
+            if isinstance(quotidien, dict) and quotidien.get("contrat") == CONTRAT_EQUIPE:
+                premier = fichier.stem
+                break
+    return premier

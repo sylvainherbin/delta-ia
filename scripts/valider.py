@@ -434,8 +434,8 @@ def verifier_quotidien(chemin: Path, perimetre: str, projets: set[str], r: Rappo
         r.erreur(ou, "la racine doit être un objet")
         return None
     attendus = {"date", "perimetre", "agent", "genere_le", "synthese", "sources_en_echec", "elements", "ecartes"}
-    if not attendus <= set(q) or set(q) - attendus - {"contexte_empreinte"}:
-        r.erreur(ou, f"champs attendus {sorted(attendus)} (+ contexte_empreinte), trouvés {sorted(q)}")
+    if not attendus <= set(q) or set(q) - attendus - {"contexte_empreinte", "contrat"}:
+        r.erreur(ou, f"champs attendus {sorted(attendus)} (+ contexte_empreinte, contrat), trouvés {sorted(q)}")
     # D58 : obligatoire pour les fichiers postérieurs à son introduction ; ceux du 23/09 sont laissés tels quels
     ce = q.get("contexte_empreinte")
     if ce is None and isinstance(q.get("date"), str) and q["date"] > DATE_D58:
@@ -446,6 +446,13 @@ def verifier_quotidien(chemin: Path, perimetre: str, projets: set[str], r: Rappo
         r.erreur(ou, f"`date` ({q.get('date')!r}) doit être AAAA-MM-JJ et égale au nom du fichier")
     if q.get("perimetre") != perimetre:
         r.erreur(ou, f"`perimetre` {q.get('perimetre')!r} au lieu de {perimetre!r}")
+    # SPEC §7.1 et §7.7 : le contrat se lit dans le fichier ; `debut_equipe` est la date du premier qui le déclare
+    sous_contrat = q.get("contrat") == profil.CONTRAT_EQUIPE
+    if "contrat" in q and not sous_contrat:
+        r.erreur(ou, f"`contrat` {q['contrat']!r} inconnu : {profil.CONTRAT_EQUIPE!r} attendu (SPEC §7.1)")
+    elif "contrat" not in q and debut_equipe and chemin.stem >= debut_equipe:
+        r.erreur(ou, f"`contrat` absent : un quotidien daté à partir du premier sous contrat ({debut_equipe}) "
+                     f"déclare {profil.CONTRAT_EQUIPE!r} (SPEC §7.7)")
     if q.get("agent") != AGENTS[perimetre]:
         r.erreur(ou, f"`agent` {q.get('agent')!r} au lieu de {AGENTS[perimetre]!r}")
     if not isinstance(q.get("genere_le"), str) or "T" not in q.get("genere_le", ""):
@@ -473,7 +480,7 @@ def verifier_quotidien(chemin: Path, perimetre: str, projets: set[str], r: Rappo
     bruts: list[str] = []
     for i, e in enumerate(elements):
         verifier_element(e, i, perimetre, projets, r, ou, ctx_disparu_permis)
-        if debut_equipe and chemin.stem >= debut_equipe and isinstance(e, dict) and "impact_equipe" not in e:
+        if sous_contrat and isinstance(e, dict) and "impact_equipe" not in e:
             r.erreur(f"{ou} elements[{i}]", "impact_equipe absent (null si inconnu)")
         avertir_element(e, i, r, ou, ancrage if isinstance(q.get("date"), str) and q["date"] > DATE_D64 else None,
                         chemin.stem)
@@ -693,7 +700,7 @@ def verifier_kb(racine: Path, perimetre: str, r: Rapport) -> set[str]:
         r.erreur("kb", f"pas de base de référence pour le périmètre {perimetre!r}")
         return set()
     dossier = racine / "docs" / "data" / "kb" / perimetre
-    profil_equipe = profil.charger(racine).get("debut_equipe")
+    profil_equipe = profil.debut_equipe(racine)
     ids: set[str] = set()
     sans_exemple = 0
     sans_provenance: list[str] = []  # D127 : fiches qui recommandent sans provenance (avertissement)
@@ -1358,7 +1365,7 @@ def verifier_etat(racine: Path, r: Rapport) -> None:
 
     if "comptes" in e:
         verifier_comptes(e["comptes"], ou, r)
-    if "conseils_roles" in e or profil.charger(racine).get("debut_equipe"):
+    if "conseils_roles" in e or profil.debut_equipe(racine):
         if e.get("conseils_roles") != equipe.conseils(racine):
             r.erreur(ou, "conseils_roles doit reproduire les pratiques déclarées rattachées aux fiches sourcées")
 
@@ -1607,7 +1614,7 @@ def valider(perimetre: str, racine: Path, jour: date | None, brut: Path | None, 
     if not contexte.exists():
         r.erreur("CONTEXTE.md", f"fichier introuvable : {contexte}")
     quotidiens: dict[str, dict] = {}
-    debut_equipe = profil.charger(racine).get("debut_equipe")
+    debut_equipe = profil.debut_equipe(racine)
     jour_strict = (jour or date.today()).isoformat()
     for f in sorted(dossier.glob("????-??-??.json")):
         # Un ancien fichier du jour peut citer une section retirée depuis de CONTEXTE.md : il n'est pas réévalué

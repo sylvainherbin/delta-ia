@@ -74,7 +74,7 @@ def _cle(l: dict):
 
 
 def construire(racine: Path, maintenant: str | None = None) -> dict:
-    debut_equipe = profil.charger(racine).get("debut_equipe")
+    debut_equipe = profil.debut_equipe(racine)
     sources = {p: {"statut": "ok", "raison": None, "jours": []} for p in PERIMETRES}
     lignes: list[dict] = []
     for p in PERIMETRES:

@@ -399,7 +399,7 @@ def ecrire_a_tester(racine: Path, jour: str | None = None) -> dict:
     inconnus = set(essais) - {e["id"] for e in entrees}
     if inconnus:
         print(f"! {ESSAIS_FICHIER} : id inconnus dans la base : {', '.join(sorted(inconnus))}", file=sys.stderr)
-    doc = construire_a_tester(entrees, jour, essais, profil.charger(racine).get("debut_equipe"))
+    doc = construire_a_tester(entrees, jour, essais, profil.debut_equipe(racine))
     _ecrire_fichier_leger(chemin_a_tester(racine), doc)
     return doc
 

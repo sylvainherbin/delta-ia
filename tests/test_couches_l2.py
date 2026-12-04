@@ -582,8 +582,10 @@ def test_commun_auto_commit_limite_a_la_route(depot2, instance, monkeypatch, tmp
         (installation / "projets/delta-ia").symlink_to(depot2, target_is_directory=True)
     monkeypatch.setattr(commun_auto.organisation, "INSTANCE_EQUIPE", installation)
     profil = depot2 / "profil.yaml"
-    profil.write_text(yaml.safe_dump({"priorites": [SENTINELLE], "base": {"exclure_systemes": ["windows", "macos"]},
-                                     "debut_equipe": "2026-10-20"}), encoding="utf-8")
+    profil.write_text(yaml.safe_dump({"priorites": [SENTINELLE], "base": {"exclure_systemes": ["windows", "macos"]}}),
+                      encoding="utf-8")
+    sous_contrat = depot2 / "docs/data/claude/2026-10-21.json"  # SPEC §7.7 : debut_equipe = premier quotidien sous contrat
+    _json(sous_contrat, {**json.loads(sous_contrat.read_text(encoding="utf-8")), "contrat": "equipe-1"})
     fichier = depot2 / "docs/data/etat.json"
     _json(fichier, {**json.loads(fichier.read_text()), "conseils_roles": [{"role": "dev-claude"}]})
     appels = []
@@ -644,8 +646,9 @@ def test_commun_auto_miroir_en_echec_apres_la_publication_commune(depot2, instan
     (installation / "projets").mkdir()
     (installation / "projets/delta-ia").symlink_to(depot2, target_is_directory=True)
     monkeypatch.setattr(commun_auto.organisation, "INSTANCE_EQUIPE", installation)
-    (depot2 / "profil.yaml").write_text(yaml.safe_dump({"base": {"exclure_systemes": ["windows", "macos"]},
-                                                        "debut_equipe": "2026-10-20"}), encoding="utf-8")
+    (depot2 / "profil.yaml").write_text(yaml.safe_dump({"base": {"exclure_systemes": ["windows", "macos"]}}), encoding="utf-8")
+    sous_contrat = depot2 / "docs/data/claude/2026-10-21.json"  # SPEC §7.7 : debut_equipe = premier quotidien sous contrat
+    _json(sous_contrat, {**json.loads(sous_contrat.read_text(encoding="utf-8")), "contrat": "equipe-1"})
     if panne == "ecriture":
         ecrire_generation = projection._ecrire_generation
 

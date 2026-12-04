@@ -184,9 +184,12 @@ S'il n'y a aucune nouveauté, le fichier du jour est quand même écrit, avec `e
   "sources_en_echec": [],
   "elements": [],
   "ecartes": [],
-  "contexte_empreinte": "sha1 de CONTEXTE.md au moment de la synthèse"
+  "contexte_empreinte": "sha1 de CONTEXTE.md au moment de la synthèse",
+  "contrat": "equipe-1"
 }
 ```
+
+`contrat` (§7.7) : le passage l'écrit dans chaque fichier quotidien qu'il produit ou fusionne, avec la seule valeur `equipe-1`. Toute autre valeur est refusée. Les archives antérieures n'ont pas ce champ.
 
 `contexte_empreinte` (D58) : sha1 de CONTEXTE.md (`sha1sum CONTEXTE.md`), obligatoire pour les fichiers datés après le 23/09/2026. À la fusion avec un fichier du jour existant, si l'empreinte a changé, l'agent réévalue les `pour_toi`, `impact` et `action` des seuls éléments du jour dont une section citée (`contexte_sections`) a changé, disparu ou été dépréciée (D58, amendée le 29/09/2026). Un `pour_toi` n'affirme sur la machine, les sessions ou les projets de l’équipe que ce que CONTEXTE.md dit explicitement ; une déduction se formule au conditionnel (D59).
 
@@ -287,7 +290,7 @@ Génération initiale (D46, D50, D51) : par lots (`scripts/catalogue.py lots`), 
 
 Écrit par `scripts/recherche.py` (`deltalib/recherche.py`, sans modèle ni réseau), qui recopie, pour chaque élément de chaque fichier quotidien des trois périmètres, ce que le site cherche : `{genere_le, statut: ok|echec, raison, sources, total, elements}`. `sources` : `{claude, actu, openai: {statut, raison, jours}}` (`jours` : les fichiers quotidiens lus). `elements`, du plus récent au plus ancien (date, puis périmètre et id décroissants), une ligne `{id, date, perimetre, titre, impact, texte}` par élément et par jour, un id repris plusieurs jours y figurant à chacun : `titre` recopié, `impact` recopié (null si absent), `texte` = `resume`, `pour_toi` et `action.description` recopiés (ou `action` en texte simple), espaces réduits à un seul, chacun coupé sur une limite de mot à 600, 400 et 300 caractères (« … » à la coupe), séparés par ` · `, les champs vides omis ; au plus 1 306 caractères (`MAX_TEXTE`). Jamais de phrase rédigée, jamais `etapes`, `sources` ni `kb_refs`. Le fichier est du JSON compact ; à 189 éléments (23/09 au 09/10/2026) il pèse 154 Ko, 49 Ko compressé, soit environ 8 Ko par jour. Un fichier quotidien illisible : `statut: echec`, `raison` et la source dans `sources`, ligne `! AVERTISSEMENT recherche` à l'écran, code de sortie 0 (le fichier est écrit avec les autres jours) ; un contenu identique hors `genere_le` n'est pas réécrit ; code 1 : écriture impossible. `valider.py --perimetre claude` le contrôle (champs exacts, `statut`/`raison`/`sources`, `total`, tri, jours présents dans `sources`, `texte` ≤ `MAX_TEXTE`, secrets) ; absent, il est accepté. Le passage `actu` l'écrit après le bilan de la semaine (D98) et avant son commit : l'élément d'OpenAI du jour n'y entre qu'au passage suivant, `$delta` tournant après.
 
-Pour le profil équipe, les entrées antérieures à `debut_equipe` gardent leur titre et leur résumé documentaires. Leur impact vaut `null`. Les anciennes actions et appréciations personnelles sortent de l’index. Le producteur exclut les phrases qui contiennent des données privées.
+Pour le profil équipe, les entrées antérieures à `debut_equipe` (§7.7) gardent leur titre et leur résumé documentaires. Leur impact vaut `null`. Les anciennes actions et appréciations personnelles sortent de l’index. Le producteur exclut les phrases qui contiennent des données privées.
 
 ### 7.6 Journal local des versions — `rapports/versions-evenements.jsonl`
 
@@ -306,7 +309,7 @@ sans faire échouer le relevé ; aucun rattrapage des événements perdus n'est 
 
 ### 7.7 Impact de l’équipe et consultation par OPÉRER
 
-Le profil producteur porte la date ISO `debut_equipe`. À partir de cette date, chaque élément quotidien contient `impact_equipe`. Les fiches actives ou retirées du catalogue, les fiches de méthode et les couples modèle/effort portent aussi ce champ. Une information sans fondement documenté vaut `null`. Les archives antérieures sont lisibles sous leur schéma d’origine.
+Chaque fichier quotidien écrit sous le contrat de l'équipe déclare `"contrat": "equipe-1"` (§7.1), et chacun de ses éléments contient `impact_equipe`. `debut_equipe` n'est inscrit nulle part : c'est la date du premier fichier quotidien qui déclare ce contrat, trois périmètres confondus (`deltalib.profil.debut_equipe`). Tant qu'aucun ne le déclare, il est absent : le miroir de l'équipe n'est pas alimenté, `etat.json` ne porte pas `conseils_roles`, `a-tester.json` ne porte pas `debut_equipe` et l'index de recherche ne distingue pas d'ancien profil. Un fichier quotidien sans `contrat`, daté du jour de `debut_equipe` ou après, est refusé par `valider.py`. Les fiches actives ou retirées du catalogue, les fiches de méthode et les couples modèle/effort portent aussi `impact_equipe`. Une information sans fondement documenté vaut `null`. Les archives antérieures à `debut_equipe`, sans `contrat`, gardent leur schéma d’origine.
 
 | Champ | Valeur attendue |
 | --- | --- |
