@@ -86,6 +86,30 @@ def compter(texte: str, utilisateurs) -> int:
     return sum(1 for ligne in texte.splitlines() if identifiants.motifs(ligne, utilisateurs))
 
 
+def masquer_chemins(racine: Path, chemins, utilisateurs=None) -> tuple[list[str], list[str]]:
+    """Étape de code du passage (orchestrateur.Chaine.masquer_passage) : masque chaque fichier des `chemins` (relatifs à
+    `racine`, fichiers ou dossiers) qui se trouve sous `docs/data/`, hors `docs/commun`. Rend (fichiers masqués, JSON qui
+    deviendraient invalides et restent non écrits), chemins relatifs à `racine`, jamais leur contenu."""
+    racine = Path(racine).resolve()
+    utilisateurs = identifiants.utilisateurs_locaux() if utilisateurs is None else tuple(utilisateurs)
+    masques, invalides, vus = [], [], set()
+    for c in chemins:
+        base = (racine / c).resolve()
+        if not base.is_relative_to(racine / "docs" / "data") or protege(base.relative_to(racine)):
+            continue
+        for f in ([base] if base.is_file() and not base.is_symlink() else fichiers(base) if base.is_dir() else []):
+            rel = f.relative_to(racine).as_posix()
+            if rel in vus or f.name.endswith(".tmp"):
+                continue
+            vus.add(rel)
+            issue, _, _ = masquer_fichier(f, utilisateurs, ecrire=True)
+            if issue == "masque":
+                masques.append(rel)
+            elif issue == "json-invalide":
+                invalides.append(rel)
+    return masques, invalides
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--racine", type=Path, required=True, help="dossier à masquer (récursif)")

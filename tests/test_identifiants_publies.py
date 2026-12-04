@@ -4,10 +4,13 @@ Hermétique : l'utilisateur local est un compte de fixture injecté (HOME et com
 réel n'est écrit ici : le compte public du dépôt est lu dans `docs/assets/config.js`, l'utilisateur local à l'exécution.
 """
 
+import copy
+import ipaddress
 import json
 import os
 import re
 import subprocess
+from urllib.parse import quote
 
 import pytest
 
@@ -248,3 +251,204 @@ def test_passage_masque_avant_la_validation(consigne, perimetre):
     assert masquer < texte.index(f"scripts/valider.py --perimetre {perimetre}", masquer)
     allow = json.loads((RACINE / ".claude" / "settings.json").read_text(encoding="utf-8"))["permissions"]["allow"]
     assert "Bash(.venv/bin/python scripts/masquer_identifiants.py *)" in allow
+
+
+# ------------------------------------------------------------------------------------- c1 : garde sur tout git ls-files
+
+def _depot_git(racine):
+    racine.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["git", "init", "-q", str(racine)], check=True, capture_output=True)
+    return racine
+
+
+def _erreurs(racine):
+    r = valider.Rapport()
+    valider.verifier_chemins_personnels(racine, r)
+    return [str(e) for e in r.erreurs]
+
+
+def test_garde_couvre_les_fichiers_suivis_hors_docs(util, tmp_path):
+    """C1 : la garde lit tout `git ls-files` ; un fichier suivi hors docs/ (deploy/, racine) qui porte un identifiant est
+    refusé, motif nommé, identifiant non recopié."""
+    racine = _depot_git(tmp_path / "depot-git")
+    (racine / "deploy").mkdir()
+    (racine / "deploy" / "lancer.sh").write_text(f"cd /home/{UTIL}/projets/veille\n", encoding="utf-8")
+    (racine / "NOTES.md").write_text(f"# Notes\nsession {UTIL}-mint\n", encoding="utf-8")
+    (racine / "propre.md").write_text("rien à signaler\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(racine), "add", "deploy/lancer.sh", "NOTES.md", "propre.md"], check=True)
+    erreurs = _erreurs(racine)
+    assert any(e.startswith("deploy/lancer.sh:1: chemin personnel interdit") for e in erreurs), erreurs
+    assert any(e.startswith("NOTES.md:2: nom de machine interdit") for e in erreurs), erreurs
+    assert not any(e.startswith("propre.md") for e in erreurs)
+    assert UTIL not in " ".join(erreurs).lower()
+
+
+def test_exemptions_par_fichier_et_par_motif_seulement(util, tmp_path):
+    """C1 : une exemption vaut pour un fichier et un motif nommés dans identifiants.EXEMPTIONS, jamais pour un dossier ni
+    pour un autre motif."""
+    assert all(motifs and all(isinstance(m, str) and m for m in motifs.values())
+               for motifs in identifiants.EXEMPTIONS.values()), "chaque exemption porte son motif"
+    assert all((RACINE / f).is_file() for f in identifiants.EXEMPTIONS), "une exemption nomme un fichier suivi, jamais un dossier"
+    racine = _depot_git(tmp_path / "depot-git")
+    temoin = "tests/test_identifiants_publies.py"
+    adresse = str(ipaddress.IPv4Network("10.0.0.0/8").network_address + 7)
+    (racine / "tests").mkdir()
+    (racine / temoin).write_text(f"A = '{adresse}'\nB = '/home/{UTIL}/x'\n", encoding="utf-8")
+    (racine / "tests" / "autre.py").write_text(f"A = '{adresse}'\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(racine), "add", "tests"], check=True)
+    erreurs = _erreurs(racine)
+    assert not any(e.startswith(f"{temoin}:1:") for e in erreurs), "adresse exemptée dans le fichier témoin"
+    assert any(e.startswith(f"{temoin}:2: chemin personnel interdit") for e in erreurs), "autre motif : refusé"
+    assert any(e.startswith("tests/autre.py:1: adresse IP privée interdit") for e in erreurs), "autre fichier : refusé"
+
+
+# ------------------------------------------------------------------------------------- c1 : formes encodées (C2)
+
+def _encoder(texte, n):
+    for _ in range(n):
+        texte = quote(texte, safe="")
+    return texte
+
+
+@pytest.mark.parametrize("contenu, motif", [
+    (f"lien=%2Fhome%2F{UTIL}%2Fprojets", "chemin personnel"),
+    (f"lien=%252Fhome%252F{UTIL}%252Fprojets", "chemin personnel"),
+    (f"a=%3D{UTIL}-mint", "nom de machine"),
+], ids=["%2F", "%252F", "jeton-derriere-%3D"])
+def test_formes_encodees_refusees_et_masquees(util, depot, capsys, contenu, motif):
+    """C2 : la garde et le masquage décodent jusqu'à stabilité (même normalisation : identifiants.formes)."""
+    cible = depot / "docs" / "data" / "kb" / "openai" / "liens.json"
+    cible.parent.mkdir(parents=True, exist_ok=True)
+    cible.write_text(json.dumps({"lien": contenu}) + "\n", encoding="utf-8")
+    assert valider.main(args(depot)) == 1
+    err = capsys.readouterr().err
+    assert f"docs/data/kb/openai/liens.json:1: {motif} interdit" in err and UTIL not in err.lower()
+    masque = identifiants.masquer_texte(cible.read_text(encoding="utf-8"), (UTIL,))
+    assert identifiants.motifs(masque, (UTIL,)) == [] and UTIL not in masque.lower()
+    json.loads(masque)
+    assert mi.main(["--racine", str(depot / "docs" / "data" / "kb" / "openai")]) == 0
+    capsys.readouterr()
+    assert valider.main(args(depot)) == 0
+
+
+def test_compte_public_encode_accepte(util):
+    """C2 : le compte public (nom qui contient l'utilisateur sans en être un jeton) reste accepté sous encodage."""
+    url = f"https%3A%2F%2Fjean{UTIL}.github.io%2Fdelta-ia%2F"
+    assert identifiants.motifs(url, (UTIL,)) == [] and identifiants.masquer_texte(url, (UTIL,)) == url
+    assert identifiants.motifs(_encoder(f"https://jean{UTIL}.github.io/", 2), (UTIL,)) == []
+
+
+def test_decodage_borne_nommee(util):
+    """C2 : la borne DECODAGES_MAX est nommée ; un texte encodé à cette profondeur est encore lu en clair ; au-delà, le
+    décodage s'arrête à la borne (aucune boucle sans fin)."""
+    chemin = f"/home/{UTIL}/projets"
+    assert identifiants.DECODAGES_MAX == 3
+    assert identifiants.chemin_personnel(_encoder(chemin, identifiants.DECODAGES_MAX))
+    assert len(identifiants.formes(_encoder(chemin, 10))) == identifiants.DECODAGES_MAX + 1
+    assert identifiants.formes("sans échappement") == ("sans échappement",)
+    assert identifiants.formes("100%25") == ("100%25", "100%")
+
+
+# ------------------------------------------------------------------------------------- c1 : numéros de mission (C3)
+
+def test_numero_de_mission_refuse_dans_un_fichier_servi(util, depot, capsys):
+    """C3 : un fichier servi sous docs/ ne cite aucune mission ; hors docs/ (sélection publiée), le motif ne s'applique pas."""
+    (depot / "docs" / "assets").mkdir(parents=True)
+    (depot / "docs" / "assets" / "app.js").write_text("// décision m-0123456789ab\n", encoding="utf-8")
+    assert valider.main(args(depot)) == 1
+    assert "docs/assets/app.js:1: numéro de mission interdit" in capsys.readouterr().err
+    (depot / "docs" / "assets" / "app.js").write_text("// décision interne ; sha m-0123456789abc ; xm-0123456789ab\n",
+                                                       encoding="utf-8")
+    assert valider.main(args(depot)) == 0
+    (depot / "rapports" / "selection").mkdir(parents=True)
+    (depot / "rapports" / "selection" / "2026-W50.md").write_text("mission m-0123456789ab\n", encoding="utf-8")
+    assert valider.main(args(depot)) == 0
+
+
+# ------------------------------------------------------------------------------------- c1 : adresses privées (C4)
+
+RESEAUX_REFUSES = ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10", "169.254.0.0/16")
+
+
+@pytest.mark.parametrize("reseau", RESEAUX_REFUSES)
+def test_adresse_privee_partagee_ou_lien_local_refusee_et_masquee(util, depot, capsys, reseau):
+    """C4 : une adresse de chaque plage (première et dernière adresse d'hôte) est refusée par la garde et masquée."""
+    n = ipaddress.IPv4Network(reseau)
+    for adresse in (str(n.network_address + 1), str(n.broadcast_address - 1)):
+        cible = depot / "docs" / "data" / "kb" / "openai" / "machine.json"
+        cible.parent.mkdir(parents=True, exist_ok=True)
+        cible.write_text(json.dumps({"hote": f"machine {adresse}:8080"}) + "\n", encoding="utf-8")
+        assert valider.main(args(depot)) == 1, reseau
+        err = capsys.readouterr().err
+        assert "docs/data/kb/openai/machine.json:1: adresse IP privée interdit" in err and adresse not in err
+        masque = identifiants.masquer_texte(cible.read_text(encoding="utf-8"), ())
+        assert adresse not in masque and json.loads(masque) == {"hote": "machine adresse-privee:8080"}
+        cible.unlink()
+
+
+@pytest.mark.parametrize("texte", [
+    "127.0.0.1", "192.0.2.10", "198.51.100.7", "203.0.113.9", "10.0.0.0/8", "192.168.1.0/24", "172.16.0.0",
+    "172.32.0.1", "100.128.0.1", "169.255.0.1", "version 10.1.2.3.4", "256.1.1.1",
+])
+def test_adresses_admises(util, texte):
+    """C4 : boucle locale, plages de documentation, adresse de réseau (x.x.x.0, avec ou sans /n) et adresses publiques
+    voisines des plages refusées restent admises."""
+    assert identifiants.motifs(texte, (UTIL,)) == [] and identifiants.masquer_texte(texte, (UTIL,)) == texte
+
+
+# ------------------------------------------------------------------------------------- c1 : écrivains masqués (C7)
+
+def test_ecrivain_des_methodes_masque_sa_sortie(util, tmp_path):
+    """C7 : une fiche source kb-methodes/*.md qui porte un identifiant donne une sortie publiée masquée, que la validation
+    de la base accepte (elle compare à l'attendu masqué)."""
+    from deltalib.kb import methodes
+    from test_kb_methodes import ENTETE
+    (tmp_path / "kb-methodes").mkdir()
+    (tmp_path / "kb-methodes" / "une-methode.md").write_text(
+        ENTETE.format(id="une-methode").replace("Texte de la méthode.", f"Lancé depuis {UTIL}-mint par {UTIL}."),
+        encoding="utf-8")
+    doc = methodes.ecrire_methodes(tmp_path)
+    texte = methodes.chemin_methodes(tmp_path).read_text(encoding="utf-8")
+    assert UTIL not in texte.lower() and "session-mint par utilisateur" in texte
+    assert UTIL in json.dumps(doc).lower(), "le document rendu à l'appelant n'est pas réaffecté"
+    r = valider.Rapport()
+    valider.verifier_methodes(tmp_path, r)
+    assert r.erreurs == []
+
+
+def test_ecrivain_des_modeles_masque_sa_sortie(util, tmp_path):
+    """C7 : une fiche source kb-modeles/*.yaml qui porte un jeton local donne une vue publique masquée ; la validation
+    l'accepte."""
+    import shutil
+    from deltalib.kb import fiches_modeles as fm
+    shutil.copytree(RACINE / "kb-modeles", tmp_path / "kb-modeles")
+    source = tmp_path / "kb-modeles" / "claude.yaml"
+    texte = source.read_text(encoding="utf-8")
+    assert "Défaut Claude Code sans surcharge" in texte
+    source.write_text(texte.replace("Défaut Claude Code sans surcharge", f"Défaut Claude Code sans surcharge, relevé sur {UTIL}-mint", 1),
+                      encoding="utf-8")
+    fm.ecrire_modeles(tmp_path)
+    publie = fm.chemin_kb_modeles(tmp_path).read_text(encoding="utf-8")
+    assert UTIL not in publie.lower() and "relevé sur session-mint" in publie
+    r = valider.Rapport()
+    valider.verifier_modeles(tmp_path, r)
+    assert r.erreurs == []
+
+
+# ------------------------------------------------------------------------------------- c1 : données de l'appelant (C8)
+
+def test_ecrire_ne_modifie_pas_les_donnees_de_l_appelant(util, depot):
+    """C8 : catalogue.ecrire et selection.ecrire masquent la seule copie écrite ; le dict passé reste identique."""
+    e = cat.nouvelle_entree(EntreeExtraite(
+        produit="claude-code", categorie="commandes", nom="add-dir", usage=f"claude --add-dir /home/{UTIL}/projets",
+        description_source=f"Lancé depuis {UTIL}-mint.", url="https://example.org/doc", libelle="Doc",
+        origine="test", usage_nature="syntaxe"), "2026-10-05")
+    entrees = {e["id"]: e}
+    avant = copy.deepcopy(entrees)
+    cat.ecrire(depot, "claude", entrees)
+    assert entrees == avant
+    assert UTIL not in (depot / "docs" / "data" / "kb" / "claude" / "commandes.json").read_text(encoding="utf-8").lower()
+    doc = {"semaine": "2026-W50", "entrees": [{"id": "x", "nom": f"Essai sur {UTIL}-mint", "pourquoi": f"/home/{UTIL}/p"}]}
+    avant = copy.deepcopy(doc)
+    sel.ecrire(depot / "rapports" / "selection", doc)
+    assert doc == avant

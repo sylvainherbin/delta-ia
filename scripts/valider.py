@@ -1084,7 +1084,7 @@ def verifier_methodes(racine: Path, r: Rapport) -> None:
     except m.FicheMethodeInvalide as err:
         r.erreur("kb-methodes", str(err))
         return
-    if attendu != doc:
+    if identifiants.masquer_valeur(attendu) != doc:  # l’écrivain masque sa copie (ecrire_json_masque)
         r.erreur(ou, f"différent de ce que tirent les fichiers {m.DOSSIER_SOURCE}/*.md : lancer `catalogue.py methodes`")
 
 
@@ -1128,7 +1128,7 @@ def verifier_modeles(racine: Path, r: Rapport) -> None:
     except fm.FicheModeleInvalide as err:
         r.erreur("kb-modeles", str(err))
         return
-    if fm.publication_modeles(attendu) != doc:
+    if identifiants.masquer_valeur(fm.publication_modeles(attendu)) != doc:  # copie écrite masquée
         r.erreur(ou, f"différent de ce que tirent les fichiers {fm.DOSSIER_SOURCE}/*.yaml : lancer `catalogue.py modeles`")
     local = racine / fm.CATALOGUE_LOCAL
     try:
@@ -1136,7 +1136,7 @@ def verifier_modeles(racine: Path, r: Rapport) -> None:
     except (OSError, ValueError):
         r.erreur(fm.CATALOGUE_LOCAL, "catalogue local absent ou illisible : lancer `catalogue.py modeles`")
     else:
-        if doc_local != attendu:
+        if doc_local != identifiants.masquer_valeur(attendu):
             r.erreur(fm.CATALOGUE_LOCAL, "catalogue local désynchronisé : lancer `catalogue.py modeles`")
 
 
