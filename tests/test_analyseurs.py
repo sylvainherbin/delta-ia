@@ -96,16 +96,18 @@ def test_releases_reponse_inattendue(sources):
 
 # --- html (Markdown daté, HTML daté, liens <time>) --------------------------------------------------------
 
-def test_notes_apps_markdown(sources, client):
-    r = html_notes.analyser(sources["claude-apps-notes"], client)
-    assert [(e.date_publication, e.titre) for e in r.elements] == [
+def test_notes_apps_markdown(sources, fixture_texte):
+    """Format `markdown_date` sur les notes du centre d'aide (échantillon du 23/09/2026). Depuis le 04/12/2026, la source
+    lit claude.com/changelog (`html_changelog`, tests/test_sources_defaut.py) : l'analyseur est appelé directement."""
+    els = html_notes.parser_markdown_date(fixture_texte("claude_apps.md"), sources["claude-apps-notes"])
+    assert [(e.date_publication, e.titre) for e in els] == [
         ("2026-09-22", "Claude Opus 5.5 launch"),
         ("2026-09-15", "Launching Salesforce in Claude (beta)"),
         ("2026-09-10", "Smart reports (beta)"),
     ]
-    assert all(e.version is None and e.produit == "claude" for e in r.elements)
-    assert "40% less" in r.elements[0].contenu
-    assert r.elements[0].id == "claude-apps-notes-2026-09-22"  # D1 : une entrée par date
+    assert all(e.version is None and e.produit == "claude" for e in els)
+    assert "40% less" in els[0].contenu
+    assert els[0].id == "claude-apps-notes-2026-09-22"  # D1 : une entrée par date
 
 
 def test_notes_apps_html_de_repli_donne_les_memes_identifiants(sources, client, fixture_texte):
@@ -221,7 +223,7 @@ def test_newsroom_time_hors_conteneur_sans_entree_est_inattendue(sources):
 
 def test_html_markdown_attendu_mais_html_recu(sources):
     from conftest import FauxClient
-    s = sources["claude-apps-notes"]
+    s = sources["claude-platform-notes"]  # `markdown_date` (claude-apps-notes lit du HTML depuis le 04/12/2026)
     with pytest.raises(FormatInattendu):
         html_notes.analyser(s, FauxClient({s.url: ("<html><body><h3>September 1, 2026</h3></body></html>", "text/html")}))
 

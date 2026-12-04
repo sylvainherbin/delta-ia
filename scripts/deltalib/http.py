@@ -181,6 +181,7 @@ class Client:
 
     def get(self, url: str, accept: str | None = None) -> Reponse:
         derniere = None
+        finale = ""  # attendu 5 (04/12/2026) : un échec après redirection cite l'URL finale, pas seulement l'URL déclarée
         for i in range(self.tentatives):
             try:
                 r, historique = self._obtenir(url, accept)
@@ -198,8 +199,9 @@ class Client:
                     return reponse
                 r.close()
                 derniere = f"HTTP {r.status_code}"
+                finale = f" (URL finale {r.url}, après {len(historique)} redirection(s))" if historique else ""
                 if 400 <= r.status_code < 500 and r.status_code not in (408, 429):
                     break  # inutile de réessayer un refus définitif
             if i < self.tentatives - 1:
                 self._dormir(self.attentes[min(i, len(self.attentes) - 1)])
-        raise ErreurReseau(f"{derniere} pour {url}")
+        raise ErreurReseau(f"{derniere} pour {url}{finale}")

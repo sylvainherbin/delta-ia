@@ -26,6 +26,7 @@ CORRESPONDANCES = {
     "https://api.github.com/repos/anthropics/claude-code/releases?per_page=100": ("cc_releases.json", "application/json; charset=utf-8"),
     "https://support.claude.com/en/articles/12138966-release-notes.md": ("claude_apps.md", "text/markdown; charset=utf-8"),
     "https://support.claude.com/en/articles/12138966-release-notes": ("claude_apps.html", "text/html; charset=utf-8"),
+    "https://claude.com/changelog?product=claude": ("claude_changelog_20261204.html", "text/html; charset=utf-8"),
     "https://platform.claude.com/docs/en/release-notes/overview.md": ("claude_platform.md", "text/markdown; charset=utf-8"),
     "https://www.anthropic.com/news": ("anthropic_news.html", "text/html; charset=utf-8"),
     "https://api.github.com/repos/openai/codex/releases?per_page=10": ("codex_releases.json", "application/json; charset=utf-8"),

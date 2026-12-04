@@ -6,6 +6,7 @@ Formats (option `format`) :
 - `html_date`     : même logique sur une page HTML (<h3> datés, <p><b>Titre</b></p>).
 - `html_time_liens` : entrée datée dans un lien ou une carte <article> : le lien est l'URL et l'identifiant, le titre est l'intertitre.
 - `html_resources_liste` : liste d'articles de claude.com/resources/articles (ex-blog, 07/10/2026) : un élément par carte de la première page.
+- `html_changelog` : claude.com/changelog (notes des apps Claude, 04/12/2026) : cartes `article[data-post]`, une entrée par date.
 - `annonces_datees` : pages de dépréciations des modèles (étape 2c) : une annonce par titre `### AAAA-MM-JJ: titre` sous les
   sections parentes déclarées, plus, si déclarées, des sections suivies en entier (tableau d'état des modèles, préavis).
   Option `echeances: true` (étape 2d) : les retraits des tableaux de chaque annonce sont aussi extraits (`deltalib.echeances`).
@@ -225,6 +226,38 @@ def parser_resources_liste(html: str, source) -> tuple[list[Element], str | None
     if not elements:
         raise FormatInattendu("cartes présentes mais aucune vers /resources/articles/ : gabarit changé ?")
     return elements, min(dates)
+
+
+def parser_html_changelog(html: str, source) -> list[Element]:
+    """Notes des apps Claude, 04/12/2026 : l'article d'aide des notes de version (variante `.md` comprise) redirige vers
+    claude.com/changelog, page HTML sans Markdown ni flux (`/changelog.md` et `/changelog/rss.xml` : 404). Chaque entrée
+    est une carte `article[data-post]` : date en toutes lettres (`Dec 2, 2026`) dans un <span>, titre et lien
+    `/changelog/<slug>` dans le <h2>, résumé dans les <p>, étiquettes en liens `?product=…`. Une entrée par date (D1,
+    comme `markdown_date`) : l'identifiant `<source>-<date>` reste celui des notes lues sur le centre d'aide, une date
+    déjà vue n'est pas réannoncée ; une carte par puce (« **titre** : résumé (lien) »). Aucune carte, carte sans titre,
+    sans lien ou sans date lisible : FormatInattendu, jamais une liste vide silencieuse."""
+    soup = BeautifulSoup(html, "html.parser")
+    cartes = soup.select("article[data-post]")
+    if not cartes:
+        raise FormatInattendu("aucune carte `article[data-post]` : gabarit de claude.com/changelog changé ?")
+    par_date: dict[str, tuple[str, list[str], list[str]]] = {}
+    for c in cartes:
+        lien = c.select_one("h2 a[href]")
+        if lien is None or not lien.get_text(strip=True):
+            raise FormatInattendu("carte du changelog sans titre ni lien : gabarit changé ?")
+        url = urljoin(source.url, lien["href"])
+        titre = lien.get_text(" ", strip=True)
+        date_txt = next((s.get_text(" ", strip=True) for s in c.find_all("span")
+                         if analyser_date(s.get_text(" ", strip=True))), None)
+        if date_txt is None:
+            raise FormatInattendu(f"carte {url} sans date lisible : gabarit changé ?")
+        resume = " ".join(p.get_text(" ", strip=True) for p in c.find_all("p"))
+        date_iso = analyser_date(date_txt)
+        _, titres, puces = par_date.setdefault(date_iso, (date_txt, [], []))
+        titres.append(titre)
+        puces.append(f"- **{titre}**" + (f" : {resume}" if resume else "") + f" ({url})")
+    return [_element_date(source, date_txt, "\n".join(puces), None, titres)
+            for date_txt, titres, puces in par_date.values()]
 
 
 TAILLE_MAX_ARTICLE = 20000  # caractères gardés du texte principal d'un article (le début porte l'essentiel)
@@ -475,7 +508,16 @@ PARSEURS = {
     "index_articles": parser_index_articles,
     "annonces_datees": parser_annonces_datees,
     "html_resources_liste": lambda html, source: parser_resources_liste(html, source)[0],
+    "html_changelog": parser_html_changelog,
 }
+
+
+def _apres_redirection(reponse) -> str:
+    """Attendu 5 (04/12/2026) : un échec après redirection cite l'URL finale (la page des notes des apps Claude
+    redirige vers claude.com/changelog, en HTML, constaté le 04/12/2026) ; chaîne vide sans redirection."""
+    if not reponse.redirections:
+        return ""
+    return f" (URL finale {reponse.url}, après {len(reponse.redirections)} redirection(s))"
 
 
 def analyser(source, client, borne: str | None = None) -> ResultatSource:
@@ -486,7 +528,7 @@ def analyser(source, client, borne: str | None = None) -> ResultatSource:
     if fmt not in PARSEURS:
         raise FormatInattendu(f"format d'analyse inconnu : {fmt!r}")
     if fmt in ("markdown_date", "annonces_datees") and "<html" in reponse.texte[:500].lower():
-        raise FormatInattendu("page HTML reçue alors que du Markdown était attendu")
+        raise FormatInattendu("page HTML reçue alors que du Markdown était attendu" + _apres_redirection(reponse))
     if fmt == "annonces_datees" and source.options.get("echeances"):
         elements = PARSEURS[fmt](reponse.texte, source)
         resultat = ResultatSource(elements)

@@ -32,16 +32,31 @@ sources:
     perimetre: claude
     produit: claude
     type: html
-    url: https://support.claude.com/en/articles/12138966-release-notes.md
-    statut: ok
+    url: https://claude.com/changelog?product=claude
+    statut: a_valider
     officielle: true
     note: >-
       Testé le 2026-09-23 : 200, text/markdown, 37 Ko, 57 entrées `### September 22, 2026` suivies d'un
       titre en gras et de paragraphes, depuis août 2025. Variante Markdown de la page du centre d'aide ;
       repli HTML : https://support.claude.com/en/articles/12138966-release-notes (484 Ko, titres <h3> datés).
+      Échec constaté au passage du 2026-12-04 (« page HTML reçue alors que du Markdown était attendu ») ; dernière
+      lecture réussie validée le 2026-12-03, entrée la plus récente du 2026-12-01. URL testées le 2026-12-04 à 17:59
+      CET : support.claude.com/en/articles/12138966-release-notes.md : 200 après 1 redirection, URL finale
+      https://claude.com/changelog, text/html, 700 356 octets ; la même sans `.md` : idem ;
+      https://claude.com/changelog : 200, text/html, 700 356 octets ; https://claude.com/changelog.md : 404,
+      text/html, 114 792 octets ; https://claude.com/changelog/rss.xml : 404, text/plain, 34 octets ;
+      https://claude.com/changelog/rss : 404 ; https://claude.com/changelog/feed.xml : 404 ;
+      https://claude.com/changelog.rss : 404 ; https://claude.com/rss.xml : 404 (pages HTML d'erreur, 109 à 115 Ko) ;
+      https://claude.com/sitemap.xml : 200, application/xml, 462 593 octets (274 pages /changelog/, sans date) ;
+      https://claude.com/changelog?product=claude : 200, text/html, 700 878 octets, sans redirection, filtré côté
+      serveur (20 cartes, toutes étiquetées `product=claude`, du 2026-11-20 au 2026-12-02). Aucune forme Markdown ni
+      flux : lue en HTML (`html_changelog`, cartes `article[data-post]`), une entrée par date comme avant, donc
+      mêmes identifiants `claude-apps-notes-<date>` : une date déjà vue ne revient qu'en révision si son texte change
+      (les dates du 20/11 au 01/12 reviennent une fois en révision, le texte du changelog n'étant pas celui du centre
+      d'aide). Repasse `a_valider` : 7 passages réels avant `ok`.
     options:
       puces: true
-      format: markdown_date
+      format: html_changelog
       nom: Claude (apps)
       suivre_revisions: true
 
