@@ -3,11 +3,12 @@ name: pages
 # Publication gardée du site : Pages ne sert que `docs/` d'un SHA de main dont la garde a réussi, dans le même run.
 # Garde de confiance (deploy/pages/garde-de-confiance.md) : le code qui juge un SHA ne vient jamais de ce SHA.
 # - `garde` : checkout de CE SHA (`ref: github.sha`) dans `controle/`, comme une DONNÉE : arbre prouvé égal aux objets
-#   du SHA avant et après les contrôles. La référence de confiance (main : `github.event.before`, le parent publié ;
-#   `claude/**` : `origin/main`) est extraite dans `confiance/` ; ses scripts, lancés par `python -I`, lisent le SHA par
-#   `--racine`. Référence absente, nulle, non ancêtre, inextractible ou sans interface : échec nommé, jamais de repli sur
-#   le SHA. Paquet de `docs/` pris dans `controle/`. Ni pytest ni npm : un test rouge sans rapport avec ce qui est servi
-#   ne gèle pas le site (tests.yml les joue).
+#   du SHA avant et après les contrôles. La référence de confiance est le dernier SHA PUBLIÉ (dernier déploiement
+#   réussi de github-pages, lu par l'API avec `deployments: read`), pour main comme pour `claude/**` ; elle est extraite
+#   dans `confiance/` ; ses scripts, lancés par `python -I`, lisent le SHA par `--racine`. API illisible, aucun
+#   déploiement réussi, SHA publié absent du clone ou non ancêtre, interface absente : échec nommé, jamais de repli sur
+#   `before` ni sur le SHA. Paquet de `docs/` pris dans `controle/`. Ni pytest ni npm : un test rouge sans rapport avec
+#   ce qui est servi ne gèle pas le site (tests.yml les joue).
 # - `source` : lecture seule du mode de Pages (`build_type`). Tant que la source reste « Deploy from a branch »
 #   (`legacy`), rien n'est déployé par ce workflow : la bascule est le geste de deploy/pages/bascule.md.
 # - `deployer` : `needs: [garde, source]` ; ne tourne que sur main, garde verte et source `workflow`. Garde rouge : aucun
@@ -33,6 +34,9 @@ jobs:
   garde:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    permissions:
+      contents: read
+      deployments: read  # lecture du dernier SHA publié (référence de confiance) ; aucune écriture
     env:
       CONTROLE: ${{ github.workspace }}/controle    # SHA contrôlé : donnée seulement, jamais importé ni exécuté
       CONFIANCE: ${{ github.workspace }}/confiance  # référence de confiance : seul code exécuté par la garde
@@ -59,7 +63,24 @@ jobs:
       - name: Référence de confiance
         id: reference
         env:
-          AVANT: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+          # Lecture des réponses de l'API des déploiements (json et sys seulement ; aucun fichier lu). `deploiements` :
+          # ceux de l'environnement EXACT github-pages (la liste mêle d'autres environnements), du plus récent au plus
+          # ancien ; `etat` : l'état du statut le plus récent. Réponse inattendue : sortie non nulle.
+          LECTURE: |
+            import json, sys
+            donnees = json.load(sys.stdin)
+            if not isinstance(donnees, list) or not all(isinstance(e, dict) for e in donnees):
+                sys.exit("réponse de l'API inattendue : pas une liste d'objets")
+            cle = lambda e: (str(e["created_at"]), int(e["id"]))
+            if sys.argv[1] == "deploiements":
+                pages = [d for d in donnees if d.get("environment") == "github-pages"]
+                for d in sorted(pages, key=cle, reverse=True):
+                    print(int(d["id"]), str(d["sha"]))
+            elif sys.argv[1] == "etat":
+                print(str(max(donnees, key=cle)["state"]) if donnees else "aucun")
+            else:
+                sys.exit("lecture inconnue")
         run: |
           set -euo pipefail
           refus() { echo "::error title=garde de confiance::$1"; exit 1; }
@@ -68,19 +89,34 @@ jobs:
           superficiel="$(git -C "$CONTROLE" rev-parse --is-shallow-repository)"
           [ "$superficiel" = false ] || refus "historique incomplet : la référence ne peut pas être vérifiée"
           case "$GITHUB_REF" in
-            refs/heads/main)
-              if [ -z "${AVANT:-}" ] || [ -z "${AVANT//0/}" ]; then
-                refus "référence absente : before nul (${AVANT:-vide}), aucun repli sur le SHA contrôlé"
-              fi
-              reference="$AVANT" ;;
-            refs/heads/claude/*)
-              reference="$(git -C "$CONTROLE" rev-parse --verify --quiet 'refs/remotes/origin/main^{commit}')" \
-                || refus "référence absente : origin/main introuvable, aucun repli sur le SHA contrôlé" ;;
+            refs/heads/main|refs/heads/claude/*) ;;
             *) refus "branche hors du déclencheur : ${GITHUB_REF}" ;;
           esac
+          # Référence = dernier SHA PUBLIÉ : le plus récent déploiement de github-pages dont le statut le plus récent
+          # est success. Ni `before` ni `origin/main` (une tête refusée y reste) ; rien n'est lu dans le SHA contrôlé.
+          api="repos/${GITHUB_REPOSITORY}/deployments"
+          liste="$(gh api "${api}?environment=github-pages&per_page=100")" \
+            || refus "API des déploiements illisible : référence absente, aucun repli sur before ni sur le SHA contrôlé"
+          candidats="$(printf '%s' "$liste" | python3 -I -c "$LECTURE" deploiements)" \
+            || refus "API des déploiements illisible : réponse inattendue, aucun repli sur before ni sur le SHA contrôlé"
+          reference=""
+          while read -r id sha; do
+            [ -n "${id:-}" ] || continue
+            [[ "$id" =~ ^[0-9]+$ ]] || refus "API des déploiements illisible : identifiant ${id}"
+            statuts="$(gh api "${api}/${id}/statuses?per_page=100")" \
+              || refus "API des déploiements illisible : statuts du déploiement ${id}, aucun repli"
+            etat="$(printf '%s' "$statuts" | python3 -I -c "$LECTURE" etat)" \
+              || refus "API des déploiements illisible : statuts du déploiement ${id}, aucun repli"
+            if [ "$etat" = success ]; then
+              reference="$sha"
+              break
+            fi
+          done < <(printf '%s\n' "$candidats")
+          [ -n "$reference" ] \
+            || refus "aucun déploiement github-pages réussi : référence absente, aucun repli sur before ni sur le SHA contrôlé"
           [[ "$reference" =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]] || refus "référence invalide : ${reference}"
           git -C "$CONTROLE" cat-file -e "${reference}^{commit}" 2>/dev/null \
-            || refus "extraction de la référence impossible : commit ${reference} absent du clone"
+            || refus "SHA publié ${reference} absent du clone : extraction de la référence impossible"
           if ! git -C "$CONTROLE" merge-base --is-ancestor "$reference" "$GITHUB_SHA"; then
             refus "référence ${reference} non ancêtre du SHA contrôlé ${GITHUB_SHA}"
           fi
