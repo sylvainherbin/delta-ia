@@ -27,6 +27,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import organisation
+from deltalib import masquage_etat
 from deltalib import profil as mod_profil
 from deltalib.couches import config as mod_config
 from deltalib.couches import publication
@@ -138,6 +139,10 @@ def executer(racine: Path, maintenant: datetime) -> str:
     # Même verrou que la chaîne de 04:00 et la sélection du lundi : attente bornée par TimeoutStartSec du service.
     with (commun / "delta-passage.lock").open("a") as verrou:
         fcntl.flock(verrou, fcntl.LOCK_EX)
+        # c2 E3 : contrôle partagé avec la chaîne, sous le verrou et avant toute opération git qui écrit.
+        refus = masquage_etat.controle(racine, "publication commune", "la publication s'arrête")
+        if refus:
+            raise RuntimeError(refus)
         return publier(racine, maintenant)
 
 

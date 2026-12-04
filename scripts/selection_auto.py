@@ -18,6 +18,7 @@ from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from deltalib import masquage_etat
 from deltalib import selection as sel
 from deltalib import semaine as sem
 from deltalib.sentinelle import est_sentinelle_codex
@@ -136,6 +137,10 @@ def executer(racine: Path, jour: date) -> None:
     # L'attente est bornée par TimeoutStartSec du service (4 h 15).
     with (commun / "delta-passage.lock").open("a") as verrou:
         fcntl.flock(verrou, fcntl.LOCK_EX)
+        # c2 E3 : contrôle partagé avec la chaîne, sous le verrou et avant toute opération git qui écrit.
+        refus = masquage_etat.controle(racine, "publication de la sélection", "la publication s'arrête")
+        if refus:
+            raise RuntimeError(refus)
         publier(racine, jour)
 
 

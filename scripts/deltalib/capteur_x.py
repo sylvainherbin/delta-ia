@@ -28,6 +28,7 @@ from pathlib import Path
 
 import requests
 
+from . import masquage_etat
 from .sentinelle import est_sentinelle_codex
 
 LISTE_ID = "2113336377958084762"
@@ -266,6 +267,10 @@ def publier_ids(racine: Path) -> tuple[int, str, str]:
     avance ni un arbre sale. Sans distant, avance locale seulement. L'appelant journalise le résultat sans bloquer la chaîne.
     """
     commit = "aucun"
+    # c2 E3 : contrôle partagé avec la chaîne, avant toute opération git (l'appelant tient le verrou de passage).
+    refus = masquage_etat.controle(racine, "publication X", "la publication X s'arrête")
+    if refus:
+        return 1, commit, refus
     try:
         attente = racine / FICHIER_IDS_ATTENTE
         if not attente.exists():

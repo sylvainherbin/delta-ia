@@ -108,6 +108,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import masquer_identifiants  # noqa: E402
 import passages  # noqa: E402
 from deltalib import capteur_x  # noqa: E402
+from deltalib import masquage_etat  # noqa: E402
 from deltalib.sentinelle import est_sentinelle_codex  # noqa: E402
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -116,8 +117,9 @@ AGENT_JOURNAL = "orchestrateur"
 
 CODE_DELAI, CODE_PERMISSION, CODE_ETAT, CODE_BINAIRE, CODE_NON_LANCEE, CODE_SANS_LOT = 124, 125, 126, 127, 128, 129
 INCIDENT_GIT = "incident-git.json"  # sous `chaine.sortie_dossier` : témoin d'altération de git, levé par le superviseur seul
-# Sous `chaine.sortie_dossier`, distinct de INCIDENT_GIT : masquage interrompu (arbre possiblement mélangé), levé par le superviseur seul.
-MASQUAGE_INCOMPLET = "masquage-incomplet.json"
+# Sous rapports/auto (= `chaine.sortie_dossier`), distinct de INCIDENT_GIT : masquage interrompu (arbre possiblement mélangé),
+# levé par le superviseur seul. Lu, avec le marqueur et les temporaires, par le contrôle partagé `masquage_etat.controle`.
+MASQUAGE_INCOMPLET = masquage_etat.TEMOIN
 CODE_QUOTA_EPUISE = 130  # Codex refuse de tourner (limite d'usage atteinte) : étape sautée, la chaîne continue
 CODE_VALIDATION = 131    # l'étape a réussi mais `valider.py` échoue sur l'arbre qu'elle a laissé : échec signalé, la chaîne continue
 CODE_RESEAU = 132        # échec réseau persistant : relances épuisées ou interdites en fin de fenêtre (D122)
@@ -451,29 +453,6 @@ def binaires_hors_cache(racine: Path) -> list[str]:
     except OSError as exc:
         return [f"scripts (parcours illisible : {exc.strerror or exc})"]
     return sorted(set(trouves))
-
-
-def temporaires_masquage(racine: Path) -> list[str]:
-    """Temporaires `*.masque.tmp` restants sous `docs/data/`, seul dossier que `masquer_passage` écrit (ses chemins
-    `checkout` sous `docs/data/`) : un arrêt brutal entre deux remplacements de `masquer_identifiants._ecrire_tout` en
-    laisse sans exception ni témoin. Chemins relatifs à `racine`, liens compris, sans suivre de lien. Parcours illisible :
-    refus aussi."""
-    base = os.path.join(racine, "docs", "data")
-    if not os.path.isdir(base):
-        return []
-    trouves: list[str] = []
-
-    def erreur(exc: OSError) -> None:
-        raise exc
-
-    try:
-        for d, dossiers, fichiers in os.walk(base, onerror=erreur):
-            rel = os.path.relpath(d, racine)
-            trouves += [os.path.join(rel, n) for n in dossiers + fichiers
-                        if n.endswith(masquer_identifiants.SUFFIXE_TEMPORAIRE)]
-    except OSError as exc:
-        return [f"docs/data (parcours illisible : {exc.strerror or exc})"]
-    return sorted(trouves)
 
 
 def fichier_reference_git(environ=None) -> Path:
@@ -1069,7 +1048,7 @@ class Chaine:
                                  "constate": quoi, "chemins": chemins}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
     def fichier_masquage_incomplet(self) -> Path:
-        return self.racine / self.cfg["chaine"]["sortie_dossier"] / MASQUAGE_INCOMPLET
+        return masquage_etat.temoin(self.racine)
 
     def noter_masquage_incomplet(self, quoi: str, chemins: list[str]) -> str | None:
         """Témoin durable d'un masquage interrompu (`RetablissementIncomplet`) : fichiers de `docs/data/` possiblement
@@ -1088,29 +1067,13 @@ class Chaine:
         return None
 
     def controle_masquage(self, quoi: str) -> str | None:
-        """Lu par `controle_git_avant`, AVANT tout lancement (publication, relevé, étape de tout périmètre, supervision) :
-        la garde d'une étape (D83) ne voit que ses propres chemins, si bien qu'un arbre mélangé par le masquage d'une autre
-        étape serait ajouté, commité et poussé par l'agent suivant. Le témoin de `masquer_passage`, ou un `*.masque.tmp`
-        restant sous `docs/data/` (arrêt brutal entre deux remplacements, sans exception ni témoin), font refuser. La cause
-        commence par « masquage incomplet : » (ligne 126 du journal, alerte de la veille) ; chemins relatifs à la racine.
-        Aucune levée automatique : le superviseur constate puis retire le témoin et les temporaires."""
-        f = self.fichier_masquage_incomplet()
-        temoin = f.exists() or f.is_symlink()
-        temporaires = temporaires_masquage(self.racine)
-        if not temoin and not temporaires:
-            return None
-        parts = []
-        if temoin:
-            try:
-                chemins = json.loads(f.read_text(encoding="utf-8")).get("chemins") or []
-            except (OSError, ValueError, AttributeError):
-                chemins = []
-            parts.append(f"témoin {f.relative_to(self.racine)}"
-                         + (" (" + ", ".join(str(c) for c in chemins[:8]) + ")" if chemins else ""))
-        if temporaires:
-            parts.append("temporaire(s) restant(s) " + ", ".join(temporaires[:8]))
-        return ("masquage incomplet : " + " ; ".join(parts) + f" ; {quoi} non lancée ; arbre possiblement mélangé, rien "
-                "n'est ajouté, commité ni poussé ; à constater puis lever par le superviseur seul ; la chaîne s'arrête")
+        """Lu par `controle_git_avant`, AVANT tout lancement (publication, relevé, étape de tout périmètre, supervision), et
+        après un arrêt d'étape : la garde d'une étape (D83) ne voit que ses propres chemins, si bien qu'un arbre mélangé par le
+        masquage d'une autre étape serait ajouté, commité et poussé par l'agent suivant. Délègue au contrôle partagé avec
+        les lanceurs autonomes (`masquage_etat.controle` : marqueur du journal d'intention, témoin, `*.masque.tmp`). La
+        cause commence par « masquage incomplet : » (ligne 126 du journal, alerte de la veille) ; chemins relatifs à la
+        racine. Aucune levée automatique : le superviseur constate puis retire les signaux."""
+        return masquage_etat.controle(self.racine, quoi)
 
     def controle_git_avant(self, quoi: str) -> str | None:
         """Contrôle AVANT tout lancement (publication, relevé, étape) : sans lui, un hook, un réglage ou un attribut posé hors
@@ -1143,14 +1106,24 @@ class Chaine:
         écrit : son identifiant reste, et la relance de `valider.py` le refuse (131). Rend None, ou le motif d'un échec (git,
         écriture, suite que la règle ne sait pas masquer : `MasquageIncomplet`, dont `DecodageIncoherent`), qui arrête la
         chaîne (CODE_ETAT) en nommant l'exception, avant le `git add` ci-dessous. Après une erreur de la règle, l'arbre n'est
-        pas réécrit (tout ou rien). Après une erreur d'E/S, il est rétabli au meilleur effort, sans durabilité. Un double
-        échec (`RetablissementIncomplet`) le laisse mélangé, tel quel, sans `git add` : le témoin MASQUAGE_INCOMPLET est
-        écrit et le motif commence par « masquage incomplet : » ; `controle_masquage` refuse ensuite toute étape avant son
-        lancement, jusqu'à la levée par le superviseur. Limite : l'agent commite et pousse dans son étape ; ce commit-ci
-        suit le sien."""
+        pas réécrit (tout ou rien). Après une erreur d'E/S, il est rétabli au meilleur effort. `masquer_chemins` pose un
+        marqueur durable avant la première réécriture et ne le retire qu'après la cohérence vérifiée du lot (journal
+        d'intention) ; s'il ne peut pas le poser, rien n'est réécrit (`MarqueurNonEcrit`). Un double échec
+        (`RetablissementIncomplet`) laisse l'arbre mélangé, tel quel, sans `git add` : le marqueur reste, le témoin
+        MASQUAGE_INCOMPLET est écrit en plus et le motif commence par « masquage incomplet : », comme pour une cohérence non
+        vérifiée ou un marqueur non retiré ; `controle_masquage` refuse ensuite tout lancement, jusqu'à la levée par le
+        superviseur. Garde interne (c2 E4), quel que soit l'appelant : avec une avance locale (critère de `etat_depot`),
+        rien n'est réécrit, ajouté ni poussé ; le push n'a lieu que si l'avance vaut exactement le commit de masquage.
+        Limite : l'agent commite et pousse dans son étape ; ce commit-ci suit le sien."""
         chemins = [c for c in etape.checkout if c == "docs/data" or c.startswith("docs/data/")]
         if not chemins:
             return None
+        # c2 E4 : garde interne, indépendante de l'ordre des appels. Même critère que l'arrêt 15 d'après l'étape
+        # (`etat_depot`, avance non nulle) : avec un commit local en avance, rien n'est réécrit, ajouté ni poussé.
+        avance = etat_depot(self.racine, self.distant)["en_avance"]
+        if avance:
+            return (f"masquage des identifiants après l'étape refusé : {avance} commit(s) local(aux) en avance sur "
+                    "origin/main avant le masquage ; rien n'est réécrit, ajouté ni poussé ; la chaîne s'arrête")
         try:
             masques, _ = masquer_identifiants.masquer_chemins(self.racine, chemins)
         except masquer_identifiants.RetablissementIncomplet as exc:
@@ -1161,21 +1134,35 @@ class Chaine:
             return (f"masquage incomplet : étape {etape.nom}, rétablissement incomplet après un échec d'écriture "
                     f"(RetablissementIncomplet) : " + ", ".join(restes[:8]) + " ; témoin "
                     + (f"NON écrit ({echec})" if echec else str(self.fichier_masquage_incomplet().relative_to(self.racine)))
-                    + " ; arbre laissé tel quel, rien n'est ajouté, commité ni poussé ; levée par le superviseur seul ; "
-                    "la chaîne s'arrête")
+                    + f" ; marqueur {masquage_etat.DOSSIER / masquage_etat.MARQUEUR} laissé ; arbre laissé tel quel, rien "
+                    "n'est ajouté, commité ni poussé ; levée par le superviseur seul ; la chaîne s'arrête")
+        except (masquer_identifiants.CoherenceNonVerifiee, masquer_identifiants.MarqueurNonRetire) as exc:
+            return (f"masquage incomplet : étape {etape.nom}, {type(exc).__name__} ; marqueur "
+                    f"{masquage_etat.DOSSIER / masquage_etat.MARQUEUR} laissé ; arbre laissé tel quel, rien n'est ajouté, "
+                    "commité ni poussé ; levée par le superviseur seul ; la chaîne s'arrête")
         except (OSError, masquer_identifiants.identifiants.MasquageIncomplet) as exc:
             return f"masquage des identifiants après l'étape impossible ({type(exc).__name__}) ; la chaîne s'arrête"
         if not masques:
             return None
         message = f"delta({etape.nom}): masquage {masquer_identifiants.identifiants.REGLE} — {len(masques)} fichier(s)"
-        commandes = [("add", "--", *masques), ("commit", "-q", "-m", message, "--", *masques)]
-        if self.distant and git(self.racine, "remote")[1].strip():  # même condition que etat_depot
-            commandes.append(("push", "-q", "origin", "HEAD:refs/heads/main"))
-        for args in commandes:
+        for args in [("add", "--", *masques), ("commit", "-q", "-m", message, "--", *masques)]:
             code, _ = git(self.racine, *args)
             if code != 0:
                 return (f"masquage des identifiants après l'étape : git {args[0]} en échec (code {code}) sur "
                         + ", ".join(masques[:8]) + " ; la chaîne s'arrête")
+        if not (self.distant and git(self.racine, "remote")[1].strip()):  # même condition que etat_depot
+            return None
+        # c2 E4 : l'avance poussée vaut EXACTEMENT le commit de masquage qui vient d'être fait, sinon aucun push.
+        code_tete, tete = git(self.racine, "rev-parse", "HEAD")
+        code_avance, avance_liste = git(self.racine, "rev-list", "origin/main..HEAD")
+        if code_tete != 0 or code_avance != 0 or avance_liste.split() != [tete]:
+            return ("masquage des identifiants après l'étape : avance locale différente du seul commit de masquage "
+                    f"({len(avance_liste.split()) if code_avance == 0 else 'illisible'} commit(s)) ; push refusé, rien "
+                    "n'est poussé ; la chaîne s'arrête")
+        code, _ = git(self.racine, "push", "-q", "origin", "HEAD:refs/heads/main")
+        if code != 0:
+            return (f"masquage des identifiants après l'étape : git push en échec (code {code}) sur "
+                    + ", ".join(masques[:8]) + " ; la chaîne s'arrête")
         return None
 
     def controle_binaires(self, quoi: str) -> str | None:
