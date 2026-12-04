@@ -56,6 +56,11 @@ elif mode == "ok-identifiant":   # C6 : quotidien porteur d'un identifiant local
     ecrire(f"{sys.argv[2]}/{sys.argv[3]}", json.dumps({"resume": sys.argv[4]}, ensure_ascii=False) + "\n")
     git("add", sys.argv[2]); git("commit", "-qm", "delta(claude): quotidien"); git("push", "-q", "origin", "HEAD:refs/heads/main")
     claude_ok()
+elif mode == "ok-identifiants":   # T-ARRET-PROPRE : plusieurs quotidiens porteurs ({fichier: résumé}), commités et poussés sans masquage
+    for fichier, texte in json.loads(sys.argv[3]).items():
+        ecrire(f"{sys.argv[2]}/{fichier}", json.dumps({"resume": texte}, ensure_ascii=False) + "\n")
+    git("add", sys.argv[2]); git("commit", "-qm", "delta(claude): quotidiens"); git("push", "-q", "origin", "HEAD:refs/heads/main")
+    claude_ok()
 elif mode == "ok-pyc":   # SUITE 4, point 3 : l'étape réussit et laisse un scripts/json.pyc sans source (ignoré par git)
     import py_compile
     passage(sys.argv[2], sys.argv[3])
@@ -2587,4 +2592,75 @@ def test_quotidien_porteur_d_un_numero_de_mission_masque_par_la_chaine(depot, cf
     assert publie == {"resume": "suite de mission interne."}
     assert (depot / "rapports" / "valider-appels.txt").read_text().splitlines() == ["0 erreur(s)"]
     assert "masquage identifiants-locaux" in depot.sh("git", "log", "-1", "--format=%s").stdout.decode()
+    assert ahead(depot) == 0 and not depot.sh("git", "status", "--porcelain").stdout
+
+
+def _objets(origin: Path) -> set[str]:
+    """Tous les objets du distant de fixture (commits, arbres, blobs ; libres ou empaquetés)."""
+    sortie = subprocess.run(["git", "-C", str(origin), "cat-file", "--batch-all-objects", "--batch-check=%(objectname)"],
+                            check=True, capture_output=True).stdout.decode()
+    return set(sortie.split())
+
+
+def _porteurs(origin: Path, objets: set[str], util: str) -> list[str]:
+    """Ceux des `objets` dont le contenu, lu un à un, porte `util`."""
+    return [o for o in sorted(objets) if util.encode() in subprocess.run(
+        ["git", "-C", str(origin), "cat-file", "-p", o], check=True, capture_output=True).stdout.lower()]
+
+
+def test_arret_propre_masquage_impossible_arret_nomme_rien_de_reecrit_rien_de_pousse(depot, cfg, tmp_path, monkeypatch):
+    """T-ARRET-PROPRE : une étape écrit deux quotidiens porteurs ; le second porte une suite que le masquage ne sait pas
+    rendre (incohérence de décodage injectée : chaque U+FFFD sans origine, ce que faisait l'ancien décodeur sur `%C3%de`).
+    Chaine.masquer_passage attrape l'exception nommée : la chaîne s'arrête (126) avec son nom au journal ; masquer_chemins
+    étant tout ou rien, le premier quotidien (masquable, lu d'abord) n'est pas réécrit, l'arbre est propre, aucun commit
+    local. Au passage suivant, la cause persistant, même arrêt, et aucun objet poussé au distant ne porte l'identifiant (tous
+    les objets nouveaux lus) ; la cause levée, le passage d'après masque et pousse des objets sans identifiant.
+    Limite connue, hors de ce ticket : l'agent a poussé son propre commit non masqué avant l'étape de masquage."""
+    util = "dupont"  # utilisateur local de fixture
+    (tmp_path / util).mkdir()
+    monkeypatch.setenv("HOME", str(tmp_path / util))
+    for v in ("LOGNAME", "USER", "LNAME", "USERNAME"):
+        monkeypatch.setenv(v, util)
+    for v in ("GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"):
+        monkeypatch.setenv(v, "t")
+    for v in ("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"):
+        monkeypatch.setenv(v, "t@t")
+    origin, dossier = tmp_path / "origin.git", depot / "docs" / "data" / "claude"
+    quotidiens = {"2026-10-01.json": f"lancé par {util}-mint", "2026-10-02.json": f"voir /home/{util}/p%C3%de"}
+    regle = orc.masquer_identifiants.identifiants
+    reel = regle._decoder_avec_carte
+
+    def incoherent(texte):
+        decode, carte = reel(texte)
+        return decode, [(a, a) if c == "�" else (a, b) for c, (a, b) in zip(decode, carte)]
+
+    def arret_nomme():
+        cause = [l for l in journal(depot) if l[2] == "delta"][-1][6]
+        assert codes(depot)["delta"] == orc.CODE_ETAT and codes(depot)["chaine"] == 1
+        assert "DecodageIncoherent" in cause and util not in cause
+        for nom, texte in quotidiens.items():
+            assert json.loads((dossier / nom).read_text(encoding="utf-8")) == {"resume": texte}, "aucune réécriture partielle"
+        assert not list(dossier.glob("*.tmp"))
+        assert ahead(depot) == 0 and not depot.sh("git", "status", "--porcelain").stdout
+
+    with monkeypatch.context() as m:
+        m.setattr(regle, "_decoder_avec_carte", incoherent)
+        e = etape(depot, "delta", "ok-identifiants", "docs/data/claude", json.dumps(quotidiens), checkout=DELTA_CLAUDE)
+        assert chaine(depot, cfg, [e]).executer() == 1
+        arret_nomme()
+        assert depot.sh("git", "log", "-1", "--format=%s", "origin/main").stdout.decode().strip() == "delta(claude): quotidiens", \
+            "aucun commit de masquage poussé"
+        avant = _objets(origin)
+        assert chaine(depot, cfg, [etape(depot, "delta", "ok", "docs/data/claude", "b.json", checkout=DELTA_CLAUDE)]).executer() == 1
+        arret_nomme()
+        nouveaux = _objets(origin) - avant
+        assert nouveaux, "le passage suivant a poussé le commit de son étape"
+        assert _porteurs(origin, nouveaux, util) == [], "aucun objet poussé au passage suivant ne porte l'identifiant"
+    avant = _objets(origin)
+    assert chaine(depot, cfg, [etape(depot, "delta", "ok", "docs/data/claude", "c.json", checkout=DELTA_CLAUDE)]).executer() == 0
+    assert codes(depot)["delta"] == 0
+    assert json.loads((dossier / "2026-10-01.json").read_text(encoding="utf-8")) == {"resume": "lancé par session-mint"}
+    assert json.loads((dossier / "2026-10-02.json").read_text(encoding="utf-8")) == {"resume": "voir ~/p%C3%de"}
+    assert "masquage identifiants-locaux" in depot.sh("git", "log", "-1", "--format=%s").stdout.decode()
+    assert _porteurs(origin, _objets(origin) - avant, util) == []
     assert ahead(depot) == 0 and not depot.sh("git", "status", "--porcelain").stdout
