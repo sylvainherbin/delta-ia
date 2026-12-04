@@ -100,6 +100,12 @@ class AdaptateurEpingle(HTTPAdapter):
         self.poolmanager.pool_classes_by_scheme = {"http": Pool, "https": PoolTLS}
 
 
+def mention_url_finale(url: str, redirections) -> str:
+    """Attendu 5 et c1 S1 (04/12/2026) : un échec après redirection cite l'URL finale ; chaîne vide sans redirection. Seule
+    forme du message : refus HTTP (`Client.get`) et tout échec de source ou d'article transformé en `Echec` par le passage."""
+    return f" (URL finale {url}, après {len(redirections)} redirection(s))" if redirections else ""
+
+
 @dataclass
 class Reponse:
     url: str
@@ -181,6 +187,7 @@ class Client:
 
     def get(self, url: str, accept: str | None = None) -> Reponse:
         derniere = None
+        finale = ""  # attendu 5 (04/12/2026) : un échec après redirection cite l'URL finale, pas seulement l'URL déclarée
         for i in range(self.tentatives):
             try:
                 r, historique = self._obtenir(url, accept)
@@ -198,8 +205,9 @@ class Client:
                     return reponse
                 r.close()
                 derniere = f"HTTP {r.status_code}"
+                finale = mention_url_finale(r.url, historique)
                 if 400 <= r.status_code < 500 and r.status_code not in (408, 429):
                     break  # inutile de réessayer un refus définitif
             if i < self.tentatives - 1:
                 self._dormir(self.attentes[min(i, len(self.attentes) - 1)])
-        raise ErreurReseau(f"{derniere} pour {url}")
+        raise ErreurReseau(f"{derniere} pour {url}{finale}")

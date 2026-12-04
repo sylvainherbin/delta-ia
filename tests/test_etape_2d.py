@@ -432,7 +432,8 @@ def test_resume_reprend_les_signalements_de_lecture(etat_claude, monkeypatch):
     jour_fige(monkeypatch, "2026-11-16")
     passage(etat_claude, monkeypatch, "claude", {URL_ANTHROPIC: (page, "text/markdown")})
     r = resume_fichier(etat_claude)
-    assert r["statut"] == "ok", "page lue : les trous de lecture sont des signalements, pas un échec"
+    # c1 S3 (04/12/2026) : un échec partiel n'est plus « ok », même quand la page a donné d'autres retraits
+    assert r["statut"] == "echec" and "anthropic-deprecations" in r["raison"] and "illisible" in r["raison"]
     assert any("illisible" in s["texte"] and s["perimetre"] == "claude" for s in r["signalements"])
 
 
