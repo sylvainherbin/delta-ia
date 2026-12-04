@@ -60,7 +60,9 @@ def ecrire_alertes(chemin, chaine: str, alertes: list[dict]) -> dict:
     """Remplace les alertes de `chaine` dans les `signalements` de `raw/echeances.json` ; le reste du fichier (échéances et
     signalements des périmètres, alertes des autres chaînes) est gardé. `echeances.ecrire_resume` remplace les signalements
     de son périmètre, alertes de la veille comprises : fetch.py appelle donc `ecrire_alertes` après lui. Fichier absent ou
-    illisible : repris avec ces seules alertes. Retourne le contenu."""
+    illisible : repris avec ces seules alertes. Rien n'est écrit quand les signalements ne changent pas : une chaîne sans
+    alerte ne crée pas le fichier (passage `actu`, que la supervision doit voir « absent » s'il n'y a pas d'échéances).
+    Retourne le contenu."""
     from .etat import ecrire_json
     try:
         with open(chemin, encoding="utf-8") as f:
@@ -69,7 +71,8 @@ def ecrire_alertes(chemin, chaine: str, alertes: list[dict]) -> dict:
             raise ValueError("structure inattendue")
     except (OSError, ValueError):
         actuel = {"sources": {}, "perimetre": {}, "signalements": []}
-    actuel["signalements"] = [x for x in actuel["signalements"] if not (isinstance(x, dict) and x.get("chaine") == chaine)] \
-        + list(alertes)
-    ecrire_json(chemin, actuel)
+    nouveaux = [x for x in actuel["signalements"] if not (isinstance(x, dict) and x.get("chaine") == chaine)] + list(alertes)
+    if nouveaux != actuel["signalements"]:
+        actuel["signalements"] = nouveaux
+        ecrire_json(chemin, actuel)
     return actuel
