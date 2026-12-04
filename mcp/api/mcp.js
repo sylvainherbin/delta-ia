@@ -574,12 +574,13 @@ async function aTester({ limite = LIMITE_ESSAIS, curseur, id } = {}, ctx) {
     return { ...tete, total: 0, affichees: 0, limite, curseur_suivant: null, actions_total: 0, actions: [],
       essais_base: { total: 0, affichees: 0, entrees: [] }, avis: t(ctx.langue, "a_tester.commun") };
   }
-  const base = await fichierLeger("kb/a-tester.json", ctx);
+  // L’index se lit d’abord : son erreur (HTTP, JSON illisible) prime sur la lecture de la base des essais.
   const index = await derniersJours(ctx);
+  for (const p of PERIMETRES) if (index[p]?.erreur) throw index[p].exception ?? new Error(index[p].erreur);
+  const base = await fichierLeger("kb/a-tester.json", ctx);
   const depuis = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
   const actions = [];
   for (const p of PERIMETRES) {
-    if (index[p]?.erreur) throw index[p].exception ?? new Error(index[p].erreur);
     const jours = (index[p]?.jours || []).map((j) => j.date).filter((d) => d >= depuis && (!base.debut_equipe || d >= base.debut_equipe));
     for (const d of jours) {
       const q = await lire(`${p}/${d}.json`, ctx);

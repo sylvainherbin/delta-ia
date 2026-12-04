@@ -9,7 +9,6 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import stat
 import subprocess
 import time
@@ -18,6 +17,7 @@ from datetime import date
 import pytest
 
 import orchestrateur as orc
+from noeud import noeud as trouver_node
 
 
 RACINE = Path(__file__).resolve().parents[1]
@@ -35,8 +35,7 @@ def tap(tmp_path):
     assert fonction, "fonction verdict réelle requise"
     noms = [re.search(rf"^{cle}='([^']+)'$", source, re.MULTILINE).group(1)
             for cle in ("r176", "r178")]
-    node = shutil.which("node")
-    assert node, "Node requis pour produire le TAP natif"
+    node = trouver_node()
     home = tmp_path / "home"
     home.mkdir(mode=0o700)
     env = {"PATH": os.defpath, "HOME": str(home), "TMPDIR": str(tmp_path),

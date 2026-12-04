@@ -33,6 +33,12 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      # Node de l'outillage de test : mcp/package.json, devEngines.runtime (lu par setup-node avant engines.node, qui
+      # fixe la version de déploiement du connecteur). entryFile des événements node:test, lu par mcp/preuve-p15d.sh, existe depuis
+      # Node 24.20.0. Les tests trouvent node par le PATH (tests/noeud.py).
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: mcp/package.json
       - run: pip install -r requirements.txt
       - name: pytest (hors tests marqués local)
         run: python -m pytest -q -m "not local" --durations=10
@@ -49,6 +55,26 @@ jobs:
       - name: mcp (npm test)
         working-directory: mcp
         run: npm test
+      # Version de déploiement du connecteur : engines.node, lue dans mcp/package.json (jamais écrite ici). La suite du
+      # connecteur y est exécutée aussi : aucun test de mcp/test/ ne lance l'outillage qui exige devEngines.runtime.
+      - name: version de déploiement (engines.node)
+        id: deploiement
+        run: python -c 'import json; print("node=" + json.load(open("mcp/package.json"))["engines"]["node"])' >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ steps.deploiement.outputs.node }}
+      - name: mcp sous engines.node (npm test)
+        working-directory: mcp
+        env:
+          ENGINES: ${{ steps.deploiement.outputs.node }}
+        run: |
+          majeure="${ENGINES#^}"
+          majeure="${majeure%%.*}"
+          case "$(node --version)" in
+            "v$majeure".*) echo "node $(node --version), engines.node $ENGINES" ;;
+            *) echo "node $(node --version) hors de engines.node $ENGINES" >&2; exit 1 ;;
+          esac
+          npm test
       - name: Résumé
         if: always()
         run: |
