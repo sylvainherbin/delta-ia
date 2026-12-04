@@ -10,6 +10,7 @@ import re
 from datetime import date, timedelta
 from pathlib import Path
 
+from . import identifiants
 from .dates import maintenant_iso
 from .kb.catalogue import date_ajout
 from .sujet_d71 import mots_trouves_element
@@ -240,10 +241,9 @@ def _sans_horodatage(doc: dict) -> dict:
 
 
 def _ecrire_json(chemin: Path, doc: dict) -> None:
-    chemin.parent.mkdir(parents=True, exist_ok=True)
-    tmp = chemin.with_name(chemin.name + ".tmp")
-    tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    tmp.replace(chemin)
+    # Données dérivées des quotidiens et de la base, déjà masqués : l'écriture passe quand même par la fonction
+    # masquée de la règle identifiants-locaux, seule voie d'écriture d'une donnée publiée.
+    identifiants.ecrire_json_masque(chemin, doc, indent=2)
 
 
 def ecrire(racine: Path, doc: dict) -> bool:

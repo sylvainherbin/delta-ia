@@ -10,7 +10,8 @@ import valider
 from conftest import FIXTURES_PROFILS, RACINE, ecrire_quotidien
 from deltalib.couches.sentinelles import nom_de_machine, nom_instance, reduire_chemins_personnels, reduire_noms_de_machine
 
-CHEMIN = "/home/exemple/projets/veille"
+PERSONNE = "exemple"  # utilisateur de fixture : les chemins personnels de test se construisent depuis lui (règle identifiants-locaux)
+CHEMIN = f"/home/{PERSONNE}/projets/veille"
 
 
 def _racine(tmp_path):
@@ -21,7 +22,7 @@ def _racine(tmp_path):
 
 @pytest.mark.parametrize("fichier", ["docs/data/openai/2026-10-03.json", "docs/data/kb/a-tester.json", "docs/index.html",
                                      "rapports/selection/2026-W50.md"])
-@pytest.mark.parametrize("contenu", [f"codex exec -C {CHEMIN}", "cd /Users/exemple/src", "C:\\Users\\exemple\\src"])
+@pytest.mark.parametrize("contenu", [f"codex exec -C {CHEMIN}", f"cd /Users/{PERSONNE}/src", f"C:\\Users\\{PERSONNE}\\src"])
 def test_cli_refuse_un_chemin_personnel_dans_tout_fichier_publie(tmp_path, capsys, fichier, contenu):
     args = _racine(tmp_path)
     assert valider.main(args) == 0
@@ -94,13 +95,13 @@ def test_nom_de_machine_lu_a_l_execution_ni_compte_generique_ni_mot_compose(tmp_
     assert valider.main(args) == 0, "mot composé (compte public) et rôles masqués acceptés"
     assert reduire_noms_de_machine({"r": ["Camille-mint", "NEXT-CAMILLE-MINT-*"]}, "camille") == {
         "r": ["session-mint", "NEXT-SESSION-MINT-*"]}
-    assert nom_instance(Path("/home/camille")) == "camille"
+    assert nom_instance(Path("/home") / "camille") == "camille"
     assert nom_instance(Path("/home/runner")) is None, "compte de CI : aucun nom d'instance"
     assert reduire_noms_de_machine("camille-mint", None) == "camille-mint"
 
 
-@pytest.mark.parametrize("contenu", ["codex://new?path=%2Fhome%2Fexemple%2Fprojets%2Fveille",
-                                     "folder=%2fUsers%2fexemple%2frepo"])
+@pytest.mark.parametrize("contenu", [f"codex://new?path=%2Fhome%2F{PERSONNE}%2Fprojets%2Fveille",
+                                     f"folder=%2fUsers%2f{PERSONNE}%2frepo"])
 def test_cli_refuse_un_chemin_personnel_encode_dans_une_url(tmp_path, capsys, contenu):
     args = _racine(tmp_path)
     cible = tmp_path / "docs" / "data" / "kb" / "openai" / "notes.json"

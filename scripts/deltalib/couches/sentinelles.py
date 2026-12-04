@@ -16,7 +16,7 @@ from pathlib import Path
 from ..confidentialite import RE_ORGANISATION_PRIVEE, RE_SECRETS
 from .. import identifiants
 # Règle `identifiants-locaux` (deltalib.identifiants) : chemins personnels et jetons formés sur l'utilisateur local.
-from ..identifiants import (COMPTES_GENERIQUES, RE_DOSSIER_ENCODE, RE_DOSSIER_PERSONNEL, RE_NOM_EXEMPLE,  # noqa: F401
+from ..identifiants import (COMPTES_GENERIQUES, RE_DOSSIER_PERSONNEL, RE_NOM_EXEMPLE,  # noqa: F401
                             chemin_personnel, est_nom_local)
 
 RE_COURRIEL = re.compile(r"[\w.+-]+@([\w-]+(?:\.[\w-]+)+)")
@@ -60,7 +60,7 @@ def reduire_chemins_personnels(valeur):
     """`valeur` (texte, liste ou objet) où chaque dossier personnel est ramené à `~` (`/home/<nom>/x` → `~/x`), hors noms
     d'exemple. Sert aux valeurs antérieures à la garde que l'on recopie (historique) : rien de neuf n'y entre ainsi."""
     if isinstance(valeur, str):
-        return identifiants.masquer_texte(valeur, ())  # règle identifiants-locaux, partie chemins seule
+        return identifiants.masquer_texte(valeur, (), adresses=False)  # règle identifiants-locaux, partie chemins seule
     if isinstance(valeur, list):
         return [reduire_chemins_personnels(v) for v in valeur]
     if isinstance(valeur, dict):

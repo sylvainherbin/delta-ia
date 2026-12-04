@@ -281,14 +281,12 @@ def main(argv=None) -> int:
         etat["comptes"] = comptes()  # D93, D120 : même condition que les relevés de la machine
     if profil.debut_equipe(a.racine):  # SPEC §7.7 : à partir du premier quotidien sous contrat
         etat["conseils_roles"] = equipe.conseils(a.racine)
-    etat = identifiants.masquer_valeur(etat)  # règle identifiants-locaux : etat.json est publié
     texte = json.dumps(etat, ensure_ascii=False, indent=2) + "\n"
     if a.dry_run:
-        print(texte)
+        print(identifiants.masquer_texte(texte))  # règle identifiants-locaux : même texte que celui qui serait écrit
         return 0
     chemin = a.racine / "docs" / "data" / "etat.json"
-    chemin.parent.mkdir(parents=True, exist_ok=True)
-    chemin.write_text(texte, encoding="utf-8")
+    identifiants.ecrire_masque(chemin, texte)  # règle identifiants-locaux : etat.json est publié ; `etat` reste intact
     o = etat["outils"]
     print(f"Claude Code : {o['Claude Code']['modele_par_defaut']['valeur']} | Codex : {o['Codex']['modele_par_defaut']['valeur']} "
           f"({len(o['Codex']['profils']['elements'])} profils) | MCP : "

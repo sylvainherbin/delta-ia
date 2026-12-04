@@ -536,26 +536,32 @@ def verifier_organisation_privee(racine: Path, r: Rapport) -> None:
                 r.erreur(ou, f"donnée OPÉRER interdite (D77), motif : {motif.pattern.decode('ascii')}")
 
 
-DOSSIERS_PUBLIES = ("docs", "rapports")
+# Hors dépôt Git seulement (arbre de fixture sans index) : les dossiers que le site et la sélection publient.
+DOSSIERS_PUBLIES_HORS_GIT = ("docs", "rapports")
 
 
 def fichiers_publies(racine: Path) -> list[Path]:
-    """Fichiers de `docs/` et de `rapports/` que le dépôt publie : suivis ou non ignorés par .gitignore (les rapports de
-    passage, ignorés, restent locaux). Hors dépôt Git, tous les fichiers de ces dossiers."""
+    """Fichiers que le dépôt publie : tout ce que `git ls-files` liste, suivi ou non ignoré par .gitignore, quel que soit
+    le dossier (les rapports de passage, ignorés, restent locaux). Aucun dossier n'est exclu ; les seules exemptions sont
+    par fichier et par motif (`identifiants.EXEMPTIONS`). Hors dépôt Git, aucun index ne dit ce qui part : les dossiers
+    `DOSSIERS_PUBLIES_HORS_GIT`."""
     try:
-        res = subprocess.run(["git", "-C", str(racine), "ls-files", "-z", "--cached", "--others", "--exclude-standard",
-                              "--", *DOSSIERS_PUBLIES], capture_output=True, timeout=60)
+        res = subprocess.run(["git", "-C", str(racine), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                             capture_output=True, timeout=60)
     except (OSError, subprocess.SubprocessError):
         res = None
     if res is not None and res.returncode == 0 and (racine / ".git").exists():
-        return sorted({racine / p for p in res.stdout.decode("utf-8").split("\0") if p and (racine / p).is_file()})
-    return sorted(f for d in DOSSIERS_PUBLIES for f in (racine / d).rglob("*") if f.is_file())
+        return sorted({racine / p for p in res.stdout.decode("utf-8").split("\0")
+                       if p and (racine / p).is_file() and not (racine / p).is_symlink()})
+    return sorted(f for d in DOSSIERS_PUBLIES_HORS_GIT for f in (racine / d).rglob("*") if f.is_file())
 
 
 CONSIGNES_IDENTIFIANTS = {
     identifiants.CHEMIN_PERSONNEL: "écrire ~/… ou un chemin relatif",
     identifiants.NOM_DE_MACHINE: "nommer le rôle ou la session de façon générique : session-…",
     identifiants.NOM_D_UTILISATEUR: "nommer le rôle : utilisateur",
+    identifiants.ADRESSE_PRIVEE: "une plage de documentation (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24) ou adresse-privee",
+    identifiants.NUMERO_DE_MISSION: "« décision interne » ou rien : un fichier servi ne cite aucune mission",
 }
 
 
@@ -565,11 +571,13 @@ def utilisateurs_publies() -> set[str]:
 
 
 def verifier_chemins_personnels(racine: Path, r: Rapport) -> None:
-    """Garde de la règle `identifiants-locaux` (deltalib.identifiants) sur chaque fichier publié de `docs/` ou de
-    `rapports/`, quel qu'en soit l'écrivain : ni chemin de dossier personnel (hors noms d'exemple de la documentation), ni
-    jeton formé sur l'utilisateur local (nom de machine ou de session `<nom>-…`, nom seul), lu à l'exécution. L'erreur nomme
-    le motif, le fichier et la ligne ; l'identifiant n'est jamais recopié. Le masquage à l'écriture applique la même règle
-    (`scripts/masquer_identifiants.py`) : cette garde reste la dernière défense."""
+    """Garde de la règle `identifiants-locaux` (deltalib.identifiants) sur chaque fichier publié (`fichiers_publies` : tout
+    `git ls-files`), quel qu'en soit l'écrivain : ni chemin de dossier personnel (hors noms d'exemple de la documentation),
+    ni jeton formé sur l'utilisateur local (nom de machine ou de session `<nom>-…`, nom seul), lu à l'exécution, ni adresse
+    IPv4 privée, partagée (CGNAT) ou de lien local ; dans un fichier servi sous `docs/`, ni numéro de mission. Chaque forme
+    décodée (`%XX`, jusqu'à stabilité) est contrôlée. Seules les exemptions par fichier et par motif de
+    `identifiants.EXEMPTIONS` s'appliquent. L'erreur nomme le motif, le fichier et la ligne ; l'identifiant n'est jamais
+    recopié. Le masquage à l'écriture applique la même règle : cette garde reste la dernière défense."""
     utilisateurs = tuple(sorted(utilisateurs_publies()))
     for chemin in fichiers_publies(racine):
         ou = str(chemin.relative_to(racine))
@@ -579,7 +587,9 @@ def verifier_chemins_personnels(racine: Path, r: Rapport) -> None:
             r.erreur(ou, "fichier illisible pour le contrôle des chemins personnels")
             continue
         for n, ligne in enumerate(texte.splitlines(), 1):
-            for motif in identifiants.motifs(ligne, utilisateurs):
+            for motif in identifiants.motifs(ligne, utilisateurs, servi=ou.startswith("docs/")):
+                if identifiants.exempte(ou, motif):
+                    continue
                 r.erreur(f"{ou}:{n}", f"{motif} interdit dans un fichier publié (règle {identifiants.REGLE} ; "
                                        f"{CONSIGNES_IDENTIFIANTS[motif]})")
 

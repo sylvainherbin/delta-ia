@@ -86,15 +86,15 @@ LIMITES_AJUSTEMENT = (
 )
 
 # Ce qui ne doit jamais apparaître dans un texte publié. Les jetons formés sur l'utilisateur local (nom de session ou de
-# machine, nom seul) relèvent de la règle `identifiants-locaux` (deltalib.identifiants), lue à l'exécution : aucun
-# littéral ici.
+# machine, nom seul) et les comptes ou hôtes distants des commandes déclarées (`noms_distants`) relèvent de la règle
+# `identifiants-locaux` (deltalib.identifiants), lus à l'exécution : aucun littéral de compte ni d'hôte ici.
 MOTIFS_PRIVES = [
     re.compile(r"\bm-[0-9a-f]{12}\b"),                  # identifiant de mission
     re.compile(r"(?:^|[\s(\"'])(?:/home/|~/|/tmp/|/var/)"),  # chemin
     re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b"),         # adresse IP
     re.compile(r"\b(?:ssh|sudo)\b", re.I),
     re.compile(r"@\w"),                                 # compte ou courriel
-    re.compile(r"\b(?:hp-essai|\.local)\b", re.I),
+    re.compile(r"\b\.local\b", re.I),                   # nom d'hôte du réseau local
 ]
 
 
@@ -120,6 +120,21 @@ def commandes_sources(config: Path | None = None) -> dict[str, list[str] | None]
         ok = isinstance(cmd, list) and cmd and all(isinstance(x, str) for x in cmd)
         res[s] = cmd if ok else None
     return res
+
+
+def noms_distants(config: Path | None = None) -> tuple[str, ...]:
+    """Comptes et hôtes distants des commandes déclarées, lus à l'exécution dans la configuration (`<compte>@<hôte>`,
+    `sudo -u <compte>`) : la règle `identifiants-locaux` les refuse dans un texte publié, comme l'utilisateur local. Une
+    source sans commande (la source `essai` peut ne pas en avoir) n'en apporte aucun."""
+    noms: set[str] = set()
+    for cmd in commandes_sources(config).values():
+        for i, arg in enumerate(cmd or []):
+            if "@" in arg and not arg.startswith("-"):
+                compte, _, hote = arg.partition("@")
+                noms.update(n for n in (compte, hote.split(":")[0]) if n)
+            if arg == "-u" and i > 0 and "sudo" in cmd[:i] and i + 1 < len(cmd):
+                noms.add(cmd[i + 1])
+    return tuple(sorted(noms))
 
 
 def verifier_export(doc: object) -> dict:
@@ -286,11 +301,14 @@ def statistiques(missions: list[dict]) -> dict:
     }
 
 
-def refuser_si_prive(texte: str) -> None:
+def refuser_si_prive(texte: str, distants: tuple[str, ...] | None = None) -> None:
+    """Refuse `texte` s'il porte un motif privé du pont ou un motif de la règle `identifiants-locaux`, appliquée à
+    l'utilisateur local et aux comptes et hôtes distants déclarés (`noms_distants`, lus à l'exécution si non fournis)."""
     for motif in MOTIFS_PRIVES:
         if motif.search(texte):
             raise ErreurPont(f"texte public refusé (motif privé {motif.pattern!r})")
-    if (trouves := identifiants.motifs(texte)):
+    noms = identifiants.utilisateurs_locaux() + (noms_distants() if distants is None else distants)
+    if (trouves := identifiants.motifs(texte, noms)):
         raise ErreurPont(f"texte public refusé (règle {identifiants.REGLE} : {trouves[0]})")
 
 

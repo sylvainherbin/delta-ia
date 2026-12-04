@@ -8,13 +8,13 @@ et les constats internes datés. Aucun passage automatique ne réécrit ces fich
 
 from __future__ import annotations
 
-import json
 import re
 from datetime import date
 from pathlib import Path
 
 import yaml
 
+from .. import identifiants
 from ..equipe import erreur_impact
 from .modeles import PERIMETRE_DU_PRODUIT, STATUTS_USAGE, slug
 from ..versions_evenements import ajouter_evenements, lire_precedent
@@ -653,10 +653,8 @@ def construire_modeles(racine: Path) -> dict:
 
 
 def _ecrire_json_atomique(chemin: Path, doc: dict) -> None:
-    chemin.parent.mkdir(parents=True, exist_ok=True)
-    tmp = chemin.with_name(chemin.name + ".tmp")
-    tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    tmp.replace(chemin)
+    # Règle identifiants-locaux : kb-modeles/ est une source suivie ; seule la copie écrite est masquée, `doc` reste intact.
+    identifiants.ecrire_json_masque(chemin, doc, indent=1)
 
 
 def ecrire_modeles(racine: Path) -> dict:

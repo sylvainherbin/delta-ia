@@ -89,11 +89,9 @@ def ecrire(racine: Path, perimetre: str, entrees: dict[str, dict]) -> None:
     horodatage = maintenant_iso()
     ctx = empreinte_contexte(racine)  # D60 : empreinte du fichier entier (historique)
     courantes = empreintes_sections(racine)  # D64-bis : empreintes par ctx-id, base de la péremption
-    # Règle identifiants-locaux : chemin personnel → ~, jeton formé sur l’utilisateur local → son rôle, avant toute écriture
-    # (la base est publiée ; valider.py reste la dernière défense).
+    # Règle identifiants-locaux : seule la copie sérialisée est masquée, au moment où elle est écrite (ecrire_json_masque) ;
+    # les entrées de l'appelant ne sont ni masquées ni réaffectées (la base est publiée ; valider.py reste la dernière défense).
     utilisateurs = identifiants.utilisateurs_locaux()
-    for k, e in list(entrees.items()):
-        entrees[k] = identifiants.masquer_valeur(e, utilisateurs)
     for cat in CATEGORIES:
         liste = sorted((e for e in entrees.values() if e["categorie"] == cat), key=lambda e: e["id"])
         for e in liste:
@@ -104,12 +102,12 @@ def ecrire(racine: Path, perimetre: str, entrees: dict[str, dict]) -> None:
                 e["contexte_sections"] = None
             e.setdefault("contexte_sections", None)
         fichier = d / f"{cat}.json"
-        doc = {"perimetre": perimetre, "categorie": cat, "maj_le": _date_documentation(fichier, liste, horodatage[:10]),
+        # Le fichier déjà publié est masqué : la date se compare sur une copie masquée des entrées, jamais sur les entrées.
+        publiee = identifiants.masquer_valeur(liste, utilisateurs)
+        doc = {"perimetre": perimetre, "categorie": cat, "maj_le": _date_documentation(fichier, publiee, horodatage[:10]),
                "contexte_empreinte": ctx, "contexte_sections": courantes, "contexte_deprecies": sorted(deprecies_contexte(racine)),
                "total": len(liste), "commentees": sum(1 for e in liste if e.get("commentee")), "entrees": liste}
-        tmp = d / f"{cat}.json.tmp"
-        tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        tmp.replace(fichier)
+        identifiants.ecrire_json_masque(fichier, doc, utilisateurs, indent=1)
     ecrire_recent(racine)  # D99 : vue légère des ajouts récents, des deux périmètres réunis
     ecrire_a_tester(racine)  # D103 : essais de la base (verdicts tester et utiliser) pour l'onglet « À tester »
     ecrire_noms(racine)  # D105 : index nom → id pour les liens de la veille vers les fiches

@@ -509,11 +509,10 @@ def lire_figee(dossier: Path, semaine: str) -> dict | None:
 
 def ecrire(dossier: Path, doc: dict) -> Path:
     dossier.mkdir(parents=True, exist_ok=True)
-    doc = identifiants.masquer_valeur(doc)  # règle identifiants-locaux : la sélection est publiée (valider.py reste la dernière défense)
     chemin = chemin_semaine(dossier, doc["semaine"])
-    tmp = chemin.with_name(chemin.name + ".tmp")
-    tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    tmp.replace(chemin)
+    # Règle identifiants-locaux : la sélection est publiée ; seule la copie écrite est masquée, `doc` reste intact
+    # (valider.py reste la dernière défense).
+    identifiants.ecrire_json_masque(chemin, doc, indent=1)
     ecrire_markdown(dossier, doc)
     return chemin
 
@@ -531,12 +530,10 @@ def rendre_markdown(doc: dict) -> str:
 
 def ecrire_markdown(dossier: Path, doc: dict) -> None:
     chemin = dossier / f"{doc['semaine']}.md"
-    contenu = identifiants.masquer_texte(rendre_markdown(doc))  # règle identifiants-locaux, comme le JSON
-    if chemin.exists() and chemin.read_text(encoding="utf-8") == contenu:
+    texte = rendre_markdown(doc)
+    if chemin.exists() and chemin.read_text(encoding="utf-8") == identifiants.masquer_texte(texte):
         return
-    tmp = chemin.with_name(chemin.name + ".tmp")
-    tmp.write_text(contenu, encoding="utf-8")
-    tmp.replace(chemin)
+    identifiants.ecrire_masque(chemin, texte)  # règle identifiants-locaux, comme le JSON
 
 
 def annoter_retours(doc: dict, dossier: Path) -> dict:
