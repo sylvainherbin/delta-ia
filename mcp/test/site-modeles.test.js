@@ -35,6 +35,7 @@ function contexte() {
     const PRODUITS = {}, KB_CATEGORIES = {modeles: "Modèles"}, VERDICTS = {}, STATUTS = {};
     const dateAffichee = (s) => s;
     ${prendre("function noeudsEnLigne", "function carteMethode")}
+    ${prendre("function afficherImpactEquipe", "function carte(e")}
     ${prendre("function carteModele", "function carteKb")}
     const sansAccents = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     const kbFiltre = {q: "", tri: "nom"};
@@ -55,6 +56,12 @@ test("site : toutes les cartes modèles se rendent en DOM, sans astérisques de 
     assert.ok(!carte.textContent.includes("*(défaut)*"));
     assert.ok(!/\*\(|\*\[/.test(carte.textContent));
   }
+  // D133 : une attribution impact_equipe sourcée se rend sur la carte modèle (fixture en ligne, sans données publiées)
+  const premier = { ...developperModeles(doc)[0], impact_equipe: undefined };
+  const impact = { roles: ["dev-claude"], outil: "Codex", niveau: "surveiller", action: "Relire le réglage.", commande: null, url: "https://example.org/impact" };
+  const avecImpact = api.carteModele({ ...premier, impact_equipe: impact }).textContent;
+  for (const attendu of [FR["equipe.titre"], FR["equipe.niveau.surveiller"], FR["equipe.role.dev-claude"], impact.action, FR["equipe.source"]]) assert.ok(avecImpact.includes(attendu), attendu);
+  assert.ok(!api.carteModele(premier).textContent.includes(FR["equipe.titre"]), "aucun bloc d’impact fabriqué sans attribution");
   const hostile = api.rendreMarkdownMethode("- <img src=x onerror=alert(1)> **source** `commande`");
   assert.ok(hostile.textContent.includes("<img src=x onerror=alert(1)>"));
   const tags = n => typeof n === "string" ? [] : [n.tag, ...n.enfants.flatMap(tags)];

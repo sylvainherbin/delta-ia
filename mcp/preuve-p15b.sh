@@ -2,7 +2,8 @@
 # À lancer au premier plan par verrou-tests-dev. Aucun service public ni appel de modèle.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-noeud="$HOME/.nvm/current/bin/node"
+noeud="${DELTA_NODE:-$(command -v node || true)}"  # résolution unique : DELTA_NODE, puis PATH (tests/noeud.py)
+[[ -n "$noeud" && -x "$noeud" ]] || { echo "node introuvable : définir DELTA_NODE ou placer node dans le PATH" >&2; exit 2; }
 base=5675a43e02d53d2a507c4a12c5c842f0d1c4ef52
 copie="$(mktemp -d)"
 trap 'rm -rf -- "$copie"' EXIT

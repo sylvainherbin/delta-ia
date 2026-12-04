@@ -4,7 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 racine="$PWD"
-noeud="$HOME/.nvm/current/bin/node"
+noeud="${DELTA_NODE:-$(command -v node || true)}"  # résolution unique : DELTA_NODE, puis PATH (tests/noeud.py)
+[[ -n "$noeud" && -x "$noeud" ]] || { echo "node introuvable : définir DELTA_NODE ou placer node dans le PATH" >&2; exit 2; }
 base=5a66288617f25d6f08b6d7af64424196fa19dcd4
 copie="${1:?dossier de preuve neuf requis}"
 [[ "$copie" = /* && ! -e "$copie" ]] || { echo "Copie absolue neuve requise" >&2; exit 2; }

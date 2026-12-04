@@ -11,10 +11,10 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 
 import pytest
+from noeud import noeud as trouver_node
 
 
 RACINE = Path(__file__).resolve().parents[1]
@@ -27,8 +27,7 @@ PARENT_CORRECTIF = "77afdb7"
 
 @pytest.fixture
 def tap(tmp_path):
-    noeud = shutil.which("node")
-    assert noeud, "Node requis pour produire le TAP natif"
+    noeud = trouver_node()
     home = tmp_path / "home"
     home.mkdir(mode=0o700)
     garde = tmp_path / "sans-reseau.mjs"

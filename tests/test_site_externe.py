@@ -1,16 +1,14 @@
 """Le widget X est l'unique script tiers admis, chargé seulement dans Actu IA."""
 
 from html.parser import HTMLParser
-import os
 from pathlib import Path
 import re
 import subprocess
 from urllib.parse import urlsplit
 
-import pytest
 
-from test_relais_reference import trouver_node
 from textes_site import t_js
+from noeud import noeud as trouver_node
 
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
@@ -57,9 +55,6 @@ def test_mur_posts_navigation_theme_repli_et_script_unique():
     assert 'case "actu": main.append(pageActu()); completerMurX(); break;' in app
     assert 'if (etat.page === "actu") rendre()' in app
     node = trouver_node()
-    if not node:
-        assert not os.environ.get("CI"), "Node est nécessaire au contrôle du mur X"
-        pytest.skip("Node introuvable")
     recette = r'''
 const assert = require("node:assert/strict");
 class Element {

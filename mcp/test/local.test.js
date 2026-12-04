@@ -101,7 +101,8 @@ before(async () => {
 after(() => { for (const i of [inst, vide]) fs.rmSync(i.home, { recursive: true, force: true }); });
 
 const ctxLocal = (i, langue = "en") => stdio.contexteLocal({ instance: i.profil, historique: false, langue });
-const appeler = async (nom, args, ctx) => (await mcp.traiter({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: nom, arguments: args } }, {}, ctx)).result;
+// `mesure` : journal de l'appel tenu par `traiter` (cause_erreur nommée d'un refus)
+const appeler = async (nom, args, ctx, mesure = {}) => (await mcp.traiter({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: nom, arguments: args } }, mesure, ctx)).result;
 const donnees = async (nom, args, ctx) => { const r = await appeler(nom, args, ctx); assert.equal(r.isError, false, r.content[0].text); return r.structuredContent; };
 
 test("une requête retrouve la syntaxe commune et l'avis personnel, étiquetés et datés séparément", async () => {
@@ -576,8 +577,22 @@ test("lot 2 — vue « Utile pour mon ORQYRA » : raisons sourcées, avis couran
     const reglage = c.raisons.find((x) => x.type === "reglage_courant");
     assert.deepEqual([reglage.statut, reglage.cases], ["courant", [{ famille: "codex", nature: "code", taille: "*", motif_reglage: "mesuré" }]]);
     assert.deepEqual([c.raisons.find((x) => x.type === "constats_operer").missions, c.recommandation.verdict], [12, "utiliser"]);
-    // aucune raison et aucun avis : réponse valable, dite telle quelle
-    const autre = lireGen("kb/openai/commandes.json").entrees[0].id;
+    // aucune raison et aucun avis : réponse valable, dite telle quelle. Fiche prise parmi celles que le connecteur sert :
+    // D130 (3) retire les fiches d’une documentation désactivée (`retiree`), que le connecteur exclut (identifiant inconnu).
+    // Garde sur ce que le connecteur rend : une erreur d'outil (`isError`), cause nommée `param.id_inconnu` et texte du refus.
+    const commandes = lireGen("kb/openai/commandes.json").entrees;
+    const retirees = commandes.filter((x) => x.retiree);
+    assert.ok(retirees.length > 0, "la génération publiée porte des fiches retirées (D130 (3))");
+    for (const e of retirees) {
+      const mesure = {};
+      const r = await appeler("fiche_reference", { id: e.id }, ctx, mesure);
+      assert.equal(r.isError, true, `fiche retirée servie : ${e.id}`);
+      assert.equal(Object.hasOwn(r, "structuredContent"), false, e.id);
+      assert.equal(mesure.cause_erreur, "param.id_inconnu", e.id);
+      assert.equal(r.content[0].text, `Paramètre invalide : aucune entrée ${e.id} : chercher l'identifiant avec chercher_reference`);
+    }
+    const autre = commandes.find((e) => !e.retiree)?.id;
+    assert.ok(autre, "au moins une fiche servie");
     const n = (await donnees("fiche_reference", { id: autre }, ctx)).fiche.utile_pour_instance;
     assert.deepEqual([n.concerne, n.raisons, n.recommandation, n.sans_recommandation], [false, [], null, "aucun_avis"]);
     assert.match(n.avis, /^Rien ne relie cette fiche à cette instance/);
@@ -606,7 +621,8 @@ test("lot 2 — consultation courte : quelques résumés, validité, référence
     assert.ok(f.references.length >= 1 && f.references.length <= 3 && f.references.every((x) => typeof x.url === "string"));
     assert.ok("validite" in f && "perimee" in f && "verifie_le" in f);
     assert.ok(f.resume.length <= 282 && f.syntaxe.startsWith("/add-dir"));
-    assert.deepEqual(f.personnel, { statut: "importe", verdict: "tester" });
+    // D133 : l’attribution impact_equipe sourcée accompagne le statut et le verdict ; le texte de l’avis reste absent.
+    assert.deepEqual(f.personnel, { statut: "importe", verdict: "tester", impact_equipe: IMPACT_EQUIPE });
     assert.equal(JSON.stringify(c1).includes(SENTINELLE), false, "aucun texte d'avis dans un résumé de consultation");
     assert.match(c1.suite, /fiche_reference/);
     // même question, même catalogue, même magasin : réponse gardée, même clé ; en-tête recalculé
