@@ -2630,11 +2630,12 @@ def test_arret_propre_masquage_impossible_arret_nomme_rien_de_reecrit_rien_de_po
     rendre (incohérence de décodage injectée : chaque U+FFFD sans origine, ce que faisait l'ancien décodeur sur `%C3%de`).
     Chaine.masquer_passage attrape l'exception nommée : la chaîne s'arrête (126) avec son nom au journal ; masquer_chemins
     étant tout ou rien, le premier quotidien (masquable, lu d'abord) n'est pas réécrit, l'arbre est propre, aucun commit
-    local. Passage 2 (c1 D1), la cause persistant : l'agent écrit un quotidien porteur d'un identifiant construit depuis
-    l'utilisateur injecté et le commite sans le pousser ; l'étape est REFUSÉE (15, avant le masquage et son push de HEAD)
-    et le distant ne reçoit aucun objet. Passage 3 : la garde refuse en 15 avant tout lancement, toujours sans objet
-    nouveau. Le superviseur écarte le commit local ; la cause levée, le passage d'après masque et pousse des objets sans
-    identifiant (tous les objets nouveaux lus).
+    local. Passage 2, la cause persistant, sur un arbre propre : même arrêt nommé, et aucun objet poussé au distant ne
+    porte l'identifiant (tous les objets nouveaux lus). Passage 3 (c1 D1, complète le 2 sans le remplacer), la cause
+    persistant : l'agent écrit un quotidien porteur d'un identifiant construit depuis l'utilisateur injecté et le commite
+    sans le pousser ; l'étape est REFUSÉE (15, avant le masquage et son push de HEAD) et le distant ne reçoit aucun objet.
+    Passage 4 : la garde refuse en 15 avant tout lancement, toujours sans objet nouveau. Le superviseur écarte le commit
+    local ; la cause levée, le passage 5 masque et pousse des objets sans identifiant (tous les objets nouveaux lus).
     Limite connue, hors de ce ticket : l'agent a poussé son propre commit non masqué avant l'étape de masquage."""
     util = "dupont"  # utilisateur local de fixture
     origin, dossier = _injecter(monkeypatch, tmp_path, util), depot / "docs" / "data" / "claude"
@@ -2663,12 +2664,18 @@ def test_arret_propre_masquage_impossible_arret_nomme_rien_de_reecrit_rien_de_po
         assert depot.sh("git", "log", "-1", "--format=%s", "origin/main").stdout.decode().strip() == "delta(claude): quotidiens", \
             "aucun commit de masquage poussé"
         avant = _objets(origin)
+        assert chaine(depot, cfg, [etape(depot, "delta", "ok", "docs/data/claude", "b.json", checkout=DELTA_CLAUDE)]).executer() == 1
+        arret_nomme()
+        nouveaux = _objets(origin) - avant
+        assert nouveaux, "le passage suivant a poussé le commit de son étape"
+        assert _porteurs(origin, nouveaux, util) == [], "aucun objet poussé au passage suivant ne porte l'identifiant"
+        avant = _objets(origin)
         porteur = f"repris par {util}-mint"  # construit depuis l'utilisateur injecté
-        e = etape(depot, "delta", "local-identifiant", "docs/data/claude", "b.json", porteur, checkout=DELTA_CLAUDE)
+        e = etape(depot, "delta", "local-identifiant", "docs/data/claude", "p.json", porteur, checkout=DELTA_CLAUDE)
         assert chaine(depot, cfg, [e]).executer() == 1
         cause = [l for l in journal(depot) if l[2] == "delta"][-1][6]
         assert codes(depot)["delta"] == 15 and "non poussé" in cause and util not in cause
-        assert ahead(depot) == 1 and util in depot.sh("git", "show", "HEAD:docs/data/claude/b.json").stdout.decode(), \
+        assert ahead(depot) == 1 and util in depot.sh("git", "show", "HEAD:docs/data/claude/p.json").stdout.decode(), \
             "le commit local porte bien l'identifiant"
         assert _objets(origin) == avant, "étape refusée : aucun objet poussé, donc aucun porteur au distant"
     assert chaine(depot, cfg, [etape(depot, "delta", "ok", "docs/data/claude", "c.json", checkout=DELTA_CLAUDE)]).executer() == 1

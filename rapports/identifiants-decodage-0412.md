@@ -72,7 +72,7 @@ l'`IndexError` ci-dessus ou `MasquageIncomplet`.
 - **Passage suivant.**
   - L'arbre est propre et rien n'est en avance : la garde le laisse partir.
   - Le masquage, qui parcourt tous les fichiers de l'étape sous `docs/data/`, s'arrête de nouveau par son nom tant que la
-    cause reste.
+    cause reste (passage 2 de T-ARRET-PROPRE, rétabli en c2 E1).
   - Un commit local non poussé est refusé par le contrôle existant (`scripts/orchestrateur.py:1340-1342`, code 15, d'après
     `etat_depot`, `:383`). Il n'est pas modifié.
 - **D70 et D129 ne sont pas touchées** : le motif suit le chemin d'arrêt existant (`CODE_ETAT`). Aucune question n'a donc
@@ -82,8 +82,12 @@ l'`IndexError` ci-dessus ou `MasquageIncomplet`.
   - deux quotidiens porteurs ; une incohérence de décodage est injectée dans le second ;
   - passage 1 : arrêt 126 nommé `DecodageIncoherent`, le premier quotidien n'est pas réécrit, aucun temporaire, arbre
     propre, 0 commit en avance, aucun commit de masquage au distant ;
-  - passage 2 : même arrêt, et tous les objets nouveaux du distant sont lus un à un sans l'identifiant ;
-  - passage 3 : la cause levée, tout est masqué et poussé sans identifiant.
+  - passage 2 (arbre propre, cause persistante, agent sans identifiant) : même arrêt nommé `DecodageIncoherent`, et tous
+    les objets nouveaux du distant sont lus un à un sans l'identifiant ;
+  - passage 3 (c1 D1, complète le 2) : l'agent commite sans le pousser un quotidien porteur d'un identifiant construit
+    depuis l'utilisateur injecté ; refus 15 avant le masquage et son push, aucun objet nouveau au distant ;
+  - passage 4 : la garde refuse en 15 avant tout lancement, aucun objet nouveau ;
+  - le superviseur écarte le commit local ; passage 5 : la cause levée, tout est masqué et poussé sans identifiant.
 
 ## Attendu 3. Les lecteurs JSONL sur `lignes()`
 
