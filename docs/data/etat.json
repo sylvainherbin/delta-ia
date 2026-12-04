@@ -1,149 +1,409 @@
 {
   "pertinent_pour_profil": true,
-  "releve_le": "2026-12-04T15:25:28+00:00",
+  "releve_le": "2026-12-04T03:00:37+00:00",
   "outils": {
     "Claude Code": {
       "modele_par_defaut": {
-        "valeur": "sonnet",
-        "source": "settings.json de Claude Code",
+        "valeur": "opus",
+        "source": "~/.claude/settings.json",
         "raison": null
       },
       "effort_par_defaut": {
         "valeur": null,
-        "source": "settings.json de Claude Code",
-        "raison": "clé `effortLevel` absente"
+        "source": "~/.claude/settings.json",
+        "raison": "clé `effortLevel` absente : effort par défaut du modèle"
       }
     },
     "Codex": {
       "modele_par_defaut": {
-        "valeur": "gpt-6.2-sol",
-        "source": "config.toml de Codex",
+        "valeur": "gpt-6.2-astra",
+        "source": "~/.codex/config.toml",
         "raison": null
       },
       "effort_par_defaut": {
-        "valeur": "high",
-        "source": "config.toml de Codex",
+        "valeur": "max",
+        "source": "~/.codex/config.toml",
         "raison": null
       },
       "niveau_de_service": {
         "valeur": null,
-        "source": "config.toml de Codex",
+        "source": "~/.codex/config.toml",
         "raison": "clé `service_tier` absente"
       },
       "profils": {
         "elements": [
           {
             "nom": "audit",
-            "fichier": "configuration du profil audit",
+            "fichier": "~/.codex/audit.config.toml",
             "modele": {
-              "valeur": "gpt-6.2-sol",
-              "source": "configuration du profil audit",
+              "valeur": "gpt-6-sol",
+              "source": "~/.codex/audit.config.toml",
               "raison": null
             },
             "effort": {
-              "valeur": "high",
-              "source": "configuration du profil audit",
+              "valeur": "xhigh",
+              "source": "~/.codex/audit.config.toml",
               "raison": null
             }
           },
           {
             "nom": "rapide",
-            "fichier": "configuration du profil rapide",
+            "fichier": "~/.codex/rapide.config.toml",
             "modele": {
-              "valeur": "gpt-6.1-terra",
-              "source": "configuration du profil rapide",
+              "valeur": "gpt-6-sol",
+              "source": "~/.codex/rapide.config.toml",
               "raison": null
             },
             "effort": {
-              "valeur": "medium",
-              "source": "configuration du profil rapide",
+              "valeur": "low",
+              "source": "~/.codex/rapide.config.toml",
+              "raison": null
+            }
+          },
+          {
+            "nom": "securite",
+            "fichier": "~/.codex/securite.config.toml",
+            "modele": {
+              "valeur": "gpt-daybreak-blue-latest",
+              "source": "~/.codex/securite.config.toml",
+              "raison": null
+            },
+            "effort": {
+              "valeur": "high",
+              "source": "~/.codex/securite.config.toml",
               "raison": null
             }
           }
         ],
-        "source": "profils de Codex",
+        "source": "~/.codex/<nom>.config.toml",
         "raison": null
       },
       "serveurs_mcp": {
-        "elements": [],
-        "source": "config.toml de Codex [mcp_servers]",
-        "raison": "aucun serveur MCP déclaré"
+        "elements": [
+          {
+            "nom": "node_repl",
+            "transport": "stdio",
+            "cible": "node_repl"
+          }
+        ],
+        "source": "~/.codex/config.toml [mcp_servers]",
+        "raison": null
       }
     }
   },
   "mcp_claude_code": {
-    "discipline": {
+    "~/projets": {
       "elements": [
         {
-          "nom": "Serveur MCP 1",
-          "transport": null,
-          "cible": null,
+          "nom": "claude.ai Claude Docs",
           "origine": "connecteur claude.ai",
+          "cible": "https://api.anthropic.com/v1/pages/mcp",
+          "transport": null,
+          "statut": "Connected"
+        },
+        {
+          "nom": "claude.ai Delta-IA",
+          "origine": "connecteur claude.ai",
+          "cible": "https://delta-mcp-ruddy.vercel.app/mcp",
+          "transport": null,
+          "statut": "Connected"
+        },
+        {
+          "nom": "claude.ai Vercel",
+          "origine": "connecteur claude.ai",
+          "cible": "https://mcp.vercel.com",
+          "transport": null,
+          "statut": "Connected"
+        },
+        {
+          "nom": "claude.ai Notion",
+          "origine": "connecteur claude.ai",
+          "cible": "https://mcp.notion.com/mcp",
+          "transport": null,
+          "statut": "Needs authentication"
+        },
+        {
+          "nom": "claude.ai GoDaddy",
+          "origine": "connecteur claude.ai",
+          "cible": "https://api.godaddy.com/v1/domains/mcp",
+          "transport": null,
+          "statut": "Connected"
+        },
+        {
+          "nom": "claude.ai Google Calendar",
+          "origine": "connecteur claude.ai",
+          "cible": "https://calendarmcp.googleapis.com/mcp/v1",
+          "transport": null,
+          "statut": "Connected"
+        },
+        {
+          "nom": "claude.ai Gmail",
+          "origine": "connecteur claude.ai",
+          "cible": "https://gmailmcp.googleapis.com/mcp/v1",
+          "transport": null,
+          "statut": "Connected"
+        },
+        {
+          "nom": "claude.ai Google Drive",
+          "origine": "connecteur claude.ai",
+          "cible": "https://drivemcp.googleapis.com/mcp/v1",
+          "transport": null,
+          "statut": "Connected"
+        },
+        {
+          "nom": "claude.ai Canva",
+          "origine": "connecteur claude.ai",
+          "cible": "https://mcp.canva.com/mcp",
+          "transport": null,
+          "statut": "Connected"
+        },
+        {
+          "nom": "plugin:cloudflare:cloudflare",
+          "origine": "serveur local",
+          "cible": "https://mcp.cloudflare.com/mcp",
+          "transport": "http",
+          "statut": "Needs authentication"
+        },
+        {
+          "nom": "plugin:marketing:slack",
+          "origine": "serveur local",
+          "cible": "https://mcp.slack.com/mcp",
+          "transport": "http",
+          "statut": "Needs authentication"
+        },
+        {
+          "nom": "plugin:marketing:canva",
+          "origine": "serveur local",
+          "cible": "https://mcp.canva.com/mcp",
+          "transport": "http",
+          "statut": "Needs authentication"
+        },
+        {
+          "nom": "plugin:marketing:figma",
+          "origine": "serveur local",
+          "cible": "https://mcp.figma.com/mcp",
+          "transport": "http",
+          "statut": "Needs authentication"
+        },
+        {
+          "nom": "plugin:marketing:amplitude",
+          "origine": "serveur local",
+          "cible": "https://mcp.amplitude.com/mcp",
+          "transport": "http",
+          "statut": "Needs authentication"
+        },
+        {
+          "nom": "plugin:marketing:amplitude-eu",
+          "origine": "serveur local",
+          "cible": "https://mcp.eu.amplitude.com/mcp",
+          "transport": "http",
+          "statut": "Needs authentication"
+        },
+        {
+          "nom": "plugin:marketing:notion",
+          "origine": "serveur local",
+          "cible": "https://mcp.notion.com/mcp",
+          "transport": "http",
+          "statut": "Needs authentication"
+        },
+        {
+          "nom": "plugin:marketing:ahrefs",
+          "origine": "serveur local",
+          "cible": "https://api.ahrefs.com/mcp/mcp",
+          "transport": "http",
+          "statut": "Needs authentication"
+        },
+        {
+          "nom": "plugin:marketing:similarweb",
+          "origine": "serveur local",
+          "cible": "https://mcp.similarweb.com",
+          "transport": "http",
+          "statut": "Needs authentication"
+        },
+        {
+          "nom": "plugin:marketing:klaviyo",
+          "origine": "serveur local",
+          "cible": "https://mcp.klaviyo.com/mcp",
+          "transport": "http",
+          "statut": "Needs authentication"
+        },
+        {
+          "nom": "plugin:marketing:supermetrics",
+          "origine": "serveur local",
+          "cible": "https://mcp.supermetrics.com/mcp",
+          "transport": "http",
+          "statut": "Needs authentication"
+        }
+      ],
+      "source": "claude mcp list (dans ~/projets)",
+      "raison": null
+    },
+    "~/projets/delta-ia": {
+      "elements": [
+        {
+          "nom": "claude.ai Claude Docs",
+          "origine": "connecteur claude.ai",
+          "cible": "https://api.anthropic.com/v1/pages/mcp",
+          "transport": null,
+          "statut": "Connected"
+        },
+        {
+          "nom": "claude.ai Vercel",
+          "origine": "connecteur claude.ai",
+          "cible": "https://mcp.vercel.com",
+          "transport": null,
+          "statut": "Connected"
+        },
+        {
+          "nom": "claude.ai Notion",
+          "origine": "connecteur claude.ai",
+          "cible": "https://mcp.notion.com/mcp",
+          "transport": null,
+          "statut": "Needs authentication"
+        },
+        {
+          "nom": "claude.ai GoDaddy",
+          "origine": "connecteur claude.ai",
+          "cible": "https://api.godaddy.com/v1/domains/mcp",
+          "transport": null,
+          "statut": "Connected"
+        },
+        {
+          "nom": "claude.ai Google Calendar",
+          "origine": "connecteur claude.ai",
+          "cible": "https://calendarmcp.googleapis.com/mcp/v1",
+          "transport": null,
+          "statut": "Connected"
+        },
+        {
+          "nom": "claude.ai Gmail",
+          "origine": "connecteur claude.ai",
+          "cible": "https://gmailmcp.googleapis.com/mcp/v1",
+          "transport": null,
+          "statut": "Connected"
+        },
+        {
+          "nom": "claude.ai Google Drive",
+          "origine": "connecteur claude.ai",
+          "cible": "https://drivemcp.googleapis.com/mcp/v1",
+          "transport": null,
+          "statut": "Connected"
+        },
+        {
+          "nom": "claude.ai Canva",
+          "origine": "connecteur claude.ai",
+          "cible": "https://mcp.canva.com/mcp",
+          "transport": null,
+          "statut": "Connected"
+        },
+        {
+          "nom": "plugin:cloudflare:cloudflare",
+          "origine": "serveur local",
+          "cible": "https://mcp.cloudflare.com/mcp",
+          "transport": "http",
+          "statut": "Needs authentication"
+        },
+        {
+          "nom": "plugin:marketing:slack",
+          "origine": "serveur local",
+          "cible": "https://mcp.slack.com/mcp",
+          "transport": "http",
+          "statut": "Needs authentication"
+        },
+        {
+          "nom": "plugin:marketing:canva",
+          "origine": "serveur local",
+          "cible": "https://mcp.canva.com/mcp",
+          "transport": "http",
+          "statut": "Needs authentication"
+        },
+        {
+          "nom": "plugin:marketing:figma",
+          "origine": "serveur local",
+          "cible": "https://mcp.figma.com/mcp",
+          "transport": "http",
+          "statut": "Needs authentication"
+        },
+        {
+          "nom": "plugin:marketing:amplitude",
+          "origine": "serveur local",
+          "cible": "https://mcp.amplitude.com/mcp",
+          "transport": "http",
+          "statut": "Needs authentication"
+        },
+        {
+          "nom": "plugin:marketing:amplitude-eu",
+          "origine": "serveur local",
+          "cible": "https://mcp.eu.amplitude.com/mcp",
+          "transport": "http",
+          "statut": "Needs authentication"
+        },
+        {
+          "nom": "plugin:marketing:notion",
+          "origine": "serveur local",
+          "cible": "https://mcp.notion.com/mcp",
+          "transport": "http",
+          "statut": "Needs authentication"
+        },
+        {
+          "nom": "plugin:marketing:ahrefs",
+          "origine": "serveur local",
+          "cible": "https://api.ahrefs.com/mcp/mcp",
+          "transport": "http",
+          "statut": "Needs authentication"
+        },
+        {
+          "nom": "plugin:marketing:similarweb",
+          "origine": "serveur local",
+          "cible": "https://mcp.similarweb.com",
+          "transport": "http",
+          "statut": "Needs authentication"
+        },
+        {
+          "nom": "plugin:marketing:klaviyo",
+          "origine": "serveur local",
+          "cible": "https://mcp.klaviyo.com/mcp",
+          "transport": "http",
+          "statut": "Needs authentication"
+        },
+        {
+          "nom": "plugin:marketing:supermetrics",
+          "origine": "serveur local",
+          "cible": "https://mcp.supermetrics.com/mcp",
+          "transport": "http",
+          "statut": "Needs authentication"
+        },
+        {
+          "nom": "delta-ia",
+          "origine": "serveur local",
+          "cible": "https://delta-mcp-ruddy.vercel.app/mcp",
+          "transport": "http",
           "statut": "Connected"
         }
       ],
-      "source": "claude mcp list",
+      "source": "claude mcp list (dans ~/projets/delta-ia)",
       "raison": null
     },
-    "delta-desktop": {
-      "elements": [
-        {
-          "nom": "Serveur MCP 1",
-          "transport": null,
-          "cible": null,
-          "origine": "connecteur claude.ai",
-          "statut": "Connected"
-        }
-      ],
-      "source": "claude mcp list",
-      "raison": null
-    },
-    "delta-ia": {
-      "elements": [
-        {
-          "nom": "Serveur MCP 1",
-          "transport": null,
-          "cible": null,
-          "origine": "connecteur claude.ai",
-          "statut": "Connected"
-        }
-      ],
-      "source": "claude mcp list",
-      "raison": null
-    },
-    "orqyra-mobile": {
-      "elements": [
-        {
-          "nom": "Serveur MCP 1",
-          "transport": null,
-          "cible": null,
-          "origine": "connecteur claude.ai",
-          "statut": "Connected"
-        }
-      ],
-      "source": "claude mcp list",
-      "raison": null
-    },
-    "work-methods": {
+    "~/projets/trading-sim": {
       "elements": [],
-      "source": "claude mcp list",
+      "source": "claude mcp list (dans ~/projets/trading-sim)",
       "raison": "dossier absent"
     }
   },
   "instructions_globales": [
     {
       "nom": "CLAUDE.md global",
-      "fichier": "CLAUDE.md",
+      "fichier": "~/.claude/CLAUDE.md",
       "present": true,
       "modifie_le": {
-        "valeur": "2026-11-23T19:09:08+00:00",
+        "valeur": "2026-11-23T08:51:31+00:00",
         "source": "date du fichier",
         "raison": null
       }
     },
     {
       "nom": "AGENTS.md global",
-      "fichier": "AGENTS.md",
+      "fichier": "~/.codex/AGENTS.md",
       "present": true,
       "modifie_le": {
         "valeur": "2026-11-23T08:51:31+00:00",
@@ -155,30 +415,28 @@
   "comptes": {
     "statut": "ok",
     "source": "observatory-lire --json (quotas.*)",
-    "releve_le": "2026-12-04T15:22:09.109566+00:00",
+    "releve_le": "2026-12-04T02:46:26.288Z",
     "quotas": {
       "claude_session_5h": {
         "pct": null,
         "remise_a_zero": null,
         "releve_le": null,
-        "raison": "quotas.claude.session_5h : source non mesurée"
+        "raison": "quotas.claude.session_5h : source absente ou pourcentage illisible"
       },
       "claude_semaine": {
-        "pct": null,
+        "pct": 49,
         "remise_a_zero": null,
-        "releve_le": null,
-        "raison": "quotas.claude.semaine : source non mesurée"
+        "releve_le": "2026-12-04T02:46:26.288Z"
       },
       "claude_semaine_fable": {
-        "pct": null,
+        "pct": 65,
         "remise_a_zero": null,
-        "releve_le": null,
-        "raison": "quotas.claude.semaine_fable : source non mesurée"
+        "releve_le": "2026-12-04T02:46:26.288Z"
       },
       "chatgpt_semaine": {
-        "pct": 31,
+        "pct": 18,
         "remise_a_zero": null,
-        "releve_le": "2026-12-04T15:22:09.109566+00:00"
+        "releve_le": "2026-12-04T02:28:11.615Z"
       }
     }
   }
