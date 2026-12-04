@@ -9,10 +9,10 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 
 import pytest
+from noeud import noeud as trouver_node
 
 
 RACINE = Path(__file__).resolve().parents[1]
@@ -30,8 +30,7 @@ def contexte(tmp_path):
     assert fonction, "fonction réelle à auditer"
     noms = [re.search(rf"^{cle}='([^']+)'$", source, re.MULTILINE).group(1)
             for cle in ("r176", "r178")]
-    node = shutil.which("node")
-    assert node, "Node requis pour produire un vrai TAP"
+    node = trouver_node()
     home = tmp_path / "home"
     home.mkdir(mode=0o700)
     env = dict(os.environ, HOME=str(home), TMPDIR=str(tmp_path),

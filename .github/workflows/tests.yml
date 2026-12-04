@@ -33,6 +33,11 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      # Version déclarée par mcp/package.json (engines.node) : entryFile des événements node:test, lu par
+      # mcp/preuve-p15d.sh, existe depuis Node 24.20.0. Les tests trouvent node par le PATH (tests/noeud.py).
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: mcp/package.json
       - run: pip install -r requirements.txt
       - name: pytest (hors tests marqués local)
         run: python -m pytest -q -m "not local" --durations=10

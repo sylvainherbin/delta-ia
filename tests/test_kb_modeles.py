@@ -9,6 +9,7 @@ import pytest
 import valider
 from conftest import RACINE
 from deltalib.kb import fiches_modeles as fm
+from noeud import noeud as trouver_node
 
 
 def verifier_publication(racine):
@@ -70,7 +71,7 @@ def test_lecteur_local_retrouve_les_champs_prives(depot):
       console.log(JSON.stringify(Object.fromEntries(Object.keys(objets).map(id =>
         [id, l.blocPersonnel(id, null, {{ complet: true }}).historique_importe]))));
     '''
-    reel = subprocess.run(["node", "--input-type=module", "-e", js,
+    reel = subprocess.run([trouver_node(), "--input-type=module", "-e", js,
                            json.dumps({k: str(getattr(racines, k)) for k in ("etat", "cache")})],
                           capture_output=True, text=True)
     assert reel.returncode == 0, reel.stderr

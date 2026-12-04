@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 from textes_site import FR
+from noeud import noeud as trouver_node
 
 RACINE = Path(__file__).resolve().parent.parent
 DOCS = RACINE / "docs"
@@ -89,9 +90,7 @@ def test_gabarits_de_scripts_vouvoient():
 
 
 def dictionnaire_fr_du_connecteur() -> dict[str, str]:
-    node_nvm = Path.home() / ".nvm" / "current" / "bin" / "node"
-    node = str(node_nvm) if node_nvm.is_file() else shutil.which("node")
-    assert node, "Node est nécessaire à la garde de vouvoiement du connecteur"
+    node = trouver_node()
     module = (RACINE / "mcp" / "lib" / "textes.js").as_uri()
     rendu = subprocess.run(
         [node, "--input-type=module", "--eval",

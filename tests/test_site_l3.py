@@ -10,7 +10,6 @@
 """
 
 import json
-import os
 import re
 import subprocess
 from datetime import datetime, timedelta
@@ -20,8 +19,8 @@ from pathlib import Path
 import pytest
 
 import site_langues
-from test_relais_reference import trouver_node
 from textes_site import EN, FR, TEXTES
+from noeud import noeud as trouver_node
 
 RACINE = Path(__file__).resolve().parent.parent
 DOCS = RACINE / "docs"
@@ -328,9 +327,6 @@ def executer(*, maj_passages=None, **entree):
             remplacer[rel] = dict(index, maj_le=maj_passages)
         entree["remplacer"] = remplacer
     node = trouver_node()
-    if not node:
-        assert not os.environ.get("CI"), "Node est nécessaire aux tests du site"
-        pytest.skip("Node introuvable")
     r = subprocess.run([node, str(RACINE / "tests" / "harnais_site.js")], input=json.dumps(entree), text=True,
                        capture_output=True, timeout=60)
     assert r.returncode == 0, r.stderr

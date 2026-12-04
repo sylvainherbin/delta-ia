@@ -6,7 +6,8 @@ cd "$(dirname "$0")/.."
 racine="$PWD"
 commun="$(git rev-parse --path-format=absolute --git-common-dir)"
 python="${commun%/.git}/.venv/bin/python"
-noeud="$HOME/.nvm/current/bin/node"
+noeud="${DELTA_NODE:-$(command -v node || true)}"  # résolution unique : DELTA_NODE, puis PATH (tests/noeud.py)
+[[ -n "$noeud" && -x "$noeud" ]] || { echo "node introuvable : définir DELTA_NODE ou placer node dans le PATH" >&2; exit 2; }
 copie="${1:?dossier de preuve neuf requis}"
 [[ "$copie" = /* && ! -e "$copie" ]] || { echo "Copie absolue neuve requise" >&2; exit 2; }
 [[ -x "$python" && -x "$noeud" ]] || { echo "Python du venv ou Node nvm absent" >&2; exit 2; }

@@ -9,12 +9,12 @@ Aucune recette complète, connexion, écoute ou modification de production.
 import io
 import os
 import re
-import shutil
 import subprocess
 import tarfile
 from pathlib import Path
 
 import pytest
+from noeud import noeud as trouver_node
 
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -28,8 +28,7 @@ class RougeSansAssertionAccepte(AssertionError):
 
 @pytest.fixture
 def execution_isolee(tmp_path):
-    noeud = shutil.which("node")
-    assert noeud, "Node requis pour produire le véritable TAP"
+    noeud = trouver_node()
     home, temp = tmp_path / "home", tmp_path / "tmp"
     home.mkdir()
     temp.mkdir()

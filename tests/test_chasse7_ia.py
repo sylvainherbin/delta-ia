@@ -11,10 +11,10 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 
 import pytest
+from noeud import noeud as trouver_node
 
 
 RACINE = Path(__file__).resolve().parents[1]
@@ -34,8 +34,7 @@ class SuiteSansCorpsAcceptee(AssertionError):
 
 @pytest.fixture
 def contexte_tap(tmp_path):
-    node = shutil.which("node")
-    assert node, "Node requis pour produire du TAP natif"
+    node = trouver_node()
     home = tmp_path / "home"
     home.mkdir(mode=0o700)
     garde = tmp_path / "sans-reseau.mjs"
