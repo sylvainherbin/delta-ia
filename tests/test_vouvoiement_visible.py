@@ -18,8 +18,9 @@ from textes_site import FR
 
 RACINE = Path(__file__).resolve().parent.parent
 DOCS = RACINE / "docs"
-# 124 clés françaises dans la base 5a66288 : toute perte de couverture doit échouer.
-NOMBRE_CLES_FR_MCP = 124
+# 124 clés françaises dans la base 5a66288, 131 depuis 1c6f1da : D135 (SPEC, 29/11/2026) ajoute l’outil `conseil_role`
+# (7 clés : titre, description, role, tache, local, note, param). Toute perte de couverture doit échouer.
+NOMBRE_CLES_FR_MCP = 131
 
 # Pronoms et possessifs de la 2e personne du singulier.
 PRONOMS = re.compile(r"(?<![\w-])(?:tu|toi|te|ton|ta|tes)(?![\w-])|(?<![\w])t'", re.IGNORECASE)
@@ -139,7 +140,7 @@ def test_garde_mcp_detecte_un_gabarit_tutoye(copie_connecteur, cle):
 def test_garde_mcp_refuse_une_cle_manquante(copie_connecteur):
     with copie_connecteur.open("a", encoding="utf-8") as fichier:
         fichier.write('\ndelete TEXTES.fr["local.limite_consultation"];\n')
-    with pytest.raises(AssertionError, match="124 clés françaises attendues, 123 lues"):
+    with pytest.raises(AssertionError, match="131 clés françaises attendues, 130 lues"):
         test_connecteur_mcp_fr_vouvoie()
 
 
