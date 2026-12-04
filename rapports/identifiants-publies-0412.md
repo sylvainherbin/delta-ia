@@ -157,7 +157,7 @@ Les tests sont hermétiques (HOME et utilisateur de fixture injectés, sans rés
 ## Points fragiles ou à décider
 
 - **En CI, le compte est générique (`runner`)** : seule la partie « chemins » de la garde s'y applique. La partie « jetons » dépend de la machine qui lance les tests, d'où la garde au passage de nuit et au banc.
-- **`hp-essai`** : tranché en c1 (C5). Le littéral est retiré et les noms distants se lisent dans la configuration des commandes (voir la section c1).
+- **Le nom du compte d'essai** : tranché en c1 (C5). Le littéral est retiré et les noms distants se lisent dans la configuration des commandes (voir la section c1).
 - **`PROGRESSION.md`** est une archive en lecture seule. Je l'ai pourtant nettoyée parce que le brief demande tous les fichiers suivis : 5 lignes, dans lesquelles seuls les noms de session sont remplacés par leur rôle.
 - **Historique git public** : les noms y restent (voie a, décision de Sylvain).
 - **Écart de consigne, sans effet** : un heredoc vide et une here-string de message de commit ont été lancés tôt dans la mission, avant d'être remplacés par `git commit -m`.
