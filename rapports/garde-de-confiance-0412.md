@@ -15,7 +15,127 @@ Ce rapport ne recopie aucun identifiant. Les témoins prennent un utilisateur lo
 développement : les preuves passent par le banc et la CI, jouées par le pilote.
 
 Les sections « Attendu 1 » à « Contrôles locaux » décrivent le tour 1. Leurs numéros de ligne visent `ce10e31`, sauf ceux
-qui ont été corrigés. La section « c1 » cite la tête de c1 et remplace ce que le tour 1 disait de la référence.
+qui ont été corrigés. La section « c1 » cite la tête de c1 et remplace ce que le tour 1 disait de la référence. La
+section « c2 » cite la tête de c2. `pages.yml` a gagné des lignes en c2 : les numéros de `pages.yml` de la section c1
+visent `8dd83fc`.
+
+## c2 : lectures d'abord, ordre non garanti, limites complètes (dernier tour)
+
+- Date : 2026-12-04, 22 h 10 (lue par `date`).
+- Commits : `7784f03` (code, tests et notice), puis le commit de cette section, dont le hash figure dans la ligne FIN.
+- Base : `8dd83fc` (FIN c1).
+
+### c2.1 Lecture d'abord, puis test du vide
+
+**Défaut** (découverte du Dot) : `test -z "$(git status --porcelain …)"` (ancien `pages.yml:55` et `:198`). Sous
+`set -euo pipefail`, l'échec d'une substitution placée en argument ne fait pas échouer le script : seul le code de `test`
+compte. Un `git status` en erreur, sans sortie, donnait une chaîne vide, et la garde concluait « arbre propre ».
+
+**Correctif** (`.github/workflows/pages.yml`) :
+- étape « Arbre égal aux objets du SHA », `:58-65` ;
+- étape « docs/ inchangé par les contrôles », `:210-215`.
+
+Les deux contrôles suivent la même forme :
+- `etat="$(git status …)" || { echo "::error::git status illisible : …"; exit 1; }` : la lecture échoue fermé, avec
+  une erreur nommée ;
+- puis `if [ -n "$etat" ]` refuse, lui aussi avec une erreur nommée (`arbre de travail différent des objets du SHA`,
+  `docs/ modifié par les contrôles`).
+
+Aucun contrôle n'est relâché. Les deux étapes ajoutent des erreurs nommées là où elles sortaient en code 1 muet.
+
+**Inventaire de toutes les substitutions `$(…)` des blocs `run:` de `pages.yml`** (tête de c2) :
+
+| Ligne | Forme | Classement | Suite |
+|---|---|---|---|
+| `:57`, `:208` | `test "$(git rev-parse HEAD)" = "$GITHUB_SHA"` (argument) | fermé : une sortie vide ou fausse diffère du SHA | constaté, inchangé |
+| ancien `:55`, `:198` | `test -z "$(git status …)"` (argument) | **ouvert** | corrigé : `:60-65`, `:210-215` |
+| `:60`, `:210` | `etat="$(git status …)" \|\| { … }` (affectation) | fermé, nommé | nouveau |
+| `:68` | `liens="$(git ls-files -s -- docs \| awk …)"` (affectation) | fermé : `set -e` et `pipefail` (awk lit tout) | inchangé |
+| `:99` | `superficiel="$(git … rev-parse --is-shallow-repository)"` | fermé : `set -e`, puis `= false` exigé | inchangé |
+| `:108`, `:110`, `:116`, `:118` | `liste=`, `candidats=`, `statuts=`, `etat=` `"$(…)" \|\| refus` | fermé, nommé | inchangé |
+| `:140` | `histoire="$(git log --full-history …)"` | fermé par `set -e` | nommé en c2 : `\|\| refus "histoire de la référence illisible…"` |
+| `:154` | `liens="$(find "$CONFIANCE" -type l)"` | fermé par `set -e` | nommé en c2 : `\|\| refus "référence extraite illisible…"` |
+| `:156` | `gardes="$(git diff --name-only …)"` | fermé par `set -e` | nommé en c2 : `\|\| refus "diff de la référence au SHA illisible"` |
+| `:236` (job `source`) | `type="$(gh api …/pages --jq .build_type)"` | fermé : `set -e`, puis `case` exige `legacy` ou `workflow` | inchangé |
+
+Hors inventaire, `:124` `done < <(printf '%s\n' "$candidats")` est une substitution de processus en redirection, pas en
+argument. Une entrée vide laisse `reference` vide, ce qui donne un refus (`:125-126`) : fermé.
+
+**Garde-fou statique** (T-WORKFLOW, `tests/test_garde_de_confiance.py:769-779`) : dans tous les jobs, une ligne `run`
+qui contient `$(` doit être une affectation `nom="$(…`, ou exactement la comparaison de HEAD au SHA. Toute autre
+substitution en argument rougit le test.
+
+### c2.2 Contre-épreuve « Git illisible » et mutant n5
+
+- **T-GIT-ILLISIBLE**, `test_git_illisible_echoue_ferme[Arbre égal aux objets du SHA|docs/ inchangé par les contrôles]`
+  (`tests/test_garde_de_confiance.py:658`) :
+  - un `git` factice en tête de PATH (`_faux_git`, `:645`) sort en 128 **sans rien écrire** sur `status`, et passe
+    toute autre commande au vrai git ;
+  - quatre témoins avant le verdict :
+    - l'étape passe sur l'arbre propre ;
+    - la panne est muette (code non nul, stdout et stderr vides) ;
+    - `set -euo pipefail; test -z "$(git status --porcelain)"` **passe** sur cette panne, ce qui montre que l'ancienne
+      forme échoue ouvert ;
+    - l'étape réelle refuse, avec `git status illisible`.
+- **Contre-épreuve « arbre modifié »**, `test_arbre_modifie_refuse_nomme` (`:680`) : un fichier non suivi (`notes/`,
+  puis `docs/`) donne un refus avec l'erreur nommée de l'étape.
+- **Mutant n5** (`mutants/n5-test-z-en-argument.patch`, sha256 `bf4fcad7…4cf5`) remet `test -z "$(git status …)"` aux
+  deux endroits. Échecs prédits :
+  - `test_git_illisible_echoue_ferme` (les deux) : « T-GIT-ILLISIBLE : lecture ratée prise pour un arbre propre » ;
+  - `test_arbre_modifie_refuse_nomme` (les deux) : erreur nommée absente ;
+  - T-WORKFLOW : « substitution en argument dans garde ».
+- **Mutants n1 à n5 régénérés sur `7784f03`** : `git apply --check` vert pour les cinq, le 04/12/2026. Hashes et
+  échecs prédits dans `mutants/LISEZMOI.md`.
+
+### c2.3 Ordre de déploiement non garanti
+
+- **Commentaire corrigé** (`pages.yml:24-28`). L'ancienne affirmation « un SHA plus ancien ne se déploie jamais après un
+  plus récent » était fausse.
+- **Documentation GitHub, relevée le 04/12/2026** (aucune date « last updated ») :
+  - https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency :
+    - « Since the actual start time of a job or run may vary, ordering is not guaranteed. »
+    - « By default, any existing `pending` job or workflow in the same concurrency group will be canceled and the new
+      queued job or workflow will take its place. »
+  - https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs : un run relancé utilise
+    « the same `GITHUB_SHA` (commit SHA) and `GITHUB_REF` (git ref) of the original event ».
+- **Limite écrite dans la notice** : `deploy/pages/garde-de-confiance.md:192-206`, « le SHA servi n'est pas garanti
+  monotone ».
+- **Effet sur la référence.** Un déploiement plus ancien, s'il aboutit en dernier, devient le « dernier succès », donc la
+  référence. Mais :
+  - c'est un état que la garde a admis ;
+  - il doit être un ancêtre du SHA contrôlé, sinon il est refusé (`:130-132`).
+
+  Ce n'est donc pas une faille de confiance : le push suivant est seulement jugé par une garde plus ancienne. Le
+  mécanisme n'est pas changé.
+
+### c2.4 Limites complètes
+
+Les limites sont écrites dans `deploy/pages/garde-de-confiance.md:208-218`, une ligne chacune :
+- la définition de `pages.yml` est celle du SHA poussé : un push qui la modifie change la garde de son propre run ;
+- un statut et un environnement ne prouvent pas QUEL workflow a établi la référence : tout workflow qui a
+  `deployments: write` peut en fabriquer une ;
+- la fenêtre de l'API est bornée à une page (les 100 déploiements `github-pages` les plus récents) : un succès hors de
+  cette page n'est pas vu, et la garde refuse ;
+- les statuts sont lus sur une page de 100 : au-delà, l'état retenu est le plus récent de cette page. L'API la rend du
+  plus récent au plus ancien, ordre relevé mais non garanti par la documentation ;
+- les actions tierces (`@v6`, `@v5`, étiquettes mobiles) et les paquets sont résolus au moment du run : `requirements.txt`
+  fixe des minima (`>=`), pas un verrou.
+
+**La garde est une garde APPLICATIVE, pas une frontière de confiance indépendante du workflow.** Une frontière complète
+demanderait une preuve que seuls le workflow et l'environnement autorisés établissent une référence. C'est un réglage de
+dépôt, réservé au responsable du dépôt. Rien n'est activé, et il n'y a pas de gestes numérotés : c'est la réduction du
+superviseur du 04/12/2026, puisqu'aucun incident ne le justifie.
+
+### c2. Contrôles locaux (sans exécuter de test)
+
+- `py_compile`, `yaml.safe_load` et `git diff --check` sont verts.
+- 0 identifiant ajouté.
+- Aucun test n'est retiré ni affaibli : trois tests sont ajoutés (six cas), et T-WORKFLOW gagne un contrôle.
+- La CI complète doit être verte sur c2 : *réservé au chef*.
+
+### c2. Pourquoi ce n'est pas une rustine
+
+La cause est la forme `test -z "$(…)"` (`pages.yml:55`, `:198`), qui perd le code de sortie de la lecture. On sépare la lecture, qui échoue fermé sous `set -e`, du test de son résultat. On ne relâche ni n'élargit aucun contrôle. Les limites sont corrigées pour dire ce que le code garantit réellement.
 
 ## c1 : la référence est le dernier SHA publié
 
