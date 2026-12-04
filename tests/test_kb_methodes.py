@@ -10,6 +10,8 @@ import pytest
 
 import valider
 from conftest import RACINE
+
+PERSONNE = "camille"  # utilisateur de fixture : les chemins personnels de test se construisent depuis lui (règle identifiants-locaux)
 from deltalib.kb import methodes as m
 from textes_site import FR
 
@@ -103,7 +105,7 @@ def test_validation_fichier_absent_perime_ou_sensible(depot):
     ok = chemin.read_text(encoding="utf-8")
     chemin.write_text(ok.replace("Texte de la méthode.", "Texte modifié."), encoding="utf-8")
     assert any("périmé" in e or "reproduit" in e or "régénér" in e or "catalogue.py methodes" in e for e in rapport(depot).erreurs)
-    chemin.write_text(ok.replace("Texte de la méthode.", "Voir /home/sylvain/x."), encoding="utf-8")
+    chemin.write_text(ok.replace("Texte de la méthode.", f"Voir /home/{PERSONNE}/x."), encoding="utf-8")
     assert any("/home/" in e for e in rapport(depot).erreurs)
     chemin.write_text(ok.replace("Texte de la méthode.", "clé sk-ant-api03-" + "a" * 40), encoding="utf-8")
     assert not rapport(depot).ok

@@ -52,6 +52,10 @@ def passage(dossier, fichier, pousser=True, sujet=None):
 
 if mode == "ok":
     passage(sys.argv[2], sys.argv[3]); claude_ok()
+elif mode == "ok-identifiant":   # C6 : quotidien porteur d'un identifiant local, commité et poussé par l'agent sans masquage
+    ecrire(f"{sys.argv[2]}/{sys.argv[3]}", json.dumps({"resume": sys.argv[4]}, ensure_ascii=False) + "\n")
+    git("add", sys.argv[2]); git("commit", "-qm", "delta(claude): quotidien"); git("push", "-q", "origin", "HEAD:refs/heads/main")
+    claude_ok()
 elif mode == "ok-pyc":   # SUITE 4, point 3 : l'étape réussit et laisse un scripts/json.pyc sans source (ignoré par git)
     import py_compile
     passage(sys.argv[2], sys.argv[3])
@@ -2507,3 +2511,80 @@ def test_skills_interdisent_d_inventer_un_ctx_id():
     for f in (".agents/skills/delta/SKILL.md", ".claude/skills/delta/SKILL.md", "prompts/codex-delta.md"):
         t = (RACINE / f).read_text(encoding="utf-8")
         assert "n'en invente jamais" in t and "`config.chatgpt` n'existe pas" in t and "ctx-id inconnus ou dépréciés" in t, f
+
+
+# C6 (règle identifiants-locaux) : la vraie garde de valider.py, avec l'utilisateur de fixture injecté dans son processus.
+GARDE_IDENTIFIANTS = r'''
+import os, sys
+from pathlib import Path
+a = sys.argv[1:]
+racine = Path(a[a.index("--racine") + 1])
+os.environ["HOME"] = str(racine.parent / "@UTIL@")
+for v in ("LOGNAME", "USER", "LNAME", "USERNAME"):
+    os.environ[v] = "@UTIL@"
+sys.path.insert(0, "@SCRIPTS@")
+import valider
+r = valider.Rapport()
+valider.verifier_chemins_personnels(racine, r)
+with open(racine / "rapports" / "valider-appels.txt", "a") as f:
+    f.write(str(len(r.erreurs)) + " erreur(s)\n")
+sys.exit(1 if r.erreurs else 0)
+'''
+
+
+def test_quotidien_porteur_d_identifiant_masque_par_la_chaine_avant_valider(depot, cfg, tmp_path, monkeypatch):
+    """C6 : un quotidien qui porte un identifiant local, écrit et poussé par l'agent sans masquage, passe par l'étape de
+    masquage de la chaîne (Chaine.masquer_passage) : il est masqué, commité et poussé, puis la garde de valider.py l'accepte."""
+    util = "dupont"  # utilisateur local de fixture
+    (tmp_path / util).mkdir()
+    monkeypatch.setenv("HOME", str(tmp_path / util))
+    for v in ("LOGNAME", "USER", "LNAME", "USERNAME"):
+        monkeypatch.setenv(v, util)
+    for v in ("GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"):
+        monkeypatch.setenv(v, "t")
+    for v in ("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"):
+        monkeypatch.setenv(v, "t@t")
+    script = tmp_path / "garde_identifiants.py"
+    script.write_text(GARDE_IDENTIFIANTS.replace("@UTIL@", util).replace("@SCRIPTS@", str(RACINE / "scripts")))
+    reel = orc.commande_valider
+    monkeypatch.setattr(orc, "commande_valider",
+                        lambda racine, perimetre, jour, kb=False: [sys.executable, str(script), *reel(racine, perimetre, jour, kb)[2:]])
+    texte = f"lancé depuis {util}-mint, voir /home/{util}/projets/x"
+    e = avec_valider(etape(depot, "delta", "ok-identifiant", "docs/data/claude", "2026-10-02.json", texte, checkout=DELTA_CLAUDE),
+                     "claude")
+    assert chaine(depot, cfg, [e]).executer() == 0
+    assert codes(depot)["delta"] == 0
+    publie = (depot / "docs/data/claude/2026-10-02.json").read_text(encoding="utf-8")
+    assert util not in publie and "session-mint" in publie and "~/projets/x" in publie
+    assert (depot / "rapports" / "valider-appels.txt").read_text().splitlines() == ["0 erreur(s)"]
+    assert "masquage identifiants-locaux" in depot.sh("git", "log", "-1", "--format=%s").stdout.decode()
+    assert ahead(depot) == 0 and not depot.sh("git", "status", "--porcelain").stdout
+
+
+def test_quotidien_porteur_d_un_numero_de_mission_masque_par_la_chaine(depot, cfg, tmp_path, monkeypatch):
+    """K2 : un quotidien qui porte un numéro de mission, écrit et poussé par l'agent sans masquage, traverse l'étape de
+    masquage de la chaîne : le numéro devient « mission interne » (fichier servi), puis la garde de valider.py l'accepte."""
+    util = "dupont"  # utilisateur local de fixture
+    (tmp_path / util).mkdir()
+    monkeypatch.setenv("HOME", str(tmp_path / util))
+    for v in ("LOGNAME", "USER", "LNAME", "USERNAME"):
+        monkeypatch.setenv(v, util)
+    for v in ("GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"):
+        monkeypatch.setenv(v, "t")
+    for v in ("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"):
+        monkeypatch.setenv(v, "t@t")
+    script = tmp_path / "garde_identifiants.py"
+    script.write_text(GARDE_IDENTIFIANTS.replace("@UTIL@", util).replace("@SCRIPTS@", str(RACINE / "scripts")))
+    reel = orc.commande_valider
+    monkeypatch.setattr(orc, "commande_valider",
+                        lambda racine, perimetre, jour, kb=False: [sys.executable, str(script), *reel(racine, perimetre, jour, kb)[2:]])
+    mission = "m-0123456789ab"  # numéro de mission de fixture
+    e = avec_valider(etape(depot, "delta", "ok-identifiant", "docs/data/claude", "2026-10-02.json", f"suite de {mission}.",
+                           checkout=DELTA_CLAUDE), "claude")
+    assert chaine(depot, cfg, [e]).executer() == 0
+    assert codes(depot)["delta"] == 0
+    publie = json.loads((depot / "docs/data/claude/2026-10-02.json").read_text(encoding="utf-8"))
+    assert publie == {"resume": "suite de mission interne."}
+    assert (depot / "rapports" / "valider-appels.txt").read_text().splitlines() == ["0 erreur(s)"]
+    assert "masquage identifiants-locaux" in depot.sh("git", "log", "-1", "--format=%s").stdout.decode()
+    assert ahead(depot) == 0 and not depot.sh("git", "status", "--porcelain").stdout

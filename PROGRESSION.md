@@ -48,14 +48,14 @@ consolidation (D67 amendée).
 - **Une règle durable va dans `CLAUDE.md`, pas dans la conversation** [observé : exercice 2.1,
   24/09] : ce qui n'est dit qu'en conversation peut disparaître à la compaction.
 - **`CLAUDE.md` sert aux règles permanentes, pas à l'état d'une tâche** [observé : pratique sur
-  herbin-mint, 24/09] : il est relu à chaque séance, pour toujours ; y stocker « où j'en étais »
+  la session de gestion de la machine, 24/09] : il est relu à chaque séance, pour toujours ; y stocker « où j'en étais »
   avant un `/clear` le fait grossir sans fin. L'état d'un travail va dans un rapport daté, lu une
   fois à la demande (réflexe déjà appliqué aux rapports D63 de delta-ia).
 
 ## En cours
 
 - Modules 1, 2, 3 et 4 terminés le 24/09, en une seule séance, avec deux missions réelles
-  (pratique /compact sur herbin-mint, relecture d'un prompt d'automatisation avant envoi).
+  (pratique /compact sur la session de gestion de la machine, relecture d'un prompt d'automatisation avant envoi).
 - Séance du 26/09 : rappel des 5 points en consolidation, un point confirmé (passé en Acquis), les
   4 autres restent en consolidation (pas retestés individuellement, seulement jugés clairs par
   Sylvain). Module 5 ouvert : distinction skill/hook réussie sur deux exemples, puis exercice
@@ -112,13 +112,13 @@ donne `fiche_reference`.
 | 2026-09-24 | 1 | 1.3 choisir l'effort entre renommer 30 photos et un bug intermittent de Carnet | réussi : effort haut sur le bug, « il doit découvrir quelque chose qu'il ne sait pas », rien à découvrir dans un ordre clair | [observé] |
 | 2026-09-24 | 1 | 1.4 lire l'effort réel d'une session Claude Code | réussi après une indication : `/effort status` affiche « auto (currently medium) », soit le défaut du modèle, aucun niveau choisi | [observé] |
 | 2026-09-24 | 2 | 2.1 règle « ne touche pas à `data/` » perdue après compaction : pourquoi, et où l'écrire | réussi : `CLAUDE.md`, qui survit aux compactions ; nuance apportée : consigne ≠ verrou (permissions, module 5) | [observé] |
-| 2026-09-24 | 2 | 2.2 lire `/context` dans herbin-trading | fait (capture iPhone) : 75 % utilisé (749k sur 1M), dont 71,6 % de messages ; outils, skills, prompt système et mémoires ≈ 3 % | [observé] |
+| 2026-09-24 | 2 | 2.2 lire `/context` dans la session trading-sim | fait (capture iPhone) : 75 % utilisé (749k sur 1M), dont 71,6 % de messages ; outils, skills, prompt système et mémoires ≈ 3 % | [observé] |
 | 2026-09-24 | 2 | 2.3 `/clear` ou `/compact` en fin de tâche | partiel : `/compact` par crainte de perdre le contexte, mais bonne intuition sur les rapports écrits ; critère corrigé : même mission → `/compact` ciblé, mission finie → rapport puis `/clear <nom>` | [observé] |
 | 2026-09-24 | 3 | 3.1 repérer ce qui manque dans « corrige le bug d'affichage des séries » | 3/4 justes (contraintes, fin, format) ; « but » confondu avec l'action : « corrige le bug » répète la consigne, ne dit pas pourquoi ni ce que le bon état donnerait à voir | [observé] |
 | 2026-09-24 | 3 | 3.2 réécrire « corrige le bug d'affichage » en consigne complète | 2/4 : « fini quand » net et vérifiable (formats identiques sur toutes les séances) ; but implicite correct ; contraintes et format de réponse absents ; nuance signalée : consigne prescrit la méthode (copier le format de la 1ère série) au lieu de décrire l'état voulu, en supposant sans le dire que la 1ère série est la bonne référence | [observé] |
 | 2026-09-24 | 3 | 3.3 compléter la consigne (contrainte + format), en fill-in-the-blank après une première consigne trop abstraite | réussi : contrainte précise et vérifiable (FC par série) ; format encore un peu ouvert (« la différence » sans préciser la forme) | [observé] |
-| 2026-09-24 | 2 | Mise en pratique réelle sur herbin-mint : `/context` (36 %) puis `/compact` x2 | 362,6k → 63,9k jetons (356k économisés, 36 % → 6 %) ; question posée sur `CLAUDE.md` comme mémoire avant `/clear`, corrigée vers le réflexe rapport daté (pattern D63 delta-ia) | [observé] |
-| 2026-09-24 | 3 | Application réelle : relecture d'un prompt d'automatisation (cron /delta + $delta) avant envoi à herbin-mint | Sylvain avait bien repris la contrainte D21 (ordre strict) depuis SPEC.md ; grille des 4 questions appliquée par le professeur : fini quand et format absents, méthode (IDs de session figés) prescrite au lieu du but. Blocage trouvé en croisant SPEC.md §10 (cron hors périmètre v1) et §3 (`disable-model-invocation: true`) : proposition reformulée et envoyée directement à la session delta-ia pour décision, plutôt qu'exécutée sur herbin-mint | [observé] |
+| 2026-09-24 | 2 | Mise en pratique réelle sur la session de gestion de la machine : `/context` (36 %) puis `/compact` x2 | 362,6k → 63,9k jetons (356k économisés, 36 % → 6 %) ; question posée sur `CLAUDE.md` comme mémoire avant `/clear`, corrigée vers le réflexe rapport daté (pattern D63 delta-ia) | [observé] |
+| 2026-09-24 | 3 | Application réelle : relecture d'un prompt d'automatisation (cron /delta + $delta) avant envoi à la session de gestion de la machine | Sylvain avait bien repris la contrainte D21 (ordre strict) depuis SPEC.md ; grille des 4 questions appliquée par le professeur : fini quand et format absents, méthode (IDs de session figés) prescrite au lieu du but. Blocage trouvé en croisant SPEC.md §10 (cron hors périmètre v1) et §3 (`disable-model-invocation: true`) : proposition reformulée et envoyée directement à la session delta-ia pour décision, plutôt qu'exécutée sur la session de gestion de la machine | [observé] |
 | 2026-09-24 | 4 | 4.1 lire `/mcp` et dire ce qui sert vraiment dans la session | réussi : 7 connectés, 1 seul utilisé (delta-ia) ; confirme la piste 9 de Delta (Gmail/Drive/Calendar/Canva/GoDaddy connectés sans servir dans Claude Code) | [observé] |
 | 2026-09-26 | 1 | Rappel des 5 points en consolidation avant le module 5 ; Sylvain désigne lui-même le point 1.4 comme le moins clair | retravaillé puis réussi : `/effort status` tapé directement, résultat lu correctement (« auto (currently high) ») ; deuxième réussite à un jour différent → passage en Acquis | [observé] |
 | 2026-09-26 | 5 | 5.1 skill ou hook : le passage `/delta` | réussi : skill, correctement justifié (déclenché par Sylvain, disable-model-invocation) | [observé] |

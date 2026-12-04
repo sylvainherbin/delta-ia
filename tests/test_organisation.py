@@ -14,6 +14,7 @@ import valider
 from conftest import FIXTURES_PROFILS, ecrire_quotidien
 
 RACINE = Path(__file__).resolve().parent.parent
+FACTICE = "factice"  # utilisateur de fixture : les chemins personnels de test se construisent depuis lui (règle identifiants-locaux)
 
 
 @pytest.fixture(autouse=True)
@@ -28,16 +29,16 @@ def vues():
     return {
         "qui": {
             "vue": "qui", "roles": [
-                {"role": "chef-exemple", "dossier": "/home/factice/projets/exemple/", "modele": "opus",
+                {"role": "chef-exemple", "dossier": f"/home/{FACTICE}/projets/exemple/", "modele": "opus",
                  "effort": "medium", "presence": "présente", "genre": "tmux", "nom": "session-factice",
                  "socket": "socket-factice", "unite": "claude-session@factice.service", "tmux": "tmux-factice",
                  "session": "session-factice", "session_figee": "session-figee-factice",
-                 "source": "/home/factice/cc-socks/source", "reglages": {"prive": "reglages-factices"}},
-                {"role": "racine", "dossier": "/home/factice/projets", "modele": "opus",
+                 "source": f"/home/{FACTICE}/cc-socks/source", "reglages": {"prive": "reglages-factices"}},
+                {"role": "racine", "dossier": f"/home/{FACTICE}/projets", "modele": "opus",
                  "effort": "medium", "presence": "présente"},
                 {"role": "auditeur", "dossier": None, "modele": None, "effort": None, "presence": "inconnue"},
                 {"role": "sans-dossier"},
-            ], "fichier_reglages": "/home/factice/reglages.json",
+            ], "fichier_reglages": f"/home/{FACTICE}/reglages.json",
         },
         "etat": {
             "vue": "etat", "elements": [
@@ -105,8 +106,8 @@ def test_vue_reduite_correcte(monkeypatch, vues):
 
 def test_projet_du_dossier_depot_ou_racine():
     depot = lambda dossier: dossier.endswith("/exemple")  # noqa: E731
-    assert organisation.projet_du_dossier("/home/factice/projets/exemple", depot) == "exemple"
-    assert organisation.projet_du_dossier("/home/factice/projets", depot) is None
+    assert organisation.projet_du_dossier(f"/home/{FACTICE}/projets/exemple", depot) == "exemple"
+    assert organisation.projet_du_dossier(f"/home/{FACTICE}/projets", depot) is None
     assert organisation.projet_du_dossier(None, depot) is None
 
 

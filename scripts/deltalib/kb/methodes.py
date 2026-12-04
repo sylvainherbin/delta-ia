@@ -14,6 +14,7 @@ from pathlib import Path
 
 import yaml
 
+from .. import identifiants
 from ..equipe import erreur_impact
 from .modeles import PERIMETRE_DU_PRODUIT, slug
 
@@ -105,8 +106,6 @@ def construire_methodes(racine: Path) -> dict:
 def ecrire_methodes(racine: Path) -> dict:
     doc = construire_methodes(racine)
     chemin = chemin_methodes(racine)
-    chemin.parent.mkdir(parents=True, exist_ok=True)
-    tmp = chemin.with_name(chemin.name + ".tmp")
-    tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    tmp.replace(chemin)
+    # Règle identifiants-locaux : kb-methodes/*.md est une source suivie ; seule la copie écrite est masquée, `doc` reste intact.
+    identifiants.ecrire_json_masque(chemin, doc, racine=racine, indent=1)
     return doc

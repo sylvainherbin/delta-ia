@@ -38,7 +38,8 @@ from deltalib.modeles import OUTILS_SUIVIS, PERIMETRES, PRODUITS, id_web  # noqa
 from deltalib.sujet_d71 import mots_trouves_element  # noqa: E402
 from deltalib import recherche as index_recherche  # noqa: E402
 from deltalib.confidentialite import RE_ORGANISATION_PRIVEE, RE_SECRETS  # noqa: E402
-from deltalib.couches.sentinelles import chemin_personnel, nom_de_machine, nom_instance  # noqa: E402
+from deltalib.couches.sentinelles import nom_instance  # noqa: E402
+from deltalib import identifiants  # noqa: E402
 from deltalib import semaine as bilan_semaine  # noqa: E402
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -535,27 +536,50 @@ def verifier_organisation_privee(racine: Path, r: Rapport) -> None:
                 r.erreur(ou, f"donnée OPÉRER interdite (D77), motif : {motif.pattern.decode('ascii')}")
 
 
-DOSSIERS_PUBLIES = ("docs", "rapports")
+# Hors dépôt Git seulement (arbre de fixture sans index) : les dossiers que le site et la sélection publient.
+DOSSIERS_PUBLIES_HORS_GIT = ("docs", "rapports")
 
 
 def fichiers_publies(racine: Path) -> list[Path]:
-    """Fichiers de `docs/` et de `rapports/` que le dépôt publie : suivis ou non ignorés par .gitignore (les rapports de
-    passage, ignorés, restent locaux). Hors dépôt Git, tous les fichiers de ces dossiers."""
+    """Fichiers que le dépôt publie : tout ce que `git ls-files` liste, suivi ou non ignoré par .gitignore, quel que soit
+    le dossier (les rapports de passage, ignorés, restent locaux). Aucun dossier n'est exclu ; les seules exemptions sont
+    par fichier et par motif (`identifiants.EXEMPTIONS`). Hors dépôt Git, aucun index ne dit ce qui part : les dossiers
+    `DOSSIERS_PUBLIES_HORS_GIT`."""
     try:
-        res = subprocess.run(["git", "-C", str(racine), "ls-files", "-z", "--cached", "--others", "--exclude-standard",
-                              "--", *DOSSIERS_PUBLIES], capture_output=True, timeout=60)
+        res = subprocess.run(["git", "-C", str(racine), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                             capture_output=True, timeout=60)
     except (OSError, subprocess.SubprocessError):
         res = None
     if res is not None and res.returncode == 0 and (racine / ".git").exists():
-        return sorted({racine / p for p in res.stdout.decode("utf-8").split("\0") if p and (racine / p).is_file()})
-    return sorted(f for d in DOSSIERS_PUBLIES for f in (racine / d).rglob("*") if f.is_file())
+        return sorted({racine / p for p in res.stdout.decode("utf-8").split("\0")
+                       if p and (racine / p).is_file() and not (racine / p).is_symlink()})
+    return sorted(f for d in DOSSIERS_PUBLIES_HORS_GIT for f in (racine / d).rglob("*") if f.is_file())
+
+
+CONSIGNES_IDENTIFIANTS = {
+    identifiants.CHEMIN_PERSONNEL: "écrire ~/… ou un chemin relatif",
+    identifiants.NOM_DE_MACHINE: "nommer le rôle ou la session de façon générique : session-…",
+    identifiants.NOM_D_UTILISATEUR: "nommer le rôle : utilisateur",
+    identifiants.ADRESSE_PRIVEE: "une plage de documentation (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24) ou adresse-privee",
+    identifiants.NUMERO_DE_MISSION: "« décision interne » ou rien : un fichier servi ne cite aucune mission",
+}
+
+
+def utilisateurs_publies() -> set[str]:
+    """Utilisateurs locaux dont aucun jeton ne se publie, lus à l'exécution : nom d'instance et comptes locaux."""
+    return {u for u in (nom_instance(), *identifiants.utilisateurs_locaux()) if u}
 
 
 def verifier_chemins_personnels(racine: Path, r: Rapport) -> None:
-    """Aucun chemin de dossier personnel (`RE_DOSSIER_PERSONNEL`, hors noms d'exemple de la documentation) dans un fichier
-    publié de `docs/` ou de `rapports/`, quel qu'en soit l'écrivain. Le chemin n'est pas recopié dans l'erreur.
-    Ni nom de machine ou de session de l'instance (`<nom du HOME>-…`, lu à l'exécution) : le nom n'est pas recopié non plus."""
-    instance = nom_instance()
+    """Garde de la règle `identifiants-locaux` (deltalib.identifiants) sur chaque fichier publié (`fichiers_publies` : tout
+    `git ls-files`), quel qu'en soit l'écrivain : ni chemin de dossier personnel (hors noms d'exemple de la documentation),
+    ni jeton formé sur l'utilisateur local (nom de machine ou de session `<nom>-…`, nom seul), lu à l'exécution, ni adresse
+    IPv4 privée, partagée (CGNAT) ou de lien local ; dans un fichier servi sous `docs/`, ni numéro de mission. Chaque forme
+    décodée (`%XX`, jusqu'à stabilité) est contrôlée. Un fichier JSON se lit aussi sur chacune de ses chaînes décodées
+    (`motifs_json`) ; illisible, il est refusé. Seules les exemptions par fichier et par motif de `identifiants.EXEMPTIONS`
+    s'appliquent. L'erreur nomme le motif, le fichier et la ligne ; l'identifiant n'est jamais
+    recopié. Le masquage à l'écriture applique la même règle : cette garde reste la dernière défense."""
+    utilisateurs = tuple(sorted(utilisateurs_publies()))
     for chemin in fichiers_publies(racine):
         ou = str(chemin.relative_to(racine))
         try:
@@ -563,11 +587,20 @@ def verifier_chemins_personnels(racine: Path, r: Rapport) -> None:
         except OSError:
             r.erreur(ou, "fichier illisible pour le contrôle des chemins personnels")
             continue
-        for n, ligne in enumerate(texte.splitlines(), 1):
-            if chemin_personnel(ligne):
-                r.erreur(f"{ou}:{n}", "chemin personnel interdit dans un fichier publié (écrire ~/… ou un chemin relatif)")
-            if nom_de_machine(ligne, instance):
-                r.erreur(f"{ou}:{n}", "nom de machine interdit dans un fichier publié (nommer le rôle ou la session de façon générique)")
+        lire = identifiants.motifs  # K1 : un fichier JSON se lit aussi sur ses chaînes décodées (clés comprises)
+        json_ = identifiants.est_json(chemin)
+        if json_:
+            lire = identifiants.motifs_json
+            if not identifiants.json_lisible(texte, chemin):
+                r.erreur(ou, f"JSON illisible : la règle {identifiants.REGLE} se contrôle sur les chaînes décodées ; "
+                             "corriger le fichier")
+        servi = identifiants.servi_par(ou)  # R4 : `ou` est relatif à la racine, comme pour les écrivains
+        for n, ligne in enumerate(identifiants.lignes(texte, json_), 1):  # R1 : un JSON sur "\n" seulement
+            for motif in lire(ligne, utilisateurs, servi=servi):
+                if identifiants.exempte(ou, motif):
+                    continue
+                r.erreur(f"{ou}:{n}", f"{motif} interdit dans un fichier publié (règle {identifiants.REGLE} ; "
+                                       f"{CONSIGNES_IDENTIFIANTS[motif]})")
 
 
 def verifier_couverture(q: dict, chemin_brut: Path, r: Rapport) -> None:
@@ -1060,7 +1093,7 @@ def verifier_methodes(racine: Path, r: Rapport) -> None:
     except m.FicheMethodeInvalide as err:
         r.erreur("kb-methodes", str(err))
         return
-    if attendu != doc:
+    if identifiants.masquer_valeur(attendu, servi=identifiants.servi_par(chemin, racine)) != doc:  # copie écrite masquée
         r.erreur(ou, f"différent de ce que tirent les fichiers {m.DOSSIER_SOURCE}/*.md : lancer `catalogue.py methodes`")
 
 
@@ -1104,7 +1137,7 @@ def verifier_modeles(racine: Path, r: Rapport) -> None:
     except fm.FicheModeleInvalide as err:
         r.erreur("kb-modeles", str(err))
         return
-    if fm.publication_modeles(attendu) != doc:
+    if identifiants.masquer_valeur(fm.publication_modeles(attendu), servi=identifiants.servi_par(chemin_kb, racine)) != doc:
         r.erreur(ou, f"différent de ce que tirent les fichiers {fm.DOSSIER_SOURCE}/*.yaml : lancer `catalogue.py modeles`")
     local = racine / fm.CATALOGUE_LOCAL
     try:
@@ -1112,7 +1145,7 @@ def verifier_modeles(racine: Path, r: Rapport) -> None:
     except (OSError, ValueError):
         r.erreur(fm.CATALOGUE_LOCAL, "catalogue local absent ou illisible : lancer `catalogue.py modeles`")
     else:
-        if doc_local != attendu:
+        if doc_local != identifiants.masquer_valeur(attendu, servi=identifiants.servi_par(local, racine)):
             r.erreur(fm.CATALOGUE_LOCAL, "catalogue local désynchronisé : lancer `catalogue.py modeles`")
 
 

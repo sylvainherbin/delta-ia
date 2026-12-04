@@ -8,13 +8,13 @@ et les constats internes datés. Aucun passage automatique ne réécrit ces fich
 
 from __future__ import annotations
 
-import json
 import re
 from datetime import date
 from pathlib import Path
 
 import yaml
 
+from .. import identifiants
 from ..equipe import erreur_impact
 from .modeles import PERIMETRE_DU_PRODUIT, STATUTS_USAGE, slug
 from ..versions_evenements import ajouter_evenements, lire_precedent
@@ -652,11 +652,9 @@ def construire_modeles(racine: Path) -> dict:
             "total_modeles": len(modeles), "total": len(couples), "entrees": couples}
 
 
-def _ecrire_json_atomique(chemin: Path, doc: dict) -> None:
-    chemin.parent.mkdir(parents=True, exist_ok=True)
-    tmp = chemin.with_name(chemin.name + ".tmp")
-    tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    tmp.replace(chemin)
+def _ecrire_json_atomique(racine: Path, chemin: Path, doc: dict) -> None:
+    # Règle identifiants-locaux : kb-modeles/ est une source suivie ; seule la copie écrite est masquée, `doc` reste intact.
+    identifiants.ecrire_json_masque(chemin, doc, racine=racine, indent=1)
 
 
 def ecrire_modeles(racine: Path) -> dict:
@@ -672,7 +670,7 @@ def ecrire_modeles(racine: Path) -> dict:
             elif (anciens[ident].get("version") is not None and modele.get("version") is not None
                   and anciens[ident]["version"] != modele["version"]):
                 changements.append({"modele": ident, "avant": anciens[ident]["version"], "apres": modele["version"]})
-    _ecrire_json_atomique(racine / CATALOGUE_LOCAL, doc)
-    _ecrire_json_atomique(chemin_kb_modeles(racine), publication_modeles(doc))
+    _ecrire_json_atomique(racine, racine / CATALOGUE_LOCAL, doc)
+    _ecrire_json_atomique(racine, chemin_kb_modeles(racine), publication_modeles(doc))
     ajouter_evenements(racine, changements)
     return doc

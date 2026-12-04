@@ -11,6 +11,15 @@ from conftest import RACINE
 
 import reglages_pont as rp
 
+
+def utilisateur_injecte(monkeypatch, nom="dupont"):
+    """Utilisateur local de fixture : HOME et compte courant injectés ; la règle identifiants-locaux le lit à l'exécution."""
+    monkeypatch.setenv("HOME", f"/home/{nom}")
+    for var in ("LOGNAME", "USER", "LNAME", "USERNAME"):
+        monkeypatch.setenv(var, nom)
+    return nom
+
+
 JOUR = date(2026, 10, 22)
 
 FAMILLE = """date_releve: '2026-10-20'
@@ -47,6 +56,23 @@ modeles:
   sources:
   - url: https://exemple.test
 """
+
+
+@pytest.fixture(autouse=True)
+def config_isolee(tmp_path, monkeypatch):
+    """Les commandes déclarées (et donc les comptes et hôtes distants de la règle) sont celles du test, jamais celles de la
+    machine qui joue la suite."""
+    monkeypatch.setenv("DELTA_REGLAGES_CONFIG", str(tmp_path / "reglages-bilans-absent.json"))
+
+
+def config_distante(tmp_path, monkeypatch, compte="compte-essai", hote="hote-essai"):
+    """Configuration de fixture : la source `essai` passe par ssh vers <compte>@<hôte>, la source principale par sudo -u."""
+    cfg = tmp_path / "reglages-bilans.json"
+    cfg.write_text(json.dumps({"principal": ["sudo", "-u", "operateur-x", "operer", "reglages", "bilan", "--json"],
+                               "essai": ["ssh", f"{compte}@{hote}", "operer", "reglages", "bilan", "--json"]}),
+                   encoding="utf-8")
+    monkeypatch.setenv("DELTA_REGLAGES_CONFIG", str(cfg))
+    return compte, hote
 
 
 @pytest.fixture
@@ -206,20 +232,44 @@ def test_mediane_et_parts_calculees_sur_les_missions(depot):
     assert "Effectif réduit" in txt
 
 
-def test_aucun_chemin_machine_compte_ni_identifiant_dans_le_texte_publie(depot):
+def test_aucun_chemin_machine_compte_ni_identifiant_dans_le_texte_publie(depot, tmp_path, monkeypatch):
+    util = utilisateur_injecte(monkeypatch)
+    _, hote = config_distante(tmp_path, monkeypatch)
     ms = [mission(i) for i in range(12)]
-    g = groupe(ms, executant="claude:dev-herbin-hp-essai", nature="code")
-    lancer(depot, export(g, groupe(ms, executant="claude:/home/exemple/projets/x", nature="relecture")))
+    g = groupe(ms, executant=f"claude:dev-{util}-{hote}", nature="code")
+    lancer(depot, export(g, groupe(ms, executant=f"claude:/home/{util}/projets/x", nature="relecture")))
     auto = "\n".join(c["constat"] + c["titre"] + c["source"] for c in constats(depot) if c.get("cle_auto"))
-    for interdit in ("m-0000000000", "/home", "~/", "herbin", "hp-essai", "dev-", "10.42", "ssh", "sudo", "@"):
+    for interdit in ("m-0000000000", "/home", "~/", util, hote, "dev-", "10.42", "ssh", "sudo", "@"):
         assert interdit not in auto, interdit
 
 
-def test_garde_refuse_un_texte_prive():
-    for t in ("voir /home/exemple/x", "mission m-0123456789ab", "machine 10.42.0.1", "ssh herbin@hote", "~/projets"):
+def test_garde_refuse_un_texte_prive(monkeypatch):
+    util = utilisateur_injecte(monkeypatch)
+    for t in (f"voir /home/{util}/x", "mission m-0123456789ab", "machine 192.0.2.10", f"ssh {util}@hote", "~/projets",
+              f"session {util}-mint", f"compte {util.upper()}"):
         with pytest.raises(rp.ErreurPont):
             rp.refuser_si_prive(t)
     rp.refuser_si_prive("Observation interne automatique, poste principal, 12 missions, 54 %.")
+    rp.refuser_si_prive(f"compte public jean{util}, session-mint")  # pas un jeton entier ; rôle déjà masqué
+
+
+def test_comptes_et_hotes_distants_lus_dans_la_config_des_commandes(tmp_path, monkeypatch):
+    """C5 : aucun littéral de compte ni d'hôte dans le pont ; ceux des commandes déclarées sont lus à l'exécution."""
+    utilisateur_injecte(monkeypatch)
+    rp.refuser_si_prive("poste de recette hote-essai, compte compte-essai")  # rien de déclaré : texte admis
+    compte, hote = config_distante(tmp_path, monkeypatch)
+    assert rp.noms_distants() == tuple(sorted((compte, hote, "operateur-x")))
+    for t in (f"poste de recette {hote}", f"compte {compte.upper()}", "lancé par operateur-x", f"session {hote}-mint"):
+        with pytest.raises(rp.ErreurPont, match="identifiants-locaux"):
+            rp.refuser_si_prive(t)
+    rp.refuser_si_prive("instance d'essai, 12 missions")
+
+
+def test_source_essai_sans_commande_n_apporte_aucun_nom_distant(tmp_path, monkeypatch):
+    cfg = tmp_path / "cfg.json"
+    cfg.write_text(json.dumps({"principal": ["ssh", "compte-p@hote-p", "operer"]}), encoding="utf-8")
+    assert rp.commandes_sources(cfg)["essai"] is None
+    assert rp.noms_distants(cfg) == ("compte-p", "hote-p")
 
 
 def test_source_en_echec_visible_et_ses_constats_conserves(depot, capsys):

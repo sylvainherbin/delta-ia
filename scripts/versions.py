@@ -31,6 +31,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from deltalib.dates import maintenant_iso  # noqa: E402
+from deltalib import identifiants  # noqa: E402
 from deltalib import profil as profil_mod  # noqa: E402
 from deltalib.modeles import OUTILS_SUIVIS, cle_version  # noqa: E402
 from deltalib.versions_evenements import ajouter_evenements, lire_precedent  # noqa: E402
@@ -171,7 +172,9 @@ def main(argv=None) -> int:
     lignes = detecter(a.racine)
     pertinent = profil_mod.charger(a.racine)["releves_machine"]  # D79 : false sans profil.yaml
     lignes = [{"pertinent_pour_profil": pertinent, **l} for l in lignes]
-    for l in lignes:
+    # Règle identifiants-locaux : raisons d’échec sans chemin ni compte, à l’écran (copie masquée) comme dans le fichier
+    # (ecrire_json_masque) ; `lignes` reste intact.
+    for l in identifiants.masquer_valeur(lignes):
         print(f"{l['outil']:<16} {str(l['version']):<22} dernière publiée {str(l['derniere_publiee']):<10} {l['statut']:<9} "
               f"| {l['methode']}" + (f" | {l['raison']}" if l.get("raison") else ""))
     if not a.dry_run:
@@ -181,8 +184,7 @@ def main(argv=None) -> int:
         changements = [{"outil": l["outil"], "avant": anciennes[l["outil"]], "apres": l["version"]}
                        for l in lignes if anciennes.get(l["outil"]) is not None
                        and l["version"] is not None and anciennes[l["outil"]] != l["version"]]
-        chemin.parent.mkdir(parents=True, exist_ok=True)
-        chemin.write_text(json.dumps(lignes, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        identifiants.ecrire_json_masque(chemin, lignes, racine=a.racine, indent=2)
         ajouter_evenements(a.racine, changements)
         print(f"-> {chemin}")
     return 0
