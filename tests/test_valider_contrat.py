@@ -11,6 +11,7 @@ import pytest
 import valider
 from conftest import FIXTURES_PROFILS, RACINE, ecrire_quotidien, element_depuis_brut
 from deltalib import profil
+from deltalib.couches import classement as cl
 
 URL = "https://example.org/notes"
 IMPACT = {"roles": ["chef-banc"], "outil": "Codex CLI", "niveau": "agir", "action": "Vérifier au banc.",
@@ -124,6 +125,10 @@ def test_profil_yaml_ne_porte_plus_de_date():
     assert profil.CONTRAT_EQUIPE == "equipe-1"
 
 
+def test_contrat_classe_personnel_dans_la_couche_commune():
+    assert cl.classer("quotidien", "contrat") == cl.PERSONNEL
+
+
 def test_passages_ecrivent_le_contrat():
-    for texte in (".claude/skills/delta/SKILL.md", ".agents/skills/delta/SKILL.md"):
+    for texte in (".claude/skills/delta/SKILL.md", ".agents/skills/delta/SKILL.md", "prompts/codex-delta.md"):
         assert '`"contrat": "equipe-1"`' in (RACINE / texte).read_text(encoding="utf-8"), texte

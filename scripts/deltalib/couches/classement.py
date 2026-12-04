@@ -21,7 +21,7 @@ _TABLE = {
         "C": "agent date elements[].certitude elements[].date_publication elements[].id elements[].ids_bruts "
              "elements[].kb_refs elements[].produit elements[].revision elements[].sources elements[].sources[].libelle "
              "elements[].sources[].officielle elements[].sources[].url elements[].type elements[].version genere_le perimetre",
-        "P": "contexte_empreinte elements[].impact_equipe elements[].action elements[].action.description elements[].action.effort "
+        "P": "contexte_empreinte contrat elements[].impact_equipe elements[].action elements[].action.description elements[].action.effort "
              "elements[].action.etapes elements[].contexte_sections elements[].contexte_sections.* "
              "elements[].contexte_sections.*.pourquoi elements[].contexte_sections.*.sha1 elements[].impact "
              "elements[].pour_toi elements[].projets_concernes",
