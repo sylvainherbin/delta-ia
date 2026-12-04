@@ -101,7 +101,8 @@ before(async () => {
 after(() => { for (const i of [inst, vide]) fs.rmSync(i.home, { recursive: true, force: true }); });
 
 const ctxLocal = (i, langue = "en") => stdio.contexteLocal({ instance: i.profil, historique: false, langue });
-const appeler = async (nom, args, ctx) => (await mcp.traiter({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: nom, arguments: args } }, {}, ctx)).result;
+// `mesure` : journal de l'appel tenu par `traiter` (cause_erreur nommée d'un refus)
+const appeler = async (nom, args, ctx, mesure = {}) => (await mcp.traiter({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: nom, arguments: args } }, mesure, ctx)).result;
 const donnees = async (nom, args, ctx) => { const r = await appeler(nom, args, ctx); assert.equal(r.isError, false, r.content[0].text); return r.structuredContent; };
 
 test("une requête retrouve la syntaxe commune et l'avis personnel, étiquetés et datés séparément", async () => {
@@ -578,9 +579,17 @@ test("lot 2 — vue « Utile pour mon ORQYRA » : raisons sourcées, avis couran
     assert.deepEqual([c.raisons.find((x) => x.type === "constats_operer").missions, c.recommandation.verdict], [12, "utiliser"]);
     // aucune raison et aucun avis : réponse valable, dite telle quelle. Fiche prise parmi celles que le connecteur sert :
     // D130 (3) retire les fiches d’une documentation désactivée (`retiree`), que le connecteur exclut (identifiant inconnu).
+    // Garde sur ce que le connecteur rend : une erreur d'outil (`isError`), cause nommée `param.id_inconnu` et texte du refus.
     const commandes = lireGen("kb/openai/commandes.json").entrees;
-    for (const e of commandes.filter((x) => x.retiree)) {
-      await assert.rejects(() => donnees("fiche_reference", { id: e.id }, ctx), (x) => x.cle === "param.id_inconnu", e.id);
+    const retirees = commandes.filter((x) => x.retiree);
+    assert.ok(retirees.length > 0, "la génération publiée porte des fiches retirées (D130 (3))");
+    for (const e of retirees) {
+      const mesure = {};
+      const r = await appeler("fiche_reference", { id: e.id }, ctx, mesure);
+      assert.equal(r.isError, true, `fiche retirée servie : ${e.id}`);
+      assert.equal(Object.hasOwn(r, "structuredContent"), false, e.id);
+      assert.equal(mesure.cause_erreur, "param.id_inconnu", e.id);
+      assert.equal(r.content[0].text, `Paramètre invalide : aucune entrée ${e.id} : chercher l'identifiant avec chercher_reference`);
     }
     const autre = commandes.find((e) => !e.retiree)?.id;
     assert.ok(autre, "au moins une fiche servie");
