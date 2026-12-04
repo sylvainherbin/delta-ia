@@ -237,7 +237,8 @@ Le chef-ia établit l'état de l'arbre ; la levée appartient ensuite au supervi
 est hors de cette mission.
 
 **Constat**, par le chef-ia, à la racine du dépôt :
-1. Lire le témoin : `cat rapports/auto/masquage-incomplet.json` (jour, cause, `chemins`).
+1. Lire le témoin : `cat rapports/auto/masquage-incomplet.json` (jour, cause, `chemins`), et le marqueur (c2) :
+   `cat rapports/auto/masquage-en-cours.json` (`chemins` du lot interrompu, à constater un par un au point 3).
 2. Lister les temporaires : `find docs/data -name '*.masque.tmp'`.
 3. Pour chaque chemin listé, dire s'il est masqué ou non : `git diff -- <chemin>` (une différence = masqué, pas encore
    commité ; aucune = non masqué).
@@ -248,8 +249,135 @@ est hors de cette mission.
 1. Remettre chaque chemin dans un état cohérent : `git checkout -- <chemin>` (le prochain passage le masquera) ; ne rien
    commiter à la main.
 2. Retirer les temporaires listés, chacun par son chemin : `rm -- docs/data/<…>.masque.tmp`.
-3. Retirer le témoin : `rm -- rapports/auto/masquage-incomplet.json`.
-4. Contrôler : `git status --porcelain` vide sur `docs/data/`, et aucun `*.masque.tmp`.
+3. Retirer le témoin et le marqueur, s'ils sont présents : `rm -- rapports/auto/masquage-incomplet.json` et
+   `rm -- rapports/auto/masquage-en-cours.json`.
+4. Contrôler : `git status --porcelain` vide sur `docs/data/`, aucun `*.masque.tmp`, ni témoin ni marqueur.
+
+## Consigne c2
+
+Travail sur `f955a19` (composition 2 avec `origin/main`), sans rebase. Commits :
+- `4ceb35a` : E1 ;
+- `5f1e343` : code E2 à E4 (journal d'intention, contrôle partagé, garde interne du push) ;
+- `1ffcb05` : témoins E2 à E4 ;
+- puis le commit de ce rapport, dont le hash figure dans la ligne FIN.
+
+Codes de garde, D83, D129 et `scripts/garde.py` : inchangés. Les refus nouveaux passent par le chemin existant de
+`masquer_passage` (motif rendu, ligne au code 126 `CODE_ETAT`, arrêt de la chaîne) ou par les sorties d'erreur déjà
+prévues des lanceurs autonomes.
+
+### E1. T-ARRET-PROPRE : passage 2 rétabli
+
+`tests/test_orchestrateur.py:2628`. L'ancien passage 2 est rétabli tel qu'avant c1, AVANT le passage porteur, qu'il
+complète :
+1. passage 1 : deux quotidiens porteurs, le second non masquable (décodeur incohérent injecté) ; arrêt nommé
+   `DecodageIncoherent` (126), rien de réécrit, aucun commit local (l'agent a poussé son propre commit : limite admise) ;
+2. passage 2 (rétabli) : la cause persiste, étape `ok` sur `b.json`, arbre propre : même arrêt nommé ; aucun objet
+   nouveau du distant ne porte l'identifiant ;
+3. passage 3 (c1 D1) : l'agent commite sans le pousser un quotidien porteur (`p.json`) ; étape refusée en 15, aucun
+   objet nouveau au distant ;
+4. passage 4 : la garde refuse en 15 avant tout lancement ;
+5. le commit local écarté et la cause levée, le passage 5 masque et pousse des objets sans identifiant.
+
+Le rapport c1 disait le passage 2 « remplacé » : c'était faux, il est corrigé (section Attendu 2).
+
+### E2. Journal d'intention du masquage
+
+- `scripts/deltalib/masquage_etat.py:57` `poser_marqueur` : création exclusive (`O_EXCL`) de
+  `rapports/auto/masquage-en-cours.json` (chemins du lot), `fsync` du fichier, puis du dossier et des parents créés.
+  Un marqueur déjà présent ou toute erreur : `MarqueurNonEcrit`, après retrait d'un marqueur partiel ; rien n'est réécrit.
+- `scripts/masquer_identifiants.py:226` `_ecrire_journalise`, appelé par `masquer_chemins` (`:209`) :
+  1. le marqueur est posé AVANT la première réécriture (`:228`) ;
+  2. `_ecrire_tout` (temporaires puis remplacements, rétablissement en cas d'échec) ;
+  3. cohérence VÉRIFIÉE : chaque cible relue égale au texte calculé, aucun temporaire (`_coherent`) ;
+  4. `fsync` de chaque cible et de chaque dossier ;
+  5. retrait du marqueur (`:249`), seulement alors.
+  Échec d'écriture rétabli et vérifié : marqueur retiré, exception d'origine relevée. Rétablissement non vérifié,
+  relecture différente ou `fsync` en échec : `CoherenceNonVerifiee`, marqueur laissé. Double échec :
+  `RetablissementIncomplet`, marqueur laissé.
+- `scripts/orchestrateur.py:1129-1144` : chaque cas rend un motif nommé (`MarqueurNonEcrit` passe par la clause générique,
+  qui nomme l'exception). Au lancement suivant, le marqueur vaut le refus « masquage incomplet : marqueur de masquage en
+  cours … », sans levée automatique.
+- Le marqueur n'utilise ni `Path.replace` ni le module `masquer_identifiants` : un crash ou un échec simulé du masquage ne
+  peut pas l'atteindre.
+
+**Témoin et temporaires, gardés.**
+- Le témoin `masquage-incomplet.json` reste écrit sur `RetablissementIncomplet` : il nomme les fichiers NON rétablis, ce
+  que le marqueur (intention, lot entier) ne sait pas. Il sert au constat.
+- Le refus sur un `*.masque.tmp` restant reste lu : la commande `scripts/masquer_identifiants.py` écrit fichier par
+  fichier, sans marqueur, et seul son temporaire signale qu'elle a été interrompue.
+
+**Témoins.**
+- `tests/test_orchestrateur.py:2869`, `test_crash_du_masquage_marqueur_reste_passage_suivant_refuse_avant_tout_git_add`,
+  paramétré :
+  - crash (`BaseException`, non attrapée) après le marqueur et avant tout remplacement (`_preparer` du premier
+    temporaire) : aucun fichier réécrit, aucun temporaire, marqueur présent avec ses chemins ;
+  - crash au deuxième remplacement : premier quotidien masqué, second non (arbre mélangé), aucun témoin ;
+  - dans les deux cas, passage suivant (une étape `codex-delta`, puis la propriétaire) : lignes 126 « masquage incomplet :
+    marqueur … » pour `chaine-git`, `codex-delta` et `delta` ; index (`ls-files -s`), `diff --cached`, tête, statut et
+    objets du distant inchangés ; aucune ligne à 0 ; marqueur toujours là.
+- `:2913` `test_marqueur_non_ecrit_aucune_cible_reecrite_arret_nomme` : `fsync` du seul marqueur en échec (EIO) ; 126 qui
+  nomme `MarqueurNonEcrit`, quotidiens tels que l'agent les a poussés, aucun temporaire, aucun marqueur, aucun commit de
+  masquage.
+- `:2934` `test_masquage_reussi_marqueur_retire` ; `:2745` double échec : marqueur laissé et nommé, témoin nommé.
+- `tests/test_masquage_etat.py:155` : marqueur préexistant jamais écrasé, aucune cible réécrite. Tests unitaires de
+  `masquer_chemins` (`tests/test_identifiants_decodage.py`) : aucun marqueur après succès, erreur de règle ou
+  rétablissement vérifié.
+
+### E3. Contrôle unique, points d'entrée
+
+`scripts/deltalib/masquage_etat.py:128` `controle` est la seule lecture des trois signaux (marqueur, témoin,
+temporaires). Refus nommé « masquage incomplet : », chemins relatifs à la racine. Points d'entrée, exactement :
+- `scripts/orchestrateur.py:1076` `Chaine.controle_masquage`, appelé par `controle_git_avant` (`:1086`, avant toute étape
+  et avant la publication de la sélection et le relevé X) et après un arrêt (`:1428`) ;
+- `scripts/selection_auto.py:141` `executer`, sous le verrou, avant `publier` ;
+- `scripts/commun_auto.py:143` `executer`, sous le verrou, avant `publier` ;
+- `scripts/deltalib/capteur_x.py:271` `publier_ids`, avant toute opération git ; son seul appelant
+  (`scripts/orchestrateur.py:1402`) tient le verrou.
+
+Avant le contrôle, `selection_auto` et `commun_auto` ne lancent qu'une commande git : `rev-parse --git-common-dir`, en
+lecture seule, qui trouve le verrou. `orchestrateur.temporaires_masquage` est déplacée dans
+`masquage_etat.temporaires` ; `MASQUAGE_INCOMPLET` reste l'alias du nom du témoin.
+
+`DOSSIER` est fixe (`rapports/auto`) : les lanceurs autonomes n'ont pas la configuration de la chaîne.
+`tests/test_orchestrateur.py:2946` vérifie qu'il égale `chaine.sortie_dossier`.
+
+**Témoins** (`tests/test_masquage_etat.py:82`, `:96`, `:133`), chacun paramétré par le signal (marqueur, témoin,
+temporaire) :
+- le SEUL signal, invisible pour git (exclusion locale) : `status --porcelain --untracked-files=all` vide, aucun commit en
+  avance ;
+- refus nommé, sans chemin absolu ; index, tête et objets du distant nu inchangés ; `commun_auto.publier` jamais atteint ;
+- contre-épreuve : le signal retiré, le même lanceur publie.
+
+### E4. Garde interne de `masquer_passage`
+
+`scripts/orchestrateur.py:1121-1126` : avant toute réécriture, avance lue par `etat_depot` (même critère que l'arrêt 15).
+Non nulle : refus nommé, rien n'est réécrit, ajouté, commité ni poussé.
+
+`:1155-1161` : avant le push, `rev-list origin/main..HEAD` doit valoir EXACTEMENT `[HEAD]`, le commit de masquage qui
+vient d'être fait. Sinon : « push refusé, rien n'est poussé », la chaîne s'arrête. Avance illisible : même refus.
+
+Témoins :
+- `tests/test_orchestrateur.py:2954` : `masquer_passage` appelé directement, commit local porteur en avance : refus
+  « 1 commit(s) local(aux) en avance », fichier non réécrit, tête inchangée, aucun objet poussé ;
+- `:2971` : première garde neutralisée (avance lue à 0) ; le masquage commite, l'avance vaut 2 commits : push refusé,
+  aucun objet poussé.
+
+### Mutants c2
+
+`git apply --check` est vert pour n1 à n5 sur la tête c2. Prédictions ajoutées à `PREDICTIONS.md` avant toute CI.
+- n1 et n3 s'appliquent inchangés ; n2 est régénéré (contexte déplacé), prédiction inchangée.
+- **n4** est régénéré dans `masquage_etat.controle` (témoin non lu). FAIL attendu : double échec (la cause ne nomme plus
+  le témoin) et les trois témoins E3 `[temoin]`.
+- **n5** `marqueur-apres-reecriture` : `poser_marqueur` après `_ecrire_tout`. FAIL attendu : les deux crashs (aucun
+  marqueur), le marqueur non écrit (cibles réécrites, cause `CoherenceNonVerifiee`) et le marqueur préexistant.
+
+### Pourquoi ce n'est pas une rustine
+
+E1 rétablit une preuve retirée. E2 : le signal était posé après coup ; il devient un journal d'intention posé avant toute
+réécriture (`scripts/masquer_identifiants.py:228`), retiré seulement après la cohérence vérifiée (`:249`). E3 : chaque
+lanceur avait sa propre garde ; ils partagent désormais un contrôle unique (`scripts/deltalib/masquage_etat.py:128`).
+E4 : le push dépendait de l'ordre des appels ; `masquer_passage` vérifie lui-même l'avance (`scripts/orchestrateur.py:1123`
+et `:1158`). Aucune garde existante n'est affaiblie, aucune borne élargie, aucun test retiré.
 
 ## CI verte requise
 
@@ -271,6 +399,11 @@ l'outillage et sous `engines.node`. La fusion n'est pas encore faite : elle atte
   `tests/test_orchestrateur.py` et, en c1, T-ARRET-PROPRE (passage 2 porteur refusé, retrait du commit local, passage 4).
 - c1 : `python3 -I -m py_compile` vert sur les quatre `.py` touchés, `git diff --check` vert, `git apply --check` vert pour
   n1 à n4.
+- c2 : `python3 -I -m py_compile` vert sur chaque `.py` touché depuis `f955a19`, `git diff --check` vert, `git apply
+  --check` vert pour n1 à n5 sur la tête c2. Dans les lignes ajoutées depuis `f955a19` : 0 chemin personnel, 0 nom local,
+  0 nom d'hôte (mot entier), 0 adresse IP, 0 courriel ; `tests/test_masquage_etat.py` n'emploie que le nom fictif de
+  fixture, sans littéral déguisé. Aucun test retiré ni affaibli : les témoins existants ne gagnent que des assertions.
+  Aucun test joué sur le poste : la preuve attend la CI.
 
 ## Points fragiles ou à noter
 
@@ -284,9 +417,13 @@ l'outillage et sous `engines.node`. La fusion n'est pas encore faite : elle atte
 - La garde de reprise de `selection_auto` (`scripts/selection_auto.py:96-103`) porte sur la forme du commit local (parent,
   sujet, chemins), pas sur son contenu. Un commit qui imiterait exactement la sélection serait poussé. Hypothèse, sans cas
   connu : la chaîne n'en produit pas d'autre.
-- Si l'écriture du témoin échoue elle-même (cause « NON écrit » au journal) et qu'aucun temporaire ne reste, le passage
-  suivant ne voit plus l'état mélangé. L'alerte 126 du passage en cours reste la seule trace.
+- Si l'écriture du témoin échoue elle-même (cause « NON écrit » au journal), le marqueur c2, posé avant toute réécriture
+  et laissé sur `RetablissementIncomplet`, signale encore l'état mélangé au passage suivant. Seuls les noms des fichiers
+  non rétablis manquent alors ; le constat les retrouve par `git status`.
+- c2 : le refus des lanceurs autonomes porte sur le seul signal de masquage. Un arrêt brutal pendant la commande
+  `masquer_identifiants.py` (hors chaîne, sans marqueur) n'est vu que par son temporaire restant.
 - La procédure de constat ne dit pas si un fichier non masqué porte un identifiant : elle s'en remet au masquage du
   passage suivant, après `git checkout`.
 - Écart aux règles : trois heredocs vides ont été lancés (deux en début de mission, un pendant c1), sans effet. Le
-  fichier vide du scratchpad a été supprimé par son chemin explicite.
+  fichier vide du scratchpad a été supprimé par son chemin explicite. Pendant c2, une here-string vide (`<<<''`) a été
+  passée à `python3 -I -`, sans effet.
