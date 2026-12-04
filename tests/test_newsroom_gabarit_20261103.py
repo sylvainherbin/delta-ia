@@ -10,7 +10,8 @@ from conftest import FIXTURES, RACINE, FauxClient
 from deltalib.analyseurs.html_notes import analyser, parser_html_time_liens
 from deltalib.modeles import FormatInattendu
 
-CAPTURE = (FIXTURES / "anthropic_news_2026-11-03.html").read_text(encoding="utf-8")
+JOUR_CAPTURE = "2026-11-03"
+CAPTURE = (FIXTURES / f"anthropic_news_{JOUR_CAPTURE}.html").read_text(encoding="utf-8")
 BASE = "https://www.anthropic.com"
 
 
@@ -39,9 +40,13 @@ def test_capture_reelle_trois_zones_et_champs(sources):
 
 
 def test_identifiants_deja_publies_inchanges(sources):
-    # Lecture seule des ids_bruts historiques : aucune réécriture de docs/data ou state.
+    # Lecture seule des ids_bruts historiques : aucune réécriture de docs/data ou state. Seules les journées publiées au
+    # plus tard le jour de la capture peuvent figurer dans la capture : un article paru ensuite (fable-and-mythos-5-2, le
+    # 09/11, publié le 10/11) n'y est pas par construction et ne dit rien de la stabilité des identifiants.
     publies = set()
     for chemin in (RACINE / "docs/data/claude").glob("????-??-??.json"):
+        if chemin.stem > JOUR_CAPTURE:
+            continue
         for element in json.loads(chemin.read_text(encoding="utf-8")).get("elements", []):
             publies.update(i for i in element.get("ids_bruts", []) if i.startswith(BASE + "/"))
     extraits = {e.id for e in parser_html_time_liens(CAPTURE, sources["anthropic-newsroom"])}
