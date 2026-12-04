@@ -2,7 +2,8 @@
 
 Ordre : la variable DELTA_NODE (chemin d'un exécutable), puis `node` du PATH. Aucun chemin de machine n'est essayé
 (ni ~/.nvm, ni un dossier de version). Node absent : échec nommé NodeIntrouvable, jamais un saut de test.
-En CI, le workflow installe la version déclarée par mcp/package.json (`engines.node`) et la place dans le PATH.
+En CI, le workflow installe la version déclarée par mcp/package.json dans `devEngines.runtime` (version de
+l'outillage de test, lue par setup-node avant `engines.node`, qui borne le déploiement) et la place dans le PATH.
 Sur une machine où node est hors du PATH, le lanceur exporte DELTA_NODE ou ajoute le dossier de node au PATH.
 Les scripts mcp/preuve-p15*.sh appliquent la même règle.
 """

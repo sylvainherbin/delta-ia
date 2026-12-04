@@ -2,12 +2,13 @@
 
 Remplace l'ancienne résolution de test_relais_reference (PATH, puis ~/.nvm/current/bin/node, sinon saut hors CI) :
 la suite trouve node par DELTA_NODE puis par le PATH, jamais par un chemin de machine, et son absence est un échec
-nommé. La CI installe la version que mcp/package.json déclare.
+nommé. La CI installe la version de l'outillage que mcp/package.json déclare (devEngines.runtime).
 """
 
 import json
 import re
 import subprocess
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -89,7 +90,8 @@ def test_aucun_saut_ni_chemin_de_machine_pour_node():
 OUTILLAGE = ">=24.20.0"  # entryFile des événements node:test, lu par mcp/preuve-p15d.sh : Node 24.20.0 et 26.6.0 (nodejs/node#64309)
 
 # Code servi par le connecteur (déployé depuis mcp/vercel.json, ou lancé en local par stdio.js et bureau.js) et version de
-# Node où chaque fonction qu'il appelle existe sans option. engines.node doit valoir le maximum de ce qu'il emploie.
+# Node où chaque fonction qu'il appelle existe sans option. Le maximum est le plancher technique : la borne de
+# déploiement engines.node doit l'admettre (elle ne descend pas sous ce plancher).
 SERVI = ("api/*.js", "lib/*.js", "stdio.js", "bureau.js")
 FONCTIONS_NODE = {
     r"\bfetch\(": (18, 0, 0),
@@ -125,7 +127,34 @@ def test_la_ci_installe_la_version_de_l_outillage():
     assert VARIABLE not in json.dumps(flux), "la CI trouve node par le PATH"
 
 
-def test_engines_dit_la_version_du_code_servi():
+# Décision du superviseur du 04/12/2026 : le connecteur ne se déploie jamais sur une version de Node non maintenue ;
+# engines.node vaut la plus ancienne LTS encore maintenue que le code supporte et que Vercel propose.
+# Fins de vie (fin de la maintenance) par version majeure, et LTS ou non : calendrier officiel du projet Node,
+# https://github.com/nodejs/Release/blob/main/schedule.json (le même que https://nodejs.org/en/about/previous-releases),
+# lu le 04/12/2026. Table recopiée, aucune lecture réseau pendant les tests.
+FIN_DE_VIE_NODE = {
+    16: ("2023-09-11", True),
+    17: ("2022-06-01", False),
+    18: ("2025-04-30", True),
+    19: ("2023-06-01", False),
+    20: ("2026-04-30", True),
+    21: ("2024-06-01", False),
+    22: ("2027-04-30", True),
+    23: ("2025-06-01", False),
+    24: ("2028-04-30", True),
+    25: ("2026-06-01", False),
+    26: ("2029-04-30", True),
+}
+# Versions que Vercel propose au déploiement (seules les majeures) :
+# https://vercel.com/docs/functions/runtimes/node-js/node-js-versions (page mise à jour le 2026-02-27), lue le 04/12/2026.
+VERCEL_PROPOSE = (22, 24, 26)
+
+
+class BorneNodeIllisible(AssertionError):
+    """engines.node n'a pas une forme qui fixe une seule majeure (`N.x` ou `^N.y.z`) : versions admises indéterminées."""
+
+
+def _plancher_technique():
     exige, motifs = (0, 0, 0), []
     for motif in SERVI:
         for chemin in sorted((RACINE / "mcp").glob(motif)):
@@ -135,8 +164,48 @@ def test_engines_dit_la_version_du_code_servi():
                     motifs.append((version, regle, chemin.name))
                     exige = max(exige, version)
     assert motifs, "code servi introuvable"
-    attendu = ">=" + ".".join(map(str, exige))
-    assert _paquet()["engines"]["node"] == attendu, f"engines.node doit valoir {attendu} : {max(motifs)}"
+    return exige, max(motifs)
+
+
+def _majeure_admise():
+    """Seule majeure admise par engines.node. Une borne ouverte (>=) admettrait des majeures futures ou impaires,
+    dont la maintenance est inconnue ou finie : elle est refusée."""
+    borne = _paquet()["engines"]["node"]
+    trouve = re.fullmatch(r"(\d+)\.x|\^(\d+)\.\d+\.\d+", borne)
+    if not trouve:
+        raise BorneNodeIllisible(f"engines.node = {borne!r} : attendu N.x ou ^N.y.z (une seule majeure)")
+    return int(trouve.group(1) or trouve.group(2))
+
+
+def test_la_borne_admet_le_code_servi():
+    plancher, motif = _plancher_technique()
+    majeure = _majeure_admise()
+    assert (majeure, 0, 0) >= plancher, f"engines.node admet Node {majeure}, sous le plancher technique {plancher} : {motif}"
+
+
+def test_engines_n_admet_aucune_version_hors_maintenance():
+    # ALARME VOULUE : ce test rougit le jour où la majeure admise sort de maintenance (Node 22 : après le
+    # 30/04/2027), sans aucun changement du dépôt. Le remède est de relever engines.node à la LTS maintenue suivante
+    # proposée par Vercel (et de compléter les deux tables ci-dessus), jamais de reculer la date ni de sauter le test.
+    majeure = _majeure_admise()
+    assert majeure in FIN_DE_VIE_NODE, f"Node {majeure} absent du calendrier recopié : compléter FIN_DE_VIE_NODE"
+    fin, lts = FIN_DE_VIE_NODE[majeure]
+    aujourd_hui = date.today()
+    assert lts, f"Node {majeure} n'est pas une LTS"
+    assert aujourd_hui <= date.fromisoformat(fin), f"Node {majeure} hors maintenance depuis le {fin} : relever engines.node"
+    assert majeure in VERCEL_PROPOSE, f"Vercel ne propose pas Node {majeure} : {VERCEL_PROPOSE}"
+
+
+def test_engines_vaut_la_plus_ancienne_lts_maintenue_proposee():
+    plancher, _ = _plancher_technique()
+    aujourd_hui = date.today()
+    candidates = sorted(
+        m for m in VERCEL_PROPOSE
+        if m in FIN_DE_VIE_NODE and FIN_DE_VIE_NODE[m][1]
+        and aujourd_hui <= date.fromisoformat(FIN_DE_VIE_NODE[m][0]) and (m, 0, 0) >= plancher
+    )
+    assert candidates, "aucune LTS maintenue proposée par Vercel : compléter les tables"
+    assert _majeure_admise() == candidates[0], f"engines.node doit viser Node {candidates[0]} (candidates : {candidates})"
 
 
 def test_le_node_resolu_satisfait_l_outillage():
