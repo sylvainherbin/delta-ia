@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "parametres",
- "maj_le": "2026-12-04",
+ "maj_le": "2026-12-05",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -46,8 +46,8 @@
   "projet.veille-shopify",
   "usage.hors-machine"
  ],
- "total": 701,
- "commentees": 566,
+ "total": 702,
+ "commentees": 562,
  "entrees": [
   {
    "id": "claude-code-parametres-add-dir",
@@ -826,6 +826,61 @@
    "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
    "contexte_sections": null,
    "impact_equipe": null
+  },
+  {
+   "id": "claude-code-parametres-allowedadminconsoleorguuids",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "allowedAdminConsoleOrgUUIDs",
+   "gabarit": "court",
+   "description": "Réglage d'une machine gérée qui liste les organisations de l'Enterprise Admin Console dont les réglages sont acceptés à la connexion d'un développeur ; toute autre organisation est refusée (Claude Code 2.1.336 ou plus).",
+   "description_source": "List the Enterprise Admin Console organizations whose settings a managed machine accepts when a developer signs in. Claude Code refuses a sign-in to any other Enterprise Admin Console organization. Requires Claude Code v2.1.336 or later.",
+   "usage": "{\n  \"allowedAdminConsoleOrgUUIDs\": [\"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"]\n}",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "Le contexte de l'équipe décrit Claude Code en CLI avec plusieurs comptes, sans organisation gérée par l'Enterprise Admin Console."
+   },
+   "impact_equipe": {
+    "roles": [],
+    "outil": "allowedAdminConsoleOrgUUIDs",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/settings-reference#allowedadminconsoleorguuids"
+   },
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/settings-reference#allowedadminconsoleorguuids",
+     "libelle": "settings-reference",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code en CLI et plusieurs comptes ; aucune organisation Enterprise Admin Console décrite."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-reglages",
+   "groupe": "Authentication and providers",
+   "maj_le": "2026-12-05",
+   "historique": [
+    {
+     "date": "2026-12-05",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "commentée"
+    }
+   ]
   },
   {
    "id": "claude-code-parametres-allowedchannelplugins",
@@ -5299,7 +5354,7 @@
    "nom": "browserExternalPageTools",
    "gabarit": "court",
    "description": "Réglage qui interdit à Claude de lire ou d'agir sur des pages externes dans le panneau navigateur de l'app de bureau.",
-   "description_source": "Stop Claude from using its tools to read or act on external pages in the desktop app's Browser pane. People in your organization can still open external sites themselves, and local dev server previews keep working with Claude's tools. The desktop app reads this key; the terminal CLI ignores it.",
+   "description_source": "Stop Claude from using its tools to read or act on external pages in the desktop app's Browser pane. People in your organization can still open external sites themselves, and local dev server previews in the Code tab keep working with Claude's tools. The desktop app reads this key; the terminal CLI ignores it.",
    "usage": "{\n  \"browserExternalPageTools\": \"disabled\"\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -5316,11 +5371,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Tools",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-05",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5329,6 +5384,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
@@ -8342,7 +8401,7 @@
    "nom": "CLAUDE_CODE_DISABLE_AUTO_MEMORY",
    "gabarit": "court",
    "description": "Variable qui désactive la mémoire automatique, ou la force à `0`.",
-   "description_source": "Set to 1 to disable auto memory. Set to 0 to force auto memory on even when --bare mode or autoMemoryEnabled: false would otherwise disable it. When disabled, Claude does not create or load auto memory files",
+   "description_source": "Set to 1 to disable auto memory. Set to 0 to force auto memory on even when autoMemoryEnabled: false would otherwise disable it. When disabled, Claude does not create or load auto memory files",
    "usage": "CLAUDE_CODE_DISABLE_AUTO_MEMORY",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -8359,11 +8418,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-05",
    "historique": [
     {
      "date": "2026-09-23",
@@ -8372,6 +8431,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
@@ -14540,7 +14603,7 @@
    "nom": "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS",
    "gabarit": "court",
    "description": "Variable qui plafonne l'attente des sous-agents et workflows d'arrière-plan après le dernier tour de `claude -p`.",
-   "description_source": "Ceiling in milliseconds on idle waiting for background work, such as subagents and workflows, after the final turn in non-interactive mode with the -p flag. Idle waiting starts over each time Claude takes a turn to handle a background result. Default: 600000, or 10 minutes. When idle waiting reaches the ceiling, Claude Code stops waiting for the remaining background tasks. A running background command that the main conversation started holds the run open past it. Set to 0 to wait indefinitely. Requires Claude Code v2.1.182 or later",
+   "description_source": "Ceiling in milliseconds on idle waiting for background work, such as subagents and workflows, after the final turn in non-interactive mode with the -p flag. Idle waiting starts over each time Claude takes a turn to handle a background result. Default: 600000, or 10 minutes. See which work outlasts the ceiling or stops early. Set to 0 to wait indefinitely. Requires Claude Code v2.1.182 or later",
    "usage": "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -14557,11 +14620,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-05",
    "historique": [
     {
      "date": "2026-09-23",
@@ -14582,6 +14645,10 @@
     {
      "date": "2026-10-11",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
@@ -21561,7 +21628,7 @@
    "nom": "disableBrowserExternalNavigation",
    "gabarit": "court",
    "description": "Réglage de l'app de bureau qui coupe la navigation externe dans le panneau Browser, sauf les aperçus localhost ; le CLI l'ignore.",
-   "description_source": "Turn off external browsing in the desktop app's Browser pane for people and Claude alike. Localhost dev server previews keep working. The Browser pane's HTML previews in SSH and WSL sessions still open, but they don't run scripts. The desktop app reads this key; the terminal CLI ignores it.",
+   "description_source": "Turn off external browsing in the desktop app's Browser pane for people and Claude alike. Localhost dev server previews in the Code tab keep working. In the desktop app's Cowork and chat, the built-in browser is off for people and Claude. The Browser pane's HTML previews in SSH and WSL sessions still open, but they don't run scripts. The desktop app reads this key; the terminal CLI ignores it.",
    "usage": "{\n  \"disableBrowserExternalNavigation\": true\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -21582,7 +21649,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Tools",
-   "maj_le": "2026-11-20",
+   "maj_le": "2026-12-05",
    "historique": [
     {
      "date": "2026-09-23",
@@ -21598,6 +21665,10 @@
     },
     {
      "date": "2026-11-20",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-05",
      "changement": "description d'origine modifiée dans la documentation"
     }
    ],
@@ -23471,7 +23542,7 @@
    "nom": "enforceAnthropicSignIn",
    "gabarit": "court",
    "description": "Clé de réglages gérés : exige une connexion claude.ai sur l'API d'Anthropic ou une connexion à l'Enterprise Admin Console ; cette dernière ne compte que si `forceLoginOrgUUID` nomme l'organisation et sans `policyHelper` (2.1.329 ou plus).",
-   "description_source": "Require a claude.ai login on Anthropic's API, or an Enterprise Admin Console sign-in. An Enterprise Admin Console sign-in counts only when forceLoginOrgUUID names your organization and you set no policyHelper. Requires Claude Code v2.1.329 or later.",
+   "description_source": "Require a claude.ai login on Anthropic's API, or an Enterprise Admin Console sign-in. An Enterprise Admin Console sign-in meets the requirement only when you list your organization in forceLoginOrgUUID or allowedAdminConsoleOrgUUIDs and leave policyHelper unset. Requires Claude Code v2.1.329 or later.",
    "usage": "{\n  \"forceLoginOrgUUID\": \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\",\n  \"enforceAnthropicSignIn\": true\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -23488,7 +23559,7 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
    "contexte_sections": {
     "profil": {
@@ -23499,7 +23570,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Authentication and providers",
-   "maj_le": "2026-11-21",
+   "maj_le": "2026-12-05",
    "historique": [
     {
      "date": "2026-11-21",
@@ -23512,6 +23583,10 @@
     {
      "date": "2026-11-21",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "impact_equipe": null
@@ -25130,7 +25205,7 @@
    "nom": "Hook ConfigChange",
    "gabarit": "court",
    "description": "Événement de hook déclenché quand un fichier de configuration change pendant la session, pour auditer ou bloquer la modification.",
-   "description_source": "Runs when a configuration file changes during a session. Use this to audit settings changes, enforce security policies, or block unauthorized modifications to configuration files.",
+   "description_source": "Runs when a configuration file changes during a session. Use this to audit settings changes or block the reload that follows.",
    "usage": "{\n  \"hooks\": {\n    \"ConfigChange\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"${CLAUDE_PROJECT_DIR}/.claude/hooks/audit-config-change.sh\",\n            \"args\": []\n          }\n        ]\n      }\n…",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -25147,11 +25222,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-hooks",
    "groupe": "Hook events",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-05",
    "historique": [
     {
      "date": "2026-09-23",
@@ -25172,6 +25247,10 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",

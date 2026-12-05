@@ -58,31 +58,44 @@ def depot_de(dossier: Path) -> Path | None:
     return next((d for d in (dossier, *dossier.parents) if (d / ".git").exists()), None)
 
 
-def masquer_fichier(f: Path, utilisateurs, ecrire: bool, servi: bool = False) -> tuple[str, int, int]:
-    """(issue, occurrences avant, occurrences après) ; issue : `inchange`, `masque`, `binaire`, `json-invalide`.
-    Même lecture que la garde : un fichier JSON sur ses chaînes décodées (`masquer_json`) ; `servi` (fichier servi sous
-    `docs/`) : les numéros de mission sont aussi masqués, en `mission interne`."""
+def _masquage(f: Path, utilisateurs, servi: bool) -> tuple[str, int, int, str | None]:
+    """Le calcul de `masquer_fichier`, sans aucune écriture : (issue, avant, après, texte à écrire) ; le texte vaut None
+    hors de l'issue `masque`. Une suite que la règle ne sait pas masquer lève `identifiants.MasquageIncomplet` (dont
+    `DecodageIncoherent`)."""
     try:
         texte = f.read_bytes().decode("utf-8")
     except (OSError, UnicodeDecodeError):
-        return "binaire", 0, 0
+        return "binaire", 0, 0, None
     json_ = identifiants.est_json(f)
     avant = compter(texte, utilisateurs, servi=servi, json_=json_)
     if not avant:
-        return "inchange", 0, 0
+        return "inchange", 0, 0, None
     masquer = identifiants.masquer_json if json_ else identifiants.masquer_texte
     nouveau = masquer(texte, utilisateurs, servi=servi)
     apres = compter(nouveau, utilisateurs, servi=servi, json_=json_)
     if nouveau == texte:
-        return "inchange", avant, apres
+        return "inchange", avant, apres, None
     if json_ and identifiants.json_lisible(texte, f) and not identifiants.json_lisible(nouveau, f):
-        return "json-invalide", avant, avant
-    if ecrire:
-        tmp = f.with_name(f.name + ".masque.tmp")
-        tmp.write_text(nouveau, encoding="utf-8")
-        os.chmod(tmp, f.stat().st_mode & 0o7777)
-        tmp.replace(f)
-    return "masque", avant, apres
+        return "json-invalide", avant, avant, None
+    return "masque", avant, apres, nouveau
+
+
+def _ecrire_fichier(f: Path, nouveau: str) -> None:
+    """L'écriture d'un fichier masqué : temporaire `<nom>.masque.tmp` aux droits de `f`, puis remplacement."""
+    tmp = f.with_name(f.name + ".masque.tmp")
+    tmp.write_text(nouveau, encoding="utf-8")
+    os.chmod(tmp, f.stat().st_mode & 0o7777)
+    tmp.replace(f)
+
+
+def masquer_fichier(f: Path, utilisateurs, ecrire: bool, servi: bool = False) -> tuple[str, int, int]:
+    """(issue, occurrences avant, occurrences après) ; issue : `inchange`, `masque`, `binaire`, `json-invalide`.
+    Même lecture que la garde : un fichier JSON sur ses chaînes décodées (`masquer_json`) ; `servi` (fichier servi sous
+    `docs/`) : les numéros de mission sont aussi masqués, en `mission interne`."""
+    issue, avant, apres, nouveau = _masquage(f, utilisateurs, servi)
+    if ecrire and nouveau is not None:
+        _ecrire_fichier(f, nouveau)
+    return issue, avant, apres
 
 
 def compter(texte: str, utilisateurs, *, servi: bool = False, json_: bool = False) -> int:
@@ -94,10 +107,14 @@ def compter(texte: str, utilisateurs, *, servi: bool = False, json_: bool = Fals
 def masquer_chemins(racine: Path, chemins, utilisateurs=None) -> tuple[list[str], list[str]]:
     """Étape de code du passage (orchestrateur.Chaine.masquer_passage) : masque chaque fichier des `chemins` (relatifs à
     `racine`, fichiers ou dossiers) qui se trouve sous `docs/data/`, hors `docs/commun`. Rend (fichiers masqués, JSON qui
-    deviendraient invalides et restent non écrits), chemins relatifs à `racine`, jamais leur contenu."""
+    deviendraient invalides et restent non écrits), chemins relatifs à `racine`, jamais leur contenu. Tous les textes
+    masqués du lot sont calculés en mémoire avant la première écriture : une suite que la règle ne sait pas masquer
+    (`identifiants.MasquageIncomplet`, dont `DecodageIncoherent`) remonte avant qu'aucun fichier du lot ait changé.
+    L'écriture elle-même (`_ecrire_fichier`) n'est pas rétablie en cas d'échec."""
     racine = Path(racine).resolve()
     utilisateurs = identifiants.utilisateurs_locaux() if utilisateurs is None else tuple(utilisateurs)
     masques, invalides, vus = [], [], set()
+    a_ecrire: list[tuple[Path, str]] = []
     for c in chemins:
         base = (racine / c).resolve()
         if not base.is_relative_to(racine / "docs" / "data") or protege(base.relative_to(racine)):
@@ -107,11 +124,14 @@ def masquer_chemins(racine: Path, chemins, utilisateurs=None) -> tuple[list[str]
             if rel in vus or f.name.endswith(".tmp"):
                 continue
             vus.add(rel)
-            issue, _, _ = masquer_fichier(f, utilisateurs, ecrire=True, servi=identifiants.servi_par(rel))  # K2, R4
+            issue, _, _, nouveau = _masquage(f, utilisateurs, servi=identifiants.servi_par(rel))  # K2, R4
             if issue == "masque":
                 masques.append(rel)
+                a_ecrire.append((f, nouveau))
             elif issue == "json-invalide":
                 invalides.append(rel)
+    for f, nouveau in a_ecrire:  # rien n'est écrit avant que tout le lot soit masqué en mémoire
+        _ecrire_fichier(f, nouveau)
     return masques, invalides
 
 

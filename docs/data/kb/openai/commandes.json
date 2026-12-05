@@ -1443,7 +1443,7 @@
    "categorie": "commandes",
    "nom": "codex",
    "gabarit": "complet",
-   "description": "La commande `codex` sans sous-commande lance l'interface terminal interactive et accepte les options globales ainsi que des images jointes. La recherche web utilise le cache par défaut ; `--search` demande des résultats en direct.",
+   "description": "La commande `codex` ouvre l’interface terminal interactive. Elle accepte un prompt facultatif, les options globales et des images jointes.",
    "description_source": "Launch the terminal UI. Accepts the global flags above plus an optional prompt or image attachments. (maturité : Stable)",
    "usage": "codex",
    "usage_nature": "syntaxe",
@@ -1452,7 +1452,7 @@
    "statut_usage": "utilise",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Tu utilises désormais la CLI npm du PATH sous tmux pour les audits croisés : `codex` est le point d'entrée interactif de ce fonctionnement. Vérifie les options sur ce binaire pour cette session, car la chaîne D70 utilise le binaire distinct livré avec l'app."
+    "pourquoi": "Les rôles mission-codex et relecteur-codex utilisent la CLI pour le développement et les relectures de l’équipe ; `codex` en ouvre une session interactive."
    },
    "sources": [
     {
@@ -1465,7 +1465,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Command overview",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-05",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1518,31 +1518,77 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La commande codex ouvre une interface terminal interactive.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation change ou retire le comportement décrit."
+      },
+      {
+       "affirmation": "Sylvain utilise la CLI npm sous tmux depuis l’iPhone ; D70 utilise le binaire distinct de l’app.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+      }
+     ],
+     "raison": "Les sections de contexte citées ont été modifiées ou dépréciées ; le jugement est fondé sur les pratiques actuelles de l’équipe."
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tu utilises désormais la CLI npm du PATH sous tmux pour les audits croisés : `codex` est le point d'entrée interactif de ce fonctionnement. Vérifie les options sur ce binaire pour cette session, car la chaîne D70 utilise le binaire distinct livré avec l'app."
+     },
+     "raison": "Les sections de contexte citées ont été modifiées ou dépréciées ; le jugement est fondé sur les pratiques actuelles de l’équipe."
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI npm sous tmux et remote control sont utilisés ; D70 emploie le binaire distinct de l'app."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI Codex est utilisée pour les missions de développement et les relectures."
+    },
+    "methode.organisation": {
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "Les rôles mission-codex et relecteur-codex exécutent ces travaux."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "La commande codex ouvre une interface terminal interactive.",
+     "affirmation": "La commande codex sans sous-commande ouvre l’interface terminal interactive.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation change ou retire le comportement décrit."
+     "releve_le": "2026-12-05",
+     "caduc_si": "La documentation modifie ou retire ce comportement."
     },
     {
-     "affirmation": "Sylvain utilise la CLI npm sous tmux depuis l’iPhone ; D70 utilise le binaire distinct de l’app.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+     "affirmation": "La CLI Codex est utilisée pour les missions de développement et les relectures.",
+     "source": "contexte:config.codex",
+     "releve_le": "2026-12-05",
+     "caduc_si": "Cette pratique ou cet objectif disparaît du contexte de l’équipe."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "codex",
+    "niveau": "agir",
+    "action": "Ouvrir une session CLI dans le dépôt concerné pour une mission ou une relecture interactive.",
+    "commande": "codex",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview"
+   }
   },
   {
    "id": "codex-commandes-codex-agents",
@@ -2397,16 +2443,16 @@
    "categorie": "commandes",
    "nom": "codex exec",
    "gabarit": "complet",
-   "description": "Exécute une tâche non interactive avec sortie texte ou JSONL, reprise ou fork de session. Les exemples documentés ajoutent `--worktree`, réservé à l’exécution locale et incompatible notamment avec `--ignore-user-config`, resume, review et `--ephemeral`.",
+   "description": "`codex exec` exécute une tâche sans interface interactive, avec sortie texte ou JSONL. La variante `--worktree` exige une exécution locale et est incompatible notamment avec `--ignore-user-config`.",
    "description_source": "Run Codex non-interactively. Alias: codex e . Stream results to stdout or JSONL, resume sessions, or fork them into new sessions. (maturité : Stable)",
    "usage": "codex exec --worktree \"implement the next step\"\ncodex exec fork <SESSION_ID> --worktree \"try an alternative approach\"",
    "usage_nature": "syntaxe",
    "exemple": "codex exec \"Décris la structure du dépôt delta-ia sans modifier les fichiers.\"",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Conserver `codex exec` pour delta-ia et mission-codex, avec modèle et effort explicites ; ne pas ajouter `--worktree` à D70 qui emploie `--ignore-user-config`, ni remplacer les worktrees préparés par OPÉRER."
+    "pourquoi": "Pour delta-ia, le rôle mission-codex peut exécuter une tâche de veille bornée sans interface interactive, en cohérence avec la chaîne de nuit ; conserver les permissions prévues par le lancement."
    },
    "sources": [
     {
@@ -2419,7 +2465,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Command overview",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-05",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2476,41 +2522,86 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "codex exec exécute une tâche sans interface interactive ; --worktree est incompatible avec --ignore-user-config.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation change ou retire le comportement décrit."
+      },
+      {
+       "affirmation": "OPÉRER prépare les worktrees et mission-codex fixe explicitement le modèle et l’effort.",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+      },
+      {
+       "affirmation": "La chaîne D70 exécute les passages Codex avec codex exec et des permissions explicites.",
+       "source": "contexte:methode.chaine-nuit",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+      }
+     ],
+     "raison": "Les sections de contexte citées ont été modifiées ou dépréciées ; le jugement est fondé sur les pratiques actuelles de l’équipe."
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Conserver `codex exec` pour delta-ia et mission-codex, avec modèle et effort explicites ; ne pas ajouter `--worktree` à D70 qui emploie `--ignore-user-config`, ni remplacer les worktrees préparés par OPÉRER."
+     },
+     "raison": "Les sections de contexte citées ont été modifiées ou dépréciées ; le jugement est fondé sur les pratiques actuelles de l’équipe."
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "Worktrees préparés par OPÉRER ; modèle et effort fixés par mission-codex."
-    },
     "methode.chaine-nuit": {
-     "sha1": "55ede10fc3a20e1689f47e5a626e0a1aa76ead9a",
-     "pourquoi": "D70 exécute codex exec avec --ignore-user-config."
+     "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+     "pourquoi": "Les étapes de veille Codex et de base s’enchaînent automatiquement pendant la nuit."
+    },
+    "projet.delta-ia": {
+     "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+     "pourquoi": "Delta-IA collecte et publie les changements des outils IA."
+    },
+    "methode.organisation": {
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "Des missions de code passent par Codex."
     }
    },
    "exemple_origine": "compose",
    "provenance": [
     {
-     "affirmation": "codex exec exécute une tâche sans interface interactive ; --worktree est incompatible avec --ignore-user-config.",
+     "affirmation": "codex exec exécute une tâche non interactive ; --worktree exige une exécution locale et exclut --ignore-user-config.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation change ou retire le comportement décrit."
+     "releve_le": "2026-12-05",
+     "caduc_si": "La documentation modifie ou retire ce comportement."
     },
     {
-     "affirmation": "OPÉRER prépare les worktrees et mission-codex fixe explicitement le modèle et l’effort.",
-     "source": "contexte:methode.missions",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
-    },
-    {
-     "affirmation": "La chaîne D70 exécute les passages Codex avec codex exec et des permissions explicites.",
+     "affirmation": "La chaîne de nuit enchaîne les étapes de veille Codex puis les étapes de base.",
      "source": "contexte:methode.chaine-nuit",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+     "releve_le": "2026-12-05",
+     "caduc_si": "Cette pratique ou cet objectif disparaît du contexte de l’équipe."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex"
+    ],
+    "outil": "codex exec",
+    "niveau": "agir",
+    "action": "Pour une tâche bornée de delta-ia, fournir un prompt explicite à codex exec avec les permissions du lancement.",
+    "commande": "codex exec \"Décris la structure du dépôt delta-ia sans modifier les fichiers.\"",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview"
+   }
   },
   {
    "id": "codex-commandes-codex-execpolicy",
@@ -3589,16 +3680,16 @@
    "categorie": "commandes",
    "nom": "codex remote-control",
    "gabarit": "complet",
-   "description": "La commande expérimentale `codex remote-control` démarre le pilotage distant via le serveur géré en arrière-plan lorsqu’il est disponible, avec repli au premier plan. `start` lance le daemon, `stop` l’arrête et `pair` produit un code temporaire.",
+   "description": "`codex remote-control` démarre ou gère le pilotage distant du serveur local. La sous-commande `pair` crée un code d’association temporaire.",
    "description_source": "Run or manage remote control for the local app-server, or create a short-lived pairing code. (maturité : Experimental)",
    "usage": "codex remote-control",
    "usage_nature": "syntaxe",
    "exemple": "codex remote-control start",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Tu pilotes déjà Codex sous tmux depuis l'iPhone ; conserve `codex remote-control start` avec la CLI npm utilisée par ces sessions. Garde l'app de bureau fermée pour éviter le conflit 409 observé lorsque les deux enregistrent la même machine."
+    "verdict": "ignorer",
+    "pourquoi": "Le contexte actuel de l’équipe ne décrit aucun pilotage distant de Codex ni essai concret pour ce mécanisme ; les anciens constats sur tmux, l’iPhone et le conflit 409 ne sont plus établis."
    },
    "sources": [
     {
@@ -3611,7 +3702,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Command overview",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-05",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3660,31 +3751,56 @@
     {
      "date": "2026-10-16",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "codex remote-control start lance le daemon local avec le pilotage distant activé.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation change ou retire le comportement décrit."
+      },
+      {
+       "affirmation": "Sylvain utilise la CLI npm sous tmux depuis l’iPhone ; D70 utilise le binaire distinct de l’app.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tu pilotes déjà Codex sous tmux depuis l'iPhone ; conserve `codex remote-control start` avec la CLI npm utilisée par ces sessions. Garde l'app de bureau fermée pour éviter le conflit 409 observé lorsque les deux enregistrent la même machine."
+     },
+     "raison": "Les sections de contexte citées ont été modifiées ou dépréciées ; le jugement est fondé sur les pratiques actuelles de l’équipe."
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "CLI sous tmux et pilotage depuis l’iPhone utilisés ; conflit 409 observé avec l’app ouverte."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "L’usage déclaré couvre la CLI pour les missions et relectures, sans pratique de pilotage distant."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "codex remote-control start lance le daemon local avec le pilotage distant activé.",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation change ou retire le comportement décrit."
-    },
-    {
-     "affirmation": "Sylvain utilise la CLI npm sous tmux depuis l’iPhone ; D70 utilise le binaire distinct de l’app.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "codex remote-control",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview"
+   }
   },
   {
    "id": "codex-commandes-codex-resume",
@@ -3692,16 +3808,16 @@
    "categorie": "commandes",
    "nom": "codex resume",
    "gabarit": "complet",
-   "description": "Reprend une session interactive. Sans identifiant, ouvre le sélecteur.",
+   "description": "`codex resume` reprend une session interactive antérieure. La documentation permet de choisir une session par identifiant ou de reprendre la plus récente.",
    "description_source": "Continue a previous interactive session by ID or resume the most recent chat. (maturité : Stable)",
    "usage": "codex resume [SESSION_ID]",
    "usage_nature": "syntaxe",
    "exemple": "codex resume",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Conserve codex resume pour tes audits sous tmux pilotés depuis l’iPhone ; contrôle le dossier de reprise pour retrouver les fichiers de la mission voulue."
+    "verdict": "tester",
+    "pourquoi": "Pour une mission interrompue dans delta-ia, mission-codex pourrait lancer `codex resume` depuis le dépôt et sélectionner la session voulue ; l’essai doit retrouver son contexte avant de poursuivre."
    },
    "sources": [
     {
@@ -3714,7 +3830,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Command overview",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-05",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3759,31 +3875,80 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "codex resume reprend une session interactive antérieure.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation change ou retire le comportement décrit."
+      },
+      {
+       "affirmation": "Sylvain utilise la CLI npm sous tmux depuis l’iPhone ; D70 utilise le binaire distinct de l’app.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+      }
+     ],
+     "raison": "Les sections de contexte citées ont été modifiées ou dépréciées ; le jugement est fondé sur les pratiques actuelles de l’équipe."
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Conserve codex resume pour tes audits sous tmux pilotés depuis l’iPhone ; contrôle le dossier de reprise pour retrouver les fichiers de la mission voulue."
+     },
+     "raison": "Les sections de contexte citées ont été modifiées ou dépréciées ; le jugement est fondé sur les pratiques actuelles de l’équipe."
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI sous tmux est utilisée et pilotée depuis l’iPhone."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Les missions portent sur une révision et un worktree identifiés."
+    },
+    "projet.delta-ia": {
+     "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+     "pourquoi": "Delta-IA constitue le dépôt nommé pour l’essai de reprise."
+    },
+    "methode.organisation": {
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "Le rôle mission-codex réalise des missions de développement."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "codex resume reprend une session interactive antérieure.",
+     "affirmation": "codex resume permet de continuer une session interactive antérieure.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation change ou retire le comportement décrit."
+     "releve_le": "2026-12-05",
+     "caduc_si": "La documentation modifie ou retire ce comportement."
     },
     {
-     "affirmation": "Sylvain utilise la CLI npm sous tmux depuis l’iPhone ; D70 utilise le binaire distinct de l’app.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+     "affirmation": "Chaque développeur livre une branche depuis son worktree ; les preuves ciblent la révision livrée.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-05",
+     "caduc_si": "Cette pratique ou cet objectif disparaît du contexte de l’équipe."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex"
+    ],
+    "outil": "codex resume",
+    "niveau": "agir",
+    "action": "Dans delta-ia, essayer la reprise d’une session de mission interrompue et vérifier le contexte et le dossier retrouvés.",
+    "commande": "codex resume",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview"
+   }
   },
   {
    "id": "codex-commandes-codex-review",
@@ -3791,16 +3956,16 @@
    "categorie": "commandes",
    "nom": "codex review",
    "gabarit": "complet",
-   "description": "Lance une revue sans interface interactive. Une cible ou un prompt personnalisé doit être choisi.",
+   "description": "`codex review` lance une relecture non interactive. Une cible de revue ou un prompt personnalisé doit être choisi, ces modes s’excluant mutuellement.",
    "description_source": "Run a non-interactive review of uncommitted changes, a base branch diff, a commit, or custom review instructions. (maturité : Stable)",
    "usage": "codex review [PROMPT]",
    "usage_nature": "syntaxe",
-   "exemple": "codex review \"Relis les changements locaux de trading-sim et signale les écarts avec la spécification gelée.\"",
+   "exemple": "codex review \"Relis les changements de delta-ia sur la révision livrée et signale les défauts avec leur preuve.\"",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Codex sert principalement à auditer Claude : utilise codex review depuis trading-sim pour confronter les changements locaux à la spécification gelée avant PR."
+    "pourquoi": "Le rôle relecteur-codex doit fournir une relecture indépendante de la révision livrée ; dans delta-ia, `codex review` permet de demander cette vérification depuis le worktree de la révision concernée."
    },
    "sources": [
     {
@@ -3813,7 +3978,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Command overview",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-05",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3846,41 +4011,86 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "codex review lance une revue non interactive des changements.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation change ou retire le comportement décrit."
+      },
+      {
+       "affirmation": "Trading-sim comporte une spécification gelée et des audits contradictoires.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+      },
+      {
+       "affirmation": "Sylvain utilise la CLI npm sous tmux depuis l’iPhone ; D70 utilise le binaire distinct de l’app.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+      }
+     ],
+     "raison": "Les sections de contexte citées ont été modifiées ou dépréciées ; le jugement est fondé sur les pratiques actuelles de l’équipe."
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Codex sert principalement à auditer Claude : utilise codex review depuis trading-sim pour confronter les changements locaux à la spécification gelée avant PR."
+     },
+     "raison": "Les sections de contexte citées ont été modifiées ou dépréciées ; le jugement est fondé sur les pratiques actuelles de l’équipe."
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Codex audite une spécification gelée et conserve ses verdicts dans des rapports."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Le relecteur vérifie la révision livrée et ses preuves avant intégration."
     },
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI sous tmux est utilisée et pilotée depuis l’iPhone."
+    "methode.organisation": {
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "Le relecteur-codex intervient indépendamment de l’auteur."
+    },
+    "projet.delta-ia": {
+     "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+     "pourquoi": "Delta-IA est un dépôt de l’équipe concerné par les livraisons."
     }
    },
    "exemple_origine": "compose",
    "provenance": [
     {
-     "affirmation": "codex review lance une revue non interactive des changements.",
+     "affirmation": "codex review lance une revue non interactive avec une cible ou un prompt personnalisé.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation change ou retire le comportement décrit."
+     "releve_le": "2026-12-05",
+     "caduc_si": "La documentation modifie ou retire ce comportement."
     },
     {
-     "affirmation": "Trading-sim comporte une spécification gelée et des audits contradictoires.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
-    },
-    {
-     "affirmation": "Sylvain utilise la CLI npm sous tmux depuis l’iPhone ; D70 utilise le binaire distinct de l’app.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+     "affirmation": "Le relecteur vérifie la révision livrée avant le traitement de la fusion.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-05",
+     "caduc_si": "Cette pratique ou cet objectif disparaît du contexte de l’équipe."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-codex"
+    ],
+    "outil": "codex review",
+    "niveau": "agir",
+    "action": "Depuis le worktree de la révision livrée de delta-ia, demander une relecture indépendante et vérifier les constats.",
+    "commande": "codex review \"Relis les changements de delta-ia sur la révision livrée et signale les défauts avec leur preuve.\"",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview"
+   }
   },
   {
    "id": "codex-commandes-codex-sandbox",
@@ -7772,7 +7982,7 @@
    "categorie": "commandes",
    "nom": "/review",
    "gabarit": "complet",
-   "description": "Demande à Codex de relire l'arbre de travail courant. La revue vise les modifications locales après une implémentation ou avant leur validation.",
+   "description": "`/review` demande une relecture de l’arbre de travail courant. La revue utilise le modèle de la session, sauf si `review_model` est configuré.",
    "description_source": "Ask Codex to review your working tree. — Run after Codex completes work or when you want a second set of eyes on local changes.",
    "usage": "/review",
    "usage_nature": "syntaxe",
@@ -7780,8 +7990,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Codex sert principalement de relecteur du travail de Claude ; `/review` fournit le point d'entrée direct pour une revue locale avant PR trading-sim."
+    "verdict": "tester",
+    "pourquoi": "Sur un diff de delta-ia déjà identifié pour la relecture, relecteur-codex pourrait essayer `/review` puis comparer les constats aux fichiers modifiés et aux critères de réception ; l’usage de cette commande précise n’est pas déclaré."
    },
    "sources": [
     {
@@ -7794,7 +8004,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-05",
    "historique": [
     {
      "date": "2026-09-23",
@@ -7819,31 +8029,80 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "/review demande une revue de l’arbre de travail.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation change ou retire le comportement décrit."
+      },
+      {
+       "affirmation": "Trading-sim comporte une spécification gelée et des audits contradictoires.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+      }
+     ],
+     "raison": "Les sections de contexte citées ont été modifiées ou dépréciées ; le jugement est fondé sur les pratiques actuelles de l’équipe."
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Codex sert principalement de relecteur du travail de Claude ; `/review` fournit le point d'entrée direct pour une revue locale avant PR trading-sim."
+     },
+     "raison": "Les sections de contexte citées ont été modifiées ou dépréciées ; le jugement est fondé sur les pratiques actuelles de l’équipe."
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "La revue locale complète l'audit croisé avant PR."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "La relecture porte sur la révision livrée."
+    },
+    "methode.organisation": {
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "Le relecteur-codex fournit une contre-lecture indépendante."
+    },
+    "projet.delta-ia": {
+     "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+     "pourquoi": "Le diff de delta-ia est le support concret de l’essai."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "/review demande une revue de l’arbre de travail.",
+     "affirmation": "/review demande une revue de l’arbre de travail courant.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation change ou retire le comportement décrit."
+     "releve_le": "2026-12-05",
+     "caduc_si": "La documentation modifie ou retire ce comportement."
     },
     {
-     "affirmation": "Trading-sim comporte une spécification gelée et des audits contradictoires.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+     "affirmation": "La relecture doit vérifier la révision livrée et les preuves correspondantes.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-05",
+     "caduc_si": "Cette pratique ou cet objectif disparaît du contexte de l’équipe."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-codex"
+    ],
+    "outil": "/review",
+    "niveau": "agir",
+    "action": "Dans une session CLI sur le diff de delta-ia à relire, essayer /review et vérifier chaque constat sur la révision concernée.",
+    "commande": "/review",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-sandbox-add-read-dir",
@@ -8158,7 +8417,7 @@
    "categorie": "commandes",
    "nom": "/status",
    "gabarit": "complet",
-   "description": "`/status` affiche le modèle actif, la politique d'approbation, les racines inscriptibles et l'usage des jetons de la session CLI. En connexion distante, il affiche aussi l'adresse distante et la version du serveur.",
+   "description": "`/status` affiche le modèle actif, les approbations, les racines inscriptibles et l’usage des jetons. En connexion distante, il indique aussi l’adresse et la version du serveur.",
    "description_source": "Display session configuration and token usage. — Confirm the active model, approval policy, writable roots, and remaining context capacity.",
    "usage": "/status",
    "usage_nature": "syntaxe",
@@ -8167,7 +8426,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Dans tes sessions Codex sous tmux pilotées depuis l'iPhone, utilise `/status` pour confirmer le modèle, les permissions effectives et la version du serveur avant de poursuivre un audit. Ce contrôle sert directement ton pilotage à distance et ta maîtrise des commandes."
+    "pourquoi": "Les rôles mission-codex et relecteur-codex ont un modèle et un effort déclarés ; `/status` permet de vérifier le modèle actif et les permissions avant d’intervenir sur une révision de l’équipe."
    },
    "sources": [
     {
@@ -8180,7 +8439,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-24",
+   "maj_le": "2026-12-05",
    "historique": [
     {
      "date": "2026-09-23",
@@ -8251,41 +8510,83 @@
     {
      "date": "2026-10-24",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/status` affiche modèle, approbations, racines inscriptibles et usage des jetons ; en connexion distante, adresse et version du serveur.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-24",
+       "caduc_si": "La sortie ou la syntaxe de /status change."
+      },
+      {
+       "affirmation": "Sylvain utilise Codex sous tmux avec remote control pour auditer le travail de Claude.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-24",
+       "caduc_si": "Le rôle de Codex ou son interface principale change."
+      },
+      {
+       "affirmation": "Sylvain veut mieux connaître les commandes et fonctionnalités.",
+       "source": "contexte:usage.hors-machine",
+       "releve_le": "2026-10-24",
+       "caduc_si": "Cet objectif déclaré change."
+      }
+     ],
+     "raison": "Les sections de contexte citées ont été modifiées ou dépréciées ; le jugement est fondé sur les pratiques actuelles de l’équipe."
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Dans tes sessions Codex sous tmux pilotées depuis l'iPhone, utilise `/status` pour confirmer le modèle, les permissions effectives et la version du serveur avant de poursuivre un audit. Ce contrôle sert directement ton pilotage à distance et ta maîtrise des commandes."
+     },
+     "raison": "Les sections de contexte citées ont été modifiées ou dépréciées ; le jugement est fondé sur les pratiques actuelles de l’équipe."
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI npm sous tmux est utilisée avec remote control pour les audits."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Les rôles mission-codex et relecteur-codex ont des couples modèle/effort déclarés."
     },
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Le pilotage depuis l’iPhone et la maîtrise des commandes sont des usages et besoins déclarés."
+    "config.codex.mcp": {
+     "sha1": "32a4a29bfe8ca1891e1aca20441225d684ba2d76",
+     "pourquoi": "Les capacités se vérifient dans l’outil installé avant un choix de configuration."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "`/status` affiche modèle, approbations, racines inscriptibles et usage des jetons ; en connexion distante, adresse et version du serveur.",
+     "affirmation": "/status affiche notamment le modèle actif, la politique d’approbation et les racines inscriptibles.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-24",
-     "caduc_si": "La sortie ou la syntaxe de /status change."
+     "releve_le": "2026-12-05",
+     "caduc_si": "La documentation modifie ou retire ce comportement."
     },
     {
-     "affirmation": "Sylvain utilise Codex sous tmux avec remote control pour auditer le travail de Claude.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-24",
-     "caduc_si": "Le rôle de Codex ou son interface principale change."
-    },
-    {
-     "affirmation": "Sylvain veut mieux connaître les commandes et fonctionnalités.",
-     "source": "contexte:usage.hors-machine",
-     "releve_le": "2026-10-24",
-     "caduc_si": "Cet objectif déclaré change."
+     "affirmation": "Les rôles mission-codex et relecteur-codex ont des modèles et efforts déclarés dans le contexte.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-05",
+     "caduc_si": "Cette pratique ou cet objectif disparaît du contexte de l’équipe."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "/status",
+    "niveau": "agir",
+    "action": "Avant la mission ou la relecture, vérifier avec /status le modèle actif et les chemins inscriptibles prévus par le lancement.",
+    "commande": "/status",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-statusline",
