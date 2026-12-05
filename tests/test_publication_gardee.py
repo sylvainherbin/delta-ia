@@ -123,7 +123,8 @@ def test_garde_sur_le_checkout_exact_du_sha_deploye():
     ref = etapes[i_checkout].get("with", {}).get("ref")
     assert ref == "${{ github.sha }}", f"T-SHA-EXACT : checkout de la garde sur {ref!r}, pas sur github.sha"
     i_arbre = _indice(etapes, _lance("git status --porcelain --untracked-files=all --ignored)"))
-    assert 'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"' in etapes[i_arbre]["run"], \
+    assert 'tete="$(git rev-parse HEAD)"' in etapes[i_arbre]["run"] \
+        and 'if [ "$tete" != "$GITHUB_SHA" ]; then' in etapes[i_arbre]["run"], \
         "T-SHA-EXACT : HEAD non comparé au SHA du run"
     i_garde = _indice(etapes, _lance(PUBLICATION))
     i_apres = _indice(etapes, _lance("git diff --quiet HEAD -- docs"))

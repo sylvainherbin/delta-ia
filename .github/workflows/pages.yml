@@ -23,9 +23,12 @@ permissions:
 
 # Au plus un run en cours par branche ; un run en attente est remplacé par le suivant. Rien n'est annulé en cours (un
 # déploiement commencé va à son terme). L'ORDRE n'est PAS garanti (documentation GitHub : « ordering is not
-# guaranteed »), et un run relancé redéploie son ancien SHA : le SHA servi n'est pas garanti monotone. Un SHA plus
-# ancien déployé en dernier devient « dernier succès », donc la référence : un état admis par la garde et ancêtre du
-# SHA contrôlé (sinon refus), pas une faille de confiance (deploy/pages/garde-de-confiance.md).
+# guaranteed »), et un run relancé peut redéployer son ancien SHA (GitHub réutilise le SHA de l'événement ; la garde
+# rejouée le refuse si la référence publiée entre-temps n'en est plus un ancêtre) : le SHA servi n'est pas garanti
+# monotone. Un SHA plus ancien déployé en dernier devient « dernier succès », donc la référence : un état admis par la
+# garde et ancêtre du SHA contrôlé (sinon refus), pas une faille de confiance (deploy/pages/garde-de-confiance.md).
+# Lectures : chaque substitution `$(…)` est le membre droit d'une affectation seule sur sa ligne, suivie d'un refus
+# nommé ; chaque bloc `run:` commence par `set -euo pipefail` (T-WORKFLOW, T-LECTURE-NOMMEE).
 concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: false
@@ -54,9 +57,14 @@ jobs:
         working-directory: controle
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          # Lecture d'abord, puis test du vide : une substitution en argument de `test` perdrait le code de git, et une
-          # lecture ratée sans sortie passerait pour un arbre propre.
+          # Lecture d'abord, puis test : une substitution en argument de `test` perdrait le code de git, et une lecture
+          # ratée sans sortie passerait pour un arbre propre.
+          tete="$(git rev-parse HEAD)" \
+            || { echo "::error::git rev-parse illisible : HEAD du checkout non établi"; exit 1; }
+          if [ "$tete" != "$GITHUB_SHA" ]; then
+            echo "::error::HEAD du checkout (${tete}) différent du SHA du run (${GITHUB_SHA})"
+            exit 1
+          fi
           etat="$(git status --porcelain --untracked-files=all --ignored)" \
             || { echo "::error::git status illisible : arbre du SHA non établi"; exit 1; }
           if [ -n "$etat" ]; then
@@ -64,8 +72,9 @@ jobs:
             exit 1
           fi
           # Échoue fermé : awk lit toute l'entrée (aucune sortie anticipée, donc aucun SIGPIPE en amont) ; une erreur de
-          # git fait échouer l'affectation sous `set -e` et `pipefail` ; seule une sortie vide laisse passer.
-          liens="$(git ls-files -s -- docs | awk '$1 == "120000"')"
+          # git fait échouer l'affectation (`pipefail`), avec une erreur nommée ; seule une sortie vide laisse passer.
+          liens="$(git ls-files -s -- docs | awk '$1 == "120000"')" \
+            || { echo "::error::git ls-files illisible : liens symboliques sous docs/ non établis"; exit 1; }
           if [ -n "$liens" ]; then
             echo "::error::lien symbolique suivi sous docs/ : le paquet de Pages le suivrait, la garde non"
             exit 1
@@ -96,7 +105,8 @@ jobs:
           refus() { echo "::error title=garde de confiance::$1"; exit 1; }
           [ -n "${CONTROLE:-}" ] && [ -n "${CONFIANCE:-}" ] && [ "$CONTROLE" != "$CONFIANCE" ] \
             || refus "dossiers de la garde non définis ou confondus"
-          superficiel="$(git -C "$CONTROLE" rev-parse --is-shallow-repository)"
+          superficiel="$(git -C "$CONTROLE" rev-parse --is-shallow-repository)" \
+            || refus "git rev-parse illisible : profondeur de l'historique non établie"
           [ "$superficiel" = false ] || refus "historique incomplet : la référence ne peut pas être vérifiée"
           case "$GITHUB_REF" in
             refs/heads/main|refs/heads/claude/*) ;;
@@ -167,7 +177,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Dépendances de la référence
-        run: python -I -m pip install -r "$CONFIANCE/requirements.txt"
+        run: |
+          set -euo pipefail
+          python -I -m pip install -r "$CONFIANCE/requirements.txt"
       - name: Garde et contrôles de publication
         env:
           MODE: ${{ steps.reference.outputs.mode }}
@@ -205,8 +217,14 @@ jobs:
         working-directory: controle
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          git diff --quiet HEAD -- docs
+          tete="$(git rev-parse HEAD)" \
+            || { echo "::error::git rev-parse illisible : HEAD après les contrôles non établi"; exit 1; }
+          if [ "$tete" != "$GITHUB_SHA" ]; then
+            echo "::error::HEAD après les contrôles (${tete}) différent du SHA du run (${GITHUB_SHA})"
+            exit 1
+          fi
+          git diff --quiet HEAD -- docs \
+            || { echo "::error::docs/ modifié par les contrôles (ou diff illisible)"; exit 1; }
           etat="$(git status --porcelain --untracked-files=all --ignored -- docs)" \
             || { echo "::error::git status illisible : docs/ après les contrôles non établi"; exit 1; }
           if [ -n "$etat" ]; then
@@ -233,7 +251,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          type="$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq .build_type)"
+          type="$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq .build_type)" \
+            || { echo "::error::API de Pages illisible : mode de Pages (build_type) non établi"; exit 1; }
           case "$type" in
             legacy|workflow) ;;
             *) echo "::error::build_type inattendu : ${type}"; exit 1 ;;

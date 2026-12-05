@@ -46,7 +46,7 @@ Claude Code synthétise Anthropic, Codex synthétise OpenAI : ce biais est connu
 
 Le site, la référence commune et le dépôt sont publics. Les commandes et exemples y utilisent des chemins relatifs au dépôt ou des emplacements génériques documentés. Les rôles, dépôts et pratiques de l’équipe peuvent être décrits en termes généraux.
 
-Avant chaque commit, contrôler les ajouts pour écarter secrets, données de tiers, adresses e-mail, identifiants de compte, de mission ou de session, adresses de banc, chemins locaux, noms d’hôtes et empreintes internes. Les pièces de preuve et le registre des décisions restent privés.
+Avant chaque commit, contrôler les ajouts pour écarter secrets, données de tiers, adresses e-mail, identifiants de compte, de mission ou de session, adresses de banc, chemins locaux, noms d’hôtes et empreintes internes. Les pièces de preuve et le registre des décisions restent privés. Un numéro de mission n'est pas un secret : l'écarter vise le texte libre ajouté et les noms de fichiers ; la garde `identifiants-locaux` le refuse déjà dans tout fichier servi, et un champ exigé par une décision de SPEC (D119, `par` de `kb-essais.yaml`) reste admis.
 
 ## 6. Git
 

@@ -642,13 +642,14 @@ ETAPES_PROPRETE = {"Arbre égal aux objets du SHA": "arbre de travail différent
                    "docs/ inchangé par les contrôles": "docs/ modifié par les contrôles"}
 
 
-def _faux_git(ws: Path) -> Path:
-    """`git` factice en tête de PATH : `status` échoue (128) sans rien écrire ; toute autre commande va au vrai git."""
+def _faux_git(ws: Path, declencheur: str = "status") -> Path:
+    """`git` factice en tête de PATH : une commande dont un argument vaut `declencheur` (défaut : `status`) échoue
+    (128) sans rien écrire ; toute autre commande va au vrai git."""
     vrai = shutil.which("git")
     assert vrai, "git introuvable"
     faux = ws / "bin" / "git"
     faux.parent.mkdir(exist_ok=True)
-    faux.write_text('#!/bin/sh\nfor a in "$@"; do [ "$a" = status ] && exit 128; done\n'
+    faux.write_text(f'#!/bin/sh\nfor a in "$@"; do [ "$a" = {shlex.quote(declencheur)} ] && exit 128; done\n'
                     f'exec {shlex.quote(vrai)} "$@"\n', encoding="utf-8")
     faux.chmod(0o755)
     return faux
@@ -687,7 +688,148 @@ def test_arbre_modifie_refuse_nomme(etape, fichier, tmp_path):
     assert ETAPES_PROPRETE[etape] in issue.journal, issue.journal[-3000:]
 
 
+# ------------------------------------------------------------------------------------------- T-LECTURE-NOMMEE
+
+# Chaque lecture de pages.yml qui était muette (ou comparée en argument) : étape, argument qui déclenche la panne du
+# `git` factice, appel témoin de la panne, refus nommé attendu.
+LECTURES_NOMMEES = {
+    "tete-avant": ("Arbre égal aux objets du SHA", "rev-parse", ("rev-parse", "HEAD"),
+                   "::error::git rev-parse illisible : HEAD du checkout non établi"),
+    "liens": ("Arbre égal aux objets du SHA", "ls-files", ("ls-files", "-s", "--", "docs"),
+              "::error::git ls-files illisible : liens symboliques sous docs/ non établis"),
+    "superficiel": (REFERENCE, "--is-shallow-repository", ("rev-parse", "--is-shallow-repository"),
+                    "::error title=garde de confiance::git rev-parse illisible : profondeur de l'historique non établie"),
+    "tete-apres": ("docs/ inchangé par les contrôles", "rev-parse", ("rev-parse", "HEAD"),
+                   "::error::git rev-parse illisible : HEAD après les contrôles non établi"),
+}
+
+
+def _scenario(ws: Path, etape: str) -> tuple[Path, dict]:
+    """Dépôt léger où `etape` passe : pour l'étape de référence, le parent du SHA est le dernier SHA publié."""
+    controle = _leger(ws / "controle")
+    if etape != REFERENCE:
+        return controle, {}
+    reference = _git(controle, "rev-parse", "HEAD")
+    _commit(controle, "sha")
+    return controle, {"publie": _publie(reference)}
+
+
+@pytest.mark.parametrize("cas", sorted(LECTURES_NOMMEES))
+def test_lecture_nommee(cas, tmp_path):
+    """T-LECTURE-NOMMEE : un `git` factice en tête de PATH sort en 128 sans rien écrire sur la lecture visée. L'étape,
+    qui passe sur un dépôt sain, refuse alors avec son message nommé, et non par un code muet de `set -e`."""
+    etape, declencheur, appel, message = LECTURES_NOMMEES[cas]
+    ws_temoin = _espace(tmp_path / "temoin")
+    controle, options = _scenario(ws_temoin, etape)
+    propre = _jouer(ws_temoin, controle, etapes=(etape,), **options)
+    assert propre.code == 0, f"témoin : l'étape passe sur un dépôt sain\n{propre.journal[-3000:]}"
+    ws = _espace(tmp_path / "panne")
+    controle, options = _scenario(ws, etape)
+    faux = _faux_git(ws, declencheur)
+    panne = subprocess.run([str(faux), "-C", str(controle), *appel], capture_output=True, text=True)
+    assert panne.returncode != 0 and panne.stdout == "" and panne.stderr == "", "témoin : panne de git sans sortie"
+    issue = _jouer(ws, controle, etapes=(etape,), **options)
+    assert issue.code != 0 and issue.etape == etape, \
+        f"T-LECTURE-NOMMEE ({cas}) : lecture ratée acceptée\n{issue.journal[-3000:]}"
+    assert message in issue.journal, f"T-LECTURE-NOMMEE ({cas}) : refus sans message nommé\n{issue.journal[-3000:]}"
+    assert "reference=" not in issue.sorties_brutes and "mode=" not in issue.sorties_brutes, \
+        f"T-LECTURE-NOMMEE ({cas}) : une référence a été retenue"
+
+
+def _jouer_source(ws: Path, gh: str) -> tuple[subprocess.CompletedProcess, str]:
+    """Joue l'étape `lire` du job `source` telle qu'écrite, avec un `gh` factice (`gh` : corps du script sh)."""
+    etape = next(e for e in _workflow()["jobs"]["source"]["steps"] if e.get("id") == "lire")
+    faux = ws / "bin"
+    faux.mkdir(exist_ok=True)
+    (faux / "gh").write_text(f"#!/bin/sh\n{gh}\n", encoding="utf-8")
+    (faux / "gh").chmod(0o755)
+    sortie = ws / "github_output"
+    sortie.write_text("", encoding="utf-8")
+    script = ws / "lire.sh"
+    script.write_text(etape["run"], encoding="utf-8")
+    env = {**os.environ, "GH_TOKEN": "jeton-factice", "GITHUB_REPOSITORY": DEPOT_GITHUB,
+           "GITHUB_OUTPUT": str(sortie), "PATH": os.pathsep.join([str(faux), os.environ.get("PATH", "")])}
+    r = subprocess.run(["bash", "-e", str(script)], cwd=ws, env=env, capture_output=True, text=True, timeout=60)
+    return r, sortie.read_text(encoding="utf-8")
+
+
+def test_lecture_nommee_mode_de_pages(tmp_path):
+    """T-LECTURE-NOMMEE (job `source`) : `gh` factice qui sort en code non nul sans rien écrire ; l'étape refuse avec
+    son message nommé et n'écrit aucun `build_type`. Témoin : un `gh` qui répond `workflow` passe."""
+    propre, sortie = _jouer_source(_espace(tmp_path / "temoin"), "printf 'workflow\\n'")
+    assert propre.returncode == 0 and sortie == "build_type=workflow\n", f"témoin : {propre.stdout}{propre.stderr}"
+    ws = _espace(tmp_path / "panne")
+    r, sortie = _jouer_source(ws, "exit 1")
+    panne = subprocess.run([str(ws / "bin" / "gh"), "api", "x"], capture_output=True, text=True)
+    assert panne.returncode != 0 and panne.stdout == "" and panne.stderr == "", "témoin : panne de gh sans sortie"
+    assert r.returncode != 0, f"T-LECTURE-NOMMEE (type) : lecture ratée acceptée\n{r.stdout}{r.stderr}"
+    assert "::error::API de Pages illisible : mode de Pages (build_type) non établi" in r.stdout, \
+        f"T-LECTURE-NOMMEE (type) : refus sans message nommé\n{r.stdout}{r.stderr}"
+    assert "build_type=" not in sortie, "T-LECTURE-NOMMEE (type) : un mode a été écrit"
+
+
 # --------------------------------------------------------------------------------------------------- T-WORKFLOW
+
+# Règle textuelle, PAS un analyseur Bash : elle lit des lignes (suites `\` jointes, commentaires de ligne écartés) et
+# refuse tout ce qui sort d'une forme étroite. Admis : `nom="$(commande)"`, seul sur sa ligne logique, éventuellement
+# suivi de `|| refus "…"` ou de `|| { echo "…"; exit 1; }` ; hors guillemets, la commande n'enchaîne que par `|`
+# (`pipefail` vaut dans la substitution, `set -e` non : `a; b` y perdrait le code de `a`). Refusé : toute autre
+# substitution `$(…)` ou backtick (en argument, après `&&`, avec `|| true`, sous `export`, imbriquée, suivie d'un
+# commentaire). Chaque bloc `run:` commence par `set -euo pipefail`.
+_LECTURE = re.compile(r'(?P<nom>[a-z_][a-z0-9_]*)="\$\((?P<commande>[^`]*?)\)"'
+                      r'(?P<suite>\s*\|\|\s*(?:refus "[^"`]*"|\{ echo "[^"`]*"; exit 1; \}))?')
+ENTETE = "set -euo pipefail"
+
+
+def _lignes_logiques(run: str) -> list[str]:
+    """Lignes du bloc, sans lignes vides ni commentaires de ligne, chaque suite `\\` jointe par une espace."""
+    lignes, tampon = [], ""
+    for brute in run.splitlines():
+        ligne = brute.strip()
+        if not tampon and (not ligne or ligne.startswith("#")):
+            continue
+        if ligne.endswith("\\"):
+            tampon += ligne[:-1].rstrip() + " "
+            continue
+        lignes.append(tampon + ligne)
+        tampon = ""
+    if tampon:
+        lignes.append(tampon.rstrip())
+    return lignes
+
+
+def _lecture(ligne: str) -> re.Match | None:
+    """La correspondance si `ligne` est une lecture admise, sinon None."""
+    m = _LECTURE.fullmatch(ligne)
+    if not m or ligne.count("$(") != 1 or "`" in ligne:
+        return None
+    hors_guillemets = re.sub(r"'[^']*'|\"[^\"]*\"", "", m["commande"])
+    if re.search(r"[;&`]|\|\||[<>]\(|\$\(", hors_guillemets):
+        return None
+    return m
+
+
+def _blocs_run(workflow: dict) -> list[tuple[str, str]]:
+    return [(f"{nom} / {e.get('name') or e.get('id') or '?'}", str(e["run"]))
+            for nom, job in workflow["jobs"].items() for e in job.get("steps", []) if "run" in e]
+
+
+def _defauts_shell(workflow: dict) -> list[str]:
+    """Défauts de la règle dans tous les blocs `run:` du workflow."""
+    defauts = []
+    for ou, run in _blocs_run(workflow):
+        lignes = _lignes_logiques(run)
+        if not lignes or lignes[0] != ENTETE:
+            defauts.append(f"{ou} : première ligne utile différente de « {ENTETE} »")
+        for ligne in lignes:
+            if ("$(" in ligne or "`" in ligne) and _lecture(ligne) is None:
+                defauts.append(f"{ou} : substitution hors d'une affectation seule : {ligne}")
+    return defauts
+
+
+def _lectures(workflow: dict) -> list[tuple[str, str]]:
+    return [(ou, ligne) for ou, run in _blocs_run(workflow) for ligne in _lignes_logiques(run) if "$(" in ligne]
+
 
 def test_workflow_dossiers_distincts_et_code_de_la_reference_seul():
     """T-WORKFLOW : un seul checkout, celui du SHA, dans `controle/` ; la référence dans `confiance/`, distinct ; chaque
@@ -766,17 +908,76 @@ def test_workflow_dossiers_distincts_et_code_de_la_reference_seul():
                     or 'diff --name-only "$reference" "$GITHUB_SHA"' in ligne
                     or ligne.strip().startswith(("refus ", "echo "))), \
                 f"T-WORKFLOW : le SHA contrôlé sert de référence : {ligne.strip()}"
-    # Échec fermé des lectures : une substitution `$(…)` n'apparaît qu'en affectation (son code compte sous `set -e`),
-    # sauf la comparaison de HEAD au SHA, fermée (une sortie vide diffère du SHA). En argument, `test -z "$(…)"`
-    # perdrait le code de la commande et passerait sur une lecture ratée.
-    for nom, job in workflow["jobs"].items():
-        for e in job.get("steps", []):
-            for ligne in str(e.get("run", "")).splitlines():
-                ligne = ligne.strip()
-                if "$(" not in ligne or ligne.startswith("#"):
-                    continue
-                assert re.match(r'^[a-z_]+="\$\(', ligne) or ligne == 'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"', \
-                    f"T-WORKFLOW : substitution en argument dans {nom} : {ligne}"
+    # Échec fermé et nommé des lectures, sans exception : chaque bloc `run:` commence par `set -euo pipefail` ; chaque
+    # substitution est le membre droit d'une affectation seule sur sa ligne (son code compte sous `set -e`), et dans
+    # pages.yml elle est suivie d'un refus nommé. En argument, `test -z "$(…)"` perdrait le code de la commande.
+    defauts = _defauts_shell(workflow)
+    assert not defauts, "T-WORKFLOW : " + "\n".join(defauts)
+    for nom, ligne in _lectures(workflow):
+        assert _lecture(ligne)["suite"], f"T-WORKFLOW : lecture sans refus nommé dans {nom} : {ligne}"
+
+
+# Cas de la relecture (c2, Dot 10) injectés dans un workflow de fixture : chacun doit être refusé.
+LIGNES_OUVERTES = {
+    "affectation-puis-argument": 'x="$(git status --porcelain)" && test -z "$(git status --porcelain)"',
+    "affectation-ou-true": 'x="$(git status --porcelain)" || true',
+    "affectation-suite-ou-true": 'x="$(git status --porcelain)" \\\n  || true',
+    "backticks-en-affectation": "x=`git status --porcelain`",
+    "backticks-en-argument": 'test -z "`git status --porcelain`"',
+    "backticks-dans-le-refus": 'x="$(git status --porcelain)" || refus "`id`"',
+    "head-en-argument": 'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"',
+    "test-z-en-argument": 'test -z "$(git status --porcelain)"',
+    "sous-export": 'export x="$(git status --porcelain)"',
+    "sequence-dans-la-substitution": 'x="$(git fetch -q; git status --porcelain)"',
+    "et-dans-la-substitution": 'x="$(git fetch -q && git status --porcelain)"',
+    "imbriquee": 'x="$(printf %s "$(git status --porcelain)")"',
+    "commentaire-en-fin": 'x="$(git status --porcelain)" # lu',
+}
+# Formes admises (contre-épreuve : la règle ne refuse pas tout).
+LIGNES_ADMISES = {
+    "seule": 'x="$(git status --porcelain)"',
+    "tube-et-refus": 'x="$(git ls-files -s -- docs | awk \'$1 == "120000"\')" || refus "git ls-files illisible"',
+    "suite-et-bloc": 'x="$(git status --porcelain)" \\\n  || { echo "::error::git status illisible"; exit 1; }',
+}
+# Têtes de bloc fautives : remplacent `set -euo pipefail` en tête de l'étape.
+ENTETES_FAUTIVES = {"absente": "", "incomplete": "set -eu", "apres-une-commande": "echo debut\nset -euo pipefail"}
+ETAPE_FIXTURE = "Arbre égal aux objets du SHA"
+
+
+def _fixture(tmp_path: Path, *, entete: str = ENTETE, ligne: str | None = None) -> dict:
+    """Workflow de fixture : copie de pages.yml dont l'étape ETAPE_FIXTURE reçoit `entete` puis `ligne`, écrite et relue."""
+    wf = _workflow()
+    etape = next(e for e in wf["jobs"]["garde"]["steps"] if e.get("name") == ETAPE_FIXTURE)
+    premiere, reste = etape["run"].split("\n", 1)
+    assert premiere == ENTETE
+    etape["run"] = "\n".join(x for x in (entete, ligne, reste) if x)
+    fichier = tmp_path / "pages-fixture.yml"
+    fichier.write_text(yaml.safe_dump(wf, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    return yaml.safe_load(fichier.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("cas", sorted(LIGNES_OUVERTES))
+def test_workflow_refuse_les_lectures_ouvertes(cas, tmp_path):
+    """T-WORKFLOW (témoins négatifs) : chaque forme ouverte de la relecture, injectée dans le workflow, est refusée ;
+    le même workflow sans injection passe."""
+    assert not _defauts_shell(_fixture(tmp_path)), "témoin : le workflow de fixture sans injection passe"
+    defauts = _defauts_shell(_fixture(tmp_path, ligne=LIGNES_OUVERTES[cas]))
+    assert any(f"{ETAPE_FIXTURE} : substitution hors d'une affectation seule" in d for d in defauts), \
+        f"T-WORKFLOW ({cas}) : forme ouverte admise : {LIGNES_OUVERTES[cas]}"
+
+
+@pytest.mark.parametrize("cas", sorted(LIGNES_ADMISES))
+def test_workflow_admet_les_lectures_fermees(cas, tmp_path):
+    """Contre-épreuve : une lecture en affectation seule, nue ou suivie d'un refus nommé, est admise."""
+    assert not _defauts_shell(_fixture(tmp_path, ligne=LIGNES_ADMISES[cas])), f"T-WORKFLOW ({cas}) : forme fermée refusée"
+
+
+@pytest.mark.parametrize("cas", sorted(ENTETES_FAUTIVES))
+def test_workflow_exige_set_euo_pipefail_en_tete(cas, tmp_path):
+    """T-WORKFLOW : un bloc `run:` sans `set -euo pipefail` en première ligne utile est refusé."""
+    defauts = _defauts_shell(_fixture(tmp_path, entete=ENTETES_FAUTIVES[cas]))
+    assert any(f"{ETAPE_FIXTURE} : première ligne utile différente" in d for d in defauts), \
+        f"T-WORKFLOW ({cas}) : tête de bloc fautive admise"
 
 
 def test_amorcage_couvre_toutes_les_entrees_et_copies_du_site():

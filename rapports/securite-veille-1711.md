@@ -1,4 +1,4 @@
-# Mission m-1eee914025bd — sécurité de la veille
+# Sécurité de la veille (mission du 17/11/2026)
 
 ## En-tête
 

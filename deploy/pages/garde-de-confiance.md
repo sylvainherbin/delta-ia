@@ -200,7 +200,9 @@ run en attente par le suivant. Il ne garantit pas l'ordre. Relevé du 04/12/2026
 - un run relancé utilise « the same `GITHUB_SHA` (commit SHA) and `GITHUB_REF` (git ref) of the original event »
   (https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs).
 
-**Le SHA servi n'est pas garanti monotone** : un run plus ancien, ou relancé, peut déployer son SHA après un plus récent.
+**Le SHA servi n'est pas garanti monotone** : un run plus ancien peut déployer son SHA après un plus récent, et un run
+relancé peut redéployer son ancien SHA. GitHub réutilise le SHA de l'événement, mais la garde rejouée refuse ce SHA si
+la référence, publiée entre-temps, n'en est plus un ancêtre : la relance ne garantit pas le redéploiement.
 Effet sur la référence : ce déploiement plus ancien, s'il aboutit en dernier, devient le « dernier succès », donc la
 référence. C'est un état que la garde a admis, et il doit être un ancêtre du SHA contrôlé (sinon refus) : ce n'est pas une
 faille de confiance. Le push suivant est seulement jugé par une garde plus ancienne. Le mécanisme n'est pas changé.
