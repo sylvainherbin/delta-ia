@@ -1,0 +1,385 @@
+{
+  "date": "2026-12-05",
+  "perimetre": "claude",
+  "agent": "claude-code",
+  "genere_le": "2026-12-05T03:05:00+00:00",
+  "synthese": "Compte et quotas : aucune limite, offre ni tarif nouveau dans les sources ; Claude semaine à 56 % et semaine Fable à 65 % (`rapports/usage.json`, relevé du 05/12 à 03 h 00 UTC, remise à zéro le 06/12 à 16 h 00 UTC), session 5 h non mesurée ; ChatGPT semaine à 34 % (relevé du 05/12 à 02 h 49 UTC, remise à zéro le 10/12 à 07 h 27 UTC) ; aucun quota hebdomadaire au seuil de 80 %. Claude Code 2.1.337, installée et à jour, corrige des refus de commandes dans les worktrees et chez les sous-agents, des sous-agents d'arrière-plan qui ne se réveillaient pas et des règles de REVIEW.md ignorées par `/code-review` ; `claude -p` sort désormais en code 1 quand le mode auto ne peut pas contrôler une action. Les notes des apps annoncent le retrait de Claude Sonnet 4.6 du sélecteur le 08/12 et la fermeture du site claude.ai/design le 14/12.",
+  "sources_en_echec": [],
+  "contrat": "equipe-1",
+  "elements": [
+    {
+      "id": "claude-code-2.1.337",
+      "ids_bruts": [
+        "claude-code-2.1.337"
+      ],
+      "produit": "claude-code",
+      "titre": "Claude Code 2.1.337 : correctifs de worktrees, de sous-agents et de `/code-review` ; `claude -p` sort en erreur si le mode auto ne peut pas contrôler une action",
+      "version": "2.1.337",
+      "date_publication": "2026-12-04",
+      "type": "nouveaute",
+      "resume": "Ajouts : `/plugin install <git address>` dans le terminal, « Run in background » pour un skill en cours dans Desktop, le cloud et Remote Control (`background: false` dans son frontmatter le garde dans la conversation), détail `built_in` des serveurs MCP transmis aux hooks et plusieurs ajouts pour les mods. Correctifs : sessions en worktree et sous-agents refusant des commandes qui nomment un chemin ou une branche comme `tests/eval` ou `x/source` ; sous-agents d'arrière-plan en attente d'un Monitor non réveillés ; `/code-review` sautant des règles de REVIEW.md (au-delà de 150 000 octets, dossiers à crochets ou parenthèses, grands dépôts) ; lancement arrêté quand `--allowedTools` ou `--tools` portait un ancien nom d'outil ou un `*` seul (régression de la 2.1.333) ; `/loop` exécuté deux fois après le fork d'une session ouverte ; sessions d'arrière-plan lentes à démarrer relancées ; conversations perdues à la sortie d'un `claude` ouvert depuis le terminal d'une autre session ; processus en lecture seule de l'IDE et de l'app de bureau listés comme sessions dans `/list-agents` et `claude agents` ; coéquipier d'équipe d'agents affiché et compacté à l'effort du chef au lieu du sien ; mémoire réduite pour les sessions terminal, bureau, VS Code et `claude -p`, sans chiffre publié. Changements à surveiller : `claude -p` et le SDK terminent avec `is_error: true` et le code 1 quand le mode auto n'a pas pu contrôler une action (`CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` pour s'en dispenser) ; dans VS Code, l'onglet Code de l'app de bureau et les agents d'arrière-plan, le mode auto demande alors une approbation au lieu de refuser pour la plupart des actions.",
+      "sources": [
+        {
+          "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21337",
+          "libelle": "Claude Code 2.1.337 — CHANGELOG.md",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "moyen",
+      "pour_toi": "La 2.1.337 est installée et à jour (`docs/data/versions.json`). Les développeurs livrent depuis un worktree et l'explorateur relève les faits en sous-agent : les refus de commandes qui nomment un chemin comme `tests/eval` sont corrigés, et un sous-agent d'arrière-plan qui attend un Monitor se réveille quand la surveillance se termine. La relecture par `/code-review` ne saute plus les règles de REVIEW.md dans les cas listés. Les chefs coordonnent plusieurs sessions : `/list-agents` et `claude agents` ne montrent plus les processus en lecture seule de l'IDE ou du bureau, et une session lente à démarrer n'est plus relancée. La chaîne de nuit de delta-ia lance ses étapes Claude par `claude -p` en `bypassPermissions` (`scripts/orchestrateur.py`) : le nouveau code 1 vise le mode auto ; un autre appel `claude -p` en mode auto échouerait désormais au lieu de finir sans erreur. La régression de `--allowedTools` introduite en 2.1.333 est corrigée pour les anciens noms d'outils et le `*` seul. La baisse de mémoire annoncée touche les sessions et `claude -p`, un sujet de veille pour OPÉRER, mais la note ne la chiffre pas. L'équipe ne décrit ni mods, ni plugins, ni VS Code : ces ajouts n'y changent rien.",
+      "projets_concernes": [
+        "discipline",
+        "delta-ia"
+      ],
+      "action": {
+        "description": "Vérifier dans un worktree de `discipline` qu'une commande nommant `tests/eval` passe chez un sous-agent, puis essayer `/code-review high` sur une branche à relire.",
+        "etapes": [
+          "Commande : `git log --oneline -3 -- tests/eval` ; essai : dans une session ouverte sur un worktree de `discipline`, demande à un sous-agent explorateur de la lancer ; résultat attendu : la commande s'exécute (historique, éventuellement vide) au lieu d'être refusée.",
+          "Commande : `/code-review high` ; essai : sur la branche d'une livraison de `discipline` dont le dépôt porte un REVIEW.md ; résultat attendu : les constats suivent les règles du REVIEW.md, y compris celles des dossiers au-dessus du changement.",
+          "Pour un appel `claude -p` en mode auto qui doit continuer malgré une action non contrôlée, la variable documentée est `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` ; ne la pose pas sur les étapes de la chaîne de nuit de `delta-ia`, lancées en `bypassPermissions` ; résultat attendu : leur appel reste inchangé."
+        ],
+        "effort": "30min"
+      },
+      "kb_refs": [
+        "claude-code-skills-code-review",
+        "claude-code-skills-loop",
+        "claude-code-commandes-list-agents",
+        "claude-code-commandes-claude-agents",
+        "claude-code-parametres-allowedtools",
+        "claude-code-parametres-tools"
+      ],
+      "contexte_sections": {
+        "methode.missions": {
+          "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+          "pourquoi": "Livraison depuis un worktree puis relecture de la révision : correctifs de worktree et de `/code-review`."
+        },
+        "config.claude-code.sous-agents": {
+          "sha1": "a5779c91484048197dafff993f48a8a982194069",
+          "pourquoi": "Explorateur en lecture seule et relecteur indépendant : sous-agents concernés."
+        },
+        "env.multi-sessions": {
+          "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+          "pourquoi": "Chefs qui coordonnent des sessions Claude et Codex : listes d'agents et sessions d'arrière-plan."
+        },
+        "methode.chaine-nuit": {
+          "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+          "pourquoi": "Étapes de veille Claude lancées par le minuteur, concernées par le changement de `claude -p`."
+        },
+        "optimisation.pistes": {
+          "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+          "pourquoi": "Priorité sur la mémoire d'OPÉRER et la fiabilité des fusions."
+        },
+        "projet.discipline": {
+          "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+          "pourquoi": "Delta Core : dépôt des essais proposés."
+        },
+        "projet.delta-ia": {
+          "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+          "pourquoi": "Dépôt de la chaîne de veille qui appelle `claude -p`."
+        },
+        "config.claude-code": {
+          "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+          "pourquoi": "Claude Code en CLI : aucun usage décrit de mods, plugins ou VS Code."
+        }
+      },
+      "impact_equipe": {
+        "roles": [
+          "dev-claude",
+          "relecteur-sonnet"
+        ],
+        "outil": "Claude Code 2.1.337",
+        "niveau": "surveiller",
+        "action": "Vérifier qu'un sous-agent ouvert dans un worktree de développement exécute une commande de lecture qui nomme un chemin comme tests/eval, puis que /code-review applique les règles de REVIEW.md.",
+        "commande": "/code-review high",
+        "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21337"
+      }
+    },
+    {
+      "id": "x-2128934718662172914",
+      "ids_bruts": [
+        "x-2128934718662172914",
+        "x-2128934720297992587",
+        "x-2128934721996681334",
+        "x-2128934723670233490",
+        "x-2128934725549224160"
+      ],
+      "produit": "claude-code",
+      "titre": "App de bureau de Claude Code : édition de CLAUDE.md, carte `/goal`, messages à un sous-agent, raccourcis remappables (annoncé sur X)",
+      "version": null,
+      "date_publication": "2026-12-04",
+      "type": "amelioration",
+      "resume": "Annoncé sur X, pas encore confirmé par la documentation : dans l'app de bureau, Claude peut rédiger le CLAUDE.md, modifiable sur place avec la mémoire et settings.json ; une carte dit pourquoi un `/goal` n'est pas atteint et un sous-agent en cours peut recevoir un message ; le panneau Changes compare les images avant et après, la plupart des raccourcis se réassignent et le navigateur, le terminal et les conversations de côté se réduisent en vignette. S'y ajoutent l'aperçu de pages, d'images et de PDF dans les sessions sans dossier, des sessions cloud sans dépôt et, sous Windows, des worktrees environ 35 % plus rapides à créer qu'auparavant ; une partie de ces fonctions est limitée aux forfaits payants et aux sessions locales.",
+      "sources": [
+        {
+          "url": "https://x.com/ClaudeDevs/status/2128934718662172914",
+          "libelle": "@ClaudeDevs sur X",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/ClaudeDevs/status/2128934720297992587",
+          "libelle": "@ClaudeDevs sur X (suite)",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/ClaudeDevs/status/2128934721996681334",
+          "libelle": "@ClaudeDevs sur X (suite)",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/ClaudeDevs/status/2128934723670233490",
+          "libelle": "@ClaudeDevs sur X (suite)",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/ClaudeDevs/status/2128934725549224160",
+          "libelle": "@ClaudeDevs sur X (suite)",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "claude-apps-notes-2026-12-01",
+      "ids_bruts": [
+        "claude-apps-notes-2026-12-01"
+      ],
+      "revision": true,
+      "produit": "claude",
+      "titre": "Claude Design intégré à Claude : le site autonome claude.ai/design ferme le 14/12",
+      "version": null,
+      "date_publication": "2026-12-01",
+      "type": "depreciation",
+      "resume": "Note révisée. Ajoutées : « Claude Design now lives in Claude. The standalone site at claude.ai/design will close on December 14, so move or download your projects before then. » et « Claude auto-connect is now generally available » (un administrateur l'active), avec l'annonce de Claude sur Apple Watch reformulée. Retirées : la ligne sur le temps passé dans le récapitulatif mensuel et le détail précédent sur Claude pour Apple Watch (disponibilité par forfait, réglage Enterprise).",
+      "sources": [
+        {
+          "url": "https://claude.com/changelog?product=claude",
+          "libelle": "Claude apps — changelog — claude.com",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "claude-apps-notes-2026-11-24",
+      "ids_bruts": [
+        "claude-apps-notes-2026-11-24"
+      ],
+      "revision": true,
+      "produit": "claude",
+      "titre": "Claude Sonnet 4.6 quitte le sélecteur de modèles le 08/12 sur Free, Pro, Max et Ultra",
+      "version": null,
+      "date_publication": "2026-11-24",
+      "type": "depreciation",
+      "resume": "Note révisée. Ajoutée : « Claude Sonnet 4.6 leaves the model selector on Free, Pro, Max, and Ultra plans on December 8. Switch your chats to Claude Sonnet 5.5 before then. » ; les autres lignes ajoutées reformulent des annonces déjà couvertes le 25/11 (artefacts installables, skills et tâches par MCP, elicitation, récapitulatif mensuel) et ajoutent des cartes de quiz, de traduction et de liens sur mobile. Retirées : les anciennes formulations, dont le paragraphe sur l'envoi de fichiers aux apps connectées (bêta).",
+      "sources": [
+        {
+          "url": "https://claude.com/changelog?product=claude",
+          "libelle": "Claude apps — changelog — claude.com",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": {
+        "roles": [],
+        "outil": "Claude Sonnet 4.6",
+        "niveau": "sans_objet",
+        "action": null,
+        "commande": null,
+        "url": "https://claude.com/changelog?product=claude"
+      }
+    },
+    {
+      "id": "claude-apps-notes-2026-11-30",
+      "ids_bruts": [
+        "claude-apps-notes-2026-11-30",
+        "claude-apps-notes-2026-11-20"
+      ],
+      "revision": true,
+      "produit": "claude",
+      "titre": "Notes des apps révisées (30/11, 20/11) : page Plugins sur Team, comptage de sessions de l'API Analytics et Enterprise Admin Console",
+      "version": null,
+      "date_publication": "2026-11-30",
+      "type": "nouveaute",
+      "resume": "Notes révisées. Ajoutées : la page Plugins commence à arriver sur les forfaits Team (Enterprise ensuite) ; l'API Analytics de Claude Enterprise compte comme session, par jour UTC, une conversation où Claude exécute une commande Bash ou crée ou modifie un fichier ; l'Enterprise Admin Console gère aussi, en bêta, Claude Code et Claude pour Excel, PowerPoint, Word et Outlook ; les lignes sur les Projets en bêta, computer use et la nouvelle apparence iOS reformulent des annonces déjà couvertes. Retirées : leurs anciennes formulations, dont la phrase annonçant l'activation par défaut des nouveaux Projets à partir du 9 décembre pour les organisations Team éligibles.",
+      "sources": [
+        {
+          "url": "https://claude.com/changelog?product=claude",
+          "libelle": "Claude apps — changelog — claude.com",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "claude-apps-notes-2026-12-02",
+      "ids_bruts": [
+        "claude-apps-notes-2026-12-02"
+      ],
+      "produit": "claude",
+      "titre": "Claude apps : restriction de l'accès mobile (Team, Enterprise), blocage par étiquette de sensibilité, Claude Science dans Claude",
+      "version": null,
+      "date_publication": "2026-12-02",
+      "type": "nouveaute",
+      "resume": "Les propriétaires Team et Enterprise peuvent restreindre ou bloquer l'accès à leur organisation depuis les apps mobiles. Le blocage par étiquette Microsoft Purview est disponible en général dans le connecteur Microsoft 365 et les add-ins Office, « on a best-effort basis ». L'accès à Claude Science (bêta) passe dans Claude (web et bureau) et l'accès par l'app autonome fermera, sans date publiée.",
+      "sources": [
+        {
+          "url": "https://claude.com/changelog?product=claude",
+          "libelle": "Claude apps — changelog — claude.com",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "claude-apps-notes-2026-12-04",
+      "ids_bruts": [
+        "claude-apps-notes-2026-12-04",
+        "claude-platform-notes-2026-12-04"
+      ],
+      "produit": "claude",
+      "titre": "Inference hooks : contrôle des fichiers téléversés, en bêta pour Claude Enterprise",
+      "version": null,
+      "date_publication": "2026-12-04",
+      "type": "nouveaute",
+      "resume": "Les contrôles de fichiers des Inference hooks, en bêta pour les organisations Claude Enterprise, laissent le serveur de sécurité de l'organisation autoriser ou refuser certains fichiers téléversés sur claude.ai avant leur stockage.",
+      "sources": [
+        {
+          "url": "https://claude.com/changelog?product=claude",
+          "libelle": "Claude apps — changelog — claude.com",
+          "officielle": true
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+          "libelle": "Claude Platform — notes de version",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "kb-claude-code-parametres-allowedadminconsoleorguuids",
+      "ids_bruts": [
+        "kb-claude-code-parametres-allowedadminconsoleorguuids"
+      ],
+      "produit": "claude-code",
+      "titre": "Base de référence : réglage ajouté, `allowedAdminConsoleOrgUUIDs`",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Paramètre ajouté à la base : `allowedAdminConsoleOrgUUIDs` liste les organisations de l'Enterprise Admin Console dont une machine gérée accepte les réglages à la connexion d'un développeur, toute autre connexion à la console étant refusée ; Claude Code 2.1.336 ou plus.",
+      "sources": [
+        {
+          "url": "https://code.claude.com/docs/en/settings-reference#allowedadminconsoleorguuids",
+          "libelle": "allowedAdminConsoleOrgUUIDs — settings-reference",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-code-parametres-allowedadminconsoleorguuids"
+      ],
+      "contexte_sections": {},
+      "impact_equipe": {
+        "roles": [],
+        "outil": "allowedAdminConsoleOrgUUIDs",
+        "niveau": "sans_objet",
+        "action": null,
+        "commande": null,
+        "url": "https://code.claude.com/docs/en/settings-reference#allowedadminconsoleorguuids"
+      }
+    }
+  ],
+  "ecartes": [
+    {
+      "id": "x-2128932614069444731",
+      "raison": "post X sans rapport (courbe de perte de pré-entraînement et rythme de la frontière : aucun modèle, outil ni condition d'usage ne change)"
+    },
+    {
+      "id": "claude-code-2.1.336",
+      "raison": "réévalué, inchangé : le fait publié ne change pas ; archive antérieure au profil équipe, qui garde son contexte d'origine (SPEC §7.7) ; la version courante est traitée dans claude-code-2.1.337"
+    },
+    {
+      "id": "anthropic-status-fm226sc92blq",
+      "raison": "réévalué, inchangé : incident résolu, aucun changement de limite ; archive antérieure au profil équipe (SPEC §7.7)"
+    },
+    {
+      "id": "claude-platform-notes-2026-11-09",
+      "raison": "réévalué, inchangé : aucun tarif ne change ; archive antérieure au profil équipe (SPEC §7.7)"
+    },
+    {
+      "id": "kb-claude-code-commandes-access",
+      "raison": "réévalué, inchangé : aucune limite ni aucun tarif ne change ; archive antérieure au profil équipe (SPEC §7.7)"
+    },
+    {
+      "id": "kb-claude-fonctionnalites-page-13947068-assign-tasks-from-anywhere-in-claude-cowork",
+      "raison": "réévalué, inchangé : retrait de Dispatch tel que publié ; archive antérieure au profil équipe, dont le contexte ne décrit pas Dispatch (SPEC §7.7)"
+    },
+    {
+      "id": "kb-claude-code-parametres-dialogexpiry",
+      "raison": "réévalué, inchangé : aucune limite ni aucun tarif ne change ; archive antérieure au profil équipe (SPEC §7.7)"
+    },
+    {
+      "id": "claude-code-2.1.335",
+      "raison": "réévalué, inchangé : le fait publié ne change pas ; archive antérieure au profil équipe (SPEC §7.7), version remplacée par la 2.1.337"
+    },
+    {
+      "id": "claude-code-2.1.334",
+      "raison": "réévalué, inchangé : le fait publié ne change pas ; archive antérieure au profil équipe (SPEC §7.7), version remplacée par la 2.1.337"
+    },
+    {
+      "id": "claude-code-2.1.333",
+      "raison": "réévalué, inchangé : le fait publié ne change pas ; archive antérieure au profil équipe (SPEC §7.7) ; la régression de `--allowedTools` corrigée est reprise dans claude-code-2.1.337"
+    },
+    {
+      "id": "x-2127487260300079139",
+      "raison": "réévalué, inchangé : annonce du plugin Claude Security telle que publiée ; archive antérieure au profil équipe (SPEC §7.7)"
+    }
+  ],
+  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e"
+}
