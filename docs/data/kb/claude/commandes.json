@@ -280,16 +280,16 @@
    "categorie": "commandes",
    "nom": "/advisor",
    "gabarit": "complet",
-   "description": "Active ou coupe l'outil advisor, qui consulte un second modèle (fable, opus, sonnet ou un ID complet) aux moments clés d'une tâche. Sans argument, ouvre un sélecteur ; via Remote Control ou sans terminal interactif, il faut passer le modèle ou `off` en argument (Claude Code 2.1.260 ou plus). `fable` exige l'accès à Fable.",
+   "description": "Active ou coupe l'outil advisor, qui consulte un second modèle (`fable`, `opus`, `sonnet` ou un ID complet) aux moments clés d'une tâche. Sans argument, ouvre un sélecteur ; sans terminal interactif ou par Remote Control, le modèle ou `off` se passe en argument (Claude Code 2.1.260 ou plus). `fable` exige l'accès à Fable.",
    "description_source": "Enable or disable the advisor tool, which consults a second model for guidance at key moments during a task. Accepts fable, opus, sonnet, or a full model ID. fable requires Fable access. Without an argument, opens a picker. In a session without an interactive terminal, or over Remote Control, pass the model or off as an argument; with no argument there, the command prints the current advisor as text. These forms require Claude Code v2.1.260 or later",
    "usage": "/advisor [model|off]",
    "usage_nature": "syntaxe",
    "exemple": "/advisor opus",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Sonnet avec Opus en conseiller est ta formule pour les missions de construction trading-sim et pour les devs (`mission-dev --advisor`, appelé par OPÉRER, et `regler-advisor`) ; le conseiller ne survit pas à un `/clear`, d'où le réglage avant chaque mission. Depuis l'iPhone (Remote Control), tape `/advisor opus` avec l'argument."
+    "verdict": "tester",
+    "pourquoi": "Essai pour le relecteur-sonnet (claude-sonnet-5-5, effort high) : relire un diff de discipline avec `/advisor opus`, Opus 5 ou plus étant accepté comme conseiller de Sonnet 5.5, et comparer les constats à ceux d'une relecture sans conseiller. Effet de bord : `/advisor` enregistre le conseiller dans `advisorModel` pour les sessions suivantes ; `claude --advisor opus` le limite à la session."
    },
    "sources": [
     {
@@ -302,7 +302,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-15",
+   "maj_le": "2026-12-05",
    "historique": [
     {
      "date": "2026-09-23",
@@ -367,41 +367,94 @@
     {
      "date": "2026-10-15",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/advisor [model|off]` active ou coupe le conseiller (fable, opus, sonnet ou un ID complet) ; sans terminal interactif ou par Remote Control, le modèle se passe en argument.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-15",
+       "caduc_si": "la commande change de syntaxe, perd l'argument par Remote Control ou disparaît de la documentation"
+      },
+      {
+       "affirmation": "`mission-dev --advisor` et `regler-advisor` règlent Opus en conseiller avant chaque mission, car le conseiller ne survit pas à un `/clear`.",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-10-15",
+       "caduc_si": "les lanceurs de mission ne règlent plus le conseiller ou le conseiller survit à `/clear`"
+      },
+      {
+       "affirmation": "Formule validée pour les missions de construction de trading-sim : Sonnet avec Opus en conseiller (`/advisor opus`).",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-15",
+       "caduc_si": "la piste 11 abandonne cette formule"
+      }
+     ],
+     "raison": "section:methode.missions"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Sonnet avec Opus en conseiller est ta formule pour les missions de construction trading-sim et pour les devs (`mission-dev --advisor`, appelé par OPÉRER, et `regler-advisor`) ; le conseiller ne survit pas à un `/clear`, d'où le réglage avant chaque mission. Depuis l'iPhone (Remote Control), tape `/advisor opus` avec l'argument."
+     },
+     "raison": "section:methode.missions"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "`mission-dev --advisor` et `regler-advisor` règlent le conseiller Opus ; il ne survit pas à un `/clear`, d'où le réglage avant chaque mission."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Le relecteur-sonnet relit les diffs en claude-sonnet-5-5, effort high : modèle principal de l'essai du conseiller."
     },
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 11 : Sonnet par défaut voulu ; missions de construction trading-sim en Sonnet avec `/advisor opus`."
+    "config.claude-code.sous-agents": {
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "Le relecteur indépendant vérifie un diff borné sur la révision : cadre de l'essai."
     }
    },
-   "exemple_origine": "compose",
+   "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "`/advisor [model|off]` active ou coupe le conseiller (fable, opus, sonnet ou un ID complet) ; sans terminal interactif ou par Remote Control, le modèle se passe en argument.",
+     "affirmation": "`/advisor [model|off]` active ou coupe le conseiller (fable, opus, sonnet ou un ID complet) ; sans terminal interactif ou par Remote Control, le modèle ou `off` se passe en argument (2.1.260 ou plus).",
      "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-15",
-     "caduc_si": "la commande change de syntaxe, perd l'argument par Remote Control ou disparaît de la documentation"
+     "releve_le": "2026-12-05",
+     "caduc_si": "la commande change de syntaxe ou disparaît de la documentation"
     },
     {
-     "affirmation": "`mission-dev --advisor` et `regler-advisor` règlent Opus en conseiller avant chaque mission, car le conseiller ne survit pas à un `/clear`.",
-     "source": "contexte:methode.missions",
-     "releve_le": "2026-10-15",
-     "caduc_si": "les lanceurs de mission ne règlent plus le conseiller ou le conseiller survit à `/clear`"
+     "affirmation": "Un conseiller doit être classé au moins au niveau du modèle principal ; pour Sonnet 5.5, Fable, Opus 5 ou plus et Sonnet 5.5 sont acceptés. Une session avec conseiller peut consommer plus de jetons.",
+     "source": "https://code.claude.com/docs/en/advisor",
+     "releve_le": "2026-12-05",
+     "caduc_si": "le tableau des conseillers acceptés change pour Sonnet 5.5"
     },
     {
-     "affirmation": "Formule validée pour les missions de construction de trading-sim : Sonnet avec Opus en conseiller (`/advisor opus`).",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-15",
-     "caduc_si": "la piste 11 abandonne cette formule"
+     "affirmation": "`/advisor` enregistre le choix dans `advisorModel`, qui persiste entre les sessions ; `claude --advisor opus` règle le conseiller pour une seule session sans changer le réglage enregistré.",
+     "source": "https://code.claude.com/docs/en/advisor",
+     "releve_le": "2026-12-05",
+     "caduc_si": "`/advisor` cesse d'enregistrer le défaut ou l'option `--advisor` disparaît"
+    },
+    {
+     "affirmation": "Le relecteur-sonnet fait les relectures de diff avec claude-sonnet-5-5 en effort high.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-05",
+     "caduc_si": "le tableau des rôles change de modèle pour la relecture de diff"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-sonnet"
+    ],
+    "outil": "/advisor",
+    "niveau": "agir",
+    "action": "Relire un diff de discipline avec `/advisor opus` et comparer les constats à une relecture sans conseiller.",
+    "commande": "/advisor opus",
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-agents",
@@ -1223,10 +1276,10 @@
    "usage_nature": "syntaxe",
    "exemple": "/btw la branche de cette mission est-elle déjà fusionnée dans main ?",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Tu la tapes déjà ; quand un chef relit le résultat d'une mission remise par OPÉRER, ou qu'un dev est en pleine mission, une vérification posée en `/btw` ne s'ajoute pas au contexte de la mission."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne déclare plus d'usage de `/btw` ni de besoin de questions annexes dans les sessions de l'équipe."
    },
    "sources": [
     {
@@ -1239,7 +1292,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-20",
+   "maj_le": "2026-12-05",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1335,41 +1388,62 @@
     {
      "date": "2026-10-20",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/btw [question]` pose une question annexe sur la session sans l'ajouter à la conversation ; sans question, elle affiche la dernière question annexe.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-20",
+       "caduc_si": "la commande change de comportement ou disparaît de la documentation"
+      },
+      {
+       "affirmation": "`/btw` figure parmi les commandes tapées par Sylvain (relevé du 25/09).",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-20",
+       "caduc_si": "un nouveau relevé ne la montre plus parmi les commandes tapées"
+      },
+      {
+       "affirmation": "Les missions sont remises au dev par OPÉRER et relues par le chef avant l'OK de fusion.",
+       "source": "contexte:methode.organisation",
+       "releve_le": "2026-10-20",
+       "caduc_si": "l'organisation par chefs et devs change"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tu la tapes déjà ; quand un chef relit le résultat d'une mission remise par OPÉRER, ou qu'un dev est en pleine mission, une vérification posée en `/btw` ne s'ajoute pas au contexte de la mission."
+     },
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "`/btw` figure parmi les commandes tapées observées (relevé du 25/09)."
-    },
-    "methode.organisation": {
-     "sha1": "8eb4434e11ddfe2da3d10243b0daeecc3c704d90",
-     "pourquoi": "Missions remises au dev par OPÉRER, relues par le chef avant l'OK de fusion ; un dev est vidé avant chaque mission."
+    "env.multi-sessions": {
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Sessions Claude des chefs, développeurs et relecteurs : aucun usage de questions annexes déclaré."
     }
    },
    "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "`/btw [question]` pose une question annexe sur la session sans l'ajouter à la conversation ; sans question, elle affiche la dernière question annexe.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-20",
-     "caduc_si": "la commande change de comportement ou disparaît de la documentation"
-    },
-    {
-     "affirmation": "`/btw` figure parmi les commandes tapées par Sylvain (relevé du 25/09).",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-20",
-     "caduc_si": "un nouveau relevé ne la montre plus parmi les commandes tapées"
-    },
-    {
-     "affirmation": "Les missions sont remises au dev par OPÉRER et relues par le chef avant l'OK de fusion.",
-     "source": "contexte:methode.organisation",
-     "releve_le": "2026-10-20",
-     "caduc_si": "l'organisation par chefs et devs change"
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "/btw",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-bug",
@@ -1645,7 +1719,7 @@
    "statut_usage": "utilise",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "C'est la base de tes services `claude-session@<nom>`, qui lancent `claude --resume <id> --remote-control <nom>` sous tmux, en `bypassPermissions` depuis le 06/10 sauf pour trading ; rien à changer."
+    "pourquoi": "L'équipe utilise Claude Code en CLI : `claude` ouvre les sessions manuelles des développeurs Claude ; rien à changer."
    },
    "sources": [
     {
@@ -1658,7 +1732,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI commands",
-   "maj_le": "2026-10-24",
+   "maj_le": "2026-12-05",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1728,17 +1802,55 @@
     {
      "date": "2026-10-24",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`claude` démarre une session interactive.",
+       "source": "https://code.claude.com/docs/en/cli-reference",
+       "releve_le": "2026-10-24",
+       "caduc_si": "la commande change de rôle dans la référence CLI"
+      },
+      {
+       "affirmation": "Chaque service `claude-session@<nom>` lance `claude --resume <id> --remote-control <nom>` sous tmux.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-24",
+       "caduc_si": "les sessions durables ne sont plus lancées par ce service"
+      },
+      {
+       "affirmation": "Toutes les sessions locales sauf trading tournent en bypassPermissions depuis le 06/10.",
+       "source": "contexte:config.claude-code.mode-auto",
+       "releve_le": "2026-10-24",
+       "caduc_si": "le régime des permissions des sessions change"
+      }
+     ],
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "C'est la base de tes services `claude-session@<nom>`, qui lancent `claude --resume <id> --remote-control <nom>` sous tmux, en `bypassPermissions` depuis le 06/10 sauf pour trading ; rien à changer."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Services `claude-session@<nom>` : `claude --resume <id> --remote-control <nom>` dans une session tmux dédiée, modèle et effort par rôle."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "L'équipe utilise Claude Code en CLI."
     },
-    "config.claude-code.mode-auto": {
-     "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
-     "pourquoi": "Depuis le 06/10, toutes les sessions locales sauf trading tournent en bypassPermissions (lanceur `claude-session.sh`)."
+    "env.multi-sessions": {
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Des développeurs Claude travaillent en session manuelle."
     }
    },
    "exemple_origine": "source",
@@ -1746,23 +1858,32 @@
     {
      "affirmation": "`claude` démarre une session interactive.",
      "source": "https://code.claude.com/docs/en/cli-reference",
-     "releve_le": "2026-10-24",
+     "releve_le": "2026-12-05",
      "caduc_si": "la commande change de rôle dans la référence CLI"
     },
     {
-     "affirmation": "Chaque service `claude-session@<nom>` lance `claude --resume <id> --remote-control <nom>` sous tmux.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-24",
-     "caduc_si": "les sessions durables ne sont plus lancées par ce service"
+     "affirmation": "L'équipe utilise Claude Code en CLI.",
+     "source": "contexte:config.claude-code",
+     "releve_le": "2026-12-05",
+     "caduc_si": "l'équipe cesse d'utiliser Claude Code en CLI"
     },
     {
-     "affirmation": "Toutes les sessions locales sauf trading tournent en bypassPermissions depuis le 06/10.",
-     "source": "contexte:config.claude-code.mode-auto",
-     "releve_le": "2026-10-24",
-     "caduc_si": "le régime des permissions des sessions change"
+     "affirmation": "Des développeurs Claude travaillent en session manuelle.",
+     "source": "contexte:env.multi-sessions",
+     "releve_le": "2026-12-05",
+     "caduc_si": "les développeurs Claude ne travaillent plus en session manuelle"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "claude",
+    "niveau": "surveiller",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-commandes-claude-agents",
@@ -3433,10 +3554,10 @@
    "usage_nature": "syntaxe",
    "exemple": "claude -r \"auth-refactor\" \"Finish this PR\"",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "C'est le mécanisme de reprise de tes services `claude-session@<nom>` (`claude --resume <id>`) ; rien à changer."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucune reprise de session par ID ou par nom : les missions se livrent en branche depuis un worktree, sans session reprise déclarée."
    },
    "sources": [
     {
@@ -3449,7 +3570,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI commands",
-   "maj_le": "2026-10-24",
+   "maj_le": "2026-12-05",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3509,31 +3630,56 @@
     {
      "date": "2026-10-24",
      "changement": "commentaire révisé"
-    }
-   ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
-   "contexte_sections": {
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Chaque service relance sa session par `claude --resume <id>` sous tmux."
-    }
-   },
-   "provenance": [
-    {
-     "affirmation": "`claude -r \"<session>\" \"query\"` reprend une session par ID ou par nom.",
-     "source": "https://code.claude.com/docs/en/cli-reference",
-     "releve_le": "2026-10-24",
-     "caduc_si": "l'option change de syntaxe ou disparaît de la référence CLI"
     },
     {
-     "affirmation": "Chaque service relance sa session par `claude --resume <id>` sous tmux.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-24",
-     "caduc_si": "les services ne reprennent plus les sessions par `--resume`"
+     "date": "2026-12-05",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`claude -r \"<session>\" \"query\"` reprend une session par ID ou par nom.",
+       "source": "https://code.claude.com/docs/en/cli-reference",
+       "releve_le": "2026-10-24",
+       "caduc_si": "l'option change de syntaxe ou disparaît de la référence CLI"
+      },
+      {
+       "affirmation": "Chaque service relance sa session par `claude --resume <id>` sous tmux.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-24",
+       "caduc_si": "les services ne reprennent plus les sessions par `--resume`"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "C'est le mécanisme de reprise de tes services `claude-session@<nom>` (`claude --resume <id>`) ; rien à changer."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "commentaire révisé"
     }
    ],
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Missions livrées en branche depuis un worktree ; aucune reprise de session déclarée."
+    }
+   },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "claude -r",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-commandes-claude-remote-control",
@@ -3847,10 +3993,10 @@
    "usage_nature": "syntaxe",
    "exemple": "claude update",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "`autoUpdates` vaut `false`, et tes mises à jour natives passent par `claude update` depuis le 22/09 ; tes services déjà lancés garderaient l'ancienne version jusqu'à leur redémarrage."
+    "verdict": "tester",
+    "pourquoi": "Essai pour un développeur Claude : quand `etat_versions` du connecteur signale Claude Code en retard, lancer `claude update` puis vérifier dans l'outil installé que la version affichée est la dernière publiée. Plusieurs commandes de la base exigent une version minimale (2.1.260 pour `/advisor` sans terminal interactif, 2.1.284 pour `/effort ultracode on|off`)."
    },
    "sources": [
     {
@@ -3863,7 +4009,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI commands",
-   "maj_le": "2026-10-15",
+   "maj_le": "2026-12-05",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3888,13 +4034,49 @@
     {
      "date": "2026-10-15",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`claude update` met Claude Code à jour vers la dernière version.",
+       "source": "https://code.claude.com/docs/en/cli-reference",
+       "releve_le": "2026-10-15",
+       "caduc_si": "la commande change ou disparaît de la référence CLI"
+      },
+      {
+       "affirmation": "`autoUpdates` vaut `false` dans `~/.claude.json` ; les mises à jour natives passent par `claude update` depuis le 22/09.",
+       "source": "contexte:config.claude-code.interface",
+       "releve_le": "2026-10-15",
+       "caduc_si": "les mises à jour automatiques sont réactivées ou passent par un autre moyen"
+      }
+     ],
+     "raison": "section:config.claude-code.interface"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "`autoUpdates` vaut `false`, et tes mises à jour natives passent par `claude update` depuis le 22/09 ; tes services déjà lancés garderaient l'ancienne version jusqu'à leur redémarrage."
+     },
+     "raison": "section:config.claude-code.interface"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "65440212fc6dc3bf6123c3e801ff142d6bdff5f7",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.interface": {
-     "sha1": "585bf9bde6f77d1a08b743563de158ea53fe1360",
-     "pourquoi": "`autoUpdates: false` ; mise à jour native réussie le 22/09 et suivies depuis par `claude update`."
+    "config.claude-code.mcp": {
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Les sessions consultent le connecteur et vérifient les capacités dans l'outil installé avant un choix de commande."
+    },
+    "config.codex.mcp": {
+     "sha1": "32a4a29bfe8ca1891e1aca20441225d684ba2d76",
+     "pourquoi": "Le connecteur fournit l'état des versions, déclencheur de la mise à jour."
     }
    },
    "exemple_origine": "compose",
@@ -3902,17 +4084,38 @@
     {
      "affirmation": "`claude update` met Claude Code à jour vers la dernière version.",
      "source": "https://code.claude.com/docs/en/cli-reference",
-     "releve_le": "2026-10-15",
+     "releve_le": "2026-12-05",
      "caduc_si": "la commande change ou disparaît de la référence CLI"
     },
     {
-     "affirmation": "`autoUpdates` vaut `false` dans `~/.claude.json` ; les mises à jour natives passent par `claude update` depuis le 22/09.",
-     "source": "contexte:config.claude-code.interface",
-     "releve_le": "2026-10-15",
-     "caduc_si": "les mises à jour automatiques sont réactivées ou passent par un autre moyen"
+     "affirmation": "Les formes de `/advisor` sans terminal interactif exigent la 2.1.260 ou plus, et les arguments `on`/`off` de `/effort ultracode` la 2.1.284 ou plus.",
+     "source": "https://code.claude.com/docs/en/commands",
+     "releve_le": "2026-12-05",
+     "caduc_si": "la documentation retire ces versions minimales"
+    },
+    {
+     "affirmation": "Hors passages de veille, les sessions consultent le connecteur de référence avant un choix de commande et vérifient les capacités dans l'outil installé.",
+     "source": "contexte:config.claude-code.mcp",
+     "releve_le": "2026-12-05",
+     "caduc_si": "les sessions cessent de consulter le connecteur avant un choix de commande"
+    },
+    {
+     "affirmation": "Le connecteur fournit les fiches de référence et l'état des versions.",
+     "source": "contexte:config.codex.mcp",
+     "releve_le": "2026-12-05",
+     "caduc_si": "le connecteur ne fournit plus l'état des versions"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "claude update",
+    "niveau": "agir",
+    "action": "Quand `etat_versions` signale Claude Code en retard, lancer `claude update` et vérifier la version installée.",
+    "commande": "claude update",
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-commandes-clear",
@@ -3926,10 +4129,10 @@
    "usage_nature": "syntaxe",
    "exemple": "/clear mission-precedente",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "`mission-dev`, appelé par OPÉRER avant chaque remise, vide déjà le dev par `/clear`, et le conseiller est perdu au passage, d'où `--advisor`. Passer un nom (`/clear <nom>`) garderait la mission précédente retrouvable dans `/resume`."
+    "verdict": "tester",
+    "pourquoi": "Essai pour un développeur Claude entre deux missions : `/clear <nom-de-mission>` repart d'un contexte vide pour la mission suivante, et la mission terminée doit rester retrouvable sous ce nom dans le sélecteur `/resume`. Pour libérer du contexte sans quitter la mission en cours, c'est `/compact`."
    },
    "sources": [
     {
@@ -3942,7 +4145,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-15",
+   "maj_le": "2026-12-05",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4003,41 +4206,88 @@
     {
      "date": "2026-10-15",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/clear [name]` démarre une conversation au contexte vide ; un nom étiquette la conversation précédente dans le sélecteur `/resume`.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-15",
+       "caduc_si": "l'argument de nom disparaît ou la commande change de comportement"
+      },
+      {
+       "affirmation": "`mission-dev`, appelé par OPÉRER, vide le contexte du dev par `/clear` ; le conseiller ne survit pas à un `/clear`.",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-10-15",
+       "caduc_si": "`mission-dev` ne vide plus le contexte par `/clear`"
+      },
+      {
+       "affirmation": "Un dev est vidé avant chaque mission remise par OPÉRER.",
+       "source": "contexte:methode.organisation",
+       "releve_le": "2026-10-15",
+       "caduc_si": "les devs ne sont plus vidés avant chaque mission"
+      }
+     ],
+     "raison": "section:methode.missions"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "`mission-dev`, appelé par OPÉRER avant chaque remise, vide déjà le dev par `/clear`, et le conseiller est perdu au passage, d'où `--advisor`. Passer un nom (`/clear <nom>`) garderait la mission précédente retrouvable dans `/resume`."
+     },
+     "raison": "section:methode.missions"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "348415614e356a98053a789013951fce3ceb4a3f",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "`mission-dev`, appelé par OPÉRER, vide le contexte du dev (`/clear`) ; le conseiller ne survit pas à un `/clear`."
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Un développeur livre une branche depuis son worktree, mission après mission."
     },
-    "methode.organisation": {
-     "sha1": "8eb4434e11ddfe2da3d10243b0daeecc3c704d90",
-     "pourquoi": "Un dev est vidé avant chaque mission ; OPÉRER remet les missions au dev."
+    "env.multi-sessions": {
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Des développeurs Claude travaillent en session manuelle."
     }
    },
    "exemple_origine": "compose",
    "provenance": [
     {
-     "affirmation": "`/clear [name]` démarre une conversation au contexte vide ; un nom étiquette la conversation précédente dans le sélecteur `/resume`.",
+     "affirmation": "`/clear [name]` démarre une conversation au contexte vide ; un nom étiquette la conversation précédente dans le sélecteur `/resume` ; `/compact` libère du contexte sans changer de conversation.",
      "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-15",
+     "releve_le": "2026-12-05",
      "caduc_si": "l'argument de nom disparaît ou la commande change de comportement"
     },
     {
-     "affirmation": "`mission-dev`, appelé par OPÉRER, vide le contexte du dev par `/clear` ; le conseiller ne survit pas à un `/clear`.",
+     "affirmation": "Un développeur livre une branche depuis son worktree ; le banc prouve la révision livrée et le relecteur la vérifie.",
      "source": "contexte:methode.missions",
-     "releve_le": "2026-10-15",
-     "caduc_si": "`mission-dev` ne vide plus le contexte par `/clear`"
+     "releve_le": "2026-12-05",
+     "caduc_si": "les missions ne se livrent plus en branche depuis un worktree"
     },
     {
-     "affirmation": "Un dev est vidé avant chaque mission remise par OPÉRER.",
-     "source": "contexte:methode.organisation",
-     "releve_le": "2026-10-15",
-     "caduc_si": "les devs ne sont plus vidés avant chaque mission"
+     "affirmation": "Des développeurs Claude travaillent en session manuelle.",
+     "source": "contexte:env.multi-sessions",
+     "releve_le": "2026-12-05",
+     "caduc_si": "les développeurs Claude ne travaillent plus en session manuelle"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "/clear",
+    "niveau": "agir",
+    "action": "Entre deux missions, lancer `/clear` avec le nom de la mission terminée et vérifier qu'elle apparaît sous ce nom dans `/resume`.",
+    "commande": "/clear [name]",
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-color",
@@ -4181,12 +4431,12 @@
    "description_source": "Free up context by summarizing the conversation so far. Optionally pass focus instructions for the summary. See how compaction handles rules, skills, and memory files",
    "usage": "/compact [instructions]",
    "usage_nature": "syntaxe",
-   "exemple": "/compact garde les décisions de la mission et la liste des fichiers modifiés",
+   "exemple": "/compact garde la cause établie (chemin:ligne ou mesure) et les critères de réception de la mission",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Tu la tapes déjà ; sur une longue session trading-sim, préciser en argument ce qu'il faut garder (mission en cours, verdicts d'audit `CLÉ = VALEUR`) évite de les perdre au résumé."
+    "verdict": "tester",
+    "pourquoi": "Essai sur une longue mission de code de discipline : lancer `/compact` avec la consigne de garder la cause établie (chemin:ligne ou mesure) et les critères de réception, puis vérifier qu'ils figurent encore dans le résumé. La méthode exige qu'une correction traite une cause établie et qu'une mission porte ses critères de réception."
    },
    "sources": [
     {
@@ -4199,7 +4449,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-15",
+   "maj_le": "2026-12-05",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4252,17 +4502,59 @@
     {
      "date": "2026-10-15",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/compact [instructions]` résume la conversation pour libérer du contexte, avec des consignes de focalisation facultatives.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-15",
+       "caduc_si": "l'argument d'instructions disparaît ou la commande change"
+      },
+      {
+       "affirmation": "`/compact` figure parmi les commandes tapées par Sylvain (relevé du 25/09).",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-15",
+       "caduc_si": "un nouveau relevé ne la montre plus parmi les commandes tapées"
+      },
+      {
+       "affirmation": "Sur trading-sim, les verdicts s'écrivent en blocs `CLÉ = VALEUR` lisibles par machine.",
+       "source": "contexte:projet.chatgpt-trading-sim",
+       "releve_le": "2026-10-15",
+       "caduc_si": "la convention des verdicts change"
+      }
+     ],
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tu la tapes déjà ; sur une longue session trading-sim, préciser en argument ce qu'il faut garder (mission en cours, verdicts d'audit `CLÉ = VALEUR`) évite de les perdre au résumé."
+     },
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "78e53aace0a24f2de1b71f74c402b68ab64c6e23",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "`/compact` figure parmi les commandes tapées observées (relevé du 25/09)."
+    "methode.travail": {
+     "sha1": "d7ae52a8fbc2956e4c6a09e49ca30dbe889af42a",
+     "pourquoi": "Toute correction traite une cause établie par une mesure ou une ligne du code : à garder au résumé."
     },
-    "projet.chatgpt-trading-sim": {
-     "sha1": "b2d088d49e79f8b0e71fd1a93af7ae9b9cb79d73",
-     "pourquoi": "Verdicts en blocs `CLÉ = VALEUR` lisibles par machine, à conserver d'une étape à l'autre."
+    "config.claude-code.regles-globales": {
+     "sha1": "8addb18efe54c99ac4386d81e85e8e2c7f677b27",
+     "pourquoi": "Une mission donne un but vérifiable et des critères de réception : à garder au résumé."
+    },
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "Dépôt du moteur OPÉRER et des files de fusion, terrain de l'essai."
     }
    },
    "exemple_origine": "compose",
@@ -4270,23 +4562,32 @@
     {
      "affirmation": "`/compact [instructions]` résume la conversation pour libérer du contexte, avec des consignes de focalisation facultatives.",
      "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-15",
+     "releve_le": "2026-12-05",
      "caduc_si": "l'argument d'instructions disparaît ou la commande change"
     },
     {
-     "affirmation": "`/compact` figure parmi les commandes tapées par Sylvain (relevé du 25/09).",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-15",
-     "caduc_si": "un nouveau relevé ne la montre plus parmi les commandes tapées"
+     "affirmation": "Toute correction traite une cause établie par une mesure ou une ligne du code.",
+     "source": "contexte:methode.travail",
+     "releve_le": "2026-12-05",
+     "caduc_si": "la méthode de l'équipe cesse d'exiger une cause établie"
     },
     {
-     "affirmation": "Sur trading-sim, les verdicts s'écrivent en blocs `CLÉ = VALEUR` lisibles par machine.",
-     "source": "contexte:projet.chatgpt-trading-sim",
-     "releve_le": "2026-10-15",
-     "caduc_si": "la convention des verdicts change"
+     "affirmation": "Une mission donne un but vérifiable et les critères de réception.",
+     "source": "contexte:config.claude-code.regles-globales",
+     "releve_le": "2026-12-05",
+     "caduc_si": "les missions ne portent plus de critères de réception"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "/compact",
+    "niveau": "agir",
+    "action": "Sur une longue mission, lancer `/compact` avec la consigne de garder la cause établie et les critères de réception, puis vérifier le résumé.",
+    "commande": "/compact [instructions]",
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-config",
@@ -5165,7 +5466,7 @@
    "categorie": "commandes",
    "nom": "/effort",
    "gabarit": "complet",
-   "description": "Règle le niveau d'effort (`low` à `xhigh`, `max` ou `auto`) ; `/effort status` affiche le niveau en vigueur. `/effort ultracode` (ou `ultracode on`) active ultracode pour la session et `ultracode off` le coupe, sans changer le niveau d'effort depuis la 2.1.284 ; la clé de réglage `ultracode`, elle, persiste. Un niveau tapé après `/effort` devient le défaut des sessions suivantes, sauf `max`, limité à la session.",
+   "description": "Règle le niveau d'effort (`low` à `xhigh`, `max` ou `auto`) ; `/effort status` affiche le niveau en vigueur. `/effort ultracode` (ou `ultracode on`) active ultracode pour la session et `ultracode off` le coupe (2.1.284 ou plus) ; la clé de réglage `ultracode` persiste. `max` ne vaut que pour la session.",
    "description_source": "Set the effort level: low to xhigh, max, or auto; status prints it. ultracode or ultracode on turns ultracode on for the session, and ultracode off turns it off; the ultracode key persists. max is session-only. The on and off arguments require Claude Code v2.1.284 or later. If you run /effort while Claude is working, see when the new level starts. Works in -p on v2.1.205 or later",
    "usage": "/effort [level|auto|status|ultracode [on|off]]",
    "usage_nature": "syntaxe",
@@ -5174,7 +5475,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Tes services fixent un effort par rôle au lancement (`--effort medium` pour le chef) : `/effort status` le vérifie, et baisser l'effort d'une session pour une tâche simple étale les limites hebdomadaires (piste 11). Effet de bord : un niveau tapé après `/effort` est enregistré comme défaut des sessions suivantes ; pour la seule session, choisis-le avec `s` dans le curseur ou depuis le contrôle d'effort de l'iPhone (Remote Control)."
+    "pourquoi": "Le tableau des rôles fixe un effort par tâche (high pour la mission de code du dev-claude et pour la relecture du relecteur-sonnet) : `/effort status` vérifie le niveau réellement appliqué. Effet de bord : un niveau tapé après `/effort` ou validé par Entrée est enregistré, par modèle, comme défaut des sessions suivantes ; `s` dans le curseur, ou le contrôle d'effort par Remote Control, le limite à la session."
    },
    "sources": [
     {
@@ -5187,7 +5488,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-27",
+   "maj_le": "2026-12-05",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5332,17 +5633,67 @@
     {
      "date": "2026-10-27",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/effort` règle le niveau d'effort (`low` à `xhigh`, `max` ou `auto`) et `status` l'affiche ; `ultracode on|off` active ou coupe ultracode pour la session (2.1.284 ou plus) ; `max` ne vaut que pour la session.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-27",
+       "caduc_si": "La syntaxe de `/effort` change ou la commande disparaît de la documentation."
+      },
+      {
+       "affirmation": "Un niveau tapé après `/effort` ou validé par Entrée est enregistré comme défaut des sessions suivantes ; `s` dans le curseur ne l'applique qu'à la session ; un niveau choisi depuis un téléphone connecté par Remote Control ne vaut que pour cette session.",
+       "source": "https://code.claude.com/docs/en/model-config",
+       "releve_le": "2026-10-27",
+       "caduc_si": "La documentation change la portée d'un niveau tapé, de `s` ou du contrôle Remote Control."
+      },
+      {
+       "affirmation": "Activer ou couper ultracode avec `/effort` laisse le niveau d'effort inchangé depuis la 2.1.284 ; avant, activer ultracode passait la session en `xhigh`.",
+       "source": "https://code.claude.com/docs/en/model-config",
+       "releve_le": "2026-10-27",
+       "caduc_si": "Le comportement d'ultracode vis-à-vis du niveau d'effort change."
+      },
+      {
+       "affirmation": "Chaque session Claude Code durable a, selon son rôle, un modèle et un effort propres au lancement, par exemple `--model opus --effort medium` pour le chef ; elles sont pilotées depuis l'iPhone par Remote Control.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-27",
+       "caduc_si": "Les sessions cessent de fixer un effort par rôle au lancement."
+      },
+      {
+       "affirmation": "La piste 11 propose de choisir le modèle et le niveau d'effort par session pour étaler la charge des limites hebdomadaires.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-27",
+       "caduc_si": "La piste 11 est retirée de CONTEXTE.md."
+      }
+     ],
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tes services fixent un effort par rôle au lancement (`--effort medium` pour le chef) : `/effort status` le vérifie, et baisser l'effort d'une session pour une tâche simple étale les limites hebdomadaires (piste 11). Effet de bord : un niveau tapé après `/effort` est enregistré comme défaut des sessions suivantes ; pour la seule session, choisis-le avec `s` dans le curseur ou depuis le contrôle d'effort de l'iPhone (Remote Control)."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Chaque session a un modèle et un effort propres selon le rôle, par exemple --model opus --effort medium pour le chef ; pilotage par Remote Control."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Effort par rôle et tâche : high pour dev-claude (mission-code) et relecteur-sonnet (relecture-diff), medium pour l'inventaire."
     },
     "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 11 : choix du modèle et de l'effort par session pour étaler la charge des limites."
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Priorité de veille : modèles, efforts et limites utiles à l'équipe."
     }
    },
    "exemple_origine": "source",
@@ -5350,35 +5701,39 @@
     {
      "affirmation": "`/effort` règle le niveau d'effort (`low` à `xhigh`, `max` ou `auto`) et `status` l'affiche ; `ultracode on|off` active ou coupe ultracode pour la session (2.1.284 ou plus) ; `max` ne vaut que pour la session.",
      "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-27",
-     "caduc_si": "La syntaxe de `/effort` change ou la commande disparaît de la documentation."
+     "releve_le": "2026-12-05",
+     "caduc_si": "la syntaxe de `/effort` change ou la commande disparaît de la documentation"
     },
     {
-     "affirmation": "Un niveau tapé après `/effort` ou validé par Entrée est enregistré comme défaut des sessions suivantes ; `s` dans le curseur ne l'applique qu'à la session ; un niveau choisi depuis un téléphone connecté par Remote Control ne vaut que pour cette session.",
+     "affirmation": "Un niveau tapé après `/effort` ou validé par Entrée est enregistré par modèle (`modelSettings`) comme défaut des sessions suivantes ; `s` dans le curseur l'applique à la session seule (2.1.257 ou plus) ; un niveau choisi par Remote Control ne vaut que pour la session.",
      "source": "https://code.claude.com/docs/en/model-config",
-     "releve_le": "2026-10-27",
-     "caduc_si": "La documentation change la portée d'un niveau tapé, de `s` ou du contrôle Remote Control."
+     "releve_le": "2026-12-05",
+     "caduc_si": "la documentation change la portée d'un niveau tapé, de `s` ou du contrôle Remote Control"
     },
     {
-     "affirmation": "Activer ou couper ultracode avec `/effort` laisse le niveau d'effort inchangé depuis la 2.1.284 ; avant, activer ultracode passait la session en `xhigh`.",
-     "source": "https://code.claude.com/docs/en/model-config",
-     "releve_le": "2026-10-27",
-     "caduc_si": "Le comportement d'ultracode vis-à-vis du niveau d'effort change."
+     "affirmation": "Le tableau des rôles fixe l'effort high pour la mission de code du dev-claude et pour la relecture du relecteur-sonnet, medium pour l'inventaire.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-05",
+     "caduc_si": "le tableau des modèles et efforts par rôle change"
     },
     {
-     "affirmation": "Chaque session Claude Code durable a, selon son rôle, un modèle et un effort propres au lancement, par exemple `--model opus --effort medium` pour le chef ; elles sont pilotées depuis l'iPhone par Remote Control.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-27",
-     "caduc_si": "Les sessions cessent de fixer un effort par rôle au lancement."
-    },
-    {
-     "affirmation": "La piste 11 propose de choisir le modèle et le niveau d'effort par session pour étaler la charge des limites hebdomadaires.",
+     "affirmation": "Les modèles, efforts et limites utiles à l'équipe sont une priorité de veille.",
      "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-27",
-     "caduc_si": "La piste 11 est retirée de CONTEXTE.md."
+     "releve_le": "2026-12-05",
+     "caduc_si": "cette priorité est retirée de CONTEXTE.md"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude",
+     "relecteur-sonnet"
+    ],
+    "outil": "/effort",
+    "niveau": "agir",
+    "action": "En début de session, lancer `/effort status` et comparer le niveau au tableau des modèles et efforts par rôle.",
+    "commande": "/effort status",
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-exit",
@@ -6723,16 +7078,16 @@
    "categorie": "commandes",
    "nom": "/list-agents",
    "gabarit": "complet",
-   "description": "Liste les subagents, les coéquipiers d'une équipe d'agents et les autres sessions Claude Code que Claude peut joindre, avec le nom à employer pour chacun ; alias `/peers`. Les lignes des coéquipiers et la première ligne qui donne le nom de la session courante exigent la v2.1.239 ou plus. La commande n'existe que dans les sessions où la messagerie entre sessions est activée.",
+   "description": "Liste les subagents, les coéquipiers d'une équipe d'agents et les autres sessions Claude Code que Claude peut joindre, avec le nom à employer pour chacun ; alias `/peers`. Les lignes des coéquipiers et la première ligne qui donne le nom de la session courante exigent la v2.1.239 ou plus. La commande n'existe que dans les sessions où la messagerie entre sessions est disponible.",
    "description_source": "List the subagents, agent team teammates, and other Claude Code sessions Claude can message, with the name to use for each. See cross-session messaging. Also available as /peers. Teammate rows and the first line showing this session's own name require v2.1.239 or later. Available only in sessions where cross-session messaging is enabled",
    "usage": "/list-agents",
    "usage_nature": "syntaxe",
    "exemple": "/list-agents",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Tes sessions Claude Code se parlent par `SendMessage` et `ListAgents`, et `/list-agents` a montré Dispatch comme session Remote Control le 25/09 : c'est la vérification à refaire pour ta priorité d'échanges Cowork ↔ Claude Code, d'autant que les tâches Cowork tournent dans le cloud depuis le 06/10 et n'y apparaîtraient plus. Les messages venant de Codex passent par `operer message`, pas par cette liste."
+    "verdict": "tester",
+    "pourquoi": "Essai pour le chef dev, qui coordonne des sessions Claude : `/list-agents` doit afficher le nom à employer pour joindre chaque session de développeur ou de relecteur, avec son répertoire de travail, détails masqués pendant une connexion Remote Control. La messagerie entre sessions exige Claude Code 2.1.224 ou plus sous Linux."
    },
    "sources": [
     {
@@ -6745,7 +7100,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-11",
+   "maj_le": "2026-12-05",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6839,41 +7194,88 @@
     {
      "date": "2026-11-11",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/list-agents` (alias `/peers`) liste les subagents, coéquipiers et autres sessions Claude Code joignables, avec leur nom ; seulement là où la messagerie entre sessions est activée.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-11-11",
+       "caduc_si": "la commande change de nom, perd la liste des sessions ou disparaît de la documentation"
+      },
+      {
+       "affirmation": "Les sessions Claude Code de Sylvain se parlent par `SendMessage`/`ListAgents`, et `/list-agents` a montré Dispatch comme session Remote Control le 25/09 ; Cowork tourne dans le cloud depuis le 06/10.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-11-11",
+       "caduc_si": "les sessions cessent d'utiliser la messagerie entre sessions ou Cowork retrouve un mode local"
+      },
+      {
+       "affirmation": "La veille doit signaler en priorité ce qui permet aux sessions Cowork, Dispatch compris, d'échanger directement avec les sessions Claude Code.",
+       "source": "contexte:usage.hors-machine",
+       "releve_le": "2026-11-11",
+       "caduc_si": "Sylvain retire cette priorité de la consigne de veille"
+      }
+     ],
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tes sessions Claude Code se parlent par `SendMessage` et `ListAgents`, et `/list-agents` a montré Dispatch comme session Remote Control le 25/09 : c'est la vérification à refaire pour ta priorité d'échanges Cowork ↔ Claude Code, d'autant que les tâches Cowork tournent dans le cloud depuis le 06/10 et n'y apparaîtraient plus. Les messages venant de Codex passent par `operer message`, pas par cette liste."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Claude Code : `SendMessage`/`ListAgents` ; `/list-agents` montre Dispatch (25/09) ; Cowork dans le cloud depuis le 06/10 ; Codex : `operer message`."
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Les chefs coordonnent des sessions Claude et Codex ; développeurs et relecteurs travaillent en sessions distinctes."
     },
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Priorité de veille : échanges directs entre sessions Cowork (Dispatch compris) et Claude Code."
+    "methode.organisation": {
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "Le chef dev pilote l'instance et les missions."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "`/list-agents` (alias `/peers`) liste les subagents, coéquipiers et autres sessions Claude Code joignables, avec leur nom ; seulement là où la messagerie entre sessions est activée.",
+     "affirmation": "`/list-agents` (alias `/peers`) liste les subagents, coéquipiers et autres sessions Claude Code joignables, avec leur nom ; seulement là où la messagerie entre sessions est disponible.",
      "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-11-11",
+     "releve_le": "2026-12-05",
      "caduc_si": "la commande change de nom, perd la liste des sessions ou disparaît de la documentation"
     },
     {
-     "affirmation": "Les sessions Claude Code de Sylvain se parlent par `SendMessage`/`ListAgents`, et `/list-agents` a montré Dispatch comme session Remote Control le 25/09 ; Cowork tourne dans le cloud depuis le 06/10.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-11-11",
-     "caduc_si": "les sessions cessent d'utiliser la messagerie entre sessions ou Cowork retrouve un mode local"
+     "affirmation": "La messagerie entre sessions exige la 2.1.224 ou plus sous Linux ; hors Remote Control, `/list-agents` montre le répertoire de travail de chaque session locale ; connectée à Remote Control, la session en masque certains détails.",
+     "source": "https://code.claude.com/docs/en/cross-session-messaging",
+     "releve_le": "2026-12-05",
+     "caduc_si": "les conditions de disponibilité ou l'affichage de `/list-agents` changent"
     },
     {
-     "affirmation": "La veille doit signaler en priorité ce qui permet aux sessions Cowork, Dispatch compris, d'échanger directement avec les sessions Claude Code.",
-     "source": "contexte:usage.hors-machine",
-     "releve_le": "2026-11-11",
-     "caduc_si": "Sylvain retire cette priorité de la consigne de veille"
+     "affirmation": "Les chefs coordonnent des sessions Claude et Codex ; des développeurs Claude travaillent en session manuelle.",
+     "source": "contexte:env.multi-sessions",
+     "releve_le": "2026-12-05",
+     "caduc_si": "les chefs cessent de coordonner des sessions Claude"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "chef-dev"
+    ],
+    "outil": "/list-agents",
+    "niveau": "agir",
+    "action": "Lancer `/list-agents` et vérifier que chaque session de développeur ou de relecteur apparaît avec son nom et son répertoire de travail.",
+    "commande": "/list-agents",
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-login",
@@ -7292,12 +7694,12 @@
    "description_source": "Switch the AI model and save it as your default for new sessions. For models that support it, use left/right arrows to adjust effort level. With no argument, opens a picker; press s on a row to switch for the current session only. See when the new model starts. Before v2.1.242, it could wait. With -p, pass a model argument, which isn't saved as your default; requires v2.1.205 or later",
    "usage": "/model [model]",
    "usage_nature": "syntaxe",
-   "exemple": "/model opus",
+   "exemple": "/model sonnet",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Sonnet est ton défaut voulu ; pour passer une seule session sur Opus ou Fable, ouvre le sélecteur et appuie sur `s`, car `/model <modèle>` enregistrerait ce choix comme défaut de toutes les nouvelles sessions et écraserait Sonnet."
+    "pourquoi": "Le tableau des rôles fixe le modèle par tâche (claude-sonnet-5-5 pour le relecteur-sonnet, claude-opus-5-5 pour la mission de code du dev-claude) : pour changer le modèle d'une seule session, ouvre `/model` et appuie sur `s`. Effet de bord : `/model <modèle>` ou Entrée enregistre le modèle comme défaut des nouvelles sessions."
    },
    "sources": [
     {
@@ -7310,7 +7712,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-30",
+   "maj_le": "2026-12-05",
    "historique": [
     {
      "date": "2026-09-23",
@@ -7447,41 +7849,89 @@
     {
      "date": "2026-10-30",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/model [model]` change de modèle et l'enregistre comme défaut des nouvelles sessions ; sans argument il ouvre un sélecteur où `s` ne change que la session courante ; avec `-p`, l'argument n'est pas enregistré comme défaut.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-30",
+       "caduc_si": "`/model` n'enregistre plus le défaut, la touche `s` disparaît ou le comportement avec `-p` change."
+      },
+      {
+       "affirmation": "Le modèle par défaut Sonnet est voulu par Sylvain (30/09).",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-30",
+       "caduc_si": "Sylvain change de modèle par défaut."
+      },
+      {
+       "affirmation": "Chaque rôle a un modèle propre fixé au lancement du service (par exemple `--model opus` pour le chef).",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-30",
+       "caduc_si": "Le modèle n'est plus fixé par rôle au lancement."
+      }
+     ],
+     "raison": "section:optimisation.pistes"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Sonnet est ton défaut voulu ; pour passer une seule session sur Opus ou Fable, ouvre le sélecteur et appuie sur `s`, car `/model <modèle>` enregistrerait ce choix comme défaut de toutes les nouvelles sessions et écraserait Sonnet."
+     },
+     "raison": "section:optimisation.pistes"
+    },
+    {
+     "date": "2026-12-05",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 11 : Sonnet par défaut voulu (30/09) ; Opus seulement en conseiller des missions de construction."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Modèle par rôle et tâche : claude-sonnet-5-5 pour relecteur-sonnet, claude-opus-5-5 pour la mission de code du dev-claude."
     },
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Modèle propre à chaque rôle, fixé au lancement du service."
+    "optimisation.pistes": {
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Priorité de veille : modèles, efforts et limites utiles à l'équipe."
     }
    },
-   "exemple_origine": "compose",
+   "exemple_origine": "source",
    "provenance": [
     {
      "affirmation": "`/model [model]` change de modèle et l'enregistre comme défaut des nouvelles sessions ; sans argument il ouvre un sélecteur où `s` ne change que la session courante ; avec `-p`, l'argument n'est pas enregistré comme défaut.",
      "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-30",
-     "caduc_si": "`/model` n'enregistre plus le défaut, la touche `s` disparaît ou le comportement avec `-p` change."
+     "releve_le": "2026-12-05",
+     "caduc_si": "`/model` n'enregistre plus le défaut, la touche `s` disparaît ou le comportement avec `-p` change"
     },
     {
-     "affirmation": "Le modèle par défaut Sonnet est voulu par Sylvain (30/09).",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-30",
-     "caduc_si": "Sylvain change de modèle par défaut."
+     "affirmation": "Taper `/model <name>` équivaut à Entrée dans le sélecteur et enregistre le défaut ; pour la seule session, ouvrir `/model` et appuyer sur `s`.",
+     "source": "https://code.claude.com/docs/en/model-config",
+     "releve_le": "2026-12-05",
+     "caduc_si": "la documentation change la portée de `/model <name>` ou de `s`"
     },
     {
-     "affirmation": "Chaque rôle a un modèle propre fixé au lancement du service (par exemple `--model opus` pour le chef).",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-30",
-     "caduc_si": "Le modèle n'est plus fixé par rôle au lancement."
+     "affirmation": "Le tableau des rôles fixe claude-sonnet-5-5 pour la relecture de diff du relecteur-sonnet et claude-opus-5-5 pour la mission de code du dev-claude.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-05",
+     "caduc_si": "le tableau des modèles et efforts par rôle change"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude",
+     "relecteur-sonnet"
+    ],
+    "outil": "/model",
+    "niveau": "agir",
+    "action": "Pour changer le modèle d'une seule session, ouvrir `/model` et appuyer sur `s` plutôt que taper `/model <modèle>`.",
+    "commande": "/model [model]",
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-output-style",
