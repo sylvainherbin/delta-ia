@@ -43,6 +43,15 @@ def test_oa_fonctionnalites_remote_pointe_sur_l_adresse_finale(docs):
     assert "308" in docs["oa-fonctionnalites"].note and "2026-10-07" in docs["oa-fonctionnalites"].note
 
 
+def test_cc_fonctionnalites_plugins_pointe_sur_l_adresse_finale(docs):
+    """Contrôle du 2026-12-06 : `plugins.md` répond par une 307 vers `plugins/overview.md` ; la clé `plugins` est gardée."""
+    doc = docs["cc-fonctionnalites"]
+    fichiers = doc.fichiers()
+    assert fichiers["page:plugins"] == "https://code.claude.com/docs/en/plugins/overview.md"
+    assert doc.options["pages"]["plugins"]["categorie"] == "plugins"
+    assert "307" in doc.note and "2026-12-06" in doc.note
+
+
 def test_documentation_declaree(docs):
     assert len(docs) >= 15
     assert all("Testé le 2026-09-23" in d.note for d in docs.values()), "chaque page déclare la date de son test"
