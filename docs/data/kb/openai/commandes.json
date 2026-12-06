@@ -9008,7 +9008,7 @@
    "categorie": "commandes",
    "nom": "/usage",
    "gabarit": "complet",
-   "description": "`/usage` ouvre le menu d'activité de jetons du compte et permet d'utiliser une remise à zéro gagnée disponible. Les vues `daily`, `weekly` et `cumulative` affichent l'activité correspondante ; une authentification de compte Codex est requise.",
+   "description": "`/usage` ouvre l’activité de jetons du compte ou permet de consommer une remise à zéro gagnée disponible. Les vues `daily`, `weekly` et `cumulative` sont documentées ; une authentification de compte Codex est requise.",
    "description_source": "View account token usage or use a rate-limit reset. — Inspect daily, weekly, or cumulative ChatGPT token activity from inside the TUI.",
    "usage": "/usage",
    "usage_nature": "syntaxe",
@@ -9017,7 +9017,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Avant une longue mission d'audit trading-sim sous tmux, ouvre `/usage` pour vérifier si une remise à zéro gagnée est disponible avant de réduire tes usages. OBSERVATORY relève ChatGPT semaine à 26 % le 24/10/2026 à 02:27 UTC ; réserve cette commande aux actions de compte, sans refaire ce relevé."
+    "pourquoi": "Le responsable du compte doit vérifier les remises à zéro disponibles avec `/usage` avant d’arbitrer la capacité des missions et relectures Codex ; OBSERVATORY relève ChatGPT semaine à 42 % le 06/12/2026 à 03:21 UTC, sans nécessité de refaire ce relevé."
    },
    "sources": [
     {
@@ -9030,7 +9030,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-24",
+   "maj_le": "2026-12-06",
    "historique": [
     {
      "date": "2026-09-23",
@@ -9107,45 +9107,88 @@
     {
      "date": "2026-10-24",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/usage` permet de consulter l’activité de jetons ou de consommer une remise à zéro gagnée disponible, avec authentification de compte Codex.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-24",
+       "caduc_si": "Le menu ne propose plus ces actions ou ses conditions changent."
+      },
+      {
+       "affirmation": "Trading-sim comporte des cycles de vérification et des audits coûteux en jetons.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-24",
+       "caduc_si": "La méthode de validation ou le coût des audits change."
+      },
+      {
+       "affirmation": "Sylvain souhaite être informé des remises à zéro disponibles.",
+       "source": "contexte:usage.hors-machine",
+       "releve_le": "2026-10-24",
+       "caduc_si": "Cette priorité est retirée."
+      }
+     ],
+     "raison": "Réévaluation des sections dépréciées selon les pratiques actuelles de l’équipe et relecture de la documentation."
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Avant une longue mission d'audit trading-sim sous tmux, ouvre `/usage` pour vérifier si une remise à zéro gagnée est disponible avant de réduire tes usages. OBSERVATORY relève ChatGPT semaine à 26 % le 24/10/2026 à 02:27 UTC ; réserve cette commande aux actions de compte, sans refaire ce relevé."
+     },
+     "raison": "Réévaluation des sections dépréciées selon les pratiques actuelles de l’équipe et relecture de la documentation."
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Codex sous tmux assure des audits ; la commande s’emploie dans la CLI."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La capacité du compte Codex intervient dans la répartition du travail avec Claude."
     },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Trading-sim nécessite des audits longs et coûteux en jetons."
-    },
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Sylvain demande de signaler les remises à zéro disponibles."
+    "optimisation.pistes": {
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Les limites utiles à la capacité de livrer et de relire font partie des priorités."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "`/usage` permet de consulter l’activité de jetons ou de consommer une remise à zéro gagnée disponible, avec authentification de compte Codex.",
+     "affirmation": "Le menu /usage propose l’activité du compte et la consommation d’une remise à zéro gagnée disponible.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-24",
-     "caduc_si": "Le menu ne propose plus ces actions ou ses conditions changent."
+     "releve_le": "2026-12-06",
+     "caduc_si": "La documentation modifie ou retire le comportement décrit."
     },
     {
-     "affirmation": "Trading-sim comporte des cycles de vérification et des audits coûteux en jetons.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-24",
-     "caduc_si": "La méthode de validation ou le coût des audits change."
+     "affirmation": "La capacité du compte Codex intervient dans la répartition du travail avec Claude.",
+     "source": "contexte:config.codex",
+     "releve_le": "2026-12-06",
+     "caduc_si": "La pratique décrite dans cette section de contexte change."
     },
     {
-     "affirmation": "Sylvain souhaite être informé des remises à zéro disponibles.",
-     "source": "contexte:usage.hors-machine",
-     "releve_le": "2026-10-24",
-     "caduc_si": "Cette priorité est retirée."
+     "affirmation": "Les limites utiles à la capacité de livrer et de relire font partie des priorités.",
+     "source": "contexte:optimisation.pistes",
+     "releve_le": "2026-12-06",
+     "caduc_si": "La pratique décrite dans cette section de contexte change."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "chef-dev"
+    ],
+    "outil": "/usage",
+    "niveau": "agir",
+    "action": "Avant de répartir les missions Codex, vérifier les remises à zéro disponibles dans `/usage`.",
+    "commande": "/usage",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-vim",

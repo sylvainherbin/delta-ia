@@ -2510,16 +2510,16 @@
    "categorie": "fonctionnalites",
    "nom": "Custom instructions with AGENTS.md",
    "gabarit": "complet",
-   "description": "Codex lit les fichiers `AGENTS.md` au démarrage et combine les consignes globales avec celles du dépôt puis du dossier courant. Un fichier `AGENTS.override.md` peut remplacer le fichier ordinaire à une portée donnée.",
+   "description": "Codex charge les consignes `AGENTS.md` globales puis celles du projet jusqu’au répertoire courant au démarrage. À chaque niveau, `AGENTS.override.md` est prioritaire sur le fichier ordinaire.",
    "description_source": "Codex reads AGENTS.md files before doing any work. By layering global guidance with project-specific overrides, you can start each task with consistent expectations, no matter which repository you open.",
    "usage": "1. Ensure the directory exists:\nmkdir -p ~/.codex\n2. Create `~/.codex/AGENTS.md` with reusable preferences:\n# ~/.codex/AGENTS.md\n\n## Working agreements\n\n- Always run `npm test` after modifying JavaScript files.\n- Prefer `pnpm` when installing dependencies.\n- Ask for confirmation before adding new production dependencies.\n3. Run Codex anywhere to confirm it loads the file:\ncodex --ask-for-approval never \"Summarize the current instructions.\"",
    "usage_nature": "etapes",
    "exemple": null,
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "L’`AGENTS.md` global porte déjà la règle Delta-IA ; conserver ce mécanisme pour les règles communes et les compléments propres aux dépôts."
+    "verdict": "tester",
+    "pourquoi": "Sur delta-ia, lancer une session dédiée avec `codex --ask-for-approval never \"Summarize the current instructions.\"` et comparer les consignes chargées aux règles du dépôt ; résultat attendu : des règles de mission identifiables et cohérentes, sans modifier les fichiers globaux."
    },
    "sources": [
     {
@@ -2532,7 +2532,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-06",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2561,30 +2561,81 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Codex charge les instructions globales et celles des répertoires du projet depuis AGENTS.md.",
+       "source": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation change ou retire le comportement décrit."
+      },
+      {
+       "affirmation": "Un AGENTS.md global et un fichier de règles Codex sont déjà configurés.",
+       "source": "contexte:config.codex.regles-globales",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+      }
+     ],
+     "raison": "Réévaluation des sections dépréciées selon les pratiques actuelles de l’équipe et relecture de la documentation."
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "L’`AGENTS.md` global porte déjà la règle Delta-IA ; conserver ce mécanisme pour les règles communes et les compléments propres aux dépôts."
+     },
+     "raison": "Réévaluation des sections dépréciées selon les pratiques actuelles de l’équipe et relecture de la documentation."
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "df250b3d3c064b6460c8ab3e61e9b54966f76546",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.regles-globales": {
-     "sha1": "d97caf53e722e0a45e97662f11a418bb311ccb46",
-     "pourquoi": "Un AGENTS.md global définit déjà des règles communes Codex."
+    "projet.delta-ia": {
+     "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+     "pourquoi": "Delta-ia publie une référence commune et une couche propre aux pratiques de l’équipe."
+    },
+    "config.claude-code.regles-globales": {
+     "sha1": "8addb18efe54c99ac4386d81e85e8e2c7f677b27",
+     "pourquoi": "Une mission et chaque fait destiné à une décision doivent reposer sur des critères et des sources identifiables."
     }
    },
    "provenance": [
     {
-     "affirmation": "Codex charge les instructions globales et celles des répertoires du projet depuis AGENTS.md.",
+     "affirmation": "Codex découvre les instructions globales et de projet au démarrage, avec priorité à AGENTS.override.md à chaque niveau.",
      "source": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation change ou retire le comportement décrit."
+     "releve_le": "2026-12-06",
+     "caduc_si": "La documentation modifie ou retire le comportement décrit."
     },
     {
-     "affirmation": "Un AGENTS.md global et un fichier de règles Codex sont déjà configurés.",
-     "source": "contexte:config.codex.regles-globales",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+     "affirmation": "Delta-ia publie une référence commune et une couche propre aux pratiques de l’équipe.",
+     "source": "contexte:projet.delta-ia",
+     "releve_le": "2026-12-06",
+     "caduc_si": "La pratique décrite dans cette section de contexte change."
+    },
+    {
+     "affirmation": "Une mission et chaque fait destiné à une décision doivent reposer sur des critères et des sources identifiables.",
+     "source": "contexte:config.claude-code.regles-globales",
+     "releve_le": "2026-12-06",
+     "caduc_si": "La pratique décrite dans cette section de contexte change."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex"
+    ],
+    "outil": "Custom instructions with AGENTS.md",
+    "niveau": "agir",
+    "action": "Dans delta-ia, comparer les consignes annoncées par une session dédiée aux fichiers de règles attendus.",
+    "commande": "codex --ask-for-approval never \"Summarize the current instructions.\"",
+    "url": "https://learn.chatgpt.com/docs/agent-configuration/agents-md"
+   }
   },
   {
    "id": "codex-fonctionnalites-page-agent-configuration-rules",
@@ -2592,16 +2643,16 @@
    "categorie": "fonctionnalites",
    "nom": "Rules",
    "gabarit": "complet",
-   "description": "Les fichiers `.rules` définissent les commandes que Codex peut exécuter hors sandbox, avec les décisions allow, prompt ou forbidden. L’ajout d’une autorisation dans la TUI persiste dans le fichier utilisateur pour les exécutions suivantes.",
+   "description": "Les fichiers `.rules` contrôlent les commandes exécutables hors sandbox par des règles de préfixe : `allow`, `prompt` ou `forbidden`. Une autorisation ajoutée dans la TUI est enregistrée dans la couche utilisateur pour les exécutions suivantes.",
    "description_source": "Use rules to control which commands Codex can run outside the sandbox.",
    "usage": "1. Create a `.rules` file under a `rules/` folder next to an active config layer (for example, `~/.codex/rules/default.rules`).\n2. Add a rule. This example prompts before allowing `gh pr view` to run outside the sandbox.\n# Prompt before running commands with the prefix `gh pr view` outside the sandbox.\nprefix_rule(\n    # The prefix to match.\n    pattern = [\"gh\", \"pr\", \"view\"],\n\n    # The action to take when Codex requests to run a matching command.\n    decision = \"prompt\",\n\n    # Optional rationale for why this rule exists.\n    justification = \"Viewing PRs is allowed with approval\",\n\n    # `match` and `not_match` are optional \"inline unit tests\" where you can\n…\n3. Restart Codex.",
    "usage_nature": "etapes",
    "exemple": null,
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Des règles Codex sont déjà configurées : conserve des préfixes précis pour les commandes autorisées ; une autorisation ajoutée dans la TUI persiste pour les sessions suivantes. Les validations par jalon de trading-sim restent une règle de conduite distincte des permissions techniques."
+    "verdict": "ignorer",
+    "pourquoi": "Le contexte actuel ne décrit ni fichier de règles Codex utilisé ni besoin précis de modifier les autorisations ; aucune adoption n’est établie."
    },
    "sources": [
     {
@@ -2614,7 +2665,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-06",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2652,50 +2703,67 @@
     {
      "date": "2026-10-16",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Les règles définissent les commandes autorisées, soumises à approbation ou interdites hors sandbox.",
+       "source": "https://learn.chatgpt.com/docs/agent-configuration/rules",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation change ou retire le comportement décrit."
+      },
+      {
+       "affirmation": "Un AGENTS.md global et un fichier de règles Codex sont déjà configurés.",
+       "source": "contexte:config.codex.regles-globales",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+      },
+      {
+       "affirmation": "Trading-sim comporte une spécification gelée et des audits contradictoires.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+      },
+      {
+       "affirmation": "Trading-sim exige une validation par jalon ; les autres projets sont en FULL_AUTO.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le régime de validation des projets change."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Des règles Codex sont déjà configurées : conserve des préfixes précis pour les commandes autorisées ; une autorisation ajoutée dans la TUI persiste pour les sessions suivantes. Les validations par jalon de trading-sim restent une règle de conduite distincte des permissions techniques."
+     },
+     "raison": "Réévaluation des sections dépréciées selon les pratiques actuelles de l’équipe et relecture de la documentation."
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.regles-globales": {
-     "sha1": "d97caf53e722e0a45e97662f11a418bb311ccb46",
-     "pourquoi": "Un fichier de règles global autorise un long script ; les préfixes précis sont préférables."
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Les audits du projet portent sur une spécification gelée."
-    },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Trading-sim est en validation par jalon, les autres projets en FULL_AUTO."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "L’usage de Codex CLI est déclaré, sans configuration de règles hors sandbox précisée."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "Les règles définissent les commandes autorisées, soumises à approbation ou interdites hors sandbox.",
-     "source": "https://learn.chatgpt.com/docs/agent-configuration/rules",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation change ou retire le comportement décrit."
-    },
-    {
-     "affirmation": "Un AGENTS.md global et un fichier de règles Codex sont déjà configurés.",
-     "source": "contexte:config.codex.regles-globales",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
-    },
-    {
-     "affirmation": "Trading-sim comporte une spécification gelée et des audits contradictoires.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
-    },
-    {
-     "affirmation": "Trading-sim exige une validation par jalon ; les autres projets sont en FULL_AUTO.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le régime de validation des projets change."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Rules",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/agent-configuration/rules"
+   }
   },
   {
    "id": "codex-fonctionnalites-page-agent-configuration-speed",
@@ -3121,7 +3189,7 @@
    "categorie": "fonctionnalites",
    "nom": "Code review",
    "gabarit": "complet",
-   "description": "Code review guide la relecture de changements en ciblant le comportement demandé et les cas limites. La revue peut s’appuyer sur le diff ou la pull request accessible dans Codex.",
+   "description": "La relecture de code aide à examiner les changements, rechercher des défauts et préparer des observations vérifiables. La documentation distingue les revues de pull requests et les questions ciblées sur le comportement attendu.",
    "description_source": "Use ChatGPT or Codex to understand code changes, investigate potential issues, and prepare review feedback.",
    "usage": "Walk me through this pull request. Focus on the default filter and what\nhappens when there are no matching issues. All should remain the default.",
    "usage_nature": "syntaxe",
@@ -3130,7 +3198,7 @@
    "statut_usage": "utilise",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "L’audit croisé Claude ↔ Codex est l’usage principal ; appliquer une revue ciblée au diff trading-sim avant décision."
+    "pourquoi": "Le relecteur-codex vérifie indépendamment le diff de la révision livrée ; conserver une relecture ciblée sur les critères de réception avant que le chef d’intégration traite la fusion."
    },
    "sources": [
     {
@@ -3143,7 +3211,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-06",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3184,31 +3252,83 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "ChatGPT et Codex permettent d’examiner les changements de code et de préparer une revue.",
+       "source": "https://learn.chatgpt.com/docs/code-review",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation change ou retire le comportement décrit."
+      },
+      {
+       "affirmation": "Trading-sim comporte une spécification gelée et des audits contradictoires.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+      }
+     ],
+     "raison": "Réévaluation des sections dépréciées selon les pratiques actuelles de l’équipe et relecture de la documentation."
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "L’audit croisé Claude ↔ Codex est l’usage principal ; appliquer une revue ciblée au diff trading-sim avant décision."
+     },
+     "raison": "Réévaluation des sections dépréciées selon les pratiques actuelles de l’équipe et relecture de la documentation."
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "df250b3d3c064b6460c8ab3e61e9b54966f76546",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Le projet utilise des audits contradictoires Claude ↔ Codex."
+    "methode.organisation": {
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "Les relecteurs Sonnet et Codex vérifient indépendamment les livraisons."
+    },
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Le relecteur vérifie la révision livrée et le chef d’intégration traite ensuite la fusion."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "ChatGPT et Codex permettent d’examiner les changements de code et de préparer une revue.",
+     "affirmation": "ChatGPT ou Codex permettent d’examiner des changements de code et de préparer une revue ciblée.",
      "source": "https://learn.chatgpt.com/docs/code-review",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation change ou retire le comportement décrit."
+     "releve_le": "2026-12-06",
+     "caduc_si": "La documentation modifie ou retire le comportement décrit."
     },
     {
-     "affirmation": "Trading-sim comporte une spécification gelée et des audits contradictoires.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+     "affirmation": "Les relecteurs Sonnet et Codex vérifient indépendamment les livraisons.",
+     "source": "contexte:methode.organisation",
+     "releve_le": "2026-12-06",
+     "caduc_si": "La pratique décrite dans cette section de contexte change."
+    },
+    {
+     "affirmation": "Le relecteur vérifie la révision livrée et le chef d’intégration traite ensuite la fusion.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-06",
+     "caduc_si": "La pratique décrite dans cette section de contexte change."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-codex",
+     "chef-integration"
+    ],
+    "outil": "Code review",
+    "niveau": "agir",
+    "action": "Vérifier le diff de la révision livrée selon les critères de réception et joindre les constats sourcés.",
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/code-review"
+   }
   },
   {
    "id": "codex-fonctionnalites-page-codex-cli",
@@ -3216,7 +3336,7 @@
    "categorie": "fonctionnalites",
    "nom": "Codex CLI",
    "gabarit": "complet",
-   "description": "Codex CLI inspecte les fichiers, modifie le code et exécute les outils locaux depuis le terminal. Elle peut être utilisée en conversation interactive ou avec `codex exec` dans des scripts et des automatisations.",
+   "description": "Codex CLI inspecte le dépôt local, modifie des fichiers et exécute les outils depuis le terminal. Elle prend en charge les échanges interactifs et l’automatisation par `codex exec`.",
    "description_source": "Inspect code, make changes, run commands, and automate repeatable work without leaving your terminal.",
    "usage": "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
    "usage_nature": "syntaxe",
@@ -3225,7 +3345,7 @@
    "statut_usage": "utilise",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "La CLI npm est désormais ton interface Codex sous tmux, pilotée depuis l'iPhone pour les audits du travail de Claude ; conserve cette installation déjà utilisée. La chaîne D70 emploie le binaire de l'app, distinct, sans nécessiter que l'app soit ouverte."
+    "pourquoi": "Conserver la CLI pour les missions et les relectures de l’équipe, usages déclarés dans CONTEXTE ; vérifier chaque livraison sur sa révision avant fusion, sans présumer du mode d’installation."
    },
    "sources": [
     {
@@ -3238,7 +3358,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-06",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3291,31 +3411,87 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La CLI permet de travailler dans un dépôt local, de lancer les outils et d’automatiser des tâches.",
+       "source": "https://learn.chatgpt.com/docs/codex/cli",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation change ou retire le comportement décrit."
+      },
+      {
+       "affirmation": "Sylvain utilise la CLI npm sous tmux depuis l’iPhone ; D70 utilise le binaire distinct de l’app.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+      }
+     ],
+     "raison": "Réévaluation des sections dépréciées selon les pratiques actuelles de l’équipe et relecture de la documentation."
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "La CLI npm est désormais ton interface Codex sous tmux, pilotée depuis l'iPhone pour les audits du travail de Claude ; conserve cette installation déjà utilisée. La chaîne D70 emploie le binaire de l'app, distinct, sans nécessiter que l'app soit ouverte."
+     },
+     "raison": "Réévaluation des sections dépréciées selon les pratiques actuelles de l’équipe et relecture de la documentation."
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI npm sous tmux et remote control sont utilisés ; D70 emploie le binaire distinct de l'app."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI Codex est utilisée pour les missions de développement et les relectures."
+    },
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Les missions livrent une branche, vérifiée sur sa révision avant fusion."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "La CLI permet de travailler dans un dépôt local, de lancer les outils et d’automatiser des tâches.",
+     "affirmation": "Codex CLI travaille sur le dépôt local et peut être invoquée depuis des scripts avec codex exec.",
      "source": "https://learn.chatgpt.com/docs/codex/cli",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation change ou retire le comportement décrit."
+     "releve_le": "2026-12-06",
+     "caduc_si": "La documentation modifie ou retire le comportement décrit."
     },
     {
-     "affirmation": "Sylvain utilise la CLI npm sous tmux depuis l’iPhone ; D70 utilise le binaire distinct de l’app.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+     "affirmation": "La CLI Codex est utilisée pour les missions de développement et les relectures.",
+     "source": "contexte:config.codex",
+     "releve_le": "2026-12-06",
+     "caduc_si": "La pratique décrite dans cette section de contexte change."
+    },
+    {
+     "affirmation": "Les missions livrent une branche, vérifiée sur sa révision avant fusion.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-06",
+     "caduc_si": "La pratique décrite dans cette section de contexte change."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "Codex CLI",
+    "niveau": "agir",
+    "action": "Utiliser la CLI pour la mission ou la relecture sur la révision désignée.",
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/codex/cli"
+   }
   },
   {
    "id": "codex-fonctionnalites-page-codex-sdk",
@@ -3392,16 +3568,16 @@
    "categorie": "fonctionnalites",
    "nom": "Advanced Configuration",
    "gabarit": "complet",
-   "description": "La configuration avancée permet d’ajuster les profils, fournisseurs, politiques et intégrations de Codex. Les profils chargent un fichier TOML dédié en plus de la configuration personnelle.",
+   "description": "La configuration avancée décrit les fournisseurs, politiques, intégrations et profils Codex. Un profil CLI superpose un fichier TOML dédié aux valeurs utilisateur et ses réglages restent subordonnés aux couches de projet et CLI.",
    "description_source": "Use these options when you need more control over providers, policies, and integrations. For a quick start, see Config basics.",
    "usage": "# ~/.codex/deep-review.config.toml\nmodel = \"gpt-6.1-sol\"\nmodel_reasoning_effort = \"medium\"\napproval_policy = \"on-request\"\nmodel_catalog_json = \"/Users/me/.codex/model-catalogs/deep-review.json\"",
    "usage_nature": "syntaxe",
    "exemple": "model = \"gpt-6.1-sol\"\nmodel_reasoning_effort = \"medium\"\napproval_policy = \"on-request\"",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Les profils `audit`, `rapide` et `securite` sont déjà utilisés pour séparer audit, tâche courte et sécurité."
+    "verdict": "ignorer",
+    "pourquoi": "Les profils nommés ne sont plus décrits dans le contexte actuel et aucun essai de profil répondant à un besoin précis de l’équipe n’est établi."
    },
    "sources": [
     {
@@ -3414,7 +3590,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-06",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3451,31 +3627,56 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Les profils enregistrent des couches de configuration nommées sélectionnées avec --profile.",
+       "source": "https://learn.chatgpt.com/docs/config-file/config-advanced",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation change ou retire le comportement décrit."
+      },
+      {
+       "affirmation": "Les profils audit, rapide et securite sont utilisés au quotidien.",
+       "source": "contexte:config.codex.profils",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Les profils `audit`, `rapide` et `securite` sont déjà utilisés pour séparer audit, tâche courte et sécurité."
+     },
+     "raison": "Réévaluation des sections dépréciées selon les pratiques actuelles de l’équipe et relecture de la documentation."
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "df250b3d3c064b6460c8ab3e61e9b54966f76546",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.profils": {
-     "sha1": "0354f7242eedd61fa297ddfe2e0a6973d4cb060f",
-     "pourquoi": "Trois profils Codex explicites sont configurés."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "L’usage déclaré de la CLI ne précise aucun profil de configuration."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "Les profils enregistrent des couches de configuration nommées sélectionnées avec --profile.",
-     "source": "https://learn.chatgpt.com/docs/config-file/config-advanced",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation change ou retire le comportement décrit."
-    },
-    {
-     "affirmation": "Les profils audit, rapide et securite sont utilisés au quotidien.",
-     "source": "contexte:config.codex.profils",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Advanced Configuration",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/config-file/config-advanced"
+   }
   },
   {
    "id": "codex-fonctionnalites-page-config-file-config-basic",
@@ -3483,16 +3684,16 @@
    "categorie": "fonctionnalites",
    "nom": "Config basics",
    "gabarit": "complet",
-   "description": "Les valeurs personnelles de Codex sont enregistrées dans `~/.codex/config.toml` et peuvent être surchargées par la configuration des projets approuvés dans `.codex/config.toml`. Les options CLI sont prioritaires sur les configurations de projet, les profils sélectionnés et les valeurs personnelles.",
+   "description": "Codex charge ses valeurs utilisateur depuis `~/.codex/config.toml` et les surcharges des projets approuvés depuis `.codex/config.toml`. Les options CLI priment sur les couches de projet, les profils et les valeurs utilisateur, sous les contraintes imposées par les politiques.",
    "description_source": "Codex reads configuration details from more than one location. Your personal defaults live in ~/.codex/config.toml, and you can add project overrides with .codex/config.toml files. For security, Codex loads project .codex/ layers only when you trust the project.",
    "usage": "model = \"gpt-6.1-sol\"",
    "usage_nature": "syntaxe",
    "exemple": "model = \"gpt-6.1-sol\"",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Tu utilises les profils audit, rapide et securite au quotidien ; vérifie la priorité des couches lorsqu'un audit croisé n'emploie pas les réglages attendus. Une modification du fichier utilisateur persiste comme défaut ; pour un essai ponctuel dans la CLI sous tmux, préfère une option CLI ou une surcharge `--config` sans modifier ce fichier."
+    "verdict": "tester",
+    "pourquoi": "Sur une relecture de delta-ia, comparer le modèle effectif d’une session dédiée avec le couple déclaré pour relecteur-codex ; résultat attendu : expliquer la valeur retenue selon l’ordre des couches, avant toute modification persistante de `config.toml`."
    },
    "sources": [
     {
@@ -3505,7 +3706,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-06",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3550,41 +3751,88 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Les surcharges CLI et --config priment sur les fichiers de configuration ; les valeurs utilisateur persistent.",
+       "source": "https://learn.chatgpt.com/docs/config-file/config-basic",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation change ou retire le comportement décrit."
+      },
+      {
+       "affirmation": "Sylvain utilise la CLI npm sous tmux depuis l’iPhone ; D70 utilise le binaire distinct de l’app.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+      },
+      {
+       "affirmation": "Les profils audit, rapide et securite sont utilisés au quotidien.",
+       "source": "contexte:config.codex.profils",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+      }
+     ],
+     "raison": "Réévaluation des sections dépréciées selon les pratiques actuelles de l’équipe et relecture de la documentation."
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tu utilises les profils audit, rapide et securite au quotidien ; vérifie la priorité des couches lorsqu'un audit croisé n'emploie pas les réglages attendus. Une modification du fichier utilisateur persiste comme défaut ; pour un essai ponctuel dans la CLI sous tmux, préfère une option CLI ou une surcharge `--config` sans modifier ce fichier."
+     },
+     "raison": "Réévaluation des sections dépréciées selon les pratiques actuelles de l’équipe et relecture de la documentation."
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI npm sous tmux et remote control sont utilisés ; D70 emploie le binaire distinct de l'app."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Le contexte déclare un couple modèle et effort pour la relecture Codex."
     },
-    "config.codex.profils": {
-     "sha1": "0354f7242eedd61fa297ddfe2e0a6973d4cb060f",
-     "pourquoi": "Les profils audit, rapide et securite sont utilisés quotidiennement."
+    "projet.delta-ia": {
+     "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+     "pourquoi": "Delta-ia est le dépôt choisi pour vérifier la cohérence du réglage d’une relecture."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "Les surcharges CLI et --config priment sur les fichiers de configuration ; les valeurs utilisateur persistent.",
+     "affirmation": "Les options CLI priment sur les fichiers de projet approuvé, les profils sélectionnés et le fichier utilisateur.",
      "source": "https://learn.chatgpt.com/docs/config-file/config-basic",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation change ou retire le comportement décrit."
+     "releve_le": "2026-12-06",
+     "caduc_si": "La documentation modifie ou retire le comportement décrit."
     },
     {
-     "affirmation": "Sylvain utilise la CLI npm sous tmux depuis l’iPhone ; D70 utilise le binaire distinct de l’app.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+     "affirmation": "Le contexte déclare un couple modèle et effort pour la relecture Codex.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-06",
+     "caduc_si": "La pratique décrite dans cette section de contexte change."
     },
     {
-     "affirmation": "Les profils audit, rapide et securite sont utilisés au quotidien.",
-     "source": "contexte:config.codex.profils",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+     "affirmation": "Delta-ia est le dépôt choisi pour vérifier la cohérence du réglage d’une relecture.",
+     "source": "contexte:projet.delta-ia",
+     "releve_le": "2026-12-06",
+     "caduc_si": "La pratique décrite dans cette section de contexte change."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-codex"
+    ],
+    "outil": "Config basics",
+    "niveau": "agir",
+    "action": "Sur une session de relecture delta-ia, comparer le modèle effectif au couple déclaré et identifier la couche déterminante.",
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/config-file/config-basic"
+   }
   },
   {
    "id": "codex-fonctionnalites-page-custom-prompts",
@@ -4376,16 +4624,16 @@
    "categorie": "fonctionnalites",
    "nom": "Model selection",
    "gabarit": "complet",
-   "description": "Le guide associe des tâches à des couples modèle et effort, de GPT-6 Luna Low à GPT-6.2 Astra Extra high. Il conseille de comparer les mêmes entrées et de définir les critères d’acceptation avant l’essai ; ces indications restent des points de départ.",
+   "description": "Le guide présente des couples modèle et effort comme points de départ pour différents types de tâches. Il recommande de comparer les mêmes entrées et de retenir les réglages qui satisfont le niveau de qualité attendu.",
    "description_source": "Availability, tools, reasoning settings, and usage limits differ by product and model version. Check the models available in ChatGPT or the API model catalog.",
    "usage": "1. **GPT-6 Luna · Low**",
    "usage_nature": "etapes",
    "exemple": null,
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Tes profils Codex distinguent déjà les efforts : pour les audits trading-sim, compare les mêmes sources et critères avant de retenir un modèle plus léger. Revérifier le 19/11/2026 les conditions du modèle retenu dans Models ; aucune échéance publiée, et les suggestions du guide ne remplacent pas une mesure sur tes audits."
+    "verdict": "tester",
+    "pourquoi": "Dans work-methods, préparer un essai du même diff delta-ia avec deux efforts du modèle de relecteur-codex, selon les mêmes critères ; résultat attendu : comparer défauts confirmés et temps de vérification avant toute révision du couple déclaré. Le responsable du compte doit vérifier l’accès et les limites du modèle avant cet essai ; aucune échéance n’est publiée."
    },
    "sources": [
     {
@@ -4398,7 +4646,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-11-18",
+   "maj_le": "2026-12-06",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4448,40 +4696,88 @@
     {
      "date": "2026-11-18",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le guide propose GPT-6.2 Sol Medium et Extra high et recommande des comparaisons à entrées identiques.",
+       "source": "https://learn.chatgpt.com/docs/model-selection",
+       "releve_le": "2026-11-18",
+       "caduc_si": "La documentation modifie les modèles, les commandes ou les conditions décrites."
+      },
+      {
+       "affirmation": "Trois profils quotidiens différencient modèle et effort.",
+       "source": "contexte:config.codex.profils",
+       "releve_le": "2026-11-18",
+       "caduc_si": "La section de contexte citée change."
+      },
+      {
+       "affirmation": "Work arbitre et Codex audite trading-sim.",
+       "source": "contexte:projet.chatgpt-trading-sim",
+       "releve_le": "2026-11-18",
+       "caduc_si": "La section de contexte citée change."
+      }
+     ],
+     "raison": "Réévaluation des sections dépréciées selon les pratiques actuelles de l’équipe et relecture de la documentation."
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tes profils Codex distinguent déjà les efforts : pour les audits trading-sim, compare les mêmes sources et critères avant de retenir un modèle plus léger. Revérifier le 19/11/2026 les conditions du modèle retenu dans Models ; aucune échéance publiée, et les suggestions du guide ne remplacent pas une mesure sur tes audits."
+     },
+     "raison": "Réévaluation des sections dépréciées selon les pratiques actuelles de l’équipe et relecture de la documentation."
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.profils": {
-     "sha1": "0354f7242eedd61fa297ddfe2e0a6973d4cb060f",
-     "pourquoi": "Trois profils quotidiens différencient modèle et effort."
+    "projet.work-methods": {
+     "sha1": "4d708de974efacea5400ce8285bff6a1f1cc9e05",
+     "pourquoi": "Work-methods décrit les méthodes de travail et les critères de choix d’outil."
     },
-    "projet.chatgpt-trading-sim": {
-     "sha1": "b2d088d49e79f8b0e71fd1a93af7ae9b9cb79d73",
-     "pourquoi": "Work arbitre et Codex audite trading-sim."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Le couple de relecteur-codex est déclaré ; son intérêt se juge selon la tâche."
     }
    },
    "provenance": [
     {
-     "affirmation": "Le guide propose GPT-6.2 Sol Medium et Extra high et recommande des comparaisons à entrées identiques.",
+     "affirmation": "Le guide recommande des comparaisons à entrées identiques et précise que disponibilité et limites varient selon le produit et le modèle.",
      "source": "https://learn.chatgpt.com/docs/model-selection",
-     "releve_le": "2026-11-18",
-     "caduc_si": "La documentation modifie les modèles, les commandes ou les conditions décrites."
+     "releve_le": "2026-12-06",
+     "caduc_si": "La documentation modifie ou retire le comportement décrit."
     },
     {
-     "affirmation": "Trois profils quotidiens différencient modèle et effort.",
-     "source": "contexte:config.codex.profils",
-     "releve_le": "2026-11-18",
-     "caduc_si": "La section de contexte citée change."
+     "affirmation": "Work-methods décrit les méthodes de travail et les critères de choix d’outil.",
+     "source": "contexte:projet.work-methods",
+     "releve_le": "2026-12-06",
+     "caduc_si": "La pratique décrite dans cette section de contexte change."
     },
     {
-     "affirmation": "Work arbitre et Codex audite trading-sim.",
-     "source": "contexte:projet.chatgpt-trading-sim",
-     "releve_le": "2026-11-18",
-     "caduc_si": "La section de contexte citée change."
+     "affirmation": "Le couple de relecteur-codex est déclaré ; son intérêt se juge selon la tâche.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-06",
+     "caduc_si": "La pratique décrite dans cette section de contexte change."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-codex",
+     "chef-dev"
+    ],
+    "outil": "Model selection",
+    "niveau": "agir",
+    "action": "Préparer dans work-methods une comparaison de deux efforts sur le même diff delta-ia et les mêmes critères ; vérifier l’accès au modèle avant l’essai.",
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/model-selection"
+   }
   },
   {
    "id": "codex-fonctionnalites-page-models",
@@ -4489,7 +4785,7 @@
    "categorie": "fonctionnalites",
    "nom": "Models",
    "gabarit": "complet",
-   "description": "La page Models explique le choix du modèle et de l’effort selon l’interface. La CLI démarre désormais avec l’exemple `codex --model gpt-6.2-sol`, également disponible pour les exécutions non interactives.",
+   "description": "La page Models décrit le choix du modèle et de l’effort selon l’interface. Elle documente `codex --model gpt-6.2-sol` pour la CLI et la sélection du modèle pour les exécutions non interactives.",
    "description_source": "Choosing a model is about finding the right balance of speed, cost, and capability for your task. Sometimes you need a quick first draft. Other times, a complex problem calls for more careful reasoning. This guide introduces our latest models, shows where each one shines, and helps you find a starting point for your work.",
    "usage": "codex --model gpt-6.2-sol",
    "usage_nature": "syntaxe",
@@ -4498,7 +4794,7 @@
    "statut_usage": "utilise",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Pour comparer les audits Claude ↔ Codex de trading-sim, utilise cette référence avant de choisir modèle et effort ; mission-codex les impose explicitement. Essai : `codex --model gpt-6.2-sol` dans une session distincte sur delta-ia, puis lecture critique du même fichier qu’avec ton modèle précédent ; résultat attendu : un verdict sourcé comparable, sans modifier les profils existants."
+    "pourquoi": "Mission-codex et relecteur-codex déclarent GPT-6.2 Sol avec effort high ; utiliser cette référence pour sélectionner le modèle de la mission prévue, sans présenter les recommandations générales de l’éditeur comme une mesure de qualité de l’équipe."
    },
    "sources": [
     {
@@ -4511,7 +4807,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-11-18",
+   "maj_le": "2026-12-06",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4620,51 +4916,95 @@
     {
      "date": "2026-11-18",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La documentation donne codex --model gpt-6.2-sol et codex exec -m gpt-6.2-sol.",
+       "source": "https://learn.chatgpt.com/docs/models",
+       "releve_le": "2026-11-18",
+       "caduc_si": "La documentation modifie les modèles, les commandes ou les conditions décrites."
+      },
+      {
+       "affirmation": "Codex CLI sous tmux sert aux audits du travail de Claude.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-11-18",
+       "caduc_si": "La section de contexte citée change."
+      },
+      {
+       "affirmation": "Trois profils quotidiens différencient modèle et effort.",
+       "source": "contexte:config.codex.profils",
+       "releve_le": "2026-11-18",
+       "caduc_si": "La section de contexte citée change."
+      },
+      {
+       "affirmation": "Les missions passent explicitement modèle et effort.",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-11-18",
+       "caduc_si": "La section de contexte citée change."
+      }
+     ],
+     "raison": "Réévaluation des sections dépréciées selon les pratiques actuelles de l’équipe et relecture de la documentation."
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Pour comparer les audits Claude ↔ Codex de trading-sim, utilise cette référence avant de choisir modèle et effort ; mission-codex les impose explicitement. Essai : `codex --model gpt-6.2-sol` dans une session distincte sur delta-ia, puis lecture critique du même fichier qu’avec ton modèle précédent ; résultat attendu : un verdict sourcé comparable, sans modifier les profils existants."
+     },
+     "raison": "Réévaluation des sections dépréciées selon les pratiques actuelles de l’équipe et relecture de la documentation."
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Codex CLI sous tmux sert aux audits du travail de Claude."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Mission-codex et relecteur-codex déclarent GPT-6.2 Sol avec effort high."
     },
-    "config.codex.profils": {
-     "sha1": "0354f7242eedd61fa297ddfe2e0a6973d4cb060f",
-     "pourquoi": "Trois profils quotidiens différencient modèle et effort."
-    },
-    "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "Les missions passent explicitement modèle et effort."
+    "config.codex.mcp": {
+     "sha1": "32a4a29bfe8ca1891e1aca20441225d684ba2d76",
+     "pourquoi": "L’intérêt d’un changement de modèle ou d’effort se juge sur le type de mission."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "La documentation donne codex --model gpt-6.2-sol et codex exec -m gpt-6.2-sol.",
+     "affirmation": "La documentation CLI donne codex --model gpt-6.2-sol et le même choix de modèle pour codex exec.",
      "source": "https://learn.chatgpt.com/docs/models",
-     "releve_le": "2026-11-18",
-     "caduc_si": "La documentation modifie les modèles, les commandes ou les conditions décrites."
+     "releve_le": "2026-12-06",
+     "caduc_si": "La documentation modifie ou retire le comportement décrit."
     },
     {
-     "affirmation": "Codex CLI sous tmux sert aux audits du travail de Claude.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-11-18",
-     "caduc_si": "La section de contexte citée change."
+     "affirmation": "Mission-codex et relecteur-codex déclarent GPT-6.2 Sol avec effort high.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-06",
+     "caduc_si": "La pratique décrite dans cette section de contexte change."
     },
     {
-     "affirmation": "Trois profils quotidiens différencient modèle et effort.",
-     "source": "contexte:config.codex.profils",
-     "releve_le": "2026-11-18",
-     "caduc_si": "La section de contexte citée change."
-    },
-    {
-     "affirmation": "Les missions passent explicitement modèle et effort.",
-     "source": "contexte:methode.missions",
-     "releve_le": "2026-11-18",
-     "caduc_si": "La section de contexte citée change."
+     "affirmation": "L’intérêt d’un changement de modèle ou d’effort se juge sur le type de mission.",
+     "source": "contexte:config.codex.mcp",
+     "releve_le": "2026-12-06",
+     "caduc_si": "La pratique décrite dans cette section de contexte change."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "Models",
+    "niveau": "agir",
+    "action": "Sélectionner le modèle déclaré pour le rôle et vérifier séparément l’effort prévu.",
+    "commande": "codex --model gpt-6.2-sol",
+    "url": "https://learn.chatgpt.com/docs/models"
+   }
   },
   {
    "id": "codex-fonctionnalites-page-non-interactive-mode",
@@ -4672,16 +5012,16 @@
    "categorie": "fonctionnalites",
    "nom": "Non-interactive mode",
    "gabarit": "complet",
-   "description": "Le mode non interactif exécute des tâches avec `codex exec`, sans ouvrir la TUI. Par défaut, la progression sort sur stderr et le message final sur stdout ; `--json` remplace cette sortie par un flux d'événements JSONL.",
+   "description": "Le mode non interactif lance Codex depuis un script avec `codex exec`, sans ouvrir la TUI. La progression sort sur stderr et le message final sur stdout ; `--json` fournit un flux d’événements JSONL.",
    "description_source": "Non-interactive mode lets you run Codex from scripts (for example, continuous integration (CI) jobs) without opening the interactive TUI. You invoke it with codex exec.",
    "usage": "codex exec \"summarize the repository structure and list the top 5 risky areas\"",
    "usage_nature": "syntaxe",
    "exemple": "codex exec \"summarize the repository structure and list the top 5 risky areas\"",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Conserve ce mode pour la chaîne D70 de delta-ia et les missions de développement des chefs, déjà exécutées avec des réglages explicites. `--output-schema` reste un essai distinct : les scripts décrits dans le contexte ne l’utilisent pas."
+    "pourquoi": "Le mode non interactif convient directement aux passages planifiés de delta-ia dans la chaîne de nuit ; conserver des permissions définies pour la tâche et distinguer la sortie finale des événements d’exécution."
    },
    "sources": [
     {
@@ -4694,7 +5034,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-06",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4727,51 +5067,95 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "codex exec exécute des tâches depuis un script avec sandbox et approbations prédéfinis.",
+       "source": "https://learn.chatgpt.com/docs/non-interactive-mode",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation change ou retire le comportement décrit."
+      },
+      {
+       "affirmation": "Sylvain utilise la CLI npm sous tmux depuis l’iPhone ; D70 utilise le binaire distinct de l’app.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+      },
+      {
+       "affirmation": "OPÉRER prépare les worktrees et mission-codex fixe explicitement le modèle et l’effort.",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+      },
+      {
+       "affirmation": "La chaîne D70 exécute les passages Codex avec codex exec et des permissions explicites.",
+       "source": "contexte:methode.chaine-nuit",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+      }
+     ],
+     "raison": "Réévaluation des sections dépréciées selon les pratiques actuelles de l’équipe et relecture de la documentation."
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Conserve ce mode pour la chaîne D70 de delta-ia et les missions de développement des chefs, déjà exécutées avec des réglages explicites. `--output-schema` reste un essai distinct : les scripts décrits dans le contexte ne l’utilisent pas."
+     },
+     "raison": "Réévaluation des sections dépréciées selon les pratiques actuelles de l’équipe et relecture de la documentation."
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI npm sous tmux est utilisée avec remote control ; D70 utilise le binaire distinct de l'app."
-    },
-    "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "mission-codex lance codex exec dans un worktree avec modèle et effort explicites puis commite les chemins déclarés."
-    },
     "methode.chaine-nuit": {
-     "sha1": "55ede10fc3a20e1689f47e5a626e0a1aa76ead9a",
-     "pourquoi": "D70 exécute les passages Codex avec codex exec et un profil de permissions explicite."
+     "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+     "pourquoi": "Le minuteur enchaîne les passages de veille, de base et de supervision."
+    },
+    "projet.delta-ia": {
+     "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+     "pourquoi": "Delta-ia collecte les changements et publie la référence commune."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "codex exec exécute des tâches depuis un script avec sandbox et approbations prédéfinis.",
+     "affirmation": "codex exec lance une tâche depuis un script ; stderr reçoit la progression et stdout le résultat final.",
      "source": "https://learn.chatgpt.com/docs/non-interactive-mode",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation change ou retire le comportement décrit."
+     "releve_le": "2026-12-06",
+     "caduc_si": "La documentation modifie ou retire le comportement décrit."
     },
     {
-     "affirmation": "Sylvain utilise la CLI npm sous tmux depuis l’iPhone ; D70 utilise le binaire distinct de l’app.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
-    },
-    {
-     "affirmation": "OPÉRER prépare les worktrees et mission-codex fixe explicitement le modèle et l’effort.",
-     "source": "contexte:methode.missions",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
-    },
-    {
-     "affirmation": "La chaîne D70 exécute les passages Codex avec codex exec et des permissions explicites.",
+     "affirmation": "Le minuteur enchaîne les passages de veille, de base et de supervision.",
      "source": "contexte:methode.chaine-nuit",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+     "releve_le": "2026-12-06",
+     "caduc_si": "La pratique décrite dans cette section de contexte change."
+    },
+    {
+     "affirmation": "Delta-ia collecte les changements et publie la référence commune.",
+     "source": "contexte:projet.delta-ia",
+     "releve_le": "2026-12-06",
+     "caduc_si": "La pratique décrite dans cette section de contexte change."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "chef-dev",
+     "mission-codex"
+    ],
+    "outil": "Non-interactive mode",
+    "niveau": "agir",
+    "action": "Pour les passages planifiés de delta-ia, utiliser le mode script avec les permissions définies par le lancement.",
+    "commande": "codex exec \"summarize the repository structure and list the top 5 risky areas\"",
+    "url": "https://learn.chatgpt.com/docs/non-interactive-mode"
+   }
   },
   {
    "id": "codex-fonctionnalites-page-permission-modes",
