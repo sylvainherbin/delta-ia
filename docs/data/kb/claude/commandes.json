@@ -9238,10 +9238,10 @@
    "usage_nature": "syntaxe",
    "exemple": "/remote-control",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Tu la tapes déjà ; elle relie à l'iPhone une session lancée sans l'option `--remote-control`, comme une session `dev` ou `school` démarrée à la demande."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md décrit des sessions coordonnées par les chefs sur l'environnement de développement, sans pilotage à distance depuis claude.ai : aucun usage de l'équipe à rattacher."
    },
    "sources": [
     {
@@ -9254,7 +9254,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-24",
+   "maj_le": "2026-12-06",
    "historique": [
     {
      "date": "2026-09-23",
@@ -9346,41 +9346,62 @@
     {
      "date": "2026-10-24",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/remote-control` (alias `/rc`) rend la session courante pilotable par Remote Control depuis claude.ai ; sans connexion, elle indique qu'un abonnement claude.ai est requis.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-24",
+       "caduc_si": "La commande change de nom, d'alias ou de condition."
+      },
+      {
+       "affirmation": "`/remote-control` figure parmi les commandes tapées par Sylvain (relevé du 25/09).",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-24",
+       "caduc_si": "Le relevé des commandes tapées ne la cite plus."
+      },
+      {
+       "affirmation": "Les sessions peu utilisées (`dev`, `school`) se lancent à la demande ; les sessions sont pilotées depuis l'iPhone par Remote Control.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-24",
+       "caduc_si": "L'architecture des sessions change dans CONTEXTE.md."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tu la tapes déjà ; elle relie à l'iPhone une session lancée sans l'option `--remote-control`, comme une session `dev` ou `school` démarrée à la demande."
+     },
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "`/remote-control` figure parmi les commandes tapées observées (relevé du 25/09)."
-    },
     "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions `dev` et `school` lancées à la demande ; pilotage depuis l'iPhone par Remote Control."
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Sessions Claude et Codex coordonnées par les chefs ; aucun pilotage à distance par Remote Control décrit."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "`/remote-control` (alias `/rc`) rend la session courante pilotable par Remote Control depuis claude.ai ; sans connexion, elle indique qu'un abonnement claude.ai est requis.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-24",
-     "caduc_si": "La commande change de nom, d'alias ou de condition."
-    },
-    {
-     "affirmation": "`/remote-control` figure parmi les commandes tapées par Sylvain (relevé du 25/09).",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-24",
-     "caduc_si": "Le relevé des commandes tapées ne la cite plus."
-    },
-    {
-     "affirmation": "Les sessions peu utilisées (`dev`, `school`) se lancent à la demande ; les sessions sont pilotées depuis l'iPhone par Remote Control.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-24",
-     "caduc_si": "L'architecture des sessions change dans CONTEXTE.md."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "/remote-control",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-remote-env",
@@ -11982,11 +12003,11 @@
    "usage": "/usage",
    "usage_nature": "syntaxe",
    "exemple": "/usage",
-   "disponibilite": "Pro, Max, Ultra, Team et Enterprise pour le détail de ce qui compte dans les limites",
+   "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Les pourcentages sont déjà relevés par Delta, mais seul `/usage` détaille ce qui compte dans tes limites : c'est l'élément à joindre au bilan de l'essai Max (20x), dont CONTEXTE.md fixe le renouvellement au 07/11 sans dire encore la suite décidée. Sans crédit cloud depuis le 21/10, les sessions cloud puisent aussi dans ce forfait, d'où l'intérêt de voir leur part."
+    "pourquoi": "Pour le chef dev, qui planifie le travail selon les limites et remises de chaque compte Claude : `/usage`, lancé dans une session de chaque compte, détaille ce qui compte dans les limites du forfait, détail que les jauges de `rapports/usage.json` ne donnent pas. À consulter avant de répartir un lot entre comptes."
    },
    "sources": [
     {
@@ -11999,7 +12020,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-11",
+   "maj_le": "2026-12-06",
    "historique": [
     {
      "date": "2026-09-23",
@@ -12163,42 +12184,89 @@
     {
      "date": "2026-11-11",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/usage` affiche le coût de la session, les limites du forfait et l'activité ; sur Pro, Max, Ultra, Team et Enterprise, il détaille ce qui compte dans les limites ; `/cost` et `/stats` en sont des alias.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-11-11",
+       "caduc_si": "la commande change de nom, d'alias ou perd le détail de ce qui compte dans les limites"
+      },
+      {
+       "affirmation": "Le forfait Max (20x) est à l'essai d'un mois depuis le 07/10, renouvellement le 07/11, avec un bilan d'usage à préparer ; aucun crédit Claude Code cloud depuis le 21/10.",
+       "source": "contexte:profil",
+       "releve_le": "2026-11-11",
+       "caduc_si": "CONTEXTE.md consigne la suite de l'essai, un changement de forfait ou la reprise d'un crédit cloud",
+       "revoir_le": "2026-11-18"
+      },
+      {
+       "affirmation": "La veille doit signaler en priorité ce qui allège la consommation des limites hebdomadaires.",
+       "source": "contexte:usage.hors-machine",
+       "releve_le": "2026-11-11",
+       "caduc_si": "Sylvain retire cette priorité de la consigne de veille"
+      }
+     ],
+     "raison": "section:profil"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Les pourcentages sont déjà relevés par Delta, mais seul `/usage` détaille ce qui compte dans tes limites : c'est l'élément à joindre au bilan de l'essai Max (20x), dont CONTEXTE.md fixe le renouvellement au 07/11 sans dire encore la suite décidée. Sans crédit cloud depuis le 21/10, les sessions cloud puisent aussi dans ce forfait, d'où l'intérêt de voir leur part."
+     },
+     "raison": "section:profil"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "profil": {
-     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
-     "pourquoi": "Max (20x) à l'essai, renouvellement le 07/11, bilan d'usage à préparer ; aucun crédit Claude Code cloud (21/10)."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Plusieurs comptes Claude ; leurs limites et remises servent à planifier le travail."
     },
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Priorité de veille : ce qui allège la consommation des limites hebdomadaires."
+    "optimisation.pistes": {
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Priorité : limites utiles à l'équipe, qui changent la capacité de livrer, relire ou poser un lot."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "`/usage` affiche le coût de la session, les limites du forfait et l'activité ; sur Pro, Max, Ultra, Team et Enterprise, il détaille ce qui compte dans les limites ; `/cost` et `/stats` en sont des alias.",
+     "affirmation": "`/usage` affiche le coût de la session, les limites d'usage du forfait et l'activité ; sur Pro, Max, Ultra, Team et Enterprise, il détaille ce qui compte dans les limites du forfait ; `/cost` et `/stats` en sont des alias.",
      "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-11-11",
-     "caduc_si": "la commande change de nom, d'alias ou perd le détail de ce qui compte dans les limites"
+     "releve_le": "2026-12-06",
+     "caduc_si": "la commande change de nom ou perd le détail de ce qui compte dans les limites du forfait"
     },
     {
-     "affirmation": "Le forfait Max (20x) est à l'essai d'un mois depuis le 07/10, renouvellement le 07/11, avec un bilan d'usage à préparer ; aucun crédit Claude Code cloud depuis le 21/10.",
-     "source": "contexte:profil",
-     "releve_le": "2026-11-11",
-     "caduc_si": "CONTEXTE.md consigne la suite de l'essai, un changement de forfait ou la reprise d'un crédit cloud",
-     "revoir_le": "2026-11-18"
+     "affirmation": "Plusieurs comptes Claude participent au développement ; leurs limites et remises servent à planifier le travail.",
+     "source": "contexte:config.claude-code",
+     "releve_le": "2026-12-06",
+     "caduc_si": "CONTEXTE.md ne fait plus dépendre la planification des limites des comptes"
     },
     {
-     "affirmation": "La veille doit signaler en priorité ce qui allège la consommation des limites hebdomadaires.",
-     "source": "contexte:usage.hors-machine",
-     "releve_le": "2026-11-11",
-     "caduc_si": "Sylvain retire cette priorité de la consigne de veille"
+     "affirmation": "Les limites utiles à l'équipe sont une priorité de veille ; un changement de limite compte quand il change la capacité de livrer, relire ou poser un lot.",
+     "source": "contexte:optimisation.pistes",
+     "releve_le": "2026-12-06",
+     "caduc_si": "la priorité de veille sur les limites est retirée"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "chef-dev"
+    ],
+    "outil": "/usage",
+    "niveau": "agir",
+    "action": "Avant de répartir un lot entre comptes Claude, lancer `/usage` dans une session de chaque compte et noter ce qui pèse le plus dans ses limites.",
+    "commande": "/usage",
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-usage-credits",

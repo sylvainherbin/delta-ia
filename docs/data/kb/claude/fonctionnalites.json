@@ -55,7 +55,7 @@
    "categorie": "fonctionnalites",
    "nom": "Escalate hard decisions with the advisor tool",
    "gabarit": "complet",
-   "description": "Associe au modèle principal un modèle conseiller plus puissant, que Claude consulte aux moments clés d'une tâche. On le règle avec `/advisor`, par exemple `/advisor opus`.",
+   "description": "Associe au modèle principal un modèle conseiller plus puissant, que Claude consulte aux moments clés d'une tâche : plan, échec qui se répète, vérification avant de conclure. Trois réglages : `/advisor` (enregistré dans `advisorModel` pour les sessions suivantes), la clé `advisorModel`, ou `claude --advisor opus` pour la seule session. Sur un forfait, l'usage du conseiller compte dans les limites du forfait.",
    "description_source": "Pair your main model with a stronger advisor model that Claude consults at key moments during a task.",
    "usage": "/advisor opus",
    "usage_nature": "syntaxe",
@@ -63,8 +63,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "C'est déjà la formule validée pour les missions de construction de trading-sim : Sonnet avec Opus en conseiller, réglé par `regler-advisor` ou `mission-dev --advisor`. Le conseiller ne survit pas à un `/clear` ni à une reprise de session : il faut le réactiver avant chaque mission qui l'utilise."
+    "verdict": "tester",
+    "pourquoi": "Essai pour le relecteur-sonnet (claude-sonnet-5-5, effort high) : relire un diff de discipline dans une session lancée par `claude --advisor opus`, qui limite le conseiller à cette session, et comparer les constats à ceux d'une relecture sans conseiller. L'usage du conseiller compte dans les limites du forfait."
    },
    "sources": [
     {
@@ -77,7 +77,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-06",
    "historique": [
     {
      "date": "2026-09-23",
@@ -109,40 +109,88 @@
      "changement": "description corrigée",
      "avant": "Adjoint au modèle principal un modèle conseiller plus puissant, que Claude consulte aux moments clés d'une tâche longue : avant de choisir une approche, sur une erreur qui revient, avant de déclarer la tâche finie. Expérimental, exécuté côté serveur, il consomme davantage de jetons ; il s'active par `/advisor`, par le réglage `advisorModel` ou par l'option `--advisor`.",
      "raison": "recommentaire D128 : Le pourquoi s'appuie désormais sur les sections methode.missions et optimisation.pistes, qui montrent que l'advisor est déjà adopté, d'où le passage de `tester` à `utiliser` sans"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le conseiller est un modèle plus puissant que Claude consulte aux moments clés d'une tâche, en complément du modèle principal.",
+       "source": "https://code.claude.com/docs/en/advisor",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation retire ou redéfinit la fonctionnalité advisor."
+      },
+      {
+       "affirmation": "`mission-dev --advisor` règle Opus comme conseiller ; le conseiller ne survit pas à un `/clear`, d'où le réglage avant chaque mission.",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-10-16",
+       "caduc_si": "`mission-dev` cesse de régler le conseiller, ou le conseiller survit désormais à `/clear`."
+      },
+      {
+       "affirmation": "Pour les missions de construction de trading-sim, la formule validée est Sonnet avec Opus en conseiller (`/advisor opus`), réactivée avant chaque mission.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Sylvain abandonne cette formule pour trading-sim ou change de modèle conseiller."
+      }
+     ],
+     "raison": "section:methode.missions"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "C'est déjà la formule validée pour les missions de construction de trading-sim : Sonnet avec Opus en conseiller, réglé par `regler-advisor` ou `mission-dev --advisor`. Le conseiller ne survit pas à un `/clear` ni à une reprise de session : il faut le réactiver avant chaque mission qui l'utilise."
+     },
+     "raison": "section:methode.missions"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "Les missions dev règlent déjà Opus en conseiller via `mission-dev --advisor` et `regler-advisor`, réglage perdu au `/clear`."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Relecture de diff du relecteur-sonnet en claude-sonnet-5-5, effort high."
     },
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Formule validée Sonnet + `/advisor opus` pour trading-sim, dans le but d'étaler la charge face à la limite Fable."
+    "config.claude-code.sous-agents": {
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "Le relecteur indépendant vérifie un diff borné selon les critères de l'équipe."
     }
    },
    "provenance": [
     {
-     "affirmation": "Le conseiller est un modèle plus puissant que Claude consulte aux moments clés d'une tâche, en complément du modèle principal.",
+     "affirmation": "`claude --advisor opus` règle le conseiller pour la seule session sans changer le réglage enregistré ; `/advisor` enregistre le choix dans `advisorModel` pour les sessions suivantes.",
      "source": "https://code.claude.com/docs/en/advisor",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation retire ou redéfinit la fonctionnalité advisor."
+     "releve_le": "2026-12-06",
+     "caduc_si": "l'option `--advisor` disparaît ou `/advisor` cesse d'enregistrer le choix"
     },
     {
-     "affirmation": "`mission-dev --advisor` règle Opus comme conseiller ; le conseiller ne survit pas à un `/clear`, d'où le réglage avant chaque mission.",
-     "source": "contexte:methode.missions",
-     "releve_le": "2026-10-16",
-     "caduc_si": "`mission-dev` cesse de régler le conseiller, ou le conseiller survit désormais à `/clear`."
+     "affirmation": "Sonnet 4.6 ou plus accepte un conseiller ; la page cite le couple Sonnet principal + Opus conseiller ; sur un forfait, l'usage du conseiller compte dans les limites du forfait.",
+     "source": "https://code.claude.com/docs/en/advisor",
+     "releve_le": "2026-12-06",
+     "caduc_si": "Sonnet n'accepte plus Opus comme conseiller ou le conseiller est facturé autrement"
     },
     {
-     "affirmation": "Pour les missions de construction de trading-sim, la formule validée est Sonnet avec Opus en conseiller (`/advisor opus`), réactivée avant chaque mission.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Sylvain abandonne cette formule pour trading-sim ou change de modèle conseiller."
+     "affirmation": "Le relecteur-sonnet fait la relecture de diff avec claude-sonnet-5-5 en effort high.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-06",
+     "caduc_si": "le tableau des rôles change de modèle pour la relecture de diff"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-sonnet"
+    ],
+    "outil": "--advisor",
+    "niveau": "agir",
+    "action": "Relire un diff de discipline dans une session lancée par `claude --advisor opus` et comparer les constats à une relecture sans conseiller.",
+    "commande": "claude --advisor opus",
+    "url": "https://code.claude.com/docs/en/advisor"
+   },
+   "exemple_origine": "source"
   },
   {
    "id": "claude-code-fonctionnalites-page-agent-teams",
@@ -1111,16 +1159,16 @@
    "categorie": "fonctionnalites",
    "nom": "Use Claude Code in the cloud",
    "gabarit": "complet",
-   "description": "Une session cloud tourne sur l'infrastructure d'Anthropic, sur un clone du dépôt GitHub, et continue quand l'ordinateur est fermé ; on la lance depuis claude.ai/code, l'app mobile, l'app de bureau ou `claude --cloud`, et `--teleport` la rapatrie dans le terminal (sens unique depuis la CLI). Elle compte dans les limites d'usage du forfait, sans facturation séparée de la machine virtuelle ; l'archivage se fait depuis la barre latérale de claude.ai/code.",
+   "description": "Une session cloud tourne sur l'infrastructure d'Anthropic, sur un clone du dépôt GitHub, et continue quand l'ordinateur est fermé ; on la lance depuis claude.ai/code, l'app mobile, l'app de bureau ou `claude --cloud`, et `--teleport` la rapatrie dans le terminal. Elle compte dans les limites d'usage du forfait avec le reste de l'usage Claude, sans facturation séparée de la machine virtuelle, et des tâches parallèles consomment ces limites en proportion.",
    "description_source": "Run Claude Code sessions in the cloud from your browser, phone, Desktop app, or terminal, move them with --cloud and --teleport, and auto-fix pull requests.",
    "usage": "claude --cloud \"Fix the authentication bug in src/auth/login.ts\"",
    "usage_nature": "syntaxe",
    "exemple": "claude --cloud \"Execute the migration plan in docs/migration-plan.md\"",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "OPÉRER confie des missions `code` et `mecanique` à l'exécutant `claude-cloud` ; comme tu n'as aucun crédit cloud depuis le 21/10, chacune puise dans les limites de ton Max (20x), à compter dans le bilan d'avant le 07/11. L'archivage reste dans la barre latérale de claude.ai/code : la documentation ne décrit toujours aucune commande CLI pour le faire."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucune session cloud : les missions sont livrées depuis des worktrees et prouvées sur des bancs distants suivis par OPÉRER. Si l'équipe en lançait, elles puiseraient dans les limites du compte utilisé."
    },
    "sources": [
     {
@@ -1133,7 +1181,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-24",
+   "maj_le": "2026-12-06",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1236,52 +1284,73 @@
     {
      "date": "2026-10-24",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Une session cloud compte dans les limites d'usage du forfait avec le reste de l'usage Claude et Claude Code, sans facturation séparée de la machine virtuelle.",
+       "source": "https://code.claude.com/docs/en/claude-code-on-the-web",
+       "releve_le": "2026-10-24",
+       "caduc_si": "la page annonce une facturation propre aux sessions cloud ou un quota séparé"
+      },
+      {
+       "affirmation": "`--teleport` rapatrie une session cloud dans le terminal (sens unique depuis la CLI) ; l'archivage se fait depuis la barre latérale de claude.ai/code.",
+       "source": "https://code.claude.com/docs/en/claude-code-on-the-web",
+       "releve_le": "2026-10-24",
+       "caduc_si": "la syntaxe `--teleport` change, ou une commande CLI d'archivage apparaît"
+      },
+      {
+       "affirmation": "OPÉRER répartit les missions entre Claude local, Claude cloud (exécutant `claude-cloud`, natures `code` et `mecanique`) et Codex.",
+       "source": "contexte:methode.operer",
+       "releve_le": "2026-10-24",
+       "caduc_si": "OPÉRER cesse d'allouer des missions au cloud"
+      },
+      {
+       "affirmation": "Aucun crédit Claude Code cloud (décision de Sylvain du 21/10) ; Max (20x) à l'essai, bilan avant le 07/11.",
+       "source": "contexte:profil",
+       "releve_le": "2026-10-24",
+       "caduc_si": "un crédit cloud est repris ou le forfait change",
+       "revoir_le": "2026-11-03"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "OPÉRER confie des missions `code` et `mecanique` à l'exécutant `claude-cloud` ; comme tu n'as aucun crédit cloud depuis le 21/10, chacune puise dans les limites de ton Max (20x), à compter dans le bilan d'avant le 07/11. L'archivage reste dans la barre latérale de claude.ai/code : la documentation ne décrit toujours aucune commande CLI pour le faire."
+     },
+     "raison": "section:methode.operer"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Livraison depuis un worktree, preuve au banc distant ; aucune session cloud décrite."
+    },
     "methode.operer": {
-     "sha1": "425acd49cde7e0dfcd53b9c32b7bc485b64fa04f",
-     "pourquoi": "Exécutant `claude-cloud`, limité aux natures `code` et `mecanique`, dans l'allocation d'OPÉRER."
-    },
-    "profil": {
-     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
-     "pourquoi": "Aucun crédit Claude Code cloud (21/10) ; Max (20x) à l'essai, bilan avant le 07/11."
-    },
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Demande de signaler une commande CLI officielle d'archivage d'une session cloud ; aucune au 08/10."
+     "sha1": "7b29e7bd04dfe2544a9c132ebcaff6c858ea1841",
+     "pourquoi": "Le moteur suit missions et preuves de livraison ; aucun exécutant cloud décrit."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "Une session cloud compte dans les limites d'usage du forfait avec le reste de l'usage Claude et Claude Code, sans facturation séparée de la machine virtuelle.",
-     "source": "https://code.claude.com/docs/en/claude-code-on-the-web",
-     "releve_le": "2026-10-24",
-     "caduc_si": "la page annonce une facturation propre aux sessions cloud ou un quota séparé"
-    },
-    {
-     "affirmation": "`--teleport` rapatrie une session cloud dans le terminal (sens unique depuis la CLI) ; l'archivage se fait depuis la barre latérale de claude.ai/code.",
-     "source": "https://code.claude.com/docs/en/claude-code-on-the-web",
-     "releve_le": "2026-10-24",
-     "caduc_si": "la syntaxe `--teleport` change, ou une commande CLI d'archivage apparaît"
-    },
-    {
-     "affirmation": "OPÉRER répartit les missions entre Claude local, Claude cloud (exécutant `claude-cloud`, natures `code` et `mecanique`) et Codex.",
-     "source": "contexte:methode.operer",
-     "releve_le": "2026-10-24",
-     "caduc_si": "OPÉRER cesse d'allouer des missions au cloud"
-    },
-    {
-     "affirmation": "Aucun crédit Claude Code cloud (décision de Sylvain du 21/10) ; Max (20x) à l'essai, bilan avant le 07/11.",
-     "source": "contexte:profil",
-     "releve_le": "2026-10-24",
-     "caduc_si": "un crédit cloud est repris ou le forfait change",
-     "revoir_le": "2026-11-03"
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "claude --cloud",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/claude-code-on-the-web"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-claude-directory",
@@ -2266,16 +2335,16 @@
    "categorie": "fonctionnalites",
    "nom": "Message your other Claude Code sessions",
    "gabarit": "complet",
-   "description": "Claude liste les sessions Claude Code joignables avec `ListAgents` et leur envoie un message texte avec `SendMessage` : sur la même machine, sur une autre ou dans le cloud. Le message est rédigé par Claude, jamais l'historique ni les fichiers de l'expéditeur ; on nomme la cible par `@` suivi du nom de session.",
+   "description": "Claude liste les sessions Claude Code joignables avec `ListAgents` et leur envoie un message texte avec `SendMessage` : sur la même machine, sur une autre ou dans le cloud. Le message est rédigé par Claude, jamais l'historique ni les fichiers de l'expéditeur ; on nomme la cible par `@` suivi du nom de session. Sur la même machine, les messages passent par une socket locale ; un message remis compte dans l'usage comme une invite tapée.",
    "description_source": "Let Claude list and message your other Claude Code sessions on this machine, and reach your sessions on other machines or in the cloud.",
    "usage": "Ask the session running in my other terminal whether the migration finished",
    "usage_nature": "syntaxe",
    "exemple": "Let @api-worker know the schema migration finished",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Depuis Claude Code, tes sessions se parlent par `SendMessage` et `ListAgents`, et toutes sauf trading sont en `bypassPermissions` depuis le 06/10 : sans réglage `crossSessionInbound`, un message entre deux sessions en bypass est remis, mais un message échangé avec la session trading serait retenu pour ton approbation. `crossSessionInbound: \"accept\"` dans les réglages de la session réceptrice lève cette attente."
+    "verdict": "tester",
+    "pourquoi": "Essai pour le chef dev, qui coordonne des sessions Claude : demander à Claude de prévenir la session d'un développeur, nommée par `@`, qu'une branche a été fusionnée, et vérifier que le message est remis ; la page cite ce cas de worktrees parallèles du même dépôt. Exige Claude Code 2.1.224 ou plus sous Linux."
    },
    "sources": [
     {
@@ -2288,7 +2357,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-24",
+   "maj_le": "2026-12-06",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2397,47 +2466,100 @@
     {
      "date": "2026-10-24",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Sans `crossSessionInbound`, une session en bypass retient chaque message entrant pour approbation, sauf si l'émettrice est aussi en bypass ; une session qui demande les permissions le remet, sauf s'il vient d'une session en bypass.",
+       "source": "https://code.claude.com/docs/en/cross-session-messaging",
+       "releve_le": "2026-10-24",
+       "caduc_si": "les règles par défaut de remise ou de rétention changent"
+      },
+      {
+       "affirmation": "`crossSessionInbound` accepte `accept`, `hold` et `refuse` ; `accept` remet chaque message à Claude.",
+       "source": "https://code.claude.com/docs/en/cross-session-messaging",
+       "releve_le": "2026-10-24",
+       "caduc_si": "la clé ou ses valeurs changent"
+      },
+      {
+       "affirmation": "Depuis Claude Code, les sessions se parlent par `SendMessage`/`ListAgents` ; depuis Codex, par `operer message` ; OPÉRER remet missions et relances depuis le 03/10.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-24",
+       "caduc_si": "les sessions ne communiquent plus ainsi"
+      },
+      {
+       "affirmation": "Toutes les sessions locales sauf trading tournent en bypassPermissions depuis le 06/10.",
+       "source": "contexte:config.claude-code.mode-auto",
+       "releve_le": "2026-10-24",
+       "caduc_si": "le régime des permissions change"
+      }
+     ],
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Depuis Claude Code, tes sessions se parlent par `SendMessage` et `ListAgents`, et toutes sauf trading sont en `bypassPermissions` depuis le 06/10 : sans réglage `crossSessionInbound`, un message entre deux sessions en bypass est remis, mais un message échangé avec la session trading serait retenu pour ton approbation. `crossSessionInbound: \"accept\"` dans les réglages de la session réceptrice lève cette attente."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Claude Code : `SendMessage`/`ListAgents` ; Codex : `operer message` ; OPÉRER remet missions et relances depuis le 03/10."
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Les chefs coordonnent des sessions Claude et Codex ; développeurs Claude en session manuelle."
     },
-    "config.claude-code.mode-auto": {
-     "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
-     "pourquoi": "Toutes les sessions locales en bypassPermissions depuis le 06/10, sauf trading."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Chaque développeur livre une branche depuis son propre worktree."
     }
    },
    "provenance": [
     {
-     "affirmation": "Sans `crossSessionInbound`, une session en bypass retient chaque message entrant pour approbation, sauf si l'émettrice est aussi en bypass ; une session qui demande les permissions le remet, sauf s'il vient d'une session en bypass.",
+     "affirmation": "Claude trouve la cible par `ListAgents` et envoie par `SendMessage` ; la session se nomme par `@` suivi de son nom (v2.1.232 ou plus) ; la page cite la coordination de worktrees parallèles du même dépôt.",
      "source": "https://code.claude.com/docs/en/cross-session-messaging",
-     "releve_le": "2026-10-24",
-     "caduc_si": "les règles par défaut de remise ou de rétention changent"
+     "releve_le": "2026-12-06",
+     "caduc_si": "les outils `ListAgents`/`SendMessage` ou la mention `@` changent"
     },
     {
-     "affirmation": "`crossSessionInbound` accepte `accept`, `hold` et `refuse` ; `accept` remet chaque message à Claude.",
+     "affirmation": "La messagerie entre sessions exige Claude Code 2.1.224 ou plus sous Linux ; sur la même machine, les messages passent par une socket locale ; un message remis compte dans l'usage comme une invite tapée.",
      "source": "https://code.claude.com/docs/en/cross-session-messaging",
-     "releve_le": "2026-10-24",
-     "caduc_si": "la clé ou ses valeurs changent"
+     "releve_le": "2026-12-06",
+     "caduc_si": "la version minimale, le transport local ou le décompte d'usage change"
     },
     {
-     "affirmation": "Depuis Claude Code, les sessions se parlent par `SendMessage`/`ListAgents` ; depuis Codex, par `operer message` ; OPÉRER remet missions et relances depuis le 03/10.",
+     "affirmation": "Les chefs coordonnent des sessions Claude et Codex ; des développeurs Claude travaillent en session manuelle.",
      "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-24",
-     "caduc_si": "les sessions ne communiquent plus ainsi"
+     "releve_le": "2026-12-06",
+     "caduc_si": "CONTEXTE.md ne décrit plus de coordination entre sessions Claude"
     },
     {
-     "affirmation": "Toutes les sessions locales sauf trading tournent en bypassPermissions depuis le 06/10.",
-     "source": "contexte:config.claude-code.mode-auto",
-     "releve_le": "2026-10-24",
-     "caduc_si": "le régime des permissions change"
+     "affirmation": "Un développeur livre une branche depuis son worktree.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-06",
+     "caduc_si": "les livraisons ne passent plus par des worktrees"
     }
    ],
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "chef-dev"
+    ],
+    "outil": "SendMessage",
+    "niveau": "agir",
+    "action": "Demander à Claude de prévenir une session de développeur, nommée par `@`, de la fusion d'une branche et vérifier que le message est remis.",
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cross-session-messaging"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-deep-links",
@@ -3734,16 +3856,16 @@
    "categorie": "fonctionnalites",
    "nom": "How Claude remembers your project",
    "gabarit": "complet",
-   "description": "Deux mécanismes portent le savoir d'une session à l'autre : les fichiers CLAUDE.md (ou AGENTS.md) écrits par l'utilisateur, avec imports `@chemin` et règles `.claude/rules/` par type de fichier, et la mémoire automatique où Claude note corrections et préférences. Les deux sont chargés en début de conversation comme contexte, pas comme contrainte.",
+   "description": "Deux mécanismes portent le savoir d'une session à l'autre : les fichiers CLAUDE.md (ou AGENTS.md) écrits par l'utilisateur, avec imports `@chemin` et règles `.claude/rules/` par type de fichier, et la mémoire automatique où Claude note corrections et préférences. Les deux sont chargés en début de conversation comme contexte, pas comme contrainte ; la mémoire automatique est propre au dépôt git et partagée entre ses worktrees.",
    "description_source": "Give Claude persistent instructions with CLAUDE.md or AGENTS.md files, and let Claude accumulate learnings automatically with auto memory.",
    "usage": "- API conventions @Design\\ Docs/api-conventions.md",
    "usage_nature": "syntaxe",
    "exemple": "# Individual Preferences\n- @~/.claude/my-project-instructions.md",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "La mémoire automatique est très utilisée (environ 70 mémoires dans `~/projets` et 7 dans `~` au 04/10) et le CLAUDE.md de carnet importe `@AGENTS.md`. Le `~/.claude/CLAUDE.md` global ne porte que la consigne delta-ia : y centraliser français, tutoiement et séparation factuel/déduit reste à proposer (piste 1)."
+    "verdict": "tester",
+    "pourquoi": "Essai pour un développeur Claude qui livre depuis un worktree de discipline : `/memory` doit montrer la mémoire automatique du dépôt, partagée entre ses worktrees, alors qu'un `CLAUDE.local.md` non versionné n'existe que dans le worktree où il a été créé. Une consigne personnelle commune à tous les worktrees passe par un import depuis le répertoire personnel."
    },
    "sources": [
     {
@@ -3756,7 +3878,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-15",
+   "maj_le": "2026-12-06",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3821,50 +3943,94 @@
     {
      "date": "2026-10-15",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Deux mécanismes portent le savoir d'une session à l'autre : les fichiers CLAUDE.md (ou AGENTS.md) et la mémoire automatique ; un CLAUDE.md importe d'autres fichiers par `@path`.",
+       "source": "https://code.claude.com/docs/en/memory",
+       "releve_le": "2026-10-15",
+       "caduc_si": "la syntaxe d'import ou la mémoire automatique changent"
+      },
+      {
+       "affirmation": "Environ 70 mémoires automatiques dans `~/projets` et 7 dans `~` au 04/10, très utilisées.",
+       "source": "contexte:config.claude-code.interface",
+       "releve_le": "2026-10-15",
+       "caduc_si": "la mémoire automatique est désactivée ou abandonnée"
+      },
+      {
+       "affirmation": "Le CLAUDE.md de carnet se limite à `@AGENTS.md`.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-15",
+       "caduc_si": "le CLAUDE.md de carnet change de forme"
+      },
+      {
+       "affirmation": "Piste 1 : les règles transversales restent à centraliser dans `~/.claude/CLAUDE.md`, sur accord de Sylvain.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-15",
+       "caduc_si": "la centralisation est faite ou abandonnée"
+      }
+     ],
+     "raison": "section:config.claude-code.interface"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "La mémoire automatique est très utilisée (environ 70 mémoires dans `~/projets` et 7 dans `~` au 04/10) et le CLAUDE.md de carnet importe `@AGENTS.md`. Le `~/.claude/CLAUDE.md` global ne porte que la consigne delta-ia : y centraliser français, tutoiement et séparation factuel/déduit reste à proposer (piste 1)."
+     },
+     "raison": "section:config.claude-code.interface"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "78e53aace0a24f2de1b71f74c402b68ab64c6e23",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.interface": {
-     "sha1": "585bf9bde6f77d1a08b743563de158ea53fe1360",
-     "pourquoi": "Mémoire automatique : environ 70 mémoires dans ~/projets et 7 dans ~ au 04/10, très utilisée."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Chaque développeur livre une branche depuis son propre worktree."
     },
-    "projet.carnet": {
-     "sha1": "fd08c925758ef0c7d719d220bc4e8c67d1442f19",
-     "pourquoi": "CLAUDE.md de carnet limité à @AGENTS.md."
-    },
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 1 : règles transversales à centraliser dans ~/.claude/CLAUDE.md, sur accord de Sylvain."
+    "env.multi-sessions": {
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Des développeurs Claude travaillent en session manuelle."
     }
    },
    "provenance": [
     {
-     "affirmation": "Deux mécanismes portent le savoir d'une session à l'autre : les fichiers CLAUDE.md (ou AGENTS.md) et la mémoire automatique ; un CLAUDE.md importe d'autres fichiers par `@path`.",
+     "affirmation": "La mémoire automatique est rangée par dépôt git : tous les worktrees et sous-répertoires d'un même dépôt partagent un seul répertoire de mémoire ; `/memory` permet de l'activer ou la désactiver.",
      "source": "https://code.claude.com/docs/en/memory",
-     "releve_le": "2026-10-15",
-     "caduc_si": "la syntaxe d'import ou la mémoire automatique changent"
+     "releve_le": "2026-12-06",
+     "caduc_si": "la mémoire automatique cesse d'être partagée entre worktrees ou `/memory` change de rôle"
     },
     {
-     "affirmation": "Environ 70 mémoires automatiques dans `~/projets` et 7 dans `~` au 04/10, très utilisées.",
-     "source": "contexte:config.claude-code.interface",
-     "releve_le": "2026-10-15",
-     "caduc_si": "la mémoire automatique est désactivée ou abandonnée"
+     "affirmation": "Un `CLAUDE.local.md` ignoré par git n'existe que dans le worktree où il a été créé ; pour partager des consignes personnelles entre worktrees, la page conseille d'importer un fichier du répertoire personnel.",
+     "source": "https://code.claude.com/docs/en/memory",
+     "releve_le": "2026-12-06",
+     "caduc_si": "la page change la portée de `CLAUDE.local.md` ou la syntaxe d'import"
     },
     {
-     "affirmation": "Le CLAUDE.md de carnet se limite à `@AGENTS.md`.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-15",
-     "caduc_si": "le CLAUDE.md de carnet change de forme"
-    },
-    {
-     "affirmation": "Piste 1 : les règles transversales restent à centraliser dans `~/.claude/CLAUDE.md`, sur accord de Sylvain.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-15",
-     "caduc_si": "la centralisation est faite ou abandonnée"
+     "affirmation": "Un développeur livre une branche depuis son worktree.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-06",
+     "caduc_si": "les livraisons ne passent plus par des worktrees"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "/memory",
+    "niveau": "agir",
+    "action": "Dans un worktree de discipline, ouvrir `/memory` et vérifier que la mémoire automatique est celle du dépôt et quels CLAUDE.md sont chargés.",
+    "commande": "/memory",
+    "url": "https://code.claude.com/docs/en/memory"
+   },
+   "exemple_origine": "source"
   },
   {
    "id": "claude-code-fonctionnalites-page-mobile",
@@ -3878,10 +4044,10 @@
    "usage_nature": "syntaxe",
    "exemple": "/mobile",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "L'iPhone est ton interface principale pour piloter les sessions par Remote Control ; la page situe aussi Dispatch et les sessions cloud, utiles pour ta priorité d'échanges Cowork ↔ Claude Code, sachant que les nouvelles tâches Cowork s'exécutent dans le cloud depuis le 06/10."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun pilotage de session depuis un téléphone ; ORQYRA Mobile est la console d'instance destinée aux clients, sans lien avec l'app Claude."
    },
    "sources": [
     {
@@ -3894,7 +4060,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-24",
+   "maj_le": "2026-12-06",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3978,51 +4144,72 @@
     {
      "date": "2026-10-24",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "L'app Claude est un client des sessions Claude Code : sessions cloud et Remote Control sont dans l'onglet Code, Dispatch est une tâche à qui l'on écrit dans l'app.",
+       "source": "https://code.claude.com/docs/en/mobile",
+       "releve_le": "2026-10-24",
+       "caduc_si": "l'organisation de l'app mobile change"
+      },
+      {
+       "affirmation": "L'iPhone pilote le PC à distance par Remote Control et l'app Claude iOS.",
+       "source": "contexte:env.machine",
+       "releve_le": "2026-10-24",
+       "caduc_si": "Sylvain ne pilote plus ses sessions depuis l'iPhone"
+      },
+      {
+       "affirmation": "Priorité déclarée : échanges directs entre Cowork (Dispatch compris) et Claude Code.",
+       "source": "contexte:usage.hors-machine",
+       "releve_le": "2026-10-24",
+       "caduc_si": "Sylvain retire cette priorité"
+      },
+      {
+       "affirmation": "Les nouvelles tâches Cowork s'exécutent dans le cloud depuis le 06/10.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-24",
+       "caduc_si": "un mode local de Cowork revient"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "L'iPhone est ton interface principale pour piloter les sessions par Remote Control ; la page situe aussi Dispatch et les sessions cloud, utiles pour ta priorité d'échanges Cowork ↔ Claude Code, sachant que les nouvelles tâches Cowork s'exécutent dans le cloud depuis le 06/10."
+     },
+     "raison": "section:env.machine"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.machine": {
-     "sha1": "32d47308f4c332cc00a692719ee6cfb6cd844fc9",
-     "pourquoi": "iPhone : pilote le PC à distance (Remote Control de Claude Code, app Claude iOS)."
-    },
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "App iPhone surtout pour piloter les sessions ; priorité : échanges Cowork (Dispatch compris) ↔ Claude Code."
+    "projet.orqyra-mobile": {
+     "sha1": "9c728fa15cddfeeec254736d272f4db93b6de3ec",
+     "pourquoi": "Console d'instance destinée aux clients, sans rapport avec l'app Claude mobile."
     },
     "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Dispatch visible comme session Remote Control ; nouvelles tâches Cowork dans le cloud depuis le 06/10."
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Sessions coordonnées par les chefs ; aucun pilotage depuis un téléphone décrit."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "L'app Claude est un client des sessions Claude Code : sessions cloud et Remote Control sont dans l'onglet Code, Dispatch est une tâche à qui l'on écrit dans l'app.",
-     "source": "https://code.claude.com/docs/en/mobile",
-     "releve_le": "2026-10-24",
-     "caduc_si": "l'organisation de l'app mobile change"
-    },
-    {
-     "affirmation": "L'iPhone pilote le PC à distance par Remote Control et l'app Claude iOS.",
-     "source": "contexte:env.machine",
-     "releve_le": "2026-10-24",
-     "caduc_si": "Sylvain ne pilote plus ses sessions depuis l'iPhone"
-    },
-    {
-     "affirmation": "Priorité déclarée : échanges directs entre Cowork (Dispatch compris) et Claude Code.",
-     "source": "contexte:usage.hors-machine",
-     "releve_le": "2026-10-24",
-     "caduc_si": "Sylvain retire cette priorité"
-    },
-    {
-     "affirmation": "Les nouvelles tâches Cowork s'exécutent dans le cloud depuis le 06/10.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-24",
-     "caduc_si": "un mode local de Cowork revient"
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "/mobile",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/mobile"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-model-config",
@@ -4030,16 +4217,16 @@
    "categorie": "fonctionnalites",
    "nom": "Model configuration",
    "gabarit": "complet",
-   "description": "Configuration du modèle : alias (`opus`, `sonnet`…) ou nom complet, niveau d'effort, contexte étendu et fenêtre d'auto-compaction, réglables par `--model`, `/model`, le réglage `model` ou une variable d'environnement.",
+   "description": "Configuration du modèle : alias (`opus`, `sonnet`…) ou nom complet, niveau d'effort, contexte étendu et fenêtre d'auto-compaction, réglables par `--model`, `/model`, le réglage `model` ou une variable d'environnement. Opus 5.5, Sonnet 5.5 et Haiku 5.5 démarrent à l'effort `medium` faute de niveau choisi ; l'effort se résout dans l'ordre `CLAUDE_CODE_EFFORT_LEVEL`, choix en session, `--effort`, réglages, défaut du modèle.",
    "description_source": "Configure which model Claude Code uses, effort levels, extended context, and the auto-compact window",
    "usage": "claude --model opus",
    "usage_nature": "syntaxe",
    "exemple": "claude --model opus",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Sonnet par défaut est voulu (piste 11) et chaque service fixe le modèle et l'effort de son rôle au lancement (`--model opus --effort medium` pour le chef) ; `--model` ou `s` dans le sélecteur changent une seule session sans toucher ce défaut. Pour les sous-agents, ta politique fixe le modèle dans chaque définition plutôt que par `CLAUDE_CODE_SUBAGENT_MODEL`."
+    "pourquoi": "Le tableau des rôles fixe claude-opus-5-5 en high pour la mission de code du dev-claude et claude-sonnet-5-5 en high pour le relecteur-sonnet, alors que ces modèles démarrent à `medium` : le lancement doit fixer l'effort, et `/effort status` vérifie le niveau appliqué. Effet de bord : `/model` enregistre le modèle comme défaut des nouvelles sessions ; `s` dans le sélecteur ne change que la session courante."
    },
    "sources": [
     {
@@ -4052,7 +4239,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-25",
+   "maj_le": "2026-12-06",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4165,51 +4352,95 @@
     {
      "date": "2026-10-25",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le modèle se choisit au lancement par `claude --model <alias|name>` ou en cours de session par `/model`.",
+       "source": "https://code.claude.com/docs/en/model-config",
+       "releve_le": "2026-10-25",
+       "caduc_si": "l'option `--model` ou l'ordre de priorité des réglages change"
+      },
+      {
+       "affirmation": "Sonnet par défaut est voulu par Sylvain (30/09).",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-25",
+       "caduc_si": "Sylvain change de modèle par défaut"
+      },
+      {
+       "affirmation": "Chaque rôle a un modèle et un effort fixés au lancement du service, par exemple `--model opus --effort medium` pour le chef.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-25",
+       "caduc_si": "le modèle n'est plus fixé par rôle dans le lancement des services"
+      },
+      {
+       "affirmation": "Politique du pilote Routage : modèle choisi dans la définition de chaque sous-agent plutôt que par `CLAUDE_CODE_SUBAGENT_MODEL`.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-25",
+       "caduc_si": "la politique adopte un défaut global"
+      }
+     ],
+     "raison": "section:optimisation.pistes"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Sonnet par défaut est voulu (piste 11) et chaque service fixe le modèle et l'effort de son rôle au lancement (`--model opus --effort medium` pour le chef) ; `--model` ou `s` dans le sélecteur changent une seule session sans toucher ce défaut. Pour les sous-agents, ta politique fixe le modèle dans chaque définition plutôt que par `CLAUDE_CODE_SUBAGENT_MODEL`."
+     },
+     "raison": "section:optimisation.pistes"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Couples modèle et effort par rôle : high pour la mission de code du dev-claude et la relecture du relecteur-sonnet."
+    },
     "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 11 : Sonnet par défaut voulu (30/09) ; missions de construction trading-sim en Sonnet avec `/advisor opus`."
-    },
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Modèle et effort propres à chaque rôle, fixés dans le lancement du service (`--model opus --effort medium` pour le chef)."
-    },
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Politique du pilote Routage : modèle choisi dans la définition de chaque sous-agent."
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Priorité de veille : modèles et efforts utiles à l'équipe."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "Le modèle se choisit au lancement par `claude --model <alias|name>` ou en cours de session par `/model`.",
+     "affirmation": "Opus 5.5, Sonnet 5.5 et Haiku 5.5 ont `medium` pour effort par défaut ; l'effort se résout dans l'ordre `CLAUDE_CODE_EFFORT_LEVEL`, choix en session, `--effort`, réglages, défaut du modèle ; `/effort status` montre le niveau de la session.",
      "source": "https://code.claude.com/docs/en/model-config",
-     "releve_le": "2026-10-25",
-     "caduc_si": "l'option `--model` ou l'ordre de priorité des réglages change"
+     "releve_le": "2026-12-06",
+     "caduc_si": "le défaut d'effort de ces modèles ou l'ordre de résolution change"
     },
     {
-     "affirmation": "Sonnet par défaut est voulu par Sylvain (30/09).",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-25",
-     "caduc_si": "Sylvain change de modèle par défaut"
+     "affirmation": "`/model` enregistre le choix dans les réglages utilisateur comme défaut des nouvelles sessions ; `s` dans le sélecteur ne change que la session courante.",
+     "source": "https://code.claude.com/docs/en/model-config",
+     "releve_le": "2026-12-06",
+     "caduc_si": "`/model` cesse d'enregistrer le défaut ou la touche `s` change"
     },
     {
-     "affirmation": "Chaque rôle a un modèle et un effort fixés au lancement du service, par exemple `--model opus --effort medium` pour le chef.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-25",
-     "caduc_si": "le modèle n'est plus fixé par rôle dans le lancement des services"
-    },
-    {
-     "affirmation": "Politique du pilote Routage : modèle choisi dans la définition de chaque sous-agent plutôt que par `CLAUDE_CODE_SUBAGENT_MODEL`.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-25",
-     "caduc_si": "la politique adopte un défaut global"
+     "affirmation": "Le tableau des rôles fixe claude-opus-5-5 en high pour la mission de code du dev-claude et claude-sonnet-5-5 en high pour la relecture du relecteur-sonnet.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-06",
+     "caduc_si": "le tableau des rôles change ces couples"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude",
+     "relecteur-sonnet"
+    ],
+    "outil": "--model / --effort",
+    "niveau": "agir",
+    "action": "Au lancement d'une mission de code ou d'une relecture, fixer le modèle et l'effort du tableau des rôles, puis vérifier le niveau appliqué par `/effort status`.",
+    "commande": "/effort status",
+    "url": "https://code.claude.com/docs/en/model-config"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-output-styles",
@@ -4260,16 +4491,16 @@
    "categorie": "fonctionnalites",
    "nom": "Choose a permission mode",
    "gabarit": "complet",
-   "description": "Le mode de permission fixe ce que Claude fait sans demander : `default` (Manual), `acceptEdits`, `plan`, `auto` (un classifieur contrôle les actions), `dontAsk` et `bypassPermissions`, qui exécute tout sans demande. On passe de l'un à l'autre par `Maj+Tab` ; même en `bypassPermissions`, les règles `deny` bloquent, et les règles `ask`, `AskUserQuestion`, les suppressions de chemins critiques et deux garde-fous de la messagerie entre sessions demandent toujours.",
+   "description": "Le mode de permission fixe ce que Claude fait sans demander : `default` (Manual), `acceptEdits`, `plan`, `auto` (un classifieur contrôle les actions), `dontAsk` et `bypassPermissions`. Depuis Claude Code 2.1.283, `auto` est le mode de départ des sessions interactives du terminal et de VS Code ; on change de mode par `Maj+Tab`, et les règles `deny` bloquent dans tous les modes, `bypassPermissions` compris.",
    "description_source": "Control whether Claude asks before acting. Switch permission modes with Shift+Tab in the CLI, the mode indicator in VS Code, or the mode selector in Desktop.",
    "usage": "{\n  \"permissions\": {\n    \"defaultMode\": \"default\"\n  }\n}",
    "usage_nature": "syntaxe",
-   "exemple": "claude --permission-mode bypassPermissions",
+   "exemple": "claude --permission-mode manual",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Toutes tes sessions locales sauf trading et les étapes Claude de la chaîne de nuit tournent en `bypassPermissions` (D83) : les règles `deny` bloquent encore, et `AskUserQuestion` ou un `rm` de chemin critique attendraient une réponse. Une session cloud (`claude-cloud`) ignore ce mode s'il vient d'un fichier de réglages, et un `bypassPermissions` dans `.claude/settings.json` de projet est sans effet."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit ni le mode de permission des sessions de l'équipe ni un besoin d'en changer : aucun usage à rattacher."
    },
    "sources": [
     {
@@ -4282,7 +4513,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-31",
+   "maj_le": "2026-12-06",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4459,41 +4690,62 @@
     {
      "date": "2026-10-31",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "En `bypassPermissions`, les règles `deny` bloquent encore ; les règles `ask`, `AskUserQuestion` et les suppressions de chemins critiques demandent toujours.",
+       "source": "https://code.claude.com/docs/en/permission-modes",
+       "releve_le": "2026-10-31",
+       "caduc_si": "la page ne décrit plus ces exceptions au mode bypassPermissions"
+      },
+      {
+       "affirmation": "Toutes les sessions locales tournent en bypassPermissions depuis le 06/10/2026, sauf trading.",
+       "source": "contexte:config.claude-code.mode-auto",
+       "releve_le": "2026-10-31",
+       "caduc_si": "le régime des permissions des sessions locales change"
+      },
+      {
+       "affirmation": "Les étapes Claude de la chaîne de nuit D70 sont lancées avec `--permission-mode bypassPermissions`.",
+       "source": "contexte:methode.chaine-nuit",
+       "releve_le": "2026-10-31",
+       "caduc_si": "la chaîne de nuit change de mode de permission"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Toutes tes sessions locales sauf trading et les étapes Claude de la chaîne de nuit tournent en `bypassPermissions` (D83) : les règles `deny` bloquent encore, et `AskUserQuestion` ou un `rm` de chemin critique attendraient une réponse. Une session cloud (`claude-cloud`) ignore ce mode s'il vient d'un fichier de réglages, et un `bypassPermissions` dans `.claude/settings.json` de projet est sans effet."
+     },
+     "raison": "section:config.claude-code.mode-auto"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.mode-auto": {
-     "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
-     "pourquoi": "Sessions locales en bypassPermissions depuis le 06/10, sauf trading ; seules les limites d'Anthropic s'appliquent."
-    },
-    "methode.chaine-nuit": {
-     "sha1": "55ede10fc3a20e1689f47e5a626e0a1aa76ead9a",
-     "pourquoi": "Étapes Claude de la chaîne D70 lancées avec `--permission-mode bypassPermissions` (D83)."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Livraison en branche et voie d'approbation des changements protégés, sans mode de permission décrit."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "En `bypassPermissions`, les règles `deny` bloquent encore ; les règles `ask`, `AskUserQuestion` et les suppressions de chemins critiques demandent toujours.",
-     "source": "https://code.claude.com/docs/en/permission-modes",
-     "releve_le": "2026-10-31",
-     "caduc_si": "la page ne décrit plus ces exceptions au mode bypassPermissions"
-    },
-    {
-     "affirmation": "Toutes les sessions locales tournent en bypassPermissions depuis le 06/10/2026, sauf trading.",
-     "source": "contexte:config.claude-code.mode-auto",
-     "releve_le": "2026-10-31",
-     "caduc_si": "le régime des permissions des sessions locales change"
-    },
-    {
-     "affirmation": "Les étapes Claude de la chaîne de nuit D70 sont lancées avec `--permission-mode bypassPermissions`.",
-     "source": "contexte:methode.chaine-nuit",
-     "releve_le": "2026-10-31",
-     "caduc_si": "la chaîne de nuit change de mode de permission"
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "--permission-mode",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/permission-modes"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-permissions",
@@ -4501,16 +4753,16 @@
    "categorie": "fonctionnalites",
    "nom": "Configure permissions",
    "gabarit": "complet",
-   "description": "Règles fines `allow`, `ask` et `deny` par outil et par motif (`Bash(git push *)`, domaines WebFetch…), dans les réglages utilisateur, projet ou locaux. Répondre « Yes, and don't ask again » à une commande Bash ou à un domaine enregistre la règle de façon permanente dans `.claude/settings.local.json` du dépôt. La page montre aussi comment lire les paramètres que Claude envoie à un outil : `claude -p` avec `--output-format stream-json --verbose`, puis le bloc `tool_use` de l'outil visé.",
+   "description": "Règles fines `allow`, `ask` et `deny` par outil et par motif (`Bash(git push *)`, domaines WebFetch…), dans les réglages utilisateur, projet ou locaux. Répondre « Yes, and don't ask again » à une commande Bash ou à un domaine enregistre la règle dans `.claude/settings.local.json` à la racine du dépôt, résolue vers le checkout principal depuis un worktree, et elle vaut ensuite pour tous les worktrees du dépôt.",
    "description_source": "Control what Claude Code can access and do with fine-grained permission rules, modes, and managed policies.",
    "usage": "claude -p \"Use a subagent on Opus to list the test files\" --output-format stream-json --verbose",
    "usage_nature": "syntaxe",
    "exemple": "{\n  \"permissions\": {\n    \"allow\": [\n      \"Bash(npm run *)\",\n      \"Bash(git commit *)\"\n    ],\n    \"deny\": [\n      \"Bash(git push *)\"\n    ]\n  }\n}",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "En `bypassPermissions`, le régime de tes sessions depuis le 06/10, ta liste `allow` globale ne joue plus et seules les règles `deny` comptent ; sur trading-sim, hors bypass, le `.claude/settings.json` refuse WebFetch, WebSearch, le navigateur et les connecteurs nommés. Les connecteurs de compte y passent encore faute de `deny` explicite (le connecteur Vercel, de nouveau connecté le 12/10, y arriverait donc aussi), question transmise à Work."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucune règle de permission propre à l'équipe : la séparation entre développeur, relecteur et intégrateur passe par les rôles et la voie d'approbation, pas par des règles `allow` ou `deny`."
    },
    "sources": [
     {
@@ -4523,7 +4775,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-11-20",
+   "maj_le": "2026-12-06",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4615,61 +4867,78 @@
     {
      "date": "2026-11-20",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "En `bypassPermissions`, Claude Code saute les demandes de permission sauf pour les actions qu'aucun mode n'approuve ; les garde-fous de la messagerie entre sessions restent actifs.",
+       "source": "https://code.claude.com/docs/en/permissions",
+       "releve_le": "2026-11-20",
+       "caduc_si": "le comportement du mode bypass change"
+      },
+      {
+       "affirmation": "Toutes les sessions locales sauf trading tournent en bypassPermissions depuis le 06/10.",
+       "source": "contexte:config.claude-code.mode-auto",
+       "releve_le": "2026-11-20",
+       "caduc_si": "le régime des permissions change"
+      },
+      {
+       "affirmation": "La liste `allow` globale subsiste mais n'est plus déterminante depuis le régime bypassPermissions.",
+       "source": "contexte:config.claude-code.interface",
+       "releve_le": "2026-11-20",
+       "caduc_si": "la liste allow est retirée ou redevient déterminante"
+      },
+      {
+       "affirmation": "Le `.claude/settings.json` de trading-sim interdit WebFetch, WebSearch, le navigateur et les connecteurs claude.ai nommés.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-11-20",
+       "caduc_si": "la politique de capacités de trading-sim change"
+      },
+      {
+       "affirmation": "Les connecteurs de compte passent sur trading-sim faute de `deny` explicite ; Vercel est « Connected » au 12/10.",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-11-20",
+       "caduc_si": "un `deny` des connecteurs de compte est ajouté sur trading-sim ou Vercel est déconnecté"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "En `bypassPermissions`, le régime de tes sessions depuis le 06/10, ta liste `allow` globale ne joue plus et seules les règles `deny` comptent ; sur trading-sim, hors bypass, le `.claude/settings.json` refuse WebFetch, WebSearch, le navigateur et les connecteurs nommés. Les connecteurs de compte y passent encore faute de `deny` explicite (le connecteur Vercel, de nouveau connecté le 12/10, y arriverait donc aussi), question transmise à Work."
+     },
+     "raison": "section:config.claude-code.mode-auto"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.mode-auto": {
-     "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
-     "pourquoi": "Toutes les sessions locales en bypassPermissions depuis le 06/10, sauf trading."
+    "methode.organisation": {
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "Rôles : développeurs en branche, relecteurs indépendants, fusion par le chef d'intégration."
     },
-    "config.claude-code.interface": {
-     "sha1": "585bf9bde6f77d1a08b743563de158ea53fe1360",
-     "pourquoi": "Liste `allow` globale subsistante mais non déterminante depuis le régime bypassPermissions."
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "`.claude/settings.json` interdit WebFetch, WebSearch, le navigateur et les connecteurs claude.ai."
-    },
-    "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "Connecteurs de compte sans `deny` sur trading-sim (question à Work) ; Vercel « Connected » au 12/10."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Les changements protégés suivent la voie d'approbation prévue."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "En `bypassPermissions`, Claude Code saute les demandes de permission sauf pour les actions qu'aucun mode n'approuve ; les garde-fous de la messagerie entre sessions restent actifs.",
-     "source": "https://code.claude.com/docs/en/permissions",
-     "releve_le": "2026-11-20",
-     "caduc_si": "le comportement du mode bypass change"
-    },
-    {
-     "affirmation": "Toutes les sessions locales sauf trading tournent en bypassPermissions depuis le 06/10.",
-     "source": "contexte:config.claude-code.mode-auto",
-     "releve_le": "2026-11-20",
-     "caduc_si": "le régime des permissions change"
-    },
-    {
-     "affirmation": "La liste `allow` globale subsiste mais n'est plus déterminante depuis le régime bypassPermissions.",
-     "source": "contexte:config.claude-code.interface",
-     "releve_le": "2026-11-20",
-     "caduc_si": "la liste allow est retirée ou redevient déterminante"
-    },
-    {
-     "affirmation": "Le `.claude/settings.json` de trading-sim interdit WebFetch, WebSearch, le navigateur et les connecteurs claude.ai nommés.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-11-20",
-     "caduc_si": "la politique de capacités de trading-sim change"
-    },
-    {
-     "affirmation": "Les connecteurs de compte passent sur trading-sim faute de `deny` explicite ; Vercel est « Connected » au 12/10.",
-     "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-11-20",
-     "caduc_si": "un `deny` des connecteurs de compte est ajouté sur trading-sim ou Vercel est déconnecté"
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "permissions",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/permissions"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-prompt-caching",
