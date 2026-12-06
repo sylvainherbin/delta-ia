@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "parametres",
- "maj_le": "2026-12-05",
+ "maj_le": "2026-12-06",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -46,8 +46,8 @@
   "projet.veille-shopify",
   "usage.hors-machine"
  ],
- "total": 702,
- "commentees": 562,
+ "total": 704,
+ "commentees": 564,
  "entrees": [
   {
    "id": "claude-code-parametres-add-dir",
@@ -10292,6 +10292,65 @@
    "impact_equipe": null
   },
   {
+   "id": "claude-code-parametres-claude-code-disable-stream-damage-check",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "CLAUDE_CODE_DISABLE_STREAM_DAMAGE_CHECK",
+   "gabarit": "court",
+   "description": "À `1`, désactive le contrôle qui fait échouer une réponse en flux quand le nom d'un événement est abîmé ou manquant ; un appel d'outil peut alors s'exécuter sur une entrée incomplète (Claude Code 2.1.337 ou plus).",
+   "description_source": "Set to 1 to turn off the check that fails a streamed response when a stream event's name is damaged or missing. With the check off, a tool call can run on incomplete input. Requires Claude Code v2.1.337 or later",
+   "usage": "CLAUDE_CODE_DISABLE_STREAM_DAMAGE_CHECK",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "La variable désactive un contrôle, et la méthode de l'équipe interdit de contourner une garde."
+   },
+   "impact_equipe": {
+    "roles": [],
+    "outil": "CLAUDE_CODE_DISABLE_STREAM_DAMAGE_CHECK",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/env-vars"
+   },
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/env-vars",
+     "libelle": "env-vars",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "methode.travail": {
+     "sha1": "d7ae52a8fbc2956e4c6a09e49ca30dbe889af42a",
+     "pourquoi": "L'équipe interdit les rustines, les tests affaiblis et le contournement d'une garde."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-variables",
+   "groupe": "Variables",
+   "maj_le": "2026-12-06",
+   "historique": [
+    {
+     "date": "2026-12-06",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentée"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentaire révisé"
+    }
+   ]
+  },
+  {
    "id": "claude-code-parametres-claude-code-disable-structured-outputs",
    "produit": "claude-code",
    "categorie": "parametres",
@@ -10611,6 +10670,65 @@
     }
    ],
    "impact_equipe": null
+  },
+  {
+   "id": "claude-code-parametres-claude-code-disable-unchecked-actions-error",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR",
+   "gabarit": "court",
+   "description": "À `1`, garde `is_error` à faux quand `claude -p` ou l'Agent SDK réussit sans que le mode auto ait pu contrôler une action ; en sortie texte ou JSON, le code 1 reste possible si ce contrôle ne tourne pas de la session. Lue au lancement seulement (2.1.337 ou plus).",
+   "description_source": "Set to 1 to keep a success result's is_error field false when a claude -p or Agent SDK run finishes after auto mode couldn't check an action. With text or JSON output, claude -p can still exit with code 1 if auto mode's safety check doesn't run for the session. Claude Code reads the variable from the launch environment only. Requires Claude Code v2.1.337 or later",
+   "usage": "CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "La variable efface un signal d'erreur, alors que la méthode de l'équipe demande de traiter la cause ; aucun usage n'en est décrit."
+   },
+   "impact_equipe": {
+    "roles": [],
+    "outil": "CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/env-vars"
+   },
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/env-vars",
+     "libelle": "env-vars",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "methode.travail": {
+     "sha1": "d7ae52a8fbc2956e4c6a09e49ca30dbe889af42a",
+     "pourquoi": "Toute correction traite une cause établie ; l'équipe interdit le contournement d'une garde."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-variables",
+   "groupe": "Variables",
+   "maj_le": "2026-12-06",
+   "historique": [
+    {
+     "date": "2026-12-06",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentée"
+    },
+    {
+     "date": "2026-12-06",
+     "changement": "commentaire révisé"
+    }
+   ]
   },
   {
    "id": "claude-code-parametres-claude-code-disable-unknown-model-window-enforcement",
