@@ -30,7 +30,7 @@
 
 ## Attendu 3 : contrôle de couverture (constat, aucune page ajoutée)
 
-- **L'ancienne page n'est plus lisible nulle part, la comparaison section par section est impossible.**
+- **L'ancienne page n'a pas été retrouvée dans les sources consultées (brut, raw/historique, fixtures, Web Archive hors ligne), la comparaison section par section est impossible.**
   - `raw/kb/claude-code/cc-fonctionnalites/plugins.md` : la redirection est suivie à la lecture
     (`documentation.py:142-147` la signale, le texte final est gardé) ; le brut contient donc `plugins/overview.md`
     (14 453 octets) depuis la première redirection signalée, le 24/11 (et non le 26/11), et non l'ancienne page.
@@ -65,7 +65,9 @@
 
   `documentation claude-code : 66 page(s) lue(s), 66 nouvelle(s), 0 modifiée(s), 0 en échec, 0 redirection(s)`
 
-  (66 nouvelles : le worktree n'a pas de copie de `raw/kb/`.) La ligne du banc reste à coller par le chef.
+  (66 nouvelles : le worktree n'a pas de copie de `raw/kb/`.) Ces 66 pages « nouvelles » d'un worktree sans cache ne
+  comparent pas l'ancienne et la nouvelle page : la ligne prouve seulement l'absence de redirection. La ligne du
+  banc reste à coller par le chef.
 - `git status` après le lancement : seuls `sources.yaml` et `tests/test_kb.py` modifiés.
 
 ## Contrôles
