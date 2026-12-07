@@ -4937,8 +4937,8 @@
   },
   {
    "categorie": "parametres",
-   "description_source": "Set to 1 in subprocesses Claude Code spawns via the Bash, PowerShell, and Monitor tools, hook commands, and status line commands. Not set for stdio MCP server subprocesses, which are long-lived and outlive the session that spawned them. Unlike CLAUDECODE, this is only set by Claude Code itself when it launches a subprocess and not by IDE extensions, so it reliably distinguishes a nested session from a top-level claude launched in an IDE-integrated terminal. A nested interactive claude TUI started this way is automatically excluded from --resume, --continue, up-arrow history, and the claude agents list. Non-interactive claude -p sessions still persist. Set CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1 to override this exclusion. Requires Claude Code v2.1.172 or later",
-   "empreinte": "78b2eb6944f3f57dd9f3011fce89d6c88f636da4b9b539bac0e91f18e13dec73",
+   "description_source": "Set to 1 in subprocesses Claude Code spawns via the Bash, PowerShell, and Monitor tools, hook commands, and status line commands. Not set for stdio MCP server subprocesses. Requires Claude Code v2.1.172 or later",
+   "empreinte": "d4f6f18487af134a3aeb6d865fea2a0b29c369a2b02455de7f0723d5851073ab",
    "gabarit": "court",
    "groupe": "Variables",
    "id": "claude-code-parametres-claude-code-child-session",
@@ -4960,14 +4960,7 @@
      "en": {
       "origine": "description_source",
       "statut": "source",
-      "texte": "Set to 1 in subprocesses Claude Code spawns via the Bash, PowerShell, and Monitor tools, hook commands, and status line commands. Not set for stdio MCP server subprocesses, which are long-lived and outlive the session that spawned them. Unlike CLAUDECODE, this is only set by Claude Code itself when it launches a subprocess and not by IDE extensions, so it reliably distinguishes a nested session from a top-level claude launched in an IDE-integrated terminal. A nested interactive claude TUI started this way is automatically excluded from --resume, --continue, up-arrow history, and the claude agents list. Non-interactive claude -p sessions still persist. Set CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1 to override this exclusion. Requires Claude Code v2.1.172 or later"
-     },
-     "fr": {
-      "de": "en",
-      "glossaire": "r1",
-      "source_sha256": "5a88b780b1cb6b1cd2355e0fb79ed252c7c3df247780c92d936e3d3c0655c635",
-      "statut": "automatique",
-      "texte": "Définir à 1 dans les sous-processus lancés par Claude Code via les outils Bash, PowerShell et Monitor, les commandes de hook et les commandes de barre d'état. Non défini pour les sous-processus de serveurs MCP stdio, qui sont de longue durée et survivent à la session qui les a lancés. Contrairement à CLAUDECODE, cette variable n'est définie que par Claude Code lui-même lorsqu'il lance un sous-processus, et non par les extensions d'IDE ; elle distingue donc de façon fiable une session imbriquée d'un claude de premier niveau lancé dans un terminal intégré à un IDE. Une TUI claude interactive imbriquée démarrée de cette façon est automatiquement exclue de --resume, --continue, de l'historique avec la flèche haut et de la liste claude agents. Les sessions claude -p non interactives sont toujours persistées. Définir CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1 pour outrepasser cette exclusion. Nécessite Claude Code v2.1.172 ou ultérieure"
+      "texte": "Set to 1 in subprocesses Claude Code spawns via the Bash, PowerShell, and Monitor tools, hook commands, and status line commands. Not set for stdio MCP server subprocesses. Requires Claude Code v2.1.172 or later"
      }
     }
    },
@@ -6919,6 +6912,38 @@
   },
   {
    "categorie": "parametres",
+   "description_source": "Set to 1 to turn off the check that fails a streamed response when a stream event's name is damaged or missing. With the check off, a tool call can run on incomplete input. Requires Claude Code v2.1.337 or later",
+   "empreinte": "5e395556e10564a88b4b33dcd9cec931ce95fbe2e0615b94c077fee1329959b6",
+   "gabarit": "court",
+   "groupe": "Variables",
+   "id": "claude-code-parametres-claude-code-disable-stream-damage-check",
+   "identite": "kb:claude:claude-code-parametres-claude-code-disable-stream-damage-check",
+   "nom": "CLAUDE_CODE_DISABLE_STREAM_DAMAGE_CHECK",
+   "origine": "cc-variables",
+   "produit": "claude-code",
+   "retiree": false,
+   "sources": [
+    {
+     "libelle": "env-vars",
+     "officielle": true,
+     "url": "https://code.claude.com/docs/en/env-vars"
+    }
+   ],
+   "systemes": null,
+   "textes": {
+    "description": {
+     "en": {
+      "origine": "description_source",
+      "statut": "source",
+      "texte": "Set to 1 to turn off the check that fails a streamed response when a stream event's name is damaged or missing. With the check off, a tool call can run on incomplete input. Requires Claude Code v2.1.337 or later"
+     }
+    }
+   },
+   "usage": "CLAUDE_CODE_DISABLE_STREAM_DAMAGE_CHECK",
+   "usage_nature": "syntaxe"
+  },
+  {
+   "categorie": "parametres",
    "description_source": "Set to 1 to stop Claude Code from sending the structured-output output_config.format field and the anthropic-beta value that pairs with it, for an LLM gateway whose upstream rejects them. This leaves on the other pre-release capabilities that CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS turns off. Requires Claude Code v2.1.288 or later",
    "empreinte": "9f0e7050b7096f82ce64d56ecfc1b4157ca410557a844643208e4a9fd9784f5a",
    "gabarit": "court",
@@ -7121,6 +7146,38 @@
     }
    },
    "usage": "CLAUDE_CODE_DISABLE_ULTRATHINK",
+   "usage_nature": "syntaxe"
+  },
+  {
+   "categorie": "parametres",
+   "description_source": "Set to 1 to keep a success result's is_error field false when a claude -p or Agent SDK run finishes after auto mode couldn't check an action. With text or JSON output, claude -p can still exit with code 1 if auto mode's safety check doesn't run for the session. Claude Code reads the variable from the launch environment only. Requires Claude Code v2.1.337 or later",
+   "empreinte": "1eff93aa41c1c790ddf330cfc2066b3b26b7f669893e169d52090f4699c39e26",
+   "gabarit": "court",
+   "groupe": "Variables",
+   "id": "claude-code-parametres-claude-code-disable-unchecked-actions-error",
+   "identite": "kb:claude:claude-code-parametres-claude-code-disable-unchecked-actions-error",
+   "nom": "CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR",
+   "origine": "cc-variables",
+   "produit": "claude-code",
+   "retiree": false,
+   "sources": [
+    {
+     "libelle": "env-vars",
+     "officielle": true,
+     "url": "https://code.claude.com/docs/en/env-vars"
+    }
+   ],
+   "systemes": null,
+   "textes": {
+    "description": {
+     "en": {
+      "origine": "description_source",
+      "statut": "source",
+      "texte": "Set to 1 to keep a success result's is_error field false when a claude -p or Agent SDK run finishes after auto mode couldn't check an action. With text or JSON output, claude -p can still exit with code 1 if auto mode's safety check doesn't run for the session. Claude Code reads the variable from the launch environment only. Requires Claude Code v2.1.337 or later"
+     }
+    }
+   },
+   "usage": "CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR",
    "usage_nature": "syntaxe"
   },
   {
@@ -8026,8 +8083,8 @@
   },
   {
    "categorie": "parametres",
-   "description_source": "Set to 1 to force transcript persistence, prompt history, and claude agents registration even when this claude was launched from inside another Claude Code session. Use when an inherited CLAUDE_CODE_CHILD_SESSION value, for example from a screen session or a background launcher first started by Claude Code's Bash tool, causes a genuine top-level session to be misclassified as nested. As of v2.1.178, Claude Code detects the tmux case automatically and ignores the inherited marker, so tmux no longer needs this variable. Also honored on v2.1.169 and earlier; has no effect on v2.1.170 and v2.1.171, where the nested-session detection it overrides was removed",
-   "empreinte": "dd83f1da0f7489b696c63b0bab66a0c7f12921bd48a8784bdd218e2eb21bfc08",
+   "description_source": "Set to 1 to save an interactive session and its prompt history as usual when you start it inside another Claude Code session",
+   "empreinte": "c518022e34e1d0dd423e4a58a0e136f7717e475db551c8ac9c099e1bd7d50cca",
    "gabarit": "court",
    "groupe": "Variables",
    "id": "claude-code-parametres-claude-code-force-session-persistence",
@@ -8049,14 +8106,7 @@
      "en": {
       "origine": "description_source",
       "statut": "source",
-      "texte": "Set to 1 to force transcript persistence, prompt history, and claude agents registration even when this claude was launched from inside another Claude Code session. Use when an inherited CLAUDE_CODE_CHILD_SESSION value, for example from a screen session or a background launcher first started by Claude Code's Bash tool, causes a genuine top-level session to be misclassified as nested. As of v2.1.178, Claude Code detects the tmux case automatically and ignores the inherited marker, so tmux no longer needs this variable. Also honored on v2.1.169 and earlier; has no effect on v2.1.170 and v2.1.171, where the nested-session detection it overrides was removed"
-     },
-     "fr": {
-      "de": "en",
-      "glossaire": "r1",
-      "source_sha256": "0ac119f6897655747329d7154ec2a0e3761863e1125f228d430514633a25b47f",
-      "statut": "automatique",
-      "texte": "Définir à 1 pour forcer la persistance des transcriptions, de l'historique des invites et l'enregistrement dans claude agents, même lorsque claude a été lancé depuis une autre session Claude Code. À utiliser lorsqu'une valeur CLAUDE_CODE_CHILD_SESSION héritée, par exemple depuis une session screen ou un lanceur en arrière-plan démarré d'abord par l'outil Bash de Claude Code, fait qu'une session de premier niveau réelle est classée à tort comme imbriquée. Depuis la v2.1.178, Claude Code détecte automatiquement le cas tmux et ignore le marqueur hérité, si bien que tmux n'a plus besoin de cette variable. Également pris en compte dans la v2.1.169 et les versions antérieures ; sans effet dans les v2.1.170 et v2.1.171, où la détection des sessions imbriquées qu'elle remplace a été supprimée"
+      "texte": "Set to 1 to save an interactive session and its prompt history as usual when you start it inside another Claude Code session"
      }
     }
    },
@@ -26364,9 +26414,9 @@
   }
  ],
  "famille": "kb",
- "maj_le": "2026-12-05",
+ "maj_le": "2026-12-07",
  "perimetre": "claude",
  "schema": "delta.commun",
  "schema_version": 1,
- "total": 703
+ "total": 705
 }
