@@ -247,7 +247,7 @@
    "categorie": "parametres",
    "nom": "advisorModel",
    "gabarit": "court",
-   "description": "Réglage de Claude Code qui choisit le modèle qui répond quand Claude appelle l'outil advisor côté serveur, par exemple `\"advisorModel\": \"opus\"`. Le retirer coupe l'advisor ; le conseiller doit être au moins aussi capable que le modèle principal.",
+   "description": "Réglage qui choisit le modèle consulté quand Claude appelle l'outil advisor côté serveur (`\"opus\"`, `\"sonnet\"`, `\"fable\"` ou un ID complet), au moins aussi capable que le modèle principal ; non défini, l'advisor est coupé.",
    "description_source": "Pick which model answers when Claude calls the server-side advisor tool. Unset it to turn the advisor off. The advisor must be at least as capable as your main model. See Choose an advisor model for the accepted pairings and what happens when you pick one that isn't accepted.",
    "usage": "{\n  \"advisorModel\": \"opus\"\n}",
    "usage_nature": "syntaxe",
@@ -255,8 +255,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "C'est le réglage derrière ta formule Sonnet avec Opus en conseiller, validée pour les missions de construction de trading-sim et posée par `regler-advisor` ou `mission-dev --advisor`. Garde `opus`, plus capable que Sonnet, et retire-le des réglages globaux après la mission."
+    "verdict": "tester",
+    "pourquoi": "Scénario relecteur-sonnet : relire un diff avec `claude --advisor opus` (cette session seule ; `/advisor` enregistre le choix dans `~/.claude/settings.json` pour toutes) et comparer constats et consommation, l'advisor comptant dans les limites du forfait."
    },
    "sources": [
     {
@@ -269,7 +269,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Model and responses",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-07",
    "historique": [
     {
      "date": "2026-09-23",
@@ -301,47 +301,108 @@
      "changement": "description corrigée",
      "avant": "Réglage qui choisit le modèle consulté par l'outil advisor ; le retirer coupe l'advisor, et le conseiller doit être au moins aussi capable que le modèle principal.",
      "raison": "recommentaire D128 : L'ancien commentaire citait une session session-trading et une option `claude --advisor` non fondées. Le nouveau s'appuie sur l'usage réel du conseiller Opus que décrivent les sect"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`advisorModel` choisit le modèle qui répond quand Claude appelle l'outil advisor côté serveur ; le retirer désactive l'advisor.",
+       "source": "https://code.claude.com/docs/en/settings-reference#advisormodel",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation renomme ou retire le réglage `advisorModel`, ou change son effet."
+      },
+      {
+       "affirmation": "Le modèle conseiller doit être au moins aussi capable que le modèle principal.",
+       "source": "https://code.claude.com/docs/en/settings-reference#advisormodel",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation lève cette contrainte sur la capacité du conseiller."
+      },
+      {
+       "affirmation": "La formule validée pour les missions de construction de trading-sim est Sonnet avec Opus en conseiller ; session-mint réactive le conseiller avant chaque mission puis retire `advisorModel` des réglages globaux.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Sylvain abandonne la formule Sonnet + Opus conseiller ou cesse de retirer `advisorModel` des réglages globaux."
+      },
+      {
+       "affirmation": "Le conseiller (Opus) est réglé par `regler-advisor` ou `mission-dev --advisor` avant chaque mission, car il ne survit pas à un `/clear`.",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-10-16",
+       "caduc_si": "`mission-dev` ou `regler-advisor` ne règlent plus le conseiller, ou le conseiller survit désormais à un `/clear`."
+      }
+     ],
+     "raison": "section:optimisation.pistes"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "C'est le réglage derrière ta formule Sonnet avec Opus en conseiller, validée pour les missions de construction de trading-sim et posée par `regler-advisor` ou `mission-dev --advisor`. Garde `opus`, plus capable que Sonnet, et retire-le des réglages globaux après la mission."
+     },
+     "raison": "section:optimisation.pistes"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Scénario pour le relecteur-sonnet (claude-sonnet-5-5, relecture-diff) : relire un diff avec `claude --advisor opus`, qui vaut pour la seule session alors que `/advisor` enregistre le choix dans `~/.claude/settings.json` pour toutes les sessions, puis comparer constats et consommation, l'advisor comptant dans les limites du forfait."
+     },
+     "raison": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Formule Sonnet + Opus conseiller validée pour trading-sim ; session-mint retire `advisorModel` des réglages globaux après la mission."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "relecteur-sonnet : claude-sonnet-5-5 en effort high pour relecture-diff."
     },
-    "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "Le conseiller Opus est réglé avant chaque mission par `regler-advisor` et `mission-dev --advisor`, car il ne survit pas à un `/clear`."
+    "optimisation.pistes": {
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Priorité de veille : modèles, efforts et limites utiles à l'équipe."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "`advisorModel` choisit le modèle qui répond quand Claude appelle l'outil advisor côté serveur ; le retirer désactive l'advisor.",
+     "affirmation": "`advisorModel` choisit le modèle de l'outil advisor ; `/advisor` enregistre le choix dans `~/.claude/settings.json`, et `--advisor` le remplace pour une seule session.",
      "source": "https://code.claude.com/docs/en/settings-reference#advisormodel",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation renomme ou retire le réglage `advisorModel`, ou change son effet."
+     "releve_le": "2026-12-07",
+     "caduc_si": "la documentation renomme `advisorModel` ou change la portée de `/advisor` ou de `--advisor`"
     },
     {
-     "affirmation": "Le modèle conseiller doit être au moins aussi capable que le modèle principal.",
-     "source": "https://code.claude.com/docs/en/settings-reference#advisormodel",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation lève cette contrainte sur la capacité du conseiller."
+     "affirmation": "Avec Sonnet 5.5 comme modèle principal, les advisors acceptés sont Fable, Opus 5 ou ultérieur et Sonnet 5.5 ; avec un abonnement, l'usage de l'advisor compte dans les limites du forfait.",
+     "source": "https://code.claude.com/docs/en/advisor",
+     "releve_le": "2026-12-07",
+     "caduc_si": "le tableau des appariements ou la section Cost de la page change"
     },
     {
-     "affirmation": "La formule validée pour les missions de construction de trading-sim est Sonnet avec Opus en conseiller ; session-mint réactive le conseiller avant chaque mission puis retire `advisorModel` des réglages globaux.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Sylvain abandonne la formule Sonnet + Opus conseiller ou cesse de retirer `advisorModel` des réglages globaux."
-    },
-    {
-     "affirmation": "Le conseiller (Opus) est réglé par `regler-advisor` ou `mission-dev --advisor` avant chaque mission, car il ne survit pas à un `/clear`.",
-     "source": "contexte:methode.missions",
-     "releve_le": "2026-10-16",
-     "caduc_si": "`mission-dev` ou `regler-advisor` ne règlent plus le conseiller, ou le conseiller survit désormais à un `/clear`."
+     "affirmation": "Le relecteur-sonnet relit les diffs avec claude-sonnet-5-5 en effort high.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-07",
+     "caduc_si": "le couple du relecteur-sonnet change dans le tableau des rôles"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-sonnet",
+     "chef-dev"
+    ],
+    "outil": "Claude Code (advisor)",
+    "niveau": "surveiller",
+    "action": "Essayer une relecture de diff avec `claude --advisor opus` et comparer constats et consommation à une relecture sans advisor.",
+    "commande": "claude --advisor opus",
+    "url": "https://code.claude.com/docs/en/settings-reference#advisormodel"
+   }
   },
   {
    "id": "claude-code-parametres-agent",
@@ -4149,16 +4210,16 @@
    "categorie": "parametres",
    "nom": "autoMemoryEnabled",
    "gabarit": "court",
-   "description": "Réglage qui active ou coupe la mémoire automatique ; `/memory` l'écrit dans les réglages utilisateur.",
+   "description": "Réglage qui active ou coupe la mémoire automatique (à `false`, Claude ne lit ni n'écrit son dossier) ; `/memory` en session écrit cette clé dans les réglages utilisateur.",
    "description_source": "Turn auto memory on or off. When false, Claude doesn't read from or write to the auto memory directory. You can also toggle it with /memory during a session, which writes this key to your user settings.",
    "usage": "{\n  \"autoMemoryEnabled\": false\n}",
    "usage_nature": "syntaxe",
    "exemple": "{\n  \"autoMemoryEnabled\": true\n}",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Ta mémoire automatique est très utilisée (environ 70 mémoires dans `~/projets` et 7 dans `~` au 04/10) : la laisser active."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit pas la mémoire automatique des sessions de l'équipe, donc rien à changer ; à noter, basculer par `/memory` écrit la clé dans les réglages utilisateur, pour toutes les sessions."
    },
    "sources": [
     {
@@ -4171,7 +4232,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Memory and context",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-07",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4200,31 +4261,56 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "À `false`, Claude ne lit ni n'écrit le dossier de mémoire automatique ; `/memory` en session écrit cette clé dans les réglages utilisateur.",
+       "source": "https://code.claude.com/docs/en/settings-reference#automemoryenabled",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La clé change de nom ou d'effet."
+      },
+      {
+       "affirmation": "La mémoire automatique est très utilisée : environ 70 mémoires dans `~/projets` et 7 dans `~` au 04/10.",
+       "source": "contexte:config.claude-code.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le relevé de la mémoire automatique change dans CONTEXTE.md."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Ta mémoire automatique est très utilisée (environ 70 mémoires dans `~/projets` et 7 dans `~` au 04/10) : la laisser active."
+     },
+     "raison": "section:config.claude-code.interface"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "78e53aace0a24f2de1b71f74c402b68ab64c6e23",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.interface": {
-     "sha1": "585bf9bde6f77d1a08b743563de158ea53fe1360",
-     "pourquoi": "Mémoire automatique : environ 70 + 7 mémoires au 04/10, très utilisée."
+    "env.multi-sessions": {
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Sessions de l'équipe décrites sans mention de la mémoire automatique."
     }
    },
    "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "À `false`, Claude ne lit ni n'écrit le dossier de mémoire automatique ; `/memory` en session écrit cette clé dans les réglages utilisateur.",
-     "source": "https://code.claude.com/docs/en/settings-reference#automemoryenabled",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La clé change de nom ou d'effet."
-    },
-    {
-     "affirmation": "La mémoire automatique est très utilisée : environ 70 mémoires dans `~/projets` et 7 dans `~` au 04/10.",
-     "source": "contexte:config.claude-code.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le relevé de la mémoire automatique change dans CONTEXTE.md."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code (mémoire automatique)",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/settings-reference#automemoryenabled"
+   }
   },
   {
    "id": "claude-code-parametres-automode",
@@ -27558,10 +27644,10 @@
    "usage_nature": "syntaxe",
    "exemple": "{\n  \"hooks\": {\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"Bash\",\n        \"hooks\": [\n          { \"type\": \"command\", \"command\": \"~/.claude/hooks/check-bash.sh\" }\n        ]\n      }\n    ]\n  }\n}",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Tu y déclares déjà `PermissionDenied` → `operer refus` dans `~/.claude/settings.json` ; les contrôles de la piste 3 (SHA-256 des missions, `PYTHONDONTWRITEBYTECODE=1`) s'ajouteraient sous la même clé, de préférence dans le `.claude/settings.json` du projet concerné."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne déclare aucun hook ni contrôle à automatiser dans les sessions Claude Code de l'équipe : sans scénario établi, rien à changer."
    },
    "sources": [
     {
@@ -27574,7 +27660,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Hooks and automation",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-07",
    "historique": [
     {
      "date": "2026-09-23",
@@ -27619,41 +27705,62 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La clé `hooks` associe chaque événement à des groupes de filtres, chacun listant des gestionnaires : commandes, prompts, agents, requêtes HTTP ou outils MCP.",
+       "source": "https://code.claude.com/docs/en/settings-reference#hooks",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La structure de la clé `hooks` change."
+      },
+      {
+       "affirmation": "Un seul hook déclaré, `PermissionDenied` dans `~/.claude/settings.json`, qui lance `operer refus`.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le relevé des hooks change dans CONTEXTE.md."
+      },
+      {
+       "affirmation": "Piste 3 : la vérification SHA-256 des missions et `PYTHONDONTWRITEBYTECODE=1`, faits à la main, pourraient devenir des hooks.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La piste 3 est close ou retirée."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tu y déclares déjà `PermissionDenied` → `operer refus` dans `~/.claude/settings.json` ; les contrôles de la piste 3 (SHA-256 des missions, `PYTHONDONTWRITEBYTECODE=1`) s'ajouteraient sous la même clé, de préférence dans le `.claude/settings.json` du projet concerné."
+     },
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Un seul hook, PermissionDenied dans ~/.claude/settings.json, qui lance `operer refus`."
-    },
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 3 : SHA-256 des missions et PYTHONDONTWRITEBYTECODE contrôlés à la main, candidats à des hooks."
+    "config.claude-code.regles-globales": {
+     "sha1": "8addb18efe54c99ac4386d81e85e8e2c7f677b27",
+     "pourquoi": "Règles de travail décrites sans hook ni contrôle automatisé de session."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "La clé `hooks` associe chaque événement à des groupes de filtres, chacun listant des gestionnaires : commandes, prompts, agents, requêtes HTTP ou outils MCP.",
-     "source": "https://code.claude.com/docs/en/settings-reference#hooks",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La structure de la clé `hooks` change."
-    },
-    {
-     "affirmation": "Un seul hook déclaré, `PermissionDenied` dans `~/.claude/settings.json`, qui lance `operer refus`.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le relevé des hooks change dans CONTEXTE.md."
-    },
-    {
-     "affirmation": "Piste 3 : la vérification SHA-256 des missions et `PYTHONDONTWRITEBYTECODE=1`, faits à la main, pourraient devenir des hooks.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La piste 3 est close ou retirée."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code (hooks)",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/settings-reference#hooks"
+   }
   },
   {
    "id": "claude-code-parametres-httphookallowedenvvars",

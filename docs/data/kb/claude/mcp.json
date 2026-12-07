@@ -1450,16 +1450,16 @@
    "categorie": "mcp",
    "nom": "Managing your servers",
    "gabarit": "complet",
-   "description": "`claude mcp list` liste les serveurs configurés et leur état de connexion, `claude mcp get <nom>` en donne le détail, `claude mcp remove <nom>` en retire un ; dans une session, `/mcp` montre leur état.",
+   "description": "`claude mcp list` liste les serveurs configurés avec leur état (`✔ Connected`, `! Needs authentication`, `✘ Failed to connect`), `claude mcp get <nom>` en donne le détail, `claude mcp remove <nom>` en retire un ; dans une session, `/mcp` montre leur état.",
    "description_source": "Once configured, you can manage your MCP servers with these commands:",
    "usage": "# List all configured servers\nclaude mcp list\n\n# Get details for a specific server\nclaude mcp get notion\n\n# Remove a server\nclaude mcp remove notion\n\n# (within Claude Code) Check server status\n/mcp",
    "usage_nature": "syntaxe",
-   "exemple": "cd ~/projets/trading-sim && claude mcp list",
+   "exemple": "claude mcp list",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "`claude mcp list` a servi le 12/10 à constater que le connecteur Vercel était de nouveau « Connected » ; la portée locale dépendant du dossier de travail, le lancer dans `~/projets`, `~/projets/delta-ia` et `~/projets/trading-sim` après tout ajout ou retrait vérifie que delta-ia reste absent de trading-sim."
+    "pourquoi": "Les sessions de l'équipe consultent le connecteur de référence avant un choix de commande, d'outil, de modèle ou d'effort : `claude mcp list` vérifie qu'il est `✔ Connected` avant de s'y fier, et `/mcp` donne son état depuis la session."
    },
    "sources": [
     {
@@ -1472,7 +1472,7 @@
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Installing MCP servers",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-07",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1501,31 +1501,73 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
-    }
-   ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
-   "contexte_sections": {
-    "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "`claude mcp list` du 12/10 (Vercel « Connected ») ; portée locale rattachée au cwd ; delta-ia absent de trading-sim."
-    }
-   },
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "`claude mcp list` affiche l'état de chaque serveur (`✔ Connected`, `! Needs authentication`, `✘ Failed to connect`) ; `claude mcp get <name>` donne le détail d'un serveur.",
-     "source": "https://code.claude.com/docs/en/mcp#managing-your-servers",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Les commandes `claude mcp list` ou `get` changent de syntaxe ou de sortie."
     },
     {
-     "affirmation": "`claude mcp list` du 12/10 a montré le connecteur Vercel « Connected » ; la portée locale des MCP suit le dossier de travail de la session.",
-     "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md change l'état des connecteurs ou la règle de portée locale."
+     "date": "2026-12-07",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`claude mcp list` affiche l'état de chaque serveur (`✔ Connected`, `! Needs authentication`, `✘ Failed to connect`) ; `claude mcp get <name>` donne le détail d'un serveur.",
+       "source": "https://code.claude.com/docs/en/mcp#managing-your-servers",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Les commandes `claude mcp list` ou `get` changent de syntaxe ou de sortie."
+      },
+      {
+       "affirmation": "`claude mcp list` du 12/10 a montré le connecteur Vercel « Connected » ; la portée locale des MCP suit le dossier de travail de la session.",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md change l'état des connecteurs ou la règle de portée locale."
+      }
+     ],
+     "raison": "section:config.claude-code.mcp"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "`claude mcp list` a servi le 12/10 à constater que le connecteur Vercel était de nouveau « Connected » ; la portée locale dépendant du dossier de travail, le lancer dans `~/projets`, `~/projets/delta-ia` et `~/projets/trading-sim` après tout ajout ou retrait vérifie que delta-ia reste absent de trading-sim."
+     },
+     "raison": "section:config.claude-code.mcp"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "commentaire révisé"
     }
    ],
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code.mcp": {
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Connecteur de référence consulté avant un choix de commande, d'outil, de modèle ou d'effort."
+    }
+   },
+   "exemple_origine": "source",
+   "provenance": [
+    {
+     "affirmation": "`claude mcp list` affiche l'état de chaque serveur (`✔ Connected`, `! Needs authentication`, `✘ Failed to connect`) ; un état d'échec signifie que Claude Code n'a pas pu joindre le serveur.",
+     "source": "https://code.claude.com/docs/en/mcp#managing-your-servers",
+     "releve_le": "2026-12-07",
+     "caduc_si": "`claude mcp list` change de syntaxe ou de sortie"
+    },
+    {
+     "affirmation": "En dehors des passages de veille, les sessions consultent le connecteur de référence avant un choix de commande, d'outil, de modèle ou d'effort.",
+     "source": "contexte:config.claude-code.mcp",
+     "releve_le": "2026-12-07",
+     "caduc_si": "CONTEXTE.md ne décrit plus la consultation du connecteur"
+    }
+   ],
+   "impact_equipe": {
+    "roles": [
+     "dev-claude",
+     "chef-dev"
+    ],
+    "outil": "Claude Code (serveurs MCP)",
+    "niveau": "agir",
+    "action": "Vérifier que le connecteur de référence apparaît `✔ Connected` avant de s'appuyer sur ses fiches.",
+    "commande": "claude mcp list",
+    "url": "https://code.claude.com/docs/en/mcp#managing-your-servers"
+   }
   },
   {
    "id": "claude-code-mcp-mcp-client-runtimes",
@@ -1810,10 +1852,10 @@
    "usage_nature": "syntaxe",
    "exemple": "claude mcp add --transport http delta-ia https://delta-mcp-ruddy.vercel.app/mcp",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "C'est la commande employée pour delta-ia le 24/09 (`--transport http --scope local`) ; à réutiliser telle quelle dans un autre dossier de projet, pas dans `~/projets/trading-sim`, gouverné par Work."
+    "pourquoi": "Le connecteur de référence que consultent les sessions a pour adresse publique https://delta-mcp-ruddy.vercel.app/mcp : `claude mcp add --transport http` l'ajoute à Claude Code là où `claude mcp list` ne le montre pas."
    },
    "sources": [
     {
@@ -1826,7 +1868,7 @@
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Installing MCP servers",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-07",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1855,13 +1897,45 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "HTTP est le transport recommandé pour les serveurs MCP distants ; syntaxe `claude mcp add --transport http <name> <url>`.",
+       "source": "https://code.claude.com/docs/en/mcp#option-1-add-a-remote-http-server",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La page recommande un autre transport ou change la syntaxe d'ajout."
+      },
+      {
+       "affirmation": "delta-ia a été ajouté le 24/09 par `claude mcp add --transport http --scope local` ; trading-sim est gouverné par Work.",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande d'ajout de delta-ia ou la gouvernance de trading-sim change dans CONTEXTE.md."
+      }
+     ],
+     "raison": "section:config.claude-code.mcp"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "C'est la commande employée pour delta-ia le 24/09 (`--transport http --scope local`) ; à réutiliser telle quelle dans un autre dossier de projet, pas dans `~/projets/trading-sim`, gouverné par Work."
+     },
+     "raison": "section:config.claude-code.mcp"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "Commande exacte d'ajout de delta-ia le 24/09 ; trading-sim gouverné par Work."
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Adresse publique du connecteur de référence consulté par les sessions."
     }
    },
    "exemple_origine": "compose",
@@ -1869,17 +1943,27 @@
     {
      "affirmation": "HTTP est le transport recommandé pour les serveurs MCP distants ; syntaxe `claude mcp add --transport http <name> <url>`.",
      "source": "https://code.claude.com/docs/en/mcp#option-1-add-a-remote-http-server",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La page recommande un autre transport ou change la syntaxe d'ajout."
+     "releve_le": "2026-12-07",
+     "caduc_si": "la page recommande un autre transport ou change la syntaxe d'ajout"
     },
     {
-     "affirmation": "delta-ia a été ajouté le 24/09 par `claude mcp add --transport http --scope local` ; trading-sim est gouverné par Work.",
+     "affirmation": "L'adresse publique du connecteur de référence est https://delta-mcp-ruddy.vercel.app/mcp.",
      "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La commande d'ajout de delta-ia ou la gouvernance de trading-sim change dans CONTEXTE.md."
+     "releve_le": "2026-12-07",
+     "caduc_si": "l'adresse du connecteur change dans CONTEXTE.md"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude",
+     "chef-dev"
+    ],
+    "outil": "Claude Code (serveurs MCP)",
+    "niveau": "agir",
+    "action": "Ajouter le connecteur de référence à Claude Code s'il manque dans `claude mcp list`.",
+    "commande": "claude mcp add --transport http <name> <url>",
+    "url": "https://code.claude.com/docs/en/mcp#option-1-add-a-remote-http-server"
+   }
   },
   {
    "id": "claude-code-mcp-option-2-add-a-remote-sse-server",

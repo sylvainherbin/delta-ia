@@ -4946,7 +4946,7 @@
    "categorie": "fonctionnalites",
    "nom": "How Claude Code uses prompt caching",
    "gabarit": "complet",
-   "description": "Claude Code met en cache le préfixe de chaque requête (invite système, contexte du projet, conversation) pour ne pas retraiter tout l'historique à chaque tour. Changer de modèle, modifier les outils chargés ou lancer `/compact` invalide une partie du cache, et une modification de CLAUDE.md ne s'applique qu'à la session suivante ou après `/clear` ou `/compact`. Au-delà de la limite du forfait, la conversation principale passe à un cache de cinq minutes tant que Claude Code consomme des usage credits.",
+   "description": "Claude Code met en cache le préfixe de chaque requête (invite système, contexte du projet, conversation) pour ne pas retraiter tout l'historique à chaque tour. Changer de modèle avec `/model` fait relire toute la conversation sans cache, et un CLAUDE.md modifié en cours de session ne s'applique qu'après `/clear`, `/compact` ou un redémarrage. Au-delà de la limite du forfait, quand Claude Code consomme des usage credits, la conversation principale passe d'un cache d'une heure à un cache de cinq minutes.",
    "description_source": "See why a model switch triggers a slow uncached turn in Claude Code, what /compact costs, and how to check your prompt cache hit rate.",
    "usage": "1. `FORCE_PROMPT_CACHING_5M=1`, which forces five minutes for both buckets\n2. The bucket's environment variable\n3. The bucket's setting\n4. For a subagent's requests, the `cacheTtl` value in the subagent's [`experimental` frontmatter field](https://code.claude.com/docs/en/sub-agents#supported-frontmatter-fields), which requires Claude Code v2.1.248 or later. Claude Code ignores a `1h` there while your Claude subscription is using usage credits\n5. `ENABLE_PROMPT_CACHING_1H=1`, which requests one hour for both buckets\n6. The [default for the request's bucket](#which-ttl-each-request-gets)",
    "usage_nature": "etapes",
@@ -4955,7 +4955,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Lien direct avec les limites hebdomadaires : ne pas changer de modèle au milieu d'une longue session de mission évite un tour sans cache, et le `/clear` de `mission-dev` applique déjà un CLAUDE.md modifié. D71 : la durée de cache `1h` demandée pour un sous-agent est ignorée tant que l'abonnement consomme des usage credits ; rien à activer, aucune échéance publiée."
+    "pourquoi": "Priorité « limites » : un `/model` en cours de mission relit tout l'historique sans cache, donc le dev-claude fixe le modèle du tableau des rôles avant d'ouvrir la session. D71 : au-delà de la limite du forfait (usage credits), la conversation principale passe au cache de cinq minutes et un `cacheTtl` `1h` de sous-agent est ignoré ; rien à activer, aucune échéance publiée."
    },
    "sources": [
     {
@@ -4968,7 +4968,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-11-17",
+   "maj_le": "2026-12-07",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5085,46 +5085,117 @@
     {
      "date": "2026-11-17",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Chaque modèle a son propre cache : changer de modèle en cours de session fait relire tout l'historique sans cache, pour un tour plus lent et plus coûteux.",
+       "source": "https://code.claude.com/docs/en/prompt-caching",
+       "releve_le": "2026-11-17",
+       "caduc_si": "la page ne décrit plus le changement de modèle comme invalidant le cache"
+      },
+      {
+       "affirmation": "CLAUDE.md et la mémoire ne sont relus qu'au démarrage de la session, ou après `/clear` ou `/compact`.",
+       "source": "https://code.claude.com/docs/en/prompt-caching",
+       "releve_le": "2026-11-17",
+       "caduc_si": "la page indique qu'un CLAUDE.md modifié s'applique en cours de session"
+      },
+      {
+       "affirmation": "La durée de cache `1h` demandée pour un sous-agent est ignorée tant que l'abonnement Claude consomme des usage credits.",
+       "source": "https://code.claude.com/docs/en/prompt-caching",
+       "releve_le": "2026-11-17",
+       "caduc_si": "la page retire cette réserve ou change la règle de priorité des durées de cache"
+      },
+      {
+       "affirmation": "`mission-dev` vide le contexte du dev par `/clear` avant chaque mission.",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-11-17",
+       "caduc_si": "CONTEXTE.md ne décrit plus ce `/clear` de `mission-dev`"
+      }
+     ],
+     "raison": "section:methode.travail"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Lien direct avec les limites hebdomadaires : ne pas changer de modèle au milieu d'une longue session de mission évite un tour sans cache, et le `/clear` de `mission-dev` applique déjà un CLAUDE.md modifié. D71 : la durée de cache `1h` demandée pour un sous-agent est ignorée tant que l'abonnement consomme des usage credits ; rien à activer, aucune échéance publiée."
+     },
+     "raison": "section:methode.travail"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Priorité « limites » de l'équipe : un `/model` en cours de session de mission relit tout l'historique sans cache, d'où un tour plus lent et plus coûteux, donc le dev-claude fixe le modèle du tableau des rôles avant d'ouvrir la session. D71 : au-delà de la limite du forfait, la conversation principale passe au cache de cinq minutes et un `cacheTtl` `1h` de sous-agent est ignoré tant que l'abonnement consomme des usage credits ; rien à activer, aucune échéance publiée."
+     },
+     "raison": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Limites d'usage hebdomadaires et coût en jetons des prompts d'audit parmi les frictions récurrentes."
+    "optimisation.pistes": {
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Priorité de veille : modèles, efforts et limites utiles à l'équipe."
     },
-    "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "`mission-dev` vide le contexte du dev (`/clear`) avant chaque mission."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Modèle fixé par rôle et par tâche : le choisir avant la session évite un changement de modèle en cours."
+    },
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Les limites et remises de chaque compte Claude servent à planifier le travail."
     }
    },
    "provenance": [
     {
-     "affirmation": "Chaque modèle a son propre cache : changer de modèle en cours de session fait relire tout l'historique sans cache, pour un tour plus lent et plus coûteux.",
+     "affirmation": "Chaque modèle a son propre cache : changer de modèle avec `/model` fait relire toute la conversation sans cache, pour un tour plus lent et plus coûteux.",
      "source": "https://code.claude.com/docs/en/prompt-caching",
-     "releve_le": "2026-11-17",
+     "releve_le": "2026-12-07",
      "caduc_si": "la page ne décrit plus le changement de modèle comme invalidant le cache"
     },
     {
-     "affirmation": "CLAUDE.md et la mémoire ne sont relus qu'au démarrage de la session, ou après `/clear` ou `/compact`.",
+     "affirmation": "Avec un abonnement dans les limites du forfait, la conversation principale a un cache d'une heure ; quand Claude Code consomme des usage credits, elle passe à cinq minutes, et un `cacheTtl` `1h` de sous-agent est ignoré.",
      "source": "https://code.claude.com/docs/en/prompt-caching",
-     "releve_le": "2026-11-17",
-     "caduc_si": "la page indique qu'un CLAUDE.md modifié s'applique en cours de session"
+     "releve_le": "2026-12-07",
+     "caduc_si": "la page change les durées de cache par défaut ou la réserve sur les usage credits"
     },
     {
-     "affirmation": "La durée de cache `1h` demandée pour un sous-agent est ignorée tant que l'abonnement Claude consomme des usage credits.",
-     "source": "https://code.claude.com/docs/en/prompt-caching",
-     "releve_le": "2026-11-17",
-     "caduc_si": "la page retire cette réserve ou change la règle de priorité des durées de cache"
+     "affirmation": "Le tableau des rôles fixe un modèle par rôle et par tâche, par exemple claude-opus-5-5 en effort high pour une mission de code du dev-claude.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-07",
+     "caduc_si": "le tableau des modèles et efforts par rôle disparaît de CONTEXTE.md"
     },
     {
-     "affirmation": "`mission-dev` vide le contexte du dev par `/clear` avant chaque mission.",
-     "source": "contexte:methode.missions",
-     "releve_le": "2026-11-17",
-     "caduc_si": "CONTEXTE.md ne décrit plus ce `/clear` de `mission-dev`"
+     "affirmation": "Les limites et remises de chaque compte Claude servent à planifier le travail de l'équipe.",
+     "source": "contexte:config.claude-code",
+     "releve_le": "2026-12-07",
+     "caduc_si": "CONTEXTE.md ne rattache plus la planification aux limites des comptes"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude",
+     "chef-dev"
+    ],
+    "outil": "Claude Code (cache de prompt)",
+    "niveau": "agir",
+    "action": "Fixer le modèle prévu par le tableau des rôles au lancement de la session de mission et ne pas lancer `/model` en cours de mission.",
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/prompt-caching"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-remote-control",
@@ -5138,10 +5209,10 @@
    "usage_nature": "syntaxe",
    "exemple": "claude --remote-control \"My Project\"",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Tes services `claude-session@<nom>` sont lancés avec `--remote-control <nom>` et pilotés depuis l'iPhone ; si une session affiche `could not reach the Remote Control server for about 30 minutes`, `/remote-control` la reconnecte sans relancer le service."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucune session de l'équipe pilotée depuis un téléphone ou un navigateur : sans usage déclaré, rien à changer."
    },
    "sources": [
     {
@@ -5154,7 +5225,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-31",
+   "maj_le": "2026-12-07",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5261,41 +5332,62 @@
     {
      "date": "2026-10-31",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La session se reconnecte seule après une veille ou une coupure réseau ; après l'erreur `could not reach the Remote Control server for about 30 minutes`, `/remote-control` la reconnecte.",
+       "source": "https://code.claude.com/docs/en/remote-control",
+       "releve_le": "2026-10-31",
+       "caduc_si": "le mécanisme de reconnexion change"
+      },
+      {
+       "affirmation": "Les services `claude-session@<nom>` lancent `claude --resume <id> --remote-control <nom>` et sont pilotés depuis l'iPhone.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-31",
+       "caduc_si": "les services ne lancent plus Remote Control"
+      },
+      {
+       "affirmation": "L'iPhone pilote le PC à distance par Remote Control.",
+       "source": "contexte:env.machine",
+       "releve_le": "2026-10-31",
+       "caduc_si": "Sylvain ne pilote plus ses sessions depuis l'iPhone"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tes services `claude-session@<nom>` sont lancés avec `--remote-control <nom>` et pilotés depuis l'iPhone ; si une session affiche `could not reach the Remote Control server for about 30 minutes`, `/remote-control` la reconnecte sans relancer le service."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Services lancés avec `--remote-control <nom>`, pilotés depuis l'iPhone."
-    },
-    "env.machine": {
-     "sha1": "32d47308f4c332cc00a692719ee6cfb6cd844fc9",
-     "pourquoi": "iPhone : pilote le PC à distance (Remote Control de Claude Code, app Claude iOS)."
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Sessions Claude et Codex coordonnées par les chefs, sans pilotage à distance décrit."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "La session se reconnecte seule après une veille ou une coupure réseau ; après l'erreur `could not reach the Remote Control server for about 30 minutes`, `/remote-control` la reconnecte.",
-     "source": "https://code.claude.com/docs/en/remote-control",
-     "releve_le": "2026-10-31",
-     "caduc_si": "le mécanisme de reconnexion change"
-    },
-    {
-     "affirmation": "Les services `claude-session@<nom>` lancent `claude --resume <id> --remote-control <nom>` et sont pilotés depuis l'iPhone.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-31",
-     "caduc_si": "les services ne lancent plus Remote Control"
-    },
-    {
-     "affirmation": "L'iPhone pilote le PC à distance par Remote Control.",
-     "source": "contexte:env.machine",
-     "releve_le": "2026-10-31",
-     "caduc_si": "Sylvain ne pilote plus ses sessions depuis l'iPhone"
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Remote Control",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/remote-control"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-routines",
@@ -5812,16 +5904,16 @@
    "categorie": "fonctionnalites",
    "nom": "Manage sessions",
    "gabarit": "complet",
-   "description": "Une session est une conversation enregistrée et liée à un dossier : `claude --continue` reprend la plus récente, `claude --resume` ouvre le sélecteur ou reprend une session nommée, `/branch` crée une variante pour essayer une autre approche, `--from-pr` filtre par pull request. La page couvre aussi le nommage, l'export et l'emplacement des transcripts.",
+   "description": "Une session est une conversation enregistrée et liée à un dossier : `claude --continue` reprend la plus récente, `claude --resume` ouvre le sélecteur ou reprend une session nommée, et `/branch` copie la conversation dans une nouvelle session pour essayer une autre approche en laissant l'originale intacte. La page couvre aussi `--from-pr`, le nommage, l'export et l'emplacement des transcripts, ainsi que `--fork-session` quand une même session est reprise dans deux terminaux.",
    "description_source": "Name, resume, branch, and switch between Claude Code conversations. Covers --continue, --resume, --from-pr, the /resume picker, session naming, exporting transcripts, and where transcripts are stored.",
    "usage": "/branch try-streaming-approach",
    "usage_nature": "syntaxe",
    "exemple": "/branch try-streaming-approach",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Tes services relancent chaque session par `claude --resume <id>` ; `/branch` permettrait d'essayer une variante de conversation sur une mission sans toucher la session principale, à côté des worktrees qui séparent déjà le code."
+    "verdict": "tester",
+    "pourquoi": "Scénario : sur une mission de discipline dont la cause reste inconnue, le dev-claude lance `/branch` avant d'explorer une seconde hypothèse, puis revient à la conversation d'origine par `/resume <nom>` ; résultat attendu : deux pistes de diagnostic séparées sans perte d'historique."
    },
    "sources": [
     {
@@ -5834,7 +5926,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-25",
+   "maj_le": "2026-12-07",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5917,41 +6009,92 @@
     {
      "date": "2026-10-25",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/branch` avec un nom facultatif crée une branche de la conversation courante, avec son propre ID de session.",
+       "source": "https://code.claude.com/docs/en/sessions",
+       "releve_le": "2026-10-25",
+       "caduc_si": "`/branch` change de syntaxe ou disparaît"
+      },
+      {
+       "affirmation": "Chaque service relance sa session par `claude --resume <id>`.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-25",
+       "caduc_si": "les services ne reprennent plus par `--resume`"
+      },
+      {
+       "affirmation": "Une branche et un worktree git par mission, l'arbre principal restant sur `main`.",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-10-25",
+       "caduc_si": "l'organisation des worktrees change"
+      }
+     ],
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tes services relancent chaque session par `claude --resume <id>` ; `/branch` permettrait d'essayer une variante de conversation sur une mission sans toucher la session principale, à côté des worktrees qui séparent déjà le code."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Chaque service relance sa session par `claude --resume <id> --remote-control <nom>`."
+    "methode.travail": {
+     "sha1": "d7ae52a8fbc2956e4c6a09e49ca30dbe889af42a",
+     "pourquoi": "Cause inconnue : la mission l'indique et poursuit le diagnostic, d'où l'essai d'une variante de conversation."
     },
-    "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "Une branche et un worktree git par mission, l'arbre principal restant sur `main`."
+    "env.multi-sessions": {
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Des développeurs Claude travaillent en session manuelle."
+    },
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "Dépôt du moteur OPÉRER et des files de fusion, terrain du scénario de diagnostic."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "`/branch` avec un nom facultatif crée une branche de la conversation courante, avec son propre ID de session.",
+     "affirmation": "`/branch`, avec un nom facultatif, copie la conversation jusqu'à ce point et bascule dans la copie ; l'originale reste intacte et se reprend par `/resume <original-name>` ou par son ID.",
      "source": "https://code.claude.com/docs/en/sessions",
-     "releve_le": "2026-10-25",
-     "caduc_si": "`/branch` change de syntaxe ou disparaît"
+     "releve_le": "2026-12-07",
+     "caduc_si": "`/branch` change de syntaxe ou de comportement, ou disparaît de la page"
     },
     {
-     "affirmation": "Chaque service relance sa session par `claude --resume <id>`.",
+     "affirmation": "En cas de cause inconnue, la mission l'indique et poursuit le diagnostic.",
+     "source": "contexte:methode.travail",
+     "releve_le": "2026-12-07",
+     "caduc_si": "la méthode de diagnostic change dans CONTEXTE.md"
+    },
+    {
+     "affirmation": "Des développeurs Claude travaillent en session manuelle.",
      "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-25",
-     "caduc_si": "les services ne reprennent plus par `--resume`"
-    },
-    {
-     "affirmation": "Une branche et un worktree git par mission, l'arbre principal restant sur `main`.",
-     "source": "contexte:methode.missions",
-     "releve_le": "2026-10-25",
-     "caduc_si": "l'organisation des worktrees change"
+     "releve_le": "2026-12-07",
+     "caduc_si": "les développeurs Claude ne travaillent plus en session manuelle"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "Claude Code (sessions)",
+    "niveau": "surveiller",
+    "action": "Essayer `/branch` sur une mission de diagnostic avant d'explorer une seconde hypothèse.",
+    "commande": "/branch",
+    "url": "https://code.claude.com/docs/en/sessions"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-slack",
@@ -6201,7 +6344,7 @@
    "categorie": "fonctionnalites",
    "nom": "Create custom subagents",
    "gabarit": "complet",
-   "description": "Un sous-agent est un assistant spécialisé qui travaille dans sa propre fenêtre de contexte, avec son invite système, ses outils et ses permissions, et ne rend qu'un résumé ; ses requêtes comptent dans les mêmes limites d'usage que la conversation principale. Il se définit dans un fichier Markdown à en-tête YAML, dans `~/.claude/agents/` ou `.claude/agents/`, et fixe son modèle avec `model:`. Avec un abonnement Claude, le sous-agent intégré `Explore` tourne sur Opus ; un sous-agent utilisateur nommé `Explore` le remplace et garde son propre `model`.",
+   "description": "Un sous-agent est un assistant spécialisé qui travaille dans sa propre fenêtre de contexte, avec son invite système, ses outils et ses permissions, et ne rend qu'un résumé ; ses requêtes comptent dans les mêmes limites d'usage que la conversation principale. Il se définit dans un fichier Markdown à en-tête YAML, dans `~/.claude/agents/` ou `.claude/agents/`, et fixe son modèle avec `model:` et son effort avec `effort:`. Le sous-agent intégré `Explore` prend le modèle de la conversation parente (Opus avec un abonnement quand elle tourne sur Fable) ; un sous-agent utilisateur ou projet nommé `Explore` le remplace et garde son propre `model`.",
    "description_source": "Create and use specialized AI subagents in Claude Code for task-specific workflows and improved context management.",
    "usage": "Create a personal code-improver subagent in ~/.claude/agents/ that scans\nfiles and suggests improvements for readability, performance, and best\npractices. It should explain each issue, show the current code, and\nprovide an improved version. Make it read-only and have it use Sonnet.",
    "usage_nature": "syntaxe",
@@ -6210,7 +6353,7 @@
    "statut_usage": "utilise",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Tes briefs confient la lecture des gros fichiers à `Explore`, qui tourne sur Opus avec un abonnement : un `~/.claude/agents/Explore.md` avec `model: haiku` (ou `sonnet`) l'optimiserait sans changer d'outil et allégerait les limites hebdomadaires. Le modèle se fixe dans chaque définition, conformément à la politique du pilote Routage."
+    "pourquoi": "L'explorateur et le relecteur indépendant sont des sous-agents de l'équipe, et le tableau des rôles prévoit claude-haiku-5-5 en effort medium pour l'inventaire délégué à l'explorateur : fixer `model:` et `effort:` dans sa définition l'applique, alors que le `Explore` intégré suivrait le modèle de la session parente. Ses requêtes comptent dans les mêmes limites d'usage que la session principale."
    },
    "sources": [
     {
@@ -6223,7 +6366,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-24",
+   "maj_le": "2026-12-07",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6311,57 +6454,117 @@
     {
      "date": "2026-10-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Avec un abonnement Claude, `Explore` tourne sur le modèle de l'alias `opus` ; un sous-agent utilisateur ou projet nommé `Explore` le remplace et garde son propre champ `model`.",
+       "source": "https://code.claude.com/docs/en/sub-agents",
+       "releve_le": "2026-10-24",
+       "caduc_si": "le modèle d'Explore ou la règle de remplacement change"
+      },
+      {
+       "affirmation": "Les requêtes d'un sous-agent comptent dans les mêmes limites d'usage que la conversation principale.",
+       "source": "https://code.claude.com/docs/en/sub-agents",
+       "releve_le": "2026-10-24",
+       "caduc_si": "la page change la comptabilisation des sous-agents"
+      },
+      {
+       "affirmation": "Consigne du 04/10 : lecture des gros fichiers par `Explore`, qu'on garde et qu'on optimise au besoin ; 11 appels `Explore` sur 31 relevés.",
+       "source": "contexte:config.claude-code.sous-agents",
+       "releve_le": "2026-10-24",
+       "caduc_si": "la consigne sur `Explore` change"
+      },
+      {
+       "affirmation": "Politique du pilote Routage : modèle choisi dans la définition de chaque sous-agent.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-24",
+       "caduc_si": "un défaut global `CLAUDE_CODE_SUBAGENT_MODEL` est adopté"
+      },
+      {
+       "affirmation": "Choisir le modèle par tâche pourrait étaler la charge des limites (piste 11).",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-24",
+       "caduc_si": "la piste 11 est close"
+      }
+     ],
+     "raison": "section:config.claude-code.sous-agents"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tes briefs confient la lecture des gros fichiers à `Explore`, qui tourne sur Opus avec un abonnement : un `~/.claude/agents/Explore.md` avec `model: haiku` (ou `sonnet`) l'optimiserait sans changer d'outil et allégerait les limites hebdomadaires. Le modèle se fixe dans chaque définition, conformément à la politique du pilote Routage."
+     },
+     "raison": "section:config.claude-code.sous-agents"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.sous-agents": {
-     "sha1": "5ee183a9303b683bb41985498260b10b233ebba0",
-     "pourquoi": "31 appels `Agent` au 04/10, dont 11 `Explore` ; consigne : `Explore` pour lire les gros fichiers, à optimiser au besoin."
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "Explorateur en lecture seule et relecteur indépendant observés comme sous-agents."
     },
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Modèle choisi dans la définition de chaque sous-agent plutôt qu'un défaut global (pilote Routage, 25/09)."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Inventaire : le dev-claude délègue la lecture à l'explorateur, couple claude-haiku-5-5 / medium."
     },
     "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 11 : choix du modèle par tâche pour étaler la charge des limites."
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Priorité de veille : modèles, efforts et limites utiles à l'équipe."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "Avec un abonnement Claude, `Explore` tourne sur le modèle de l'alias `opus` ; un sous-agent utilisateur ou projet nommé `Explore` le remplace et garde son propre champ `model`.",
+     "affirmation": "Le sous-agent intégré `Explore` prend le modèle de la conversation parente ; un sous-agent utilisateur ou projet nommé `Explore` le remplace et garde son propre champ `model`.",
      "source": "https://code.claude.com/docs/en/sub-agents",
-     "releve_le": "2026-10-24",
-     "caduc_si": "le modèle d'Explore ou la règle de remplacement change"
+     "releve_le": "2026-12-07",
+     "caduc_si": "la page change le modèle d'Explore ou la règle de remplacement par un sous-agent du même nom"
+    },
+    {
+     "affirmation": "Le champ `effort` de la définition fixe l'effort propre du sous-agent, et le champ `model` accepte un ID de modèle complet.",
+     "source": "https://code.claude.com/docs/en/sub-agents",
+     "releve_le": "2026-12-07",
+     "caduc_si": "les champs `effort` ou `model` de l'en-tête changent ou disparaissent"
     },
     {
      "affirmation": "Les requêtes d'un sous-agent comptent dans les mêmes limites d'usage que la conversation principale.",
      "source": "https://code.claude.com/docs/en/sub-agents",
-     "releve_le": "2026-10-24",
+     "releve_le": "2026-12-07",
      "caduc_si": "la page change la comptabilisation des sous-agents"
     },
     {
-     "affirmation": "Consigne du 04/10 : lecture des gros fichiers par `Explore`, qu'on garde et qu'on optimise au besoin ; 11 appels `Explore` sur 31 relevés.",
+     "affirmation": "L'explorateur relève les faits en lecture seule ; le relecteur indépendant vérifie un diff borné sur la révision.",
      "source": "contexte:config.claude-code.sous-agents",
-     "releve_le": "2026-10-24",
-     "caduc_si": "la consigne sur `Explore` change"
+     "releve_le": "2026-12-07",
+     "caduc_si": "CONTEXTE.md ne décrit plus ces sous-agents"
     },
     {
-     "affirmation": "Politique du pilote Routage : modèle choisi dans la définition de chaque sous-agent.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-24",
-     "caduc_si": "un défaut global `CLAUDE_CODE_SUBAGENT_MODEL` est adopté"
-    },
-    {
-     "affirmation": "Choisir le modèle par tâche pourrait étaler la charge des limites (piste 11).",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-24",
-     "caduc_si": "la piste 11 est close"
+     "affirmation": "Pour un inventaire, le dev-claude délègue la lecture à l'explorateur, avec le couple claude-haiku-5-5 en effort medium.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-07",
+     "caduc_si": "le couple de l'inventaire change dans le tableau des rôles"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude",
+     "chef-dev"
+    ],
+    "outil": "Claude Code (sous-agents)",
+    "niveau": "agir",
+    "action": "Vérifier que la définition de l'explorateur sous `.claude/agents/` porte `model: claude-haiku-5-5` et `effort: medium`, comme le prévoit le tableau des rôles.",
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/sub-agents"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-terminal-config",
@@ -6855,10 +7058,10 @@
    "usage_nature": "syntaxe",
    "exemple": "/workflows",
    "disponibilite": "Tous les forfaits payants ; sur Pro, à activer dans `/config` (ligne Dynamic workflows)",
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "L'outil Workflow est déjà appelé (13 appels relevés le 25/09) et ta consigne du 04/10 le réserve aux tâches que tu as accordées ; la page précise qu'une exécution compte dans les limites du forfait et coûte nettement plus de jetons qu'en conversation : lance-la d'abord sur une petite portion (un dossier, une question étroite) et surveille la consommation par agent dans `/workflows`, où tu peux l'arrêter."
+    "verdict": "tester",
+    "pourquoi": "Scénario : pour un audit transversal de discipline, lancer d'abord un workflow sur un seul dossier et relever dans `/workflows` la consommation de chaque agent, pour la comparer au même audit mené en conversation. Une exécution compte dans les limites d'usage du forfait et peut consommer nettement plus de jetons qu'en conversation."
    },
    "sources": [
     {
@@ -6871,7 +7074,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-25",
+   "maj_le": "2026-12-07",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6961,21 +7164,65 @@
     {
      "date": "2026-10-25",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Un workflow lance de nombreux agents : une exécution peut consommer nettement plus de jetons que la même tâche en conversation et compte dans les limites d'usage du forfait.",
+       "source": "https://code.claude.com/docs/en/workflows",
+       "releve_le": "2026-10-25",
+       "caduc_si": "la section Cost de la page change le décompte des exécutions"
+      },
+      {
+       "affirmation": "Pour jauger la dépense, la page conseille un premier essai sur une petite portion ; `/workflows` affiche la consommation de chaque agent et permet d'arrêter l'exécution.",
+       "source": "https://code.claude.com/docs/en/workflows",
+       "releve_le": "2026-10-25",
+       "caduc_si": "`/workflows` ne montre plus la consommation par agent ou change de nom"
+      },
+      {
+       "affirmation": "Consigne de Sylvain du 04/10 : workflows multi-agents (outil `Workflow`) seulement sur son accord.",
+       "source": "contexte:config.claude-code.sous-agents",
+       "releve_le": "2026-10-25",
+       "caduc_si": "la consigne du 04/10 est levée ou modifiée"
+      },
+      {
+       "affirmation": "L'outil Workflow figure dans le relevé d'usage du 25/09 avec 13 appels.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-25",
+       "caduc_si": "un nouveau relevé d'usage remplace celui du 25/09"
+      }
+     ],
+     "raison": "section:config.claude-code.sous-agents"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "L'outil Workflow est déjà appelé (13 appels relevés le 25/09) et ta consigne du 04/10 le réserve aux tâches que tu as accordées ; la page précise qu'une exécution compte dans les limites du forfait et coûte nettement plus de jetons qu'en conversation : lance-la d'abord sur une petite portion (un dossier, une question étroite) et surveille la consommation par agent dans `/workflows`, où tu peux l'arrêter."
+     },
+     "raison": "section:config.claude-code.sous-agents"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.sous-agents": {
-     "sha1": "5ee183a9303b683bb41985498260b10b233ebba0",
-     "pourquoi": "Consigne du 04/10 : workflows multi-agents (outil `Workflow`) seulement sur accord de Sylvain."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Audit transversal du dev-claude prévu sur Opus, effort non fixé."
     },
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Workflow : 13 appels dans le relevé du 25/09."
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "Dépôt visé par l'audit d'essai : OPÉRER, JUGER et files de fusion."
     },
-    "config.claude-code.interface": {
-     "sha1": "585bf9bde6f77d1a08b743563de158ea53fe1360",
-     "pourquoi": "Avertissement Workflow désactivé dans settings.json."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Les limites de chaque compte Claude servent à planifier le travail."
     }
    },
    "exemple_origine": "source",
@@ -6983,29 +7230,32 @@
     {
      "affirmation": "Un workflow lance de nombreux agents : une exécution peut consommer nettement plus de jetons que la même tâche en conversation et compte dans les limites d'usage du forfait.",
      "source": "https://code.claude.com/docs/en/workflows",
-     "releve_le": "2026-10-25",
+     "releve_le": "2026-12-07",
      "caduc_si": "la section Cost de la page change le décompte des exécutions"
     },
     {
-     "affirmation": "Pour jauger la dépense, la page conseille un premier essai sur une petite portion ; `/workflows` affiche la consommation de chaque agent et permet d'arrêter l'exécution.",
+     "affirmation": "La page conseille un premier essai sur une petite portion (un dossier plutôt que tout le dépôt) ; `/workflows` affiche la consommation de chaque agent et permet d'arrêter l'exécution.",
      "source": "https://code.claude.com/docs/en/workflows",
-     "releve_le": "2026-10-25",
+     "releve_le": "2026-12-07",
      "caduc_si": "`/workflows` ne montre plus la consommation par agent ou change de nom"
     },
     {
-     "affirmation": "Consigne de Sylvain du 04/10 : workflows multi-agents (outil `Workflow`) seulement sur son accord.",
-     "source": "contexte:config.claude-code.sous-agents",
-     "releve_le": "2026-10-25",
-     "caduc_si": "la consigne du 04/10 est levée ou modifiée"
-    },
-    {
-     "affirmation": "L'outil Workflow figure dans le relevé d'usage du 25/09 avec 13 appels.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-25",
-     "caduc_si": "un nouveau relevé d'usage remplace celui du 25/09"
+     "affirmation": "L'audit transversal du dev-claude peut employer Opus ; son effort n'est pas fixé.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-07",
+     "caduc_si": "le couple de l'audit transversal change dans le tableau des rôles"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "Claude Code (dynamic workflows)",
+    "niveau": "surveiller",
+    "action": "Essayer un workflow d'audit sur un seul dossier de discipline et relever la consommation par agent dans `/workflows`.",
+    "commande": "/workflows",
+    "url": "https://code.claude.com/docs/en/workflows"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-worktrees",
