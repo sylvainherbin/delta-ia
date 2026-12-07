@@ -1,10 +1,11 @@
 # spec-d70-push-0712 — D70 : les clauses « ne pousse jamais » et « ne touche jamais à `raw/` » remplacées par l'inventaire, D72 amendée, D137 et D138 ajoutées
 
-- Date : 2026-12-07, 08 h 52, mis à jour à 08 h 55 pour l'avenant 1 et à 08 h 57 pour l'avenant 2 (heures lues par `date`).
+- Date : 2026-12-07, 08 h 52, mis à jour à 08 h 55 pour l'avenant 1, à 08 h 57 pour l'avenant 2 et à 09 h 07 pour c1 (heures lues par `date`).
 - Agent : Claude Code (Opus 5.5), développeur de la mission, piloté par chef-ia.
 - Base : `cfb70ad`. Branche : `dev/spec-d70-push-0712`.
-- Commits : `3453d18` (clause push, première version du rapport), `0418dcb` (avenant 1 : D137, clause `raw/`), puis le
-  commit de l'avenant 2 (D138, D72, renvois de D70), dont le hash figure dans la ligne FIN. Aucun amend.
+- Commits : `3453d18` (clause push, première version du rapport), `0418dcb` (avenant 1 : D137, clause `raw/`),
+  `3c86cd3` (avenant 2 : D138, D72, renvois de D70), puis le commit c1 (corrections après lecture), dont le hash
+  figure dans la ligne FIN. Aucun amend.
 
 Compte et quotas : rien à signaler. `rapports/usage.json` est absent de ce worktree, et la mission ne touche ni quota
 ni offre.
@@ -199,6 +200,95 @@ D137 et D138. Aucune autre phrase de D70 ou de D72 ni aucune autre décision ne 
   « registre » ne relève qu'« enregistre », dans une phrase de D70 déjà présente à la base. Le contrôle ligne à ligne relève un numéro de mission dans `SPEC.md:427` : il
   figure déjà à la base, dans une autre phrase de D70 (passage sur le code 131) que la mission ne touche pas ; le diff
   mot à mot montre qu'il n'est pas ajouté.
+
+## c1 — corrections après lecture (texte seulement)
+
+Chaque référence a été relue sur le code de la base (`git diff --quiet cfb70ad HEAD -- scripts` : inchangé).
+Ancien et nouveau texte de chaque passage touché :
+
+### Point 1, D70 : les push de la chaîne (`SPEC.md:427`, D70)
+
+Ancien :
+
+> que trois commits dédiés : les sorties hebdomadaires de `rapports/selection/` ci-dessus, par `scripts/selection_auto.py` après `valider.py` (D125) ; les seuls identifiants de la liste X (`delta(x):`, le seul fichier `docs/data/actu/x-ids.json`, sans relance de `valider.py`) (D138) ; le masquage des identifiants dans les fichiers `docs/data/` d'une étape réussie (`delta(<étape>): masquage`), poussé avant la relance de `valider.py` (D137) ;
+
+Nouveau :
+
+> que trois familles de commits dédiés : les sorties hebdomadaires de `rapports/selection/` ci-dessus, par `scripts/selection_auto.py` après `valider.py`, y compris la reprise d'un commit de sélection local dont le push avait échoué (`scripts/selection_auto.py:98-124`, D125) ; un commit dédié des seuls identifiants de la liste X (`delta(x):`, le seul fichier `docs/data/actu/x-ids.json`, sans relance de `valider.py`) (D138) ; le masquage des identifiants dans les fichiers `docs/data/` d'une étape réussie (`delta(<étape>): masquage`), au plus un commit par étape éligible et aucun si le masquage ne change rien (`scripts/orchestrateur.py:1083-1090`, `:1286-1289`), poussé avant la relance de `valider.py` (D137) ;
+
+### Point 2, D70 : la clause `raw/` (`SPEC.md:427`, D70)
+
+Ancien :
+
+> puis, en fin de chaîne (`:1334-1339`, `scripts/deltalib/capteur_x.py:325-348`), supprime `raw/x-liste.json` et vide le texte des posts X dans `raw/*-nouveautes.json` et dans l'historique du brut `raw/historique/` (D72) ; il n'y écrit ni n'y supprime rien d'autre (les autres écritures de `raw/` pendant la chaîne sont celles des agents des étapes).
+
+Nouveau :
+
+> puis, en fin de chaîne (`:1334-1340`, `scripts/deltalib/capteur_x.py:325-348`), supprime `raw/x-liste.json` et vide les champs `contenu` et `empreinte` des éléments de source `x-liste-*` dans `raw/*-nouveautes.json` et dans l'historique du brut `raw/historique/` (`scripts/deltalib/capteur_x.py:341-346`, D72) ; aucune autre sortie durable sous `raw/` dans le périmètre de la chaîne : les fichiers temporaires `.json.tmp` du capteur sont écrits puis renommés en place, celui des identifiants retiré en cas d'échec ; à ce jour (07/12/2026), celui de `raw/x-liste.json` reste si son renommage échoue (`scripts/deltalib/capteur_x.py:224-239`) (les autres écritures de `raw/` pendant la chaîne sont celles des agents des étapes).
+
+### Point 4, D72 : l'exception, règle et effet réel séparés (`SPEC.md:429`, D72)
+
+Ancien :
+
+> exception (D138) : le texte des posts X ne se conserve pas, ni dans les bruts du jour ni dans `raw/historique/` ; leurs seuls identifiants publics restent |
+
+Nouveau :
+
+> exception (D138) : le texte des posts X n'est pas archivé durablement ; en fin de chaîne, la purge vide les champs `contenu` et `empreinte` des éléments de source `x-liste-*` des bruts du jour et de `raw/historique/` et garde leurs autres métadonnées, et la projection publique `docs/data/actu/x-ids.json` ne porte que les identifiants (30 au plus) et l'horodatage `maj` (`scripts/deltalib/capteur_x.py:211-215`) |
+
+### Point 3, D137 phrase (1) : les conditions (`SPEC.md:494`, D137)
+
+Ancien :
+
+> la chaîne masque les identifiants des fichiers `docs/data/` de l'étape, commite les seuls fichiers changés (`delta(<étape>): masquage identifiants-locaux — <n> fichier(s)`) et pousse ce commit vers `main` avec un distant, avant la relance de `valider.py` (`scripts/orchestrateur.py:1066-1094`, push à `:1088`, appel à `:1286-1289`, entré par `72ed0b4`).
+
+Nouveau :
+
+> la chaîne masque les identifiants des fichiers `docs/data/` de l'étape ; si le masquage change des fichiers, elle commite ces seuls fichiers (`delta(<étape>): masquage identifiants-locaux — <n> fichier(s)`) et pousse ce commit vers `main` avec un distant, sinon elle ne commite rien (`scripts/orchestrateur.py:1066-1094`, push à `:1088`, appel à `:1286-1289`, entré par `72ed0b4`) ; elle relance ensuite `valider.py` seulement si l'étape le prévoit (`controles_valider`, `:942-944`, `:1291`).
+
+### Point 3, D137 phrase (3) : 131 et 126 (`SPEC.md:494`, D137)
+
+Ancien :
+
+> (3) Si `valider.py` échoue ensuite, l'étape prend le code 131 : le cas est signalé et rien n'est rétabli. |
+
+Nouveau :
+
+> (3) Seul un `valider.py` exécuté qui échoue ensuite donne le code 131 (`:1296-1298`) : le cas est signalé et rien n'est rétabli ; un échec du masquage lui-même (y compris de son `git add`, `commit` ou `push`) ou du contrôle du binaire de `valider.py` arrête la chaîne avec le code d'état 126 (`:1287-1289`, `:1292-1294`, `:117`). |
+
+### Point 4, D138 phrase (2) : la purge réelle et ses limites, datées (`SPEC.md:495`, D138)
+
+Ancien :
+
+> en fin de chaîne, la purge supprime le brut du capteur et vide le texte des posts X dans les bruts du jour et dans `raw/historique/` (`scripts/orchestrateur.py:1334-1339` → `scripts/deltalib/capteur_x.py:325-348`).
+
+Nouveau :
+
+> en fin de chaîne, la purge supprime `raw/x-liste.json` et vide les champs `contenu` et `empreinte` des éléments de source `x-liste-*` dans les bruts du jour et dans `raw/historique/`, en gardant leurs autres métadonnées (`scripts/orchestrateur.py:1334-1340` → `scripts/deltalib/capteur_x.py:325-348`) ; à ce jour (07/12/2026), un brut illisible n'est pas purgé (`scripts/deltalib/capteur_x.py:336-339`), et un échec de la purge, journalisé (`capteur-x-purge`, code 1), n'arrête pas la chaîne ni ne la fait échouer (`scripts/orchestrateur.py:1334-1340`, `:1363-1374`).
+
+### Point 4, D138 phrase (3) : la projection publique (`SPEC.md:495`, D138)
+
+Ancien :
+
+> la chaîne en publie les seuls identifiants, au plus 30 et sans texte, par commit dédié avant les étapes (`scripts/deltalib/capteur_x.py:263-314`, entré par `2b9f762`).
+
+Nouveau :
+
+> la chaîne en publie les seuls identifiants, au plus 30, avec l'horodatage `maj` et sans texte (`scripts/deltalib/capteur_x.py:211-215`), par commit dédié avant les étapes (`:263-314`, entré par `2b9f762`).
+
+Faits relevés au code, au-delà du texte de c1 :
+- le code d'état vaut 126 (`scripts/orchestrateur.py:117`, `CODE_ETAT`) ; un échec du `git add`, du `commit` ou du
+  `push` du masquage passe aussi par ce code (`:1089-1093`, retour de `masquer_passage`, puis `:1288-1289`) ;
+- la purge couvre `scripts/orchestrateur.py:1334-1340` (la ligne `:1340` porte le journal `capteur-x-purge`) :
+  les renvois `:1334-1339` de D70 et D138 deviennent `:1334-1340` ;
+- les temporaires du capteur ne sont pas tous nettoyés : celui des identifiants est retiré dans un `finally`
+  (`scripts/deltalib/capteur_x.py:225-229`), celui de `raw/x-liste.json` reste si son renommage échoue (`:237-239`).
+  Écrit comme un fait daté (07/12/2026), comme les deux limites de la purge (précision du superviseur), sans
+  correction : le code est hors de portée.
+- la purge ne vide que les éléments dont `contenu` est non vide (`scripts/deltalib/capteur_x.py:342`).
+
+Diff de `SPEC.md` du commit c1 (`git diff -U0`) : trois blocs, lignes 427 (D70), 429 (D72) et 494-495 (D137, D138),
+rien d'autre ; `git diff --check` vert ; aucun « admis » ni « par choix » ajouté.
 
 ## Pourquoi ce n'est pas une rustine
 
