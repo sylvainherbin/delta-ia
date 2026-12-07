@@ -4358,16 +4358,16 @@
    "categorie": "parametres",
    "nom": "codex --cd, -C",
    "gabarit": "court",
-   "description": "`--cd`, alias `-C`, fixe le répertoire de travail de Codex avant le traitement de la demande.",
+   "description": "L’option `--cd`, alias `-C`, fixe le répertoire de travail de l’agent avant le traitement de la demande.",
    "description_source": "Set the working directory for the agent before it starts processing your request. (valeurs : path)",
    "usage": "codex --cd, -C",
    "usage_nature": "syntaxe",
    "exemple": null,
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Conserve `-C <worktree>` dans les missions `mission-codex` des chefs pour viser le worktree préparé plutôt que l'arbre principal ; ce réglage de lancement est déjà décrit dans le contexte."
+    "pourquoi": "Pour les missions discipline, utiliser `codex -C <worktree>` avec le chemin du worktree préparé aide mission-codex à viser l’arbre de livraison décrit dans le contexte, sans prétendre que le lanceur emploie déjà cette option."
    },
    "sources": [
     {
@@ -4380,7 +4380,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Global flags",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-07",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4429,46 +4429,88 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "L'option `--cd`, alias `-C`, fixe le répertoire de travail de l'agent avant qu'il ne commence à traiter la demande ; elle prend un chemin (path).",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags",
+       "releve_le": "2026-10-16",
+       "caduc_si": "L'option `--cd`/`-C` change de syntaxe, de rôle ou disparaît des global flags de la documentation."
+      },
+      {
+       "affirmation": "`mission-codex` lance `codex exec -C <worktree> -s danger-full-access` pour les missions de développement des chefs, sur delta-ia et discipline.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus `mission-codex` lançant `codex exec -C <worktree>`."
+      },
+      {
+       "affirmation": "`mission-codex <worktree> <consigne> [nom]` lance `codex exec` en arrière-plan ; le code de Codex va dans le worktree, puis le lanceur commite les seuls chemins déclarés.",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus `mission-codex` ou ne fait plus travailler Codex dans un worktree."
+      },
+      {
+       "affirmation": "Les missions utilisent une branche et un worktree par mission sous `~/projets/.worktrees/<projet>/<mission>`, l'arbre principal restant sur `main`.",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md abandonne la règle d'un worktree par mission ou ne garde plus l'arbre principal sur `main`."
+      }
+     ],
+     "raison": "Le contexte ne décrit plus les arguments du lanceur ; conserver le lien direct avec les worktrees sans affirmer un usage observé de -C."
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Conserve `-C <worktree>` dans les missions `mission-codex` des chefs pour viser le worktree préparé plutôt que l'arbre principal ; ce réglage de lancement est déjà décrit dans le contexte."
+     },
+     "raison": "Le contexte ne décrit plus les arguments du lanceur ; conserver le lien direct avec les worktrees sans affirmer un usage observé de -C."
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "mission-codex lance codex exec dans un worktree avec modèle et effort explicites puis commite les chemins déclarés."
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Les développeurs livrent une branche depuis leur worktree."
     },
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI npm sous tmux est utilisée avec remote control ; D70 utilise le binaire distinct de l'app."
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "La fiabilité des missions et des preuves concerne discipline."
     }
    },
    "provenance": [
     {
-     "affirmation": "L'option `--cd`, alias `-C`, fixe le répertoire de travail de l'agent avant qu'il ne commence à traiter la demande ; elle prend un chemin (path).",
+     "affirmation": "--cd, alias -C, prend un chemin et fixe le répertoire de travail avant que l’agent traite la demande.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags",
-     "releve_le": "2026-10-16",
-     "caduc_si": "L'option `--cd`/`-C` change de syntaxe, de rôle ou disparaît des global flags de la documentation."
+     "releve_le": "2026-12-07",
+     "caduc_si": "La syntaxe ou le rôle de --cd/-C change."
     },
     {
-     "affirmation": "`mission-codex` lance `codex exec -C <worktree> -s danger-full-access` pour les missions de développement des chefs, sur delta-ia et discipline.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus `mission-codex` lançant `codex exec -C <worktree>`."
-    },
-    {
-     "affirmation": "`mission-codex <worktree> <consigne> [nom]` lance `codex exec` en arrière-plan ; le code de Codex va dans le worktree, puis le lanceur commite les seuls chemins déclarés.",
+     "affirmation": "Un développeur livre une branche depuis son worktree ; le banc vérifie la révision livrée.",
      "source": "contexte:methode.missions",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus `mission-codex` ou ne fait plus travailler Codex dans un worktree."
-    },
-    {
-     "affirmation": "Les missions utilisent une branche et un worktree par mission sous `~/projets/.worktrees/<projet>/<mission>`, l'arbre principal restant sur `main`.",
-     "source": "contexte:methode.missions",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md abandonne la règle d'un worktree par mission ou ne garde plus l'arbre principal sur `main`."
+     "releve_le": "2026-12-07",
+     "caduc_si": "Le parcours de livraison ne repose plus sur les worktrees."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "chef-dev",
+     "mission-codex"
+    ],
+    "outil": "Répertoire de travail Codex CLI",
+    "niveau": "agir",
+    "action": "Lancer la mission discipline dans le worktree préparé en fournissant son chemin à -C et vérifier le répertoire effectif.",
+    "commande": "codex -C <worktree>",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags"
+   }
   },
   {
    "id": "codex-parametres-codex-cloud-attempts",
@@ -8594,16 +8636,16 @@
    "categorie": "parametres",
    "nom": "codex --model, -m",
    "gabarit": "court",
-   "description": "L’option `--model`, alias `-m`, remplace au lancement le modèle défini dans la configuration ; la documentation donne désormais `gpt-6.2-sol` comme exemple.",
+   "description": "L’option `--model`, alias `-m`, remplace au lancement le modèle défini dans la configuration ; la documentation cite `gpt-6.2-sol` comme exemple.",
    "description_source": "Override the model set in configuration (for example gpt-6.2-sol ). (valeurs : string)",
    "usage": "codex --model, -m",
    "usage_nature": "syntaxe",
    "exemple": null,
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Pour les missions Codex de delta-ia et discipline, conserve le modèle explicite prévu par `mission-codex` selon la nature de la mission plutôt que d’hériter du modèle par défaut."
+    "pourquoi": "Pour mission-codex et relecteur-codex, utiliser `codex -m gpt-6.2-sol` permet de sélectionner le modèle déclaré par le tableau des rôles, sans supposer que le lanceur le passe déjà explicitement."
    },
    "sources": [
     {
@@ -8616,7 +8658,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Global flags",
-   "maj_le": "2026-11-20",
+   "maj_le": "2026-12-07",
    "historique": [
     {
      "date": "2026-09-23",
@@ -8700,30 +8742,72 @@
     {
      "date": "2026-11-20",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "--model, alias -m, remplace le modèle configuré ; la documentation donne gpt-6.2-sol comme exemple de valeur string.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags",
+       "releve_le": "2026-11-20",
+       "caduc_si": "La syntaxe, le rôle ou l’exemple de modèle de l’option change dans la documentation."
+      },
+      {
+       "affirmation": "mission-codex passe explicitement le modèle et l’effort selon la nature de la mission, sans hériter du défaut global.",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-11-20",
+       "caduc_si": "Le lanceur décrit dans le contexte cesse de passer explicitement ces paramètres."
+      }
+     ],
+     "raison": "Remplacer l’affirmation ancienne sur le lanceur par le couple modèle et rôle actuellement déclaré."
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Pour les missions Codex de delta-ia et discipline, conserve le modèle explicite prévu par `mission-codex` selon la nature de la mission plutôt que d’hériter du modèle par défaut."
+     },
+     "raison": "Remplacer l’affirmation ancienne sur le lanceur par le couple modèle et rôle actuellement déclaré."
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "mission-codex passe explicitement le modèle et l’effort selon la nature de la mission."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Mission-code et relecture-diff Codex déclarent gpt-6.2-sol avec effort high."
     }
    },
    "provenance": [
     {
-     "affirmation": "--model, alias -m, remplace le modèle configuré ; la documentation donne gpt-6.2-sol comme exemple de valeur string.",
+     "affirmation": "--model, alias -m, remplace le modèle configuré ; la référence donne gpt-6.2-sol comme exemple.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags",
-     "releve_le": "2026-11-20",
-     "caduc_si": "La syntaxe, le rôle ou l’exemple de modèle de l’option change dans la documentation."
+     "releve_le": "2026-12-07",
+     "caduc_si": "L’option change de rôle ou de syntaxe, ou le modèle cité disparaît."
     },
     {
-     "affirmation": "mission-codex passe explicitement le modèle et l’effort selon la nature de la mission, sans hériter du défaut global.",
-     "source": "contexte:methode.missions",
-     "releve_le": "2026-11-20",
-     "caduc_si": "Le lanceur décrit dans le contexte cesse de passer explicitement ces paramètres."
+     "affirmation": "Le tableau de l’équipe déclare gpt-6.2-sol pour mission-codex en mission-code et relecteur-codex en relecture-diff.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-07",
+     "caduc_si": "Le modèle déclaré pour ces rôles change."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "Modèle Codex CLI",
+    "niveau": "agir",
+    "action": "Sélectionner gpt-6.2-sol au lancement des tâches correspondant aux rôles déclarés et vérifier le modèle effectif.",
+    "commande": "codex -m gpt-6.2-sol",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags"
+   }
   },
   {
    "id": "codex-parametres-codex-no-alt-screen",
@@ -18392,16 +18476,16 @@
    "categorie": "parametres",
    "nom": "model",
    "gabarit": "court",
-   "description": "Clé de type string du fichier config.toml de Codex qui désigne le modèle à utiliser, par exemple gpt-6.1-sol.",
+   "description": "La clé `model`, de type string dans config.toml, choisit le modèle à utiliser, sous réserve de sa disponibilité pour le compte ou workspace.",
    "description_source": "Type : string. Model to use (e.g., gpt-6.1-sol).",
    "usage": "model",
    "usage_nature": "syntaxe",
    "exemple": "model = \"gpt-6.1-sol\"",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Ton config.toml fixe déjà le modèle par défaut, et le profil securite garde volontairement un modèle différent : c'est cette clé que tu ajustes, globalement ou par profil. Les missions mission-codex n'en dépendent pas, car elles passent le modèle explicitement."
+    "verdict": "tester",
+    "pourquoi": "Dans work-methods, documenter puis essayer `model = \"gpt-6.2-sol\"` pour une session mission-codex sans surcharge de lancement et vérifier que le modèle affiché correspond au tableau des rôles avant d’adopter ce défaut."
    },
    "sources": [
     {
@@ -18414,7 +18498,7 @@
    "retiree": false,
    "origine": "oa-config",
    "groupe": "config.toml",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-07",
    "historique": [
     {
      "date": "2026-09-23",
@@ -18458,51 +18542,95 @@
      "changement": "description corrigée",
      "avant": "Le paramètre `model` fixe le modèle Codex utilisé par défaut.",
      "raison": "recommentaire D128 : L'ancien pourquoi invoquait un défaut gpt-6-sol réservé aux audits et l'option --model, absents des sources ; le nouveau s'appuie sur les profils, la piste 7 et mission-codex, tou"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La clé model de config.toml est de type string et désigne le modèle à utiliser, par exemple gpt-6.1-sol.",
+       "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La référence de configuration renomme ou retire la clé model."
+      },
+      {
+       "affirmation": "Le profil securite reste volontairement sur un modèle différent du défaut, par choix de Sylvain.",
+       "source": "contexte:config.codex.profils",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Sylvain aligne le profil securite sur le modèle par défaut ou supprime ce profil."
+      },
+      {
+       "affirmation": "Le 27/09, Sylvain est passé au modèle gpt-6-sol à la place de gpt-6-astra, relevé dans le défaut de config.toml.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le modèle par défaut de config.toml change à nouveau."
+      },
+      {
+       "affirmation": "mission-codex passe toujours modèle et effort explicitement, jamais hérités de ~/.codex/config.toml.",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-10-16",
+       "caduc_si": "mission-codex se met à hériter du modèle défini dans config.toml."
+      }
+     ],
+     "raison": "Les profils personnels et le modèle global ne sont plus établis ; proposer un essai du défaut au lieu d’en affirmer l’usage."
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Ton config.toml fixe déjà le modèle par défaut, et le profil securite garde volontairement un modèle différent : c'est cette clé que tu ajustes, globalement ou par profil. Les missions mission-codex n'en dépendent pas, car elles passent le modèle explicitement."
+     },
+     "raison": "Les profils personnels et le modèle global ne sont plus établis ; proposer un essai du défaut au lieu d’en affirmer l’usage."
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.profils": {
-     "sha1": "0354f7242eedd61fa297ddfe2e0a6973d4cb060f",
-     "pourquoi": "Trois profils utilisés au quotidien, dont securite qui reste volontairement sur un modèle différent du défaut."
+    "projet.work-methods": {
+     "sha1": "4d708de974efacea5400ce8285bff6a1f1cc9e05",
+     "pourquoi": "Le dépôt décrit les méthodes de travail et les critères de choix d’outil."
     },
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 7 : le modèle par défaut de config.toml a été changé (gpt-6-astra puis gpt-6-sol), ce qui montre l'usage réel de la clé."
-    },
-    "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "mission-codex passe toujours modèle et effort explicitement, jamais hérités de ~/.codex/config.toml."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Le modèle déclaré pour les missions et relectures Codex est gpt-6.2-sol."
     }
    },
    "exemple_origine": "compose",
    "provenance": [
     {
-     "affirmation": "La clé model de config.toml est de type string et désigne le modèle à utiliser, par exemple gpt-6.1-sol.",
+     "affirmation": "La clé model de config.toml est une chaîne choisissant un modèle disponible pour le compte ou workspace.",
      "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La référence de configuration renomme ou retire la clé model."
+     "releve_le": "2026-12-07",
+     "caduc_si": "La clé ou les conditions de sélection du modèle changent."
     },
     {
-     "affirmation": "Le profil securite reste volontairement sur un modèle différent du défaut, par choix de Sylvain.",
-     "source": "contexte:config.codex.profils",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Sylvain aligne le profil securite sur le modèle par défaut ou supprime ce profil."
+     "affirmation": "L’équipe déclare gpt-6.2-sol pour mission-codex et relecteur-codex.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-07",
+     "caduc_si": "Le tableau de choix des modèles change."
     },
     {
-     "affirmation": "Le 27/09, Sylvain est passé au modèle gpt-6-sol à la place de gpt-6-astra, relevé dans le défaut de config.toml.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le modèle par défaut de config.toml change à nouveau."
-    },
-    {
-     "affirmation": "mission-codex passe toujours modèle et effort explicitement, jamais hérités de ~/.codex/config.toml.",
-     "source": "contexte:methode.missions",
-     "releve_le": "2026-10-16",
-     "caduc_si": "mission-codex se met à hériter du modèle défini dans config.toml."
+     "affirmation": "work-methods décrit les méthodes de travail avec les assistants et les critères de choix d’outil.",
+     "source": "contexte:projet.work-methods",
+     "releve_le": "2026-12-07",
+     "caduc_si": "Ce dépôt ne porte plus ces méthodes."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "Clé model de config.toml",
+    "niveau": "agir",
+    "action": "Dans l’essai documenté par work-methods, définir model pour le rôle Codex puis vérifier le modèle effectif d’une nouvelle session sans surcharge.",
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml"
+   }
   },
   {
    "id": "codex-parametres-model-auto-compact-token-limit",
@@ -20212,16 +20340,16 @@
    "categorie": "parametres",
    "nom": "model_reasoning_effort",
    "gabarit": "court",
-   "description": "Définit l'effort de raisonnement du modèle sélectionné selon les niveaux disponibles.",
+   "description": "La clé `model_reasoning_effort`, de type string, choisit un niveau d’effort annoncé par le modèle, parmi les niveaux disponibles pour ce modèle et ce client.",
    "description_source": "Type : string. Reasoning effort advertised by the selected model, such as low, medium, high, xhigh, max, or ultra. Available levels depend on the model and client.",
    "usage": "model_reasoning_effort",
    "usage_nature": "syntaxe",
    "exemple": "model_reasoning_effort = \"high\"",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Les profils `audit` et `rapide` fixent déjà xhigh et low pour distinguer audits approfondis et tâches courtes."
+    "verdict": "tester",
+    "pourquoi": "Dans work-methods, essayer `model_reasoning_effort = \"high\"` pour une session mission-codex et vérifier que l’effort effectif correspond au tableau des rôles ; le contexte ne prouve plus l’emploi des anciens profils audit et rapide."
    },
    "sources": [
     {
@@ -20234,7 +20362,7 @@
    "retiree": false,
    "origine": "oa-config",
    "groupe": "config.toml",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-07",
    "historique": [
     {
      "date": "2026-09-23",
@@ -20251,43 +20379,89 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Dans config.toml, model_reasoning_effort est une option de type string qui fixe l'effort de raisonnement annoncé par le modèle sélectionné, par exemple low, medium, high, xhigh, max ou ultra.",
+       "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+       "releve_le": "2026-10-16",
+       "caduc_si": "L'option model_reasoning_effort est renommée, change de type ou disparaît de la référence config.toml."
+      },
+      {
+       "affirmation": "Les niveaux d'effort disponibles pour model_reasoning_effort dépendent du modèle et du client.",
+       "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation ne lie plus les niveaux disponibles au modèle et au client."
+      },
+      {
+       "affirmation": "Sylvain utilise au quotidien trois profils Codex : audit, rapide et securite.",
+       "source": "contexte:config.codex.profils",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus les profils audit et rapide parmi les profils utilisés au quotidien."
+      },
+      {
+       "affirmation": "Chaque profil a ses propres modèles, niveaux d'effort et réglages, dont le détail est consigné dans docs/data/etat.json.",
+       "source": "contexte:config.codex.profils",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus de niveaux d'effort propres à chaque profil ou ne renvoie plus à docs/data/etat.json."
+      }
+     ],
+     "raison": "Les anciens profils ne sont plus décrits ; distinguer l’effort déclaré par rôle de l’usage non établi de cette clé."
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Les profils `audit` et `rapide` fixent déjà xhigh et low pour distinguer audits approfondis et tâches courtes."
+     },
+     "raison": "Les anciens profils ne sont plus décrits ; distinguer l’effort déclaré par rôle de l’usage non établi de cette clé."
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.profils": {
-     "sha1": "0354f7242eedd61fa297ddfe2e0a6973d4cb060f",
-     "pourquoi": "Les profils audit et rapide règlent explicitement des efforts différents."
+    "projet.work-methods": {
+     "sha1": "4d708de974efacea5400ce8285bff6a1f1cc9e05",
+     "pourquoi": "Le dépôt documente les méthodes de travail avec les assistants."
+    },
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "L’effort high est déclaré pour les missions et relectures Codex."
     }
    },
    "exemple_origine": "compose",
    "provenance": [
     {
-     "affirmation": "Dans config.toml, model_reasoning_effort est une option de type string qui fixe l'effort de raisonnement annoncé par le modèle sélectionné, par exemple low, medium, high, xhigh, max ou ultra.",
+     "affirmation": "model_reasoning_effort est une chaîne ; les niveaux cités comprennent high et dépendent du modèle et du client.",
      "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
-     "releve_le": "2026-10-16",
-     "caduc_si": "L'option model_reasoning_effort est renommée, change de type ou disparaît de la référence config.toml."
+     "releve_le": "2026-12-07",
+     "caduc_si": "La clé ou les niveaux d’effort disponibles changent."
     },
     {
-     "affirmation": "Les niveaux d'effort disponibles pour model_reasoning_effort dépendent du modèle et du client.",
-     "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation ne lie plus les niveaux disponibles au modèle et au client."
-    },
-    {
-     "affirmation": "Sylvain utilise au quotidien trois profils Codex : audit, rapide et securite.",
-     "source": "contexte:config.codex.profils",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus les profils audit et rapide parmi les profils utilisés au quotidien."
-    },
-    {
-     "affirmation": "Chaque profil a ses propres modèles, niveaux d'effort et réglages, dont le détail est consigné dans docs/data/etat.json.",
-     "source": "contexte:config.codex.profils",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus de niveaux d'effort propres à chaque profil ou ne renvoie plus à docs/data/etat.json."
+     "affirmation": "Le tableau de l’équipe déclare high pour les missions de code et relectures de diff Codex.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-07",
+     "caduc_si": "L’effort déclaré pour ces rôles change."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "Effort de raisonnement Codex",
+    "niveau": "agir",
+    "action": "Essayer la valeur high dans une session mission-codex et consigner dans work-methods l’effort effectivement appliqué.",
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml"
+   }
   },
   {
    "id": "codex-parametres-model-reasoning-summary",

@@ -265,7 +265,7 @@
    "categorie": "fonctionnalites",
    "nom": "Work with files",
    "gabarit": "complet",
-   "description": "La vue des fichiers permet de prévisualiser et de relire les documents, feuilles de calcul et PDF produits par ChatGPT. Elle aide à vérifier le livrable à côté de la conversation.",
+   "description": "ChatGPT présente les fichiers produits avec des outils de prévisualisation et de relecture dépendant de la surface utilisée. La CLI peut créer et modifier les fichiers du répertoire de travail, mais ne fournit pas d’interface visuelle de prévisualisation ou d’annotation.",
    "description_source": "When a task produces a file, give ChatGPT the source data, expected file type, structure, and review criteria that matter for the task. The preview and review tools depend on the surface you use.",
    "usage": ".html",
    "usage_nature": "syntaxe",
@@ -273,8 +273,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Pour un rapport PDF de chatgpt-trading-sim, ouvrir l’aperçu dans Work et vérifier les pages, sources et annotations avant transmission."
+    "verdict": "ignorer",
+    "pourquoi": "Le scénario de rapport PDF trading-sim n’appartient plus au contexte ; aucune production précise de document ChatGPT n’y fonde un nouvel essai de cette interface."
    },
    "sources": [
     {
@@ -287,7 +287,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-07",
    "historique": [
     {
      "date": "2026-09-23",
@@ -324,49 +324,74 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Lorsqu'une tâche produit un fichier, la documentation conseille de fournir à ChatGPT les données sources, le type de fichier attendu, la structure et les critères de relecture pertinents.",
+       "source": "https://learn.chatgpt.com/docs/artifacts-viewer",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la page artifacts-viewer ne donne plus ces consignes pour les tâches produisant un fichier ou disparaît de la documentation"
+      },
+      {
+       "affirmation": "Selon la documentation, les outils d'aperçu et de relecture des fichiers produits dépendent de la surface ChatGPT utilisée.",
+       "source": "https://learn.chatgpt.com/docs/artifacts-viewer",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la documentation supprime les outils d'aperçu et de relecture ou ne les rattache plus à la surface utilisée"
+      },
+      {
+       "affirmation": "Sur trading-sim, ChatGPT, appelé « Work », est l'architecte et l'arbitre, et « Work » ne travaille que sur trading-sim.",
+       "source": "contexte:projet.chatgpt-trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus ChatGPT/Work comme architecte et arbitre de trading-sim ou étend son rôle à d'autres projets"
+      },
+      {
+       "affirmation": "Le dossier chatgpt-trading-sim contient les missions rédigées par ChatGPT (NEXT-CLAUDE-MISSION-*, STEERING-CLAUDE-*, NEXT-CODEX-AUDIT-*, NEXT-SESSION-MINT-*) et les rapports de retour.",
+       "source": "contexte:projet.chatgpt-trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus ce dossier ou indique qu'il ne contient plus de missions ni de rapports"
+      },
+      {
+       "affirmation": "Sur trading-sim, Codex fait l'audit adversarial et session-mint relit les missions lourdes (intégrité SHA-256, coût, charge machine) avant lancement.",
+       "source": "contexte:projet.chatgpt-trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus cette chaîne d'audit et de relecture avant lancement sur trading-sim"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Pour un rapport PDF de chatgpt-trading-sim, ouvrir l’aperçu dans Work et vérifier les pages, sources et annotations avant transmission."
+     },
+     "raison": "section:projet.chatgpt-trading-sim"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "df250b3d3c064b6460c8ab3e61e9b54966f76546",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.chatgpt-trading-sim": {
-     "sha1": "b2d088d49e79f8b0e71fd1a93af7ae9b9cb79d73",
-     "pourquoi": "Work orchestre les audits et centralise les rapports de trading-sim."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "L’usage déclaré concerne la CLI pour les missions et relectures."
     }
    },
    "exemple_impossible": "L’usage extrait est une extension de fichier (.html), pas une commande ni un extrait de configuration exécutable.",
-   "provenance": [
-    {
-     "affirmation": "Lorsqu'une tâche produit un fichier, la documentation conseille de fournir à ChatGPT les données sources, le type de fichier attendu, la structure et les critères de relecture pertinents.",
-     "source": "https://learn.chatgpt.com/docs/artifacts-viewer",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la page artifacts-viewer ne donne plus ces consignes pour les tâches produisant un fichier ou disparaît de la documentation"
-    },
-    {
-     "affirmation": "Selon la documentation, les outils d'aperçu et de relecture des fichiers produits dépendent de la surface ChatGPT utilisée.",
-     "source": "https://learn.chatgpt.com/docs/artifacts-viewer",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la documentation supprime les outils d'aperçu et de relecture ou ne les rattache plus à la surface utilisée"
-    },
-    {
-     "affirmation": "Sur trading-sim, ChatGPT, appelé « Work », est l'architecte et l'arbitre, et « Work » ne travaille que sur trading-sim.",
-     "source": "contexte:projet.chatgpt-trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus ChatGPT/Work comme architecte et arbitre de trading-sim ou étend son rôle à d'autres projets"
-    },
-    {
-     "affirmation": "Le dossier chatgpt-trading-sim contient les missions rédigées par ChatGPT (NEXT-CLAUDE-MISSION-*, STEERING-CLAUDE-*, NEXT-CODEX-AUDIT-*, NEXT-SESSION-MINT-*) et les rapports de retour.",
-     "source": "contexte:projet.chatgpt-trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus ce dossier ou indique qu'il ne contient plus de missions ni de rapports"
-    },
-    {
-     "affirmation": "Sur trading-sim, Codex fait l'audit adversarial et session-mint relit les missions lourdes (intégrité SHA-256, coût, charge machine) avant lancement.",
-     "source": "contexte:projet.chatgpt-trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus cette chaîne d'audit et de relecture avant lancement sur trading-sim"
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Prévisualisation des fichiers ChatGPT",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/artifacts-viewer"
+   }
   },
   {
    "id": "chatgpt-fonctionnalites-page-automations",
@@ -443,16 +468,16 @@
    "categorie": "fonctionnalites",
    "nom": "Browser",
    "gabarit": "complet",
-   "description": "Le navigateur intégré ouvre des sites et permet de lire ou d'exécuter des actions web depuis ChatGPT. Il est disponible dans l'app de bureau et sur le web, mais pas dans Codex CLI.",
+   "description": "Le navigateur de ChatGPT permet d’ouvrir des pages, de consulter leur rendu et d’effectuer des actions web sur les surfaces web et bureau. Il n’est pas intégré à Codex CLI ou à l’extension IDE ; la documentation distingue aussi les outils de navigateur et d’ordinateur disponibles dans certaines tâches cloud.",
    "description_source": "Browser isn't available in Codex CLI or the Codex IDE extension. Open the ChatGPT desktop app to use the built-in browser.",
    "usage": "Use the browser to open http://localhost:3000/settings, reproduce the layout\nbug, and fix only the overflowing controls.",
    "usage_nature": "syntaxe",
-   "exemple": "Use the browser to open https://sylvainherbin.ca for ceramist, inspect the page layout, and report any overflowing controls without changing the site.",
-   "disponibilite": null,
+   "exemple": "Pour delta-desktop, ouvre l’URL de prévisualisation fournie pour le Bureau, compare la page à la capture de référence de Design et relève les différences visibles.",
+   "disponibilite": "ChatGPT sur le web et application de bureau ; absent de Codex CLI et de l’extension IDE.",
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Sur une page du site ceramist, tester l'aperçu dans le navigateur intégré et vérifier que les éléments visibles correspondent au rendu attendu, sans connexion externe."
+    "pourquoi": "Pour delta-desktop, Design et le chef-desktop peuvent essayer ChatGPT sur le web avec l’URL de prévisualisation du Bureau et une capture de référence : le résultat attendu est une liste des écarts visibles correspondant aux critères de réception. La possibilité d’accéder à cette prévisualisation reste à vérifier et cet essai ne remplace pas la preuve au banc."
    },
    "sources": [
     {
@@ -465,7 +490,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-07",
    "historique": [
     {
      "date": "2026-09-23",
@@ -490,43 +515,89 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Browser est le navigateur intégré de l'app de bureau ChatGPT ; la documentation précise qu'il n'est disponible ni dans Codex CLI ni dans l'extension Codex IDE.",
+       "source": "https://learn.chatgpt.com/docs/browser",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation retire Browser de l'app de bureau ChatGPT ou ne mentionne plus cette restriction."
+      },
+      {
+       "affirmation": "La documentation donne en exemple une demande d'utiliser le navigateur pour ouvrir http://localhost:3000/settings, reproduire un bug de mise en page et corriger uniquement les contrôles qui débordent.",
+       "source": "https://learn.chatgpt.com/docs/browser",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Cet exemple d'usage disparaît de la documentation ou Browser ne permet plus d'ouvrir une page pour en inspecter la mise en page."
+      },
+      {
+       "affirmation": "Le projet ceramist est un site statique HTML (FR + `en/`) publié sur GitHub Pages avec un domaine personnalisé.",
+       "source": "contexte:projet.ceramist",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus ceramist comme un site statique HTML publié sur GitHub Pages."
+      },
+      {
+       "affirmation": "Selon CONTEXTE.md, ceramist est en maintenance et l'IA n'y intervient que ponctuellement (skill `deploy-site`).",
+       "source": "contexte:projet.ceramist",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus ceramist comme un projet en maintenance avec une intervention ponctuelle de l'IA."
+      }
+     ],
+     "raison": "Le projet ceramist est retiré ; remplacer cet essai par un scénario visuel du Bureau, sans supposer l’accès à sa prévisualisation."
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur une page du site ceramist, tester l'aperçu dans le navigateur intégré et vérifier que les éléments visibles correspondent au rendu attendu, sans connexion externe."
+     },
+     "raison": "Le projet ceramist est retiré ; remplacer cet essai par un scénario visuel du Bureau, sans supposer l’accès à sa prévisualisation."
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.ceramist": {
-     "sha1": "77a460848e4f24c9bd151f2e5141a2593c2d3a67",
-     "pourquoi": "Le site ceramist offre une page précise à vérifier visuellement dans l'app."
+    "projet.delta-desktop": {
+     "sha1": "8f504cb798db7c8cdd5d126fc2cdd0f429d20969",
+     "pourquoi": "Les nouveautés de rendu du Bureau se jugent sur un critère visible et une preuve au banc."
+    },
+    "methode.juger-design": {
+     "sha1": "adb514acbb67917045bb3ba63e4ddf050035a1d6",
+     "pourquoi": "Design définit les effets attendus avant la réception visuelle."
     }
    },
    "exemple_origine": "compose",
    "provenance": [
     {
-     "affirmation": "Browser est le navigateur intégré de l'app de bureau ChatGPT ; la documentation précise qu'il n'est disponible ni dans Codex CLI ni dans l'extension Codex IDE.",
+     "affirmation": "Browser est disponible dans ChatGPT web et bureau, sans intégration à Codex CLI ou à l’extension IDE ; la page propose de comparer une page à une capture.",
      "source": "https://learn.chatgpt.com/docs/browser",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation retire Browser de l'app de bureau ChatGPT ou ne mentionne plus cette restriction."
+     "releve_le": "2026-12-07",
+     "caduc_si": "Les surfaces compatibles ou la possibilité de comparaison visuelle changent."
     },
     {
-     "affirmation": "La documentation donne en exemple une demande d'utiliser le navigateur pour ouvrir http://localhost:3000/settings, reproduire un bug de mise en page et corriger uniquement les contrôles qui débordent.",
-     "source": "https://learn.chatgpt.com/docs/browser",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Cet exemple d'usage disparaît de la documentation ou Browser ne permet plus d'ouvrir une page pour en inspecter la mise en page."
-    },
-    {
-     "affirmation": "Le projet ceramist est un site statique HTML (FR + `en/`) publié sur GitHub Pages avec un domaine personnalisé.",
-     "source": "contexte:projet.ceramist",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus ceramist comme un site statique HTML publié sur GitHub Pages."
-    },
-    {
-     "affirmation": "Selon CONTEXTE.md, ceramist est en maintenance et l'IA n'y intervient que ponctuellement (skill `deploy-site`).",
-     "source": "contexte:projet.ceramist",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus ceramist comme un projet en maintenance avec une intervention ponctuelle de l'IA."
+     "affirmation": "Les nouveautés de rendu ou d’interaction de delta-desktop se jugent sur un critère visible et une preuve au banc.",
+     "source": "contexte:projet.delta-desktop",
+     "releve_le": "2026-12-07",
+     "caduc_si": "Les critères de réception de delta-desktop changent."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "chef-desktop",
+     "design-desktop-univers"
+    ],
+    "outil": "Browser dans ChatGPT web",
+    "niveau": "agir",
+    "action": "Essayer la comparaison entre une prévisualisation du Bureau et une capture de référence de Design, puis confronter les écarts aux critères visuels.",
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/browser"
+   }
   },
   {
    "id": "chatgpt-fonctionnalites-page-chrome-extension",
@@ -5163,16 +5234,16 @@
    "categorie": "fonctionnalites",
    "nom": "Permissions",
    "gabarit": "complet",
-   "description": "Les permissions règlent la revue des actions locales ; le sandbox fixe les fichiers et ressources réseau accessibles. Dans la CLI, `/permissions` affiche les modes disponibles, dont la présence dépend du client, de la configuration et des exigences de l’environnement. La revue automatique ne donne pas à elle seule davantage d’accès.",
+   "description": "Les permissions combinent un sandbox, qui borne les fichiers et ressources réseau accessibles, et un mode de revue des actions. Dans la CLI, `/permissions` affiche les modes disponibles selon le client, la configuration et les exigences de l’environnement ; changer la revue ne donne pas davantage d’accès.",
    "description_source": "Permissions control how ChatGPT (in the desktop app) and Codex (in the CLI or IDE) handle local actions, such as editing files, running commands, and using the internet. The mode you choose sets the boundary for what ChatGPT can do on its own and what needs review.",
    "usage": "/permissions",
    "usage_nature": "syntaxe",
    "exemple": "/permissions",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Pour les audits trading-sim, utilise `/permissions` pour confronter les accès effectifs au périmètre de la mission ; la validation par jalon décrite dans le contexte ne demande pas une approbation de chaque commande. Changer le mode de revue ne suffit pas à élargir le sandbox."
+    "verdict": "tester",
+    "pourquoi": "Pour une mission discipline, le chef dev et mission-codex peuvent comparer les modes affichés par `/permissions` au périmètre autorisé avant de travailler dans le worktree ; le résultat attendu est un accès conforme à la mission. Le contrôle ne demande pas de changer le mode ni d’élargir le sandbox."
    },
    "sources": [
     {
@@ -5185,7 +5256,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-11-19",
+   "maj_le": "2026-12-07",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5258,35 +5329,77 @@
     {
      "date": "2026-11-19",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La CLI propose /permissions ; le sandbox borne les accès et les approbations règlent leur revue.",
+       "source": "https://learn.chatgpt.com/docs/permission-modes",
+       "releve_le": "2026-11-19",
+       "caduc_si": "La documentation change la commande ou la séparation entre accès et revue."
+      },
+      {
+       "affirmation": "Codex audite trading-sim, qui conserve une validation par jalon.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-11-19",
+       "caduc_si": "Le rôle de Codex ou le régime de validation de trading-sim change."
+      }
+     ],
+     "raison": "Le projet trading-sim est retiré du contexte ; remplacer l’usage supposé par un essai borné dans une mission de l’équipe."
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Pour les audits trading-sim, utilise `/permissions` pour confronter les accès effectifs au périmètre de la mission ; la validation par jalon décrite dans le contexte ne demande pas une approbation de chaque commande. Changer le mode de revue ne suffit pas à élargir le sandbox."
+     },
+     "raison": "Le projet trading-sim est retiré du contexte ; remplacer l’usage supposé par un essai borné dans une mission de l’équipe."
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Codex audite une architecture gelée et un registre de protocole."
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "La fiabilité des missions et de leurs preuves concerne discipline."
     },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Trading-sim conserve une validation humaine par jalon."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Les développeurs livrent depuis un worktree et les changements protégés suivent une voie d’approbation."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "La CLI propose /permissions ; le sandbox borne les accès et les approbations règlent leur revue.",
+     "affirmation": "La CLI propose /permissions ; le sandbox borne les accès et les approbations déterminent leur revue sans élargir ce sandbox.",
      "source": "https://learn.chatgpt.com/docs/permission-modes",
-     "releve_le": "2026-11-19",
-     "caduc_si": "La documentation change la commande ou la séparation entre accès et revue."
+     "releve_le": "2026-12-07",
+     "caduc_si": "La commande ou la séparation entre accès et revue change."
     },
     {
-     "affirmation": "Codex audite trading-sim, qui conserve une validation par jalon.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-11-19",
-     "caduc_si": "Le rôle de Codex ou le régime de validation de trading-sim change."
+     "affirmation": "Les missions livrent depuis un worktree et les changements protégés suivent la voie d’approbation prévue.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-07",
+     "caduc_si": "Le contexte modifie le parcours de livraison ou d’approbation."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "chef-dev",
+     "mission-codex"
+    ],
+    "outil": "Permissions Codex CLI",
+    "niveau": "agir",
+    "action": "Dans une mission discipline, comparer les modes affichés au périmètre autorisé du worktree et consigner le résultat.",
+    "commande": "/permissions",
+    "url": "https://learn.chatgpt.com/docs/permission-modes"
+   }
   },
   {
    "id": "codex-fonctionnalites-page-pricing",
@@ -5294,16 +5407,16 @@
    "categorie": "fonctionnalites",
    "nom": "Pricing",
    "gabarit": "complet",
-   "description": "Work et Codex partagent tarification, crédits et limites ; les sessions à clé API ont leur facturation distincte. Pour GPT-6.2 Astra et Sol, Fast consomme 2× et Ultrafast 6× l’allocation Standard ; la réduction temporaire à 3× porte sur certains crédits achetés et usages Enterprise, jusqu’au 28 février 2027.",
+   "description": "ChatGPT Work et Codex partagent tarification, crédits et limites ; les sessions à clé API ont une facturation distincte. Pour GPT-6.2 Astra et Sol, Fast consomme 2× et Ultrafast 6× l’allocation Standard. La réduction à 3× jusqu’au 28 février 2027 concerne certains dépassements payés en crédits achetés ou en Enterprise PAYG ; l’allocation incluse reste à 6×.",
    "description_source": "ChatGPT Work and Codex share pricing, credits, and usage limits.",
    "usage": "/status",
    "usage_nature": "syntaxe",
    "exemple": "/status",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Pour répartir les audits trading-sim entre Work et Codex sur Pro (100), conserve la distinction entre allocation incluse et crédits achetés : ChatGPT semaine est à 48 % au relevé du 18/11/2026 à 03:13 UTC. Revérifier le 19/11/2026 les conditions de vitesse dans Pricing, aucune échéance publiée pour ton allocation ; ne déduis pas de la promotion à 3× une baisse de consommation de l’allocation incluse."
+    "pourquoi": "Pour répartir les missions et relectures Codex de l’équipe, le responsable du compte doit vérifier avant le prochain choix de vitesse l’éligibilité de son forfait et la distinction entre allocation incluse et crédits achetés ; ChatGPT semaine est à 60 % au relevé du 07/12/2026 à 03:18 UTC. Réexaminer avant le 1er mars 2027 les dépassements GPT-6.2 Ultrafast éligibles à la réduction temporaire, sans supposer le forfait de l’équipe."
    },
    "sources": [
     {
@@ -5316,7 +5429,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-11-18",
+   "maj_le": "2026-12-07",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5480,17 +5593,55 @@
     {
      "date": "2026-11-18",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Work et Codex partagent les limites ; GPT-6.2 consomme 2× en Fast et 6× en Ultrafast dans l’allocation incluse.",
+       "source": "https://learn.chatgpt.com/docs/pricing",
+       "releve_le": "2026-11-18",
+       "caduc_si": "La documentation modifie les modèles, les commandes ou les conditions décrites."
+      },
+      {
+       "affirmation": "Forfait Pro (100) et souhait de mieux employer Codex.",
+       "source": "contexte:profil",
+       "releve_le": "2026-11-18",
+       "caduc_si": "La section de contexte citée change."
+      },
+      {
+       "affirmation": "Work arbitre et Codex audite trading-sim.",
+       "source": "contexte:projet.chatgpt-trading-sim",
+       "releve_le": "2026-11-18",
+       "caduc_si": "La section de contexte citée change."
+      }
+     ],
+     "raison": "Le contexte actuel ne déclare plus de forfait personnel ni d’arbitrage trading-sim ; rattacher la fiche à la capacité de l’équipe."
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Pour répartir les audits trading-sim entre Work et Codex sur Pro (100), conserve la distinction entre allocation incluse et crédits achetés : ChatGPT semaine est à 48 % au relevé du 18/11/2026 à 03:13 UTC. Revérifier le 19/11/2026 les conditions de vitesse dans Pricing, aucune échéance publiée pour ton allocation ; ne déduis pas de la promotion à 3× une baisse de consommation de l’allocation incluse."
+     },
+     "raison": "Le contexte actuel ne déclare plus de forfait personnel ni d’arbitrage trading-sim ; rattacher la fiche à la capacité de l’équipe."
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "profil": {
-     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
-     "pourquoi": "Forfait Pro (100) et souhait de mieux employer Codex."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La capacité du compte Codex entre dans la répartition du travail avec Claude."
     },
-    "projet.chatgpt-trading-sim": {
-     "sha1": "b2d088d49e79f8b0e71fd1a93af7ae9b9cb79d73",
-     "pourquoi": "Work arbitre et Codex audite trading-sim."
+    "optimisation.pistes": {
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Les modèles, efforts et limites utiles à la livraison et à la relecture sont prioritaires."
     }
    },
    "exemple_origine": "source",
@@ -5498,23 +5649,34 @@
     {
      "affirmation": "Work et Codex partagent les limites ; GPT-6.2 consomme 2× en Fast et 6× en Ultrafast dans l’allocation incluse.",
      "source": "https://learn.chatgpt.com/docs/pricing",
-     "releve_le": "2026-11-18",
-     "caduc_si": "La documentation modifie les modèles, les commandes ou les conditions décrites."
+     "releve_le": "2026-12-07",
+     "caduc_si": "La documentation modifie le partage des limites ou les multiplicateurs de vitesse."
     },
     {
-     "affirmation": "Forfait Pro (100) et souhait de mieux employer Codex.",
-     "source": "contexte:profil",
-     "releve_le": "2026-11-18",
-     "caduc_si": "La section de contexte citée change."
+     "affirmation": "Certains dépassements GPT-6.2 Ultrafast en crédits achetés ou Enterprise PAYG coûtent 3× jusqu’au 28 février 2027, puis 6× dès le 1er mars, heure du Pacifique.",
+     "source": "https://learn.chatgpt.com/docs/pricing",
+     "releve_le": "2026-12-07",
+     "caduc_si": "La promotion expire ou ses conditions changent.",
+     "revoir_le": "2027-02-28"
     },
     {
-     "affirmation": "Work arbitre et Codex audite trading-sim.",
-     "source": "contexte:projet.chatgpt-trading-sim",
-     "releve_le": "2026-11-18",
-     "caduc_si": "La section de contexte citée change."
+     "affirmation": "La capacité disponible du compte Codex entre dans la répartition du travail avec Claude.",
+     "source": "contexte:config.codex",
+     "releve_le": "2026-12-07",
+     "caduc_si": "La répartition du travail ne dépend plus de cette capacité."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "superviseur",
+     "chef-dev"
+    ],
+    "outil": "Tarification et limites ChatGPT Work / Codex",
+    "niveau": "agir",
+    "action": "Avant le prochain choix de vitesse, vérifier le forfait et les conditions applicables ; réexaminer avant le 1er mars 2027 la fin de la réduction sur les dépassements éligibles.",
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/pricing"
+   }
   },
   {
    "id": "codex-fonctionnalites-page-remote",
@@ -5522,16 +5684,16 @@
    "categorie": "fonctionnalites",
    "nom": "Codex on mobile",
    "gabarit": "complet",
-   "description": "Depuis l'app ChatGPT mobile, Codex permet de lancer, guider, approuver et relire des tâches dans le cloud ou sur un ordinateur connecté. Le parcours d'appairage de cette page concerne l'app de bureau sur macOS ou Windows ; il ne documente pas le parcours CLI sous Linux.",
+   "description": "L’app ChatGPT mobile permet de lancer, guider, approuver et relire des tâches Codex dans le cloud ou sur un ordinateur connecté. Le parcours de connexion décrit ici utilise l’app de bureau sur Mac ou Windows ; il ne décrit pas une installation CLI Linux.",
    "description_source": "Follow progress, approve actions, and send instructions from your phone. Codex runs tasks in the cloud or on a connected computer.",
    "usage": "1. **Start setup on your computer.** Open the ChatGPT desktop app on your Mac or Windows PC. Go to **Settings** > **Connections** > **Control this Mac or PC** and select **Set up** or **Add**. Approve remote access and complete any requested verification.\n2. **Scan the QR code.** Scan the code with your phone, sign in to the same ChatGPT account and workspace, and approve the connection. Only connect devices you own and trust.\n3. **Start working from your phone.** In the ChatGPT mobile app for iOS, open **Codex** to choose your connected computer and start or continue a task. If your mobile app still shows Remote, open it instead. Keep your computer awake and online.",
    "usage_nature": "etapes",
    "exemple": null,
-   "disponibilite": null,
-   "statut_usage": "utilise",
+   "disponibilite": "App ChatGPT mobile iOS ; cloud ou ordinateur Mac/Windows connecté, selon déploiement et réglages du workspace.",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Tu pilotes déjà Codex sous tmux depuis l'iPhone : conserve cette connexion pour suivre et guider tes audits. Le parcours d'appairage macOS/Windows recopié dans cette fiche ne décrit pas ton installation Linux ; il ne justifie pas de la reconfigurer."
+    "verdict": "ignorer",
+    "pourquoi": "Le contexte de l’équipe ne décrit aucun pilotage des missions depuis un téléphone ; aucun essai mobile concret ne justifie de conserver l’ancienne recommandation personnelle."
    },
    "sources": [
     {
@@ -5544,7 +5706,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-07",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5577,30 +5739,55 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
-    }
-   ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
-   "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Pilotage Codex depuis l'iPhone via CLI sous tmux établi depuis le 02/10 ; l'app de bureau n'est plus lancée au démarrage."
-    }
-   },
-   "provenance": [
-    {
-     "affirmation": "Le mobile permet de suivre et guider les tâches ; cette page décrit un appairage avec Mac ou Windows.",
-     "source": "https://learn.chatgpt.com/docs/mobile",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation change ou retire le comportement décrit."
     },
     {
-     "affirmation": "Sylvain utilise la CLI npm sous tmux depuis l’iPhone ; D70 utilise le binaire distinct de l’app.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+     "date": "2026-12-07",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le mobile permet de suivre et guider les tâches ; cette page décrit un appairage avec Mac ou Windows.",
+       "source": "https://learn.chatgpt.com/docs/mobile",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation change ou retire le comportement décrit."
+      },
+      {
+       "affirmation": "Sylvain utilise la CLI npm sous tmux depuis l’iPhone ; D70 utilise le binaire distinct de l’app.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le contexte change concernant cet usage, cette configuration ou cette méthode."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tu pilotes déjà Codex sous tmux depuis l'iPhone : conserve cette connexion pour suivre et guider tes audits. Le parcours d'appairage macOS/Windows recopié dans cette fiche ne décrit pas ton installation Linux ; il ne justifie pas de la reconfigurer."
+     },
+     "raison": "section:config.codex.interface"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "commentaire révisé"
     }
    ],
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "Le contexte déclare la CLI pour les missions et relectures, sans usage mobile."
+    }
+   },
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex sur mobile",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/mobile"
+   }
   },
   {
    "id": "codex-fonctionnalites-page-remote-connections",
