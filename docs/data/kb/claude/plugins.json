@@ -47,7 +47,7 @@
   "usage.hors-machine"
  ],
  "total": 56,
- "commentees": 54,
+ "commentees": 56,
  "entrees": [
   {
    "id": "claude-code-plugins-agent-sdk-dev",
@@ -574,7 +574,7 @@
    "categorie": "plugins",
    "nom": "claude-security",
    "gabarit": "complet",
-   "description": "Plugin d'analyse de vulnérabilités approfondie du code, dans la session Claude Code, avec un niveau d'effort choisi ; chaque constat est contesté avant d'être rapporté, puis transformé en correctif vérifié que l'on applique quand on veut.",
+   "description": "Plugin de recherche et de correction de vulnérabilités : une équipe d'agents cartographie le code, cherche les failles exploitables et conteste chaque constat avant de le rapporter, puis un panel d'agents analyse les correctifs, appliqués quand on le décide. Il trie aussi les résultats d'autres scanners, construit un modèle de menace, relit les pull requests par une GitHub Action et affiche les constats de Claude Security hébergé.",
    "description_source": "Find and fix vulnerabilities before attackers exploit them. A team of agents maps your code, hunts for exploitable flaws and challenges every finding, so you spend your time on real bugs. Get patches analyzed by a panel of agents, and apply them when you choose. Triage other scanners' results, build a threat model, review pull requests with a GitHub Action, and see your hosted Claude Security findings.",
    "usage": "/plugin install claude-security@claude-plugins-official",
    "usage_nature": "syntaxe",
@@ -582,8 +582,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "carnet est public et se synchronise par l'API GitHub Contents : une analyse au niveau d'effort le plus bas sur cette chaîne de synchronisation dirait si un secret ou une donnée personnelle peut fuir, un jour où la limite hebdomadaire le permet."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne fixe aucun objectif de sécurité applicative pour les dépôts de l'équipe ; ses priorités portent sur les files de fusion, les bancs, le coût du tic, les modèles et l'Univers 3D, sans scénario d'audit de vulnérabilités."
    },
    "sources": [
     {
@@ -592,22 +592,18 @@
      "officielle": true
     }
    ],
-   "commentee": false,
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.carnet": {
-     "sha1": "fd08c925758ef0c7d719d220bc4e8c67d1442f19",
-     "pourquoi": "Dépôt public, synchronisation par l'API GitHub Contents, aucun secret ni donnée personnelle admis."
-    },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Limites d'usage hebdomadaires : une analyse profonde coûte des jetons."
+    "optimisation.pistes": {
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Priorités de veille déclarées, sans sécurité applicative."
     }
    },
    "retiree": false,
    "origine": "cc-plugins",
    "groupe": "security",
-   "maj_le": "2026-11-25",
+   "maj_le": "2026-12-07",
    "historique": [
     {
      "date": "2026-09-26",
@@ -673,10 +669,21 @@
       }
      ],
      "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "commentée"
     }
    ],
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "claude-security",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-security"
+   }
   },
   {
    "id": "claude-code-plugins-code-modernization",
@@ -3767,7 +3774,7 @@
    "categorie": "plugins",
    "nom": "theme-examples",
    "gabarit": "complet",
-   "description": "Plugin d'exemple de la marketplace officielle, à lire, copier et modifier : vingt fonds animés derrière la conversation de l'app Claude Desktop, avec des panneaux en verre dépoli, un par projet ou par session. Il exige une version de Claude Desktop qui dessine le fond d'un plugin.",
+   "description": "Plugin d'exemple de la marketplace officielle, à lire, copier et modifier : trente-huit fonds animés derrière la conversation de l'app Claude Desktop, avec des panneaux en verre dépoli, un par projet ou par session. Il exige une version de Claude Desktop qui dessine le fond d'un plugin.",
    "description_source": "An example plugin to read, copy and change: thirty-eight animated backdrops behind the chat in the Claude desktop app, with frosted-glass panels, one per project or per session. Needs a version of Claude Desktop that draws a plugin's backdrop.",
    "usage": "/plugin install theme-examples@claude-plugins-official",
    "usage_nature": "syntaxe",
@@ -3775,8 +3782,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Tu utilises Claude Design intensivement dans l'onglet Code de Claude Desktop (session « Refonte console mobile Delta ») : installe ce plugin d'exemple pour voir un fond de plugin derrière la conversation, avant d'en écrire un aux jetons de couleur Delta. Effet purement visuel, sans incidence sur les limites."
+    "verdict": "ignorer",
+    "pourquoi": "L'équipe utilise Claude Code en CLI d'après CONTEXTE.md, et ce plugin ne fait qu'habiller l'app Claude Desktop : rien à changer."
    },
    "sources": [
     {
@@ -3785,18 +3792,18 @@
      "officielle": true
     }
    ],
-   "commentee": false,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Claude Design tourne dans Claude Desktop en mode Code ; jetons de couleur Delta (violet, cyan, rouge) et envie de tout découvrir."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI par l'équipe."
     }
    },
    "retiree": false,
    "origine": "cc-plugins",
    "groupe": "design",
-   "maj_le": "2026-11-21",
+   "maj_le": "2026-12-07",
    "historique": [
     {
      "date": "2026-11-14",
@@ -3834,10 +3841,21 @@
       }
      ],
      "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-07",
+     "changement": "commentée"
     }
    ],
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "theme-examples",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/theme-examples"
+   }
   },
   {
    "id": "claude-code-plugins-typescript-lsp",
