@@ -1,11 +1,11 @@
 # spec-d70-push-0712 — D70 : les clauses « ne pousse jamais » et « ne touche jamais à `raw/` » remplacées par l'inventaire, D72 amendée, D137 et D138 ajoutées
 
-- Date : 2026-12-07, 08 h 52, mis à jour à 08 h 55 pour l'avenant 1, à 08 h 57 pour l'avenant 2 et à 09 h 07 pour c1 (heures lues par `date`).
+- Date : 2026-12-07, 08 h 52, mis à jour à 08 h 55 pour l'avenant 1, à 08 h 57 pour l'avenant 2, à 09 h 07 pour c1 et à 09 h 10 pour c2 (heures lues par `date`).
 - Agent : Claude Code (Opus 5.5), développeur de la mission, piloté par chef-ia.
 - Base : `cfb70ad`. Branche : `dev/spec-d70-push-0712`.
 - Commits : `3453d18` (clause push, première version du rapport), `0418dcb` (avenant 1 : D137, clause `raw/`),
-  `3c86cd3` (avenant 2 : D138, D72, renvois de D70), puis le commit c1 (corrections après lecture), dont le hash
-  figure dans la ligne FIN. Aucun amend.
+  `3c86cd3` (avenant 2 : D138, D72, renvois de D70), `c6373a8` (c1), puis le commit c2 (corrections après seconde
+  lecture), dont le hash figure dans la ligne FIN. Aucun amend.
 
 Compte et quotas : rien à signaler. `rapports/usage.json` est absent de ce worktree, et la mission ne touche ni quota
 ni offre.
@@ -289,6 +289,49 @@ Faits relevés au code, au-delà du texte de c1 :
 
 Diff de `SPEC.md` du commit c1 (`git diff -U0`) : trois blocs, lignes 427 (D70), 429 (D72) et 494-495 (D137, D138),
 rien d'autre ; `git diff --check` vert ; aucun « admis » ni « par choix » ajouté.
+
+## c2 — corrections après seconde lecture (texte seulement)
+
+Références relues au code de la base (scripts inchangés depuis `cfb70ad`).
+
+### Point 1, D70 : la reprise de la sélection n'est pas une voie de la chaîne (`SPEC.md:427`)
+
+La chaîne n'appelle `selection_auto.publier` que si l'arbre porte des changements (`scripts/orchestrateur.py:796-797`,
+retour anticipé sans changement ; `:795` est le retour sur exception), tous sorties de sélection (`:798-799`). La
+reprise d'un commit en avance exige au contraire qu'aucune sortie ne soit modifiée (`scripts/selection_auto.py:96-106`,
+condition `or modifies` à `:102`, `RuntimeError` à `:103`) : appelée par la chaîne, elle lèverait. Elle ne pousse que
+quand `selection_auto.py` tourne seul (`executer`, `:128-141`, minuteur `deploy/systemd/delta-ia-selection.service:26`
+ou appel manuel). La ligne 1 de l'inventaire (§1) cite donc à tort `:106` comme push joignable depuis la chaîne : seul
+`:124` l'est.
+
+Ancien :
+
+> les sorties hebdomadaires de `rapports/selection/` ci-dessus, par `scripts/selection_auto.py` après `valider.py`, y
+> compris la reprise d'un commit de sélection local dont le push avait échoué (`scripts/selection_auto.py:98-124`, D125) ;
+
+Nouveau :
+
+> les sorties hebdomadaires de `rapports/selection/` ci-dessus, par `scripts/selection_auto.py` après `valider.py` (D125) ;
+
+### Point 2, D137 phrase (3) : ce qui donne 131 (`SPEC.md:494`)
+
+Après le contrôle préalable du binaire (`scripts/orchestrateur.py:1292-1294`), `verifier_arbre` rend en échec de
+validation un code non nul, un délai dépassé (`CODE_DELAI`) et un lancement impossible (`OSError`, `CODE_BINAIRE`)
+(`:953-965`) ; l'appelant donne alors 131 (`:1295-1298`).
+
+Ancien :
+
+> (3) Seul un `valider.py` exécuté qui échoue ensuite donne le code 131 (`:1296-1298`) :
+
+Nouveau :
+
+> (3) Après passage du contrôle préalable du binaire, tout échec de la tentative de validation (code non nul, délai
+> dépassé ou lancement impossible) donne le code 131 (`:953-965`, `:1295-1298`) :
+
+Le reste de la phrase (126 pour un échec du masquage ou du contrôle préalable) ne change pas.
+
+Diff de `SPEC.md` du commit c2 : deux blocs, lignes 427 (D70) et 494 (D137) ; depuis la base, toujours les seules
+lignes 427, 429, 494 et 495 ; `git diff --check` vert.
 
 ## Pourquoi ce n'est pas une rustine
 
