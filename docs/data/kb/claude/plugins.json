@@ -47,7 +47,7 @@
   "usage.hors-machine"
  ],
  "total": 56,
- "commentees": 55,
+ "commentees": 56,
  "entrees": [
   {
    "id": "claude-code-plugins-agent-sdk-dev",
@@ -4027,16 +4027,16 @@
    "categorie": "plugins",
    "nom": "Use plugins in Claude",
    "gabarit": "complet",
-   "description": "Un plugin de l'app Claude regroupe skills, commandes, connecteurs, hooks et sous-agents ; il s'ajoute par Customize > Plugins > Discover puis « Add » (ou claude.ai/customize sur le web) et sert dans le chat (web, onglet Chat de Claude Desktop) et dans Cowork, où seuls hooks et sous-agents s'exécutent. Enregistré sur le compte, il se synchronise aussi dans Claude Code (v2.1.273 ou plus) à chaque démarrage et s'y exécute entièrement, serveurs MCP locaux compris ; `syncClaudeAiPlugins` à `false` arrête cette synchronisation.",
+   "description": "Un plugin de l'app Claude regroupe skills, connecteurs et sous-agents ; il s'ajoute par Customize > Plugins > Discover puis « Add » (ou claude.ai/customize sur le web) et s'utilise dans le chat (web, onglet Chat de Claude Desktop) et dans Cowork, où hooks et sous-agents s'exécutent, pas dans le chat. Enregistré sur le compte, il se synchronise aussi dans Claude Code (v2.1.273 ou plus) à chaque démarrage, en lecture seule du compte, et s'y exécute entièrement, serveurs MCP locaux compris ; rien n'est synchronisé avec une clé API, et `syncClaudeAiPlugins` à `false` arrête la synchronisation.",
    "description_source": "Plugins are available on all plans.",
    "usage": "1. In Claude, open the **Customize** menu in the left sidebar. On the web, you can also go to the Customize page (**[claude.ai/customize](http://claude.ai/customize)**). Customize brings your plugins, skills, and connectors together in one place.\n2. Open the **Plugins** tab.\n3. Open the **Discover** tab to see the available options.\n4. Select the plugin you want, then click \"Add.\"",
    "usage_nature": "etapes",
    "exemple": null,
-   "disponibilite": "Offres payantes : Pro, Max, Ultra, Team, Enterprise",
+   "disponibilite": "Tous les forfaits",
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucun plugin de l'app n'est identifié dans CONTEXTE.md. Si tu en ajoutes un, il se chargerait aussi dans tes sessions Claude Code connectées au même compte, trading-sim compris, avec ses serveurs MCP locaux : pose alors `syncClaudeAiPlugins` à `false` là où ce chargement est indésirable."
+    "pourquoi": "CONTEXTE.md ne cite aucun plugin de l'app Claude utilisé par l'équipe. Effet de bord à connaître : un plugin ajouté sur l'un des comptes Claude de l'équipe se chargerait au démarrage de toutes ses sessions Claude Code connectées à ce compte, serveurs MCP locaux compris ; `syncClaudeAiPlugins` à `false` l'évite."
    },
    "sources": [
     {
@@ -4045,7 +4045,7 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
@@ -4090,24 +4090,27 @@
     {
      "date": "2026-12-08",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Plugins : aucun plugin propre observé, seul frontend-design installé côté Claude Code, non adopté."
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Politique de capacités restreinte dans le .claude/settings.json du projet."
-    },
-    "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "Les éléments du compte claude.ai atteignent tous les projets, trading-sim compris, sauf deny explicite."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code en CLI sur plusieurs comptes Claude, sans plugin de l'app cité."
     }
    },
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Plugins de l'app Claude",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://support.claude.com/en/articles/13837440-use-plugins-in-claude"
+   }
   },
   {
    "id": "claude-plugins-page-14328846-browse-skills-connectors-and-plugins-in-one-directory",
