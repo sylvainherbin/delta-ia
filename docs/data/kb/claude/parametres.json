@@ -30192,16 +30192,16 @@
    "categorie": "parametres",
    "nom": "--model",
    "gabarit": "court",
-   "description": "Option CLI qui fixe le modèle de la session (alias ou nom complet), en priorité sur le réglage `model` et `ANTHROPIC_MODEL`, sans rien enregistrer.",
+   "description": "Option CLI qui fixe le modèle de la session courante, par alias (`sonnet`, `opus`, `haiku`, `fable`) ou nom complet, en priorité sur le réglage `model` et `ANTHROPIC_MODEL`.",
    "description_source": "Sets the model for the current session with a model alias such as sonnet, opus, haiku, or fable, or a model's full name. Overrides the model setting and ANTHROPIC_MODEL — claude --model claude-sonnet-5",
    "usage": "--model",
    "usage_nature": "syntaxe",
    "exemple": null,
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Tes services passent déjà un modèle par rôle (`--model opus` pour le chef) ; garder `--model sonnet` pour les rôles aux tâches machine simples suit la piste 11 sans changer le défaut Sonnet voulu."
+    "pourquoi": "Le tableau des rôles fixe le modèle par tâche (claude-sonnet-5-5 pour le relecteur-sonnet, claude-opus-5-5 pour la mission de code du dev-claude) : `--model` l'applique au lancement de la session, sans changer le réglage `model` des autres sessions."
    },
    "sources": [
     {
@@ -30214,7 +30214,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI flags",
-   "maj_le": "2026-10-25",
+   "maj_le": "2026-12-08",
    "historique": [
     {
      "date": "2026-09-23",
@@ -30284,40 +30284,92 @@
     {
      "date": "2026-10-25",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`--model` fixe le modèle de la session par alias (`sonnet`, `opus`, `haiku`, `fable`) ou nom complet, et prime sur le réglage `model` et `ANTHROPIC_MODEL`.",
+       "source": "https://code.claude.com/docs/en/cli-reference",
+       "releve_le": "2026-10-25",
+       "caduc_si": "L'option change d'alias ou de priorité."
+      },
+      {
+       "affirmation": "Les services de session passent un modèle propre au rôle, par exemple `--model opus` pour le chef.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-25",
+       "caduc_si": "Les lignes de lancement des services changent dans CONTEXTE.md."
+      },
+      {
+       "affirmation": "Piste 11 : Sonnet pour les tâches machine simples ; le défaut Sonnet est voulu par Sylvain (30/09).",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-25",
+       "caduc_si": "La piste 11 ou le choix du défaut change dans CONTEXTE.md."
+      }
+     ],
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tes services passent déjà un modèle par rôle (`--model opus` pour le chef) ; garder `--model sonnet` pour les rôles aux tâches machine simples suit la piste 11 sans changer le défaut Sonnet voulu."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Services lancés avec un modèle propre au rôle, par exemple `--model opus` pour le chef."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Modèle par rôle et tâche : claude-sonnet-5-5 pour relecteur-sonnet, claude-opus-5-5 pour la mission de code du dev-claude."
     },
     "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 11 : Sonnet pour les tâches machine simples ; Sonnet par défaut voulu par Sylvain."
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Priorité de veille : modèles, efforts et limites utiles à l'équipe."
     }
    },
    "provenance": [
     {
-     "affirmation": "`--model` fixe le modèle de la session par alias (`sonnet`, `opus`, `haiku`, `fable`) ou nom complet, et prime sur le réglage `model` et `ANTHROPIC_MODEL`.",
+     "affirmation": "`--model` fixe le modèle de la session courante par alias (`sonnet`, `opus`, `haiku`, `fable`) ou nom complet, et prime sur le réglage `model` et `ANTHROPIC_MODEL`.",
      "source": "https://code.claude.com/docs/en/cli-reference",
-     "releve_le": "2026-10-25",
-     "caduc_si": "L'option change d'alias ou de priorité."
+     "releve_le": "2026-12-08",
+     "caduc_si": "l'option change d'alias, de portée ou de priorité dans la documentation"
     },
     {
-     "affirmation": "Les services de session passent un modèle propre au rôle, par exemple `--model opus` pour le chef.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-25",
-     "caduc_si": "Les lignes de lancement des services changent dans CONTEXTE.md."
+     "affirmation": "Le tableau des rôles fixe claude-sonnet-5-5 pour la relecture de diff du relecteur-sonnet et claude-opus-5-5 pour la mission de code du dev-claude.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-08",
+     "caduc_si": "le tableau des modèles et efforts par rôle change"
     },
     {
-     "affirmation": "Piste 11 : Sonnet pour les tâches machine simples ; le défaut Sonnet est voulu par Sylvain (30/09).",
+     "affirmation": "Les modèles, efforts et limites utiles à l'équipe sont une priorité de veille.",
      "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-25",
-     "caduc_si": "La piste 11 ou le choix du défaut change dans CONTEXTE.md."
+     "releve_le": "2026-12-08",
+     "caduc_si": "cette priorité est retirée de CONTEXTE.md"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude",
+     "relecteur-sonnet"
+    ],
+    "outil": "--model",
+    "niveau": "agir",
+    "action": "Lancer chaque session avec le modèle du tableau des rôles par `--model`, plutôt que modifier le défaut partagé.",
+    "commande": "--model",
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-parametres-model-and-responses-model",
@@ -30325,16 +30377,16 @@
    "categorie": "parametres",
    "nom": "model",
    "gabarit": "court",
-   "description": "Réglage du modèle de toutes les nouvelles sessions ; on peut toujours en changer en cours de session.",
+   "description": "Réglage du modèle de toutes les nouvelles sessions ; on peut toujours en changer en cours de session, et un défaut fixé par l'organisation l'emporte.",
    "description_source": "Set the model every new session uses, so you don't have to pick one with /model each time. Setting it here doesn't stop you from switching mid-session. If your admin set an organization default model to override user selection, you get that model even when you set this key in user, project, or local settings.",
    "usage": "{\n  \"model\": \"claude-sonnet-5\"\n}",
    "usage_nature": "syntaxe",
    "exemple": "{\n  \"model\": \"claude-sonnet-5\"\n}",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "`etat.json` relève `\"model\": \"opus\"` dans `~/.claude/settings.json` : c'est ton défaut actuel ; `/model` réécrit cette clé, `--model` non."
+    "verdict": "tester",
+    "pourquoi": "Scénario relecteur-sonnet : poser `\"model\": \"claude-sonnet-5-5\"` dans `.claude/settings.local.json` du worktree de relecture ; attendu : toute nouvelle session y part sur le modèle du tableau sans `--model`, qui reste prioritaire pour une session."
    },
    "sources": [
     {
@@ -30347,7 +30399,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Model and responses",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-08",
    "historique": [
     {
      "date": "2026-09-23",
@@ -30364,31 +30416,95 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La clé `model` fixe le modèle de toutes les nouvelles sessions sans empêcher d'en changer en cours de session ; un défaut d'organisation l'emporte.",
+       "source": "https://code.claude.com/docs/en/settings-reference#model",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La clé change d'effet ou de priorité."
+      },
+      {
+       "affirmation": "Le modèle par défaut de Claude Code se lit dans `docs/data/etat.json`, relevé à chaque passage delta-ia.",
+       "source": "contexte:config.claude-code",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md renvoie ailleurs pour le modèle par défaut."
+      }
+     ],
+     "raison": "section:config.claude-code"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "`etat.json` relève `\"model\": \"opus\"` dans `~/.claude/settings.json` : c'est ton défaut actuel ; `/model` réécrit cette clé, `--model` non."
+     },
+     "raison": "section:config.claude-code"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Scénario relecteur-sonnet : poser `{\"model\": \"claude-sonnet-5-5\"}` dans `.claude/settings.local.json` du worktree de relecture et vérifier qu'une nouvelle session y démarre sur le modèle du tableau sans `--model` ; la clé vaut pour toutes les nouvelles sessions de ce périmètre, `--model` reste prioritaire pour une seule."
+     },
+     "raison": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code": {
-     "sha1": "e32384f8fd8cbc79900681e800d92559daeb3072",
-     "pourquoi": "modèle par défaut relevé dans etat.json"
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "relecteur-sonnet : claude-sonnet-5-5 pour relecture-diff ; dev-claude : claude-opus-5-5 pour mission-code."
+    },
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Le relecteur vérifie la révision livrée depuis un worktree, d'où un réglage local au worktree."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "La clé `model` fixe le modèle de toutes les nouvelles sessions sans empêcher d'en changer en cours de session ; un défaut d'organisation l'emporte.",
+     "affirmation": "La clé `model` fixe le modèle de toutes les nouvelles sessions, dans tout fichier de réglage ; `--model` et `ANTHROPIC_MODEL` la remplacent pour une session, et un défaut d'organisation l'emporte.",
      "source": "https://code.claude.com/docs/en/settings-reference#model",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La clé change d'effet ou de priorité."
+     "releve_le": "2026-12-08",
+     "caduc_si": "la clé change d'effet, de portée ou de priorité dans la documentation"
     },
     {
-     "affirmation": "Le modèle par défaut de Claude Code se lit dans `docs/data/etat.json`, relevé à chaque passage delta-ia.",
-     "source": "contexte:config.claude-code",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md renvoie ailleurs pour le modèle par défaut."
+     "affirmation": "Le relecteur-sonnet relit les diffs avec claude-sonnet-5-5 en effort high.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-08",
+     "caduc_si": "le couple du relecteur-sonnet change dans le tableau des rôles"
+    },
+    {
+     "affirmation": "Le relecteur vérifie la révision livrée par un développeur depuis son worktree.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-08",
+     "caduc_si": "la livraison ou la relecture ne passe plus par un worktree"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-sonnet"
+    ],
+    "outil": "model (settings.json)",
+    "niveau": "surveiller",
+    "action": "Essayer la clé `model` dans le réglage local d'un worktree de relecture et vérifier le modèle de la nouvelle session.",
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/settings-reference#model"
+   }
   },
   {
    "id": "claude-code-parametres-modeloverrides",
@@ -30920,16 +31036,16 @@
    "categorie": "parametres",
    "nom": "--permission-mode",
    "gabarit": "court",
-   "description": "Option CLI du mode de permission de départ (`default`, `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions`).",
+   "description": "Option CLI du mode de permission de départ (`default` ou son alias `manual`, `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions`), prioritaire sur `defaultMode` des réglages.",
    "description_source": "Begin in a specified permission mode. Accepts default, acceptEdits, plan, auto, dontAsk, bypassPermissions, or manual as an alias for default. The manual alias selects the permission mode the UI labels Manual and requires Claude Code v2.1.200 or later; claude --help lists it in place of default, and both values work. Overrides defaultMode from settings files. Without this flag or --dangerously-skip-permissions, a new session starts in the permission mode described in which permission mode a session starts in, which also covers what a -p run starts in — claude --permission-mode plan",
    "usage": "--permission-mode",
    "usage_nature": "syntaxe",
    "exemple": null,
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "La chaîne D70 le passe (`--permission-mode bypassPermissions`) pour ses étapes Claude ; `Maj+Tab` suffit à changer de mode en cours de session."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit ni le mode de permission des sessions de l'équipe ni un besoin d'en changer : aucun usage à rattacher."
    },
    "sources": [
     {
@@ -30942,7 +31058,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI flags",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-08",
    "historique": [
     {
      "date": "2026-09-23",
@@ -30967,40 +31083,65 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`--permission-mode` accepte `default`, `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions` ou `manual`, et prime sur `defaultMode` des réglages.",
+       "source": "https://code.claude.com/docs/en/cli-reference",
+       "releve_le": "2026-10-16",
+       "caduc_si": "L'option change de valeurs ou de priorité."
+      },
+      {
+       "affirmation": "Les étapes Claude de la chaîne D70 sont lancées avec `--permission-mode bypassPermissions` (D83).",
+       "source": "contexte:methode.chaine-nuit",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La chaîne D70 change de mode de permission dans CONTEXTE.md."
+      },
+      {
+       "affirmation": "Toutes les sessions locales tournent en bypassPermissions depuis le 06/10, sauf trading.",
+       "source": "contexte:config.claude-code.mode-auto",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le régime des permissions change dans CONTEXTE.md."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "La chaîne D70 le passe (`--permission-mode bypassPermissions`) pour ses étapes Claude ; `Maj+Tab` suffit à changer de mode en cours de session."
+     },
+     "raison": "section:methode.chaine-nuit"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "methode.chaine-nuit": {
-     "sha1": "55ede10fc3a20e1689f47e5a626e0a1aa76ead9a",
-     "pourquoi": "Étapes Claude lancées avec `--permission-mode bypassPermissions` (D83)."
-    },
-    "config.claude-code.mode-auto": {
-     "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
-     "pourquoi": "Sessions locales en bypassPermissions depuis le 06/10, sauf trading."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Livraison en branche et voie d'approbation des changements protégés, sans mode de permission décrit."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "`--permission-mode` accepte `default`, `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions` ou `manual`, et prime sur `defaultMode` des réglages.",
-     "source": "https://code.claude.com/docs/en/cli-reference",
-     "releve_le": "2026-10-16",
-     "caduc_si": "L'option change de valeurs ou de priorité."
-    },
-    {
-     "affirmation": "Les étapes Claude de la chaîne D70 sont lancées avec `--permission-mode bypassPermissions` (D83).",
-     "source": "contexte:methode.chaine-nuit",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La chaîne D70 change de mode de permission dans CONTEXTE.md."
-    },
-    {
-     "affirmation": "Toutes les sessions locales tournent en bypassPermissions depuis le 06/10, sauf trading.",
-     "source": "contexte:config.claude-code.mode-auto",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le régime des permissions change dans CONTEXTE.md."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "--permission-mode",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-parametres-permission-prompt-tool",
@@ -31611,16 +31752,16 @@
    "categorie": "parametres",
    "nom": "permissions.deny",
    "gabarit": "court",
-   "description": "Liste des usages d'outils bloqués ; pour les fichiers de secrets, Claude Code les exclut aussi de la découverte et de la recherche et bloque leur lecture et leur modification.",
+   "description": "Liste des usages d'outils bloqués ; pour les fichiers de secrets, Claude Code les exclut de la découverte et de la recherche et bloque leur lecture et leur modification, sans couvrir un script qui ouvre les fichiers lui-même.",
    "description_source": "List the tool uses Claude Code blocks. Use it for files that hold API keys, secrets, or environment values: Claude Code excludes matching files from file discovery and search results, denies reads of them, and blocks the Edit and Write tools on the matching paths.",
    "usage": "{\n  \"permissions\": {\n    \"deny\": [\n      \"Read(./.env)\",\n      \"Read(./.env.*)\",\n      \"Read(./secrets/**)\",\n      \"Read(./config/credentials.json)\",\n      \"Bash(curl *)\"\n    ]\n  }\n}",
    "usage_nature": "syntaxe",
    "exemple": "{\n  \"permissions\": {\n    \"deny\": [\n      \"Read(./.env)\",\n      \"Read(./.env.*)\",\n      \"Read(./secrets/**)\",\n      \"Read(./config/credentials.json)\",\n      \"Bash(curl *)\"\n    ]\n  }\n}",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "trading-sim s'en sert pour WebFetch, WebSearch, le navigateur et les connecteurs listés ; les connecteurs de compte (Delta-IA, et Vercel de nouveau connecté le 12/10) n'y figurent pas, question transmise à Work."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucune règle de permission ni fichier de secrets dans les dépôts de l'équipe : sans scénario établi, rien à changer."
    },
    "sources": [
     {
@@ -31633,7 +31774,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Permission settings",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-08",
    "historique": [
     {
      "date": "2026-09-23",
@@ -31658,41 +31799,66 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Les fichiers visés par `permissions.deny` sont exclus de la découverte et de la recherche, leur lecture est refusée et Edit et Write sont bloqués sur ces chemins.",
+       "source": "https://code.claude.com/docs/en/settings-reference#permissionsdeny",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La clé change d'effet."
+      },
+      {
+       "affirmation": "Le `.claude/settings.json` de trading-sim interdit WebFetch, WebSearch, le navigateur et les connecteurs claude.ai listés.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La politique de capacités de trading-sim change."
+      },
+      {
+       "affirmation": "Les connecteurs de compte, Delta-IA compris, ne figurent pas dans le `deny` de trading-sim ; la question a été transmise à Work.",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le `deny` de trading-sim couvre les connecteurs de compte."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "trading-sim s'en sert pour WebFetch, WebSearch, le navigateur et les connecteurs listés ; les connecteurs de compte (Delta-IA, et Vercel de nouveau connecté le 12/10) n'y figurent pas, question transmise à Work."
+     },
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "`.claude/settings.json` interdit WebFetch, WebSearch, navigateur, connecteurs."
-    },
-    "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "Connecteurs de compte absents du `deny` de trading-sim ; Vercel « Connected » au 12/10."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code en CLI sur plusieurs comptes, sans règle de permission ni fichier de secrets décrits."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "Les fichiers visés par `permissions.deny` sont exclus de la découverte et de la recherche, leur lecture est refusée et Edit et Write sont bloqués sur ces chemins.",
-     "source": "https://code.claude.com/docs/en/settings-reference#permissionsdeny",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La clé change d'effet."
-    },
-    {
-     "affirmation": "Le `.claude/settings.json` de trading-sim interdit WebFetch, WebSearch, le navigateur et les connecteurs claude.ai listés.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La politique de capacités de trading-sim change."
-    },
-    {
-     "affirmation": "Les connecteurs de compte, Delta-IA compris, ne figurent pas dans le `deny` de trading-sim ; la question a été transmise à Work.",
-     "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le `deny` de trading-sim couvre les connecteurs de compte."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "permissions.deny",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/settings-reference#permissionsdeny"
+   }
   },
   {
    "id": "claude-code-parametres-permissions-denyinsteadofprompting",
@@ -32264,16 +32430,16 @@
    "categorie": "parametres",
    "nom": "--print",
    "gabarit": "court",
-   "description": "Option CLI qui répond sans mode interactif (`claude -p \"requête\"`), base de l'usage programmatique.",
+   "description": "Option CLI qui répond sans mode interactif (`claude -p \"query\"`), base de l'usage programmatique décrit par l'Agent SDK.",
    "description_source": "Print response without interactive mode (see Agent SDK documentation for programmatic usage details). For --resume on a background session that is still running, see Resume a running background session — claude -p \"query\"",
    "usage": "--print, -p",
    "usage_nature": "syntaxe",
    "exemple": null,
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "JUGER appelle ses rôles LLM par `claude -p` (Opus par défaut) et la chaîne D70 lance ses étapes Claude en mode non interactif ; tes sessions durables, elles, restent interactives."
+    "verdict": "tester",
+    "pourquoi": "Scénario relecteur-sonnet : passer le diff borné et ses critères à `claude -p` ; attendu : des constats rejouables sans session ouverte. La chaîne de nuit, qui enchaîne sans intervention les étapes de veille Claude, reposerait déjà sur ce mode."
    },
    "sources": [
     {
@@ -32286,7 +32452,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI flags",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-08",
    "historique": [
     {
      "date": "2026-09-23",
@@ -32311,40 +32477,100 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`--print` (`-p`) répond sans mode interactif ; c'est la base de l'usage programmatique décrit par l'Agent SDK.",
+       "source": "https://code.claude.com/docs/en/cli-reference",
+       "releve_le": "2026-10-16",
+       "caduc_si": "L'option change de nom ou de rôle."
+      },
+      {
+       "affirmation": "Les rôles LLM de JUGER sont appelés par `claude -p`, Opus par défaut.",
+       "source": "contexte:methode.juger-design",
+       "releve_le": "2026-10-16",
+       "caduc_si": "JUGER appelle ses rôles autrement que par `claude -p`."
+      },
+      {
+       "affirmation": "La chaîne D70 lance chaque nuit à 04:00, par un orchestrateur, les étapes `/delta` et `/delta-kb` de Claude Code.",
+       "source": "contexte:methode.chaine-nuit",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La chaîne D70 change d'étapes ou de lanceur."
+      }
+     ],
+     "raison": "section:methode.chaine-nuit"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "JUGER appelle ses rôles LLM par `claude -p` (Opus par défaut) et la chaîne D70 lance ses étapes Claude en mode non interactif ; tes sessions durables, elles, restent interactives."
+     },
+     "raison": "section:methode.chaine-nuit"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Scénario relecteur-sonnet : passer le diff borné et ses critères à `claude -p` et joindre la sortie aux constats de la révision ; résultat attendu : une relecture rejouable sans session ouverte. La chaîne de nuit, qui enchaîne sans intervention les étapes de veille Claude, reposerait déjà sur ce mode."
+     },
+     "raison": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "methode.chaine-nuit": {
-     "sha1": "55ede10fc3a20e1689f47e5a626e0a1aa76ead9a",
-     "pourquoi": "Étapes Claude de la chaîne D70 en mode non interactif."
+    "config.claude-code.sous-agents": {
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "Le relecteur indépendant vérifie un diff borné sur la révision, selon des critères donnés."
     },
-    "methode.juger-design": {
-     "sha1": "a29bfdc69df21b83f21baf17bf47637eb2ce50bd",
-     "pourquoi": "Rôles LLM de JUGER appelés par `claude -p`."
+    "methode.chaine-nuit": {
+     "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+     "pourquoi": "Étapes de veille Claude lancées par le minuteur à 04 h 00, sans intervention."
     }
    },
    "provenance": [
     {
-     "affirmation": "`--print` (`-p`) répond sans mode interactif ; c'est la base de l'usage programmatique décrit par l'Agent SDK.",
+     "affirmation": "`--print` (`-p`) répond sans mode interactif ; l'usage programmatique est décrit par l'Agent SDK.",
      "source": "https://code.claude.com/docs/en/cli-reference",
-     "releve_le": "2026-10-16",
-     "caduc_si": "L'option change de nom ou de rôle."
+     "releve_le": "2026-12-08",
+     "caduc_si": "l'option change de nom ou de rôle dans la documentation"
     },
     {
-     "affirmation": "Les rôles LLM de JUGER sont appelés par `claude -p`, Opus par défaut.",
-     "source": "contexte:methode.juger-design",
-     "releve_le": "2026-10-16",
-     "caduc_si": "JUGER appelle ses rôles autrement que par `claude -p`."
+     "affirmation": "Le relecteur indépendant vérifie un diff borné sur la révision, selon les critères indiqués par l'équipe.",
+     "source": "contexte:config.claude-code.sous-agents",
+     "releve_le": "2026-12-08",
+     "caduc_si": "le rôle du relecteur change dans CONTEXTE.md"
     },
     {
-     "affirmation": "La chaîne D70 lance chaque nuit à 04:00, par un orchestrateur, les étapes `/delta` et `/delta-kb` de Claude Code.",
+     "affirmation": "Le minuteur lance les passages à 04 h 00 ; les étapes de veille Claude précèdent les étapes de base et la supervision.",
      "source": "contexte:methode.chaine-nuit",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La chaîne D70 change d'étapes ou de lanceur."
+     "releve_le": "2026-12-08",
+     "caduc_si": "la chaîne de nuit change d'étapes ou de lanceur"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-sonnet"
+    ],
+    "outil": "--print",
+    "niveau": "surveiller",
+    "action": "Essayer une relecture de diff borné en mode non interactif par `claude -p` et comparer ses constats à une relecture en session.",
+    "commande": "claude -p \"query\"",
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-parametres-processwrapper",
@@ -32726,16 +32952,16 @@
    "categorie": "parametres",
    "nom": "--remote-control",
    "gabarit": "court",
-   "description": "Option CLI qui démarre une session interactive avec Remote Control, pilotable depuis claude.ai ou l'app Claude, avec un nom facultatif.",
+   "description": "Option CLI qui démarre une session interactive avec Remote Control, pilotable aussi depuis claude.ai ou l'app Claude, avec un nom facultatif.",
    "description_source": "Start an interactive session with Remote Control enabled so you can also control it from claude.ai or the Claude app. Optionally pass a name for the session — claude --remote-control \"My Project\"",
    "usage": "--remote-control, --rc",
    "usage_nature": "syntaxe",
    "exemple": null,
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Tes services lancent `claude --resume <id> --remote-control <nom>` : c'est le cœur de ton pilotage depuis l'iPhone."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun pilotage des sessions de l'équipe depuis claude.ai ou l'app Claude : rien à changer."
    },
    "sources": [
     {
@@ -32748,7 +32974,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI flags",
-   "maj_le": "2026-10-25",
+   "maj_le": "2026-12-08",
    "historique": [
     {
      "date": "2026-09-23",
@@ -32800,30 +33026,59 @@
     {
      "date": "2026-10-25",
      "changement": "commentaire révisé"
-    }
-   ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
-   "contexte_sections": {
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "`claude --resume <id> --remote-control <nom>` dans chaque service `claude-session@<nom>`, piloté depuis l'iPhone."
-    }
-   },
-   "provenance": [
-    {
-     "affirmation": "`--remote-control` (`--rc`) démarre une session interactive pilotable depuis claude.ai ou l'app Claude, avec un nom facultatif.",
-     "source": "https://code.claude.com/docs/en/cli-reference",
-     "releve_le": "2026-10-25",
-     "caduc_si": "L'option change de nom ou de rôle."
     },
     {
-     "affirmation": "Chaque service `claude-session@<nom>` exécute `claude --resume <id> --remote-control <nom>`, piloté depuis l'iPhone.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-25",
-     "caduc_si": "Les lignes de lancement des services changent dans CONTEXTE.md."
+     "date": "2026-12-08",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`--remote-control` (`--rc`) démarre une session interactive pilotable depuis claude.ai ou l'app Claude, avec un nom facultatif.",
+       "source": "https://code.claude.com/docs/en/cli-reference",
+       "releve_le": "2026-10-25",
+       "caduc_si": "L'option change de nom ou de rôle."
+      },
+      {
+       "affirmation": "Chaque service `claude-session@<nom>` exécute `claude --resume <id> --remote-control <nom>`, piloté depuis l'iPhone.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-25",
+       "caduc_si": "Les lignes de lancement des services changent dans CONTEXTE.md."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tes services lancent `claude --resume <id> --remote-control <nom>` : c'est le cœur de ton pilotage depuis l'iPhone."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
     }
    ],
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "env.multi-sessions": {
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Les chefs coordonnent des sessions Claude et Codex, sans pilotage à distance décrit."
+    }
+   },
+   "impact_equipe": {
+    "roles": [],
+    "outil": "--remote-control",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-parametres-remote-control-session-name-prefix-prefix",
@@ -33273,16 +33528,16 @@
    "categorie": "parametres",
    "nom": "--resume",
    "gabarit": "court",
-   "description": "Option CLI qui reprend une session par ID, par nom ou par chemin de transcript `.jsonl`, ou ouvre un sélecteur.",
+   "description": "Option CLI qui reprend une session par ID, par nom ou par chemin de transcript `.jsonl`, ou ouvre un sélecteur ; un ID est cherché dans le projet, ses worktrees git, puis les autres projets de la machine.",
    "description_source": "Resume a specific session by ID or name, or show an interactive picker to choose a session. In place of an ID, you can pass the absolute path to a session's .jsonl transcript file. The picker and name search include sessions that added this directory with /add-dir. When you pass a session ID, Claude Code searches the current project directory and its git worktrees, then every other project on this machine. Before v2.1.223, the ID search covered only the current project directory and its git worktrees. Background sessions appear in the picker marked with bg. Resuming one that is still running opens that session in this terminal through claude attach, and a prompt you pass on the command line goes to it as its next turn. Before v2.1.285, Claude Code refused and printed the claude attach command to run instead — claude --resume auth-refactor",
    "usage": "--resume, -r",
    "usage_nature": "syntaxe",
    "exemple": null,
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Tes services de session relancent chaque session par `claude --resume <id>` ; rien à changer."
+    "verdict": "tester",
+    "pourquoi": "Scénario dev-claude : après une interruption d'une mission de discipline, reprendre la session par `claude --resume <nom>` depuis le dépôt principal ; résultat attendu : la conversation menée dans le worktree de la mission est retrouvée, la recherche couvrant les worktrees git du projet."
    },
    "sources": [
     {
@@ -33295,7 +33550,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI flags",
-   "maj_le": "2026-10-25",
+   "maj_le": "2026-12-08",
    "historique": [
     {
      "date": "2026-09-23",
@@ -33343,30 +33598,89 @@
     {
      "date": "2026-10-25",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`--resume` reprend une session par ID, nom ou chemin de transcript `.jsonl` ; avec un ID, la recherche couvre le projet, ses worktrees puis les autres projets de la machine.",
+       "source": "https://code.claude.com/docs/en/cli-reference",
+       "releve_le": "2026-10-25",
+       "caduc_si": "L'option change de syntaxe ou de portée de recherche."
+      },
+      {
+       "affirmation": "Les services de session relancent chaque session par `claude --resume <id> --remote-control <nom>`.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-25",
+       "caduc_si": "Les lignes de lancement des services changent dans CONTEXTE.md."
+      }
+     ],
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tes services de session relancent chaque session par `claude --resume <id>` ; rien à changer."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Un développeur livre une branche depuis son worktree."
+    },
     "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Services lancés avec `claude --resume <id> --remote-control <nom>`."
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Des développeurs Claude travaillent en session manuelle."
+    },
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "Dépôt du moteur OPÉRER et des files de fusion, terrain du scénario."
     }
    },
    "provenance": [
     {
-     "affirmation": "`--resume` reprend une session par ID, nom ou chemin de transcript `.jsonl` ; avec un ID, la recherche couvre le projet, ses worktrees puis les autres projets de la machine.",
+     "affirmation": "`--resume` reprend une session par ID, nom ou chemin de transcript `.jsonl` ; avec un ID, la recherche couvre le projet courant et ses worktrees git, puis les autres projets de la machine (v2.1.223 ou plus).",
      "source": "https://code.claude.com/docs/en/cli-reference",
-     "releve_le": "2026-10-25",
-     "caduc_si": "L'option change de syntaxe ou de portée de recherche."
+     "releve_le": "2026-12-08",
+     "caduc_si": "l'option change de syntaxe ou de portée de recherche dans la documentation"
     },
     {
-     "affirmation": "Les services de session relancent chaque session par `claude --resume <id> --remote-control <nom>`.",
+     "affirmation": "Un développeur livre une branche depuis son worktree.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-08",
+     "caduc_si": "la livraison ne passe plus par un worktree"
+    },
+    {
+     "affirmation": "Des développeurs Claude travaillent en session manuelle.",
      "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-25",
-     "caduc_si": "Les lignes de lancement des services changent dans CONTEXTE.md."
+     "releve_le": "2026-12-08",
+     "caduc_si": "les développeurs Claude ne travaillent plus en session manuelle"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "--resume",
+    "niveau": "surveiller",
+    "action": "Essayer la reprise d'une session de mission par son nom depuis le dépôt principal et vérifier qu'elle retrouve la session du worktree.",
+    "commande": "claude --resume auth-refactor",
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-parametres-safe-mode",
@@ -37861,16 +38175,16 @@
    "categorie": "parametres",
    "nom": "theme",
    "gabarit": "court",
-   "description": "Réglage du thème de couleurs de l'interface, aussi dans `/config`.",
+   "description": "Réglage du thème de couleurs de l'interface (`dark` par défaut), aussi accessible dans `/config` sous Theme.",
    "description_source": "Pick the color theme for the interface. Appears in /config as Theme.",
    "usage": "{\n  \"theme\": \"light-daltonized\"\n}",
    "usage_nature": "syntaxe",
    "exemple": "{\n  \"theme\": \"light-daltonized\"\n}",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Ton thème sombre est déjà réglé dans `settings.json` ; rien à changer."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne relève aucun réglage d'interface des sessions de l'équipe et le thème n'a pas d'effet sur les missions : rien à changer."
    },
    "sources": [
     {
@@ -37883,7 +38197,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Interface and terminal",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-08",
    "historique": [
     {
      "date": "2026-09-23",
@@ -37908,31 +38222,60 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La clé `theme` choisit le thème de couleurs de l'interface ; elle apparaît dans `/config` sous Theme.",
+       "source": "https://code.claude.com/docs/en/settings-reference#theme",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La clé change de nom ou d'effet."
+      },
+      {
+       "affirmation": "Le `settings.json` de Sylvain règle un thème sombre (relevé du 07/10).",
+       "source": "contexte:config.claude-code.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le relevé de settings.json ne mentionne plus le thème sombre."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Ton thème sombre est déjà réglé dans `settings.json` ; rien à changer."
+     },
+     "raison": "section:config.claude-code.interface"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "78e53aace0a24f2de1b71f74c402b68ab64c6e23",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.interface": {
-     "sha1": "585bf9bde6f77d1a08b743563de158ea53fe1360",
-     "pourquoi": "settings.json : thème sombre."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code en CLI, sans réglage d'interface relevé."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "La clé `theme` choisit le thème de couleurs de l'interface ; elle apparaît dans `/config` sous Theme.",
-     "source": "https://code.claude.com/docs/en/settings-reference#theme",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La clé change de nom ou d'effet."
-    },
-    {
-     "affirmation": "Le `settings.json` de Sylvain règle un thème sombre (relevé du 07/10).",
-     "source": "contexte:config.claude-code.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le relevé de settings.json ne mentionne plus le thème sombre."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "theme",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/settings-reference#theme"
+   }
   },
   {
    "id": "claude-code-parametres-timeformat",

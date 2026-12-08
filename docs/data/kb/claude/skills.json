@@ -1476,16 +1476,16 @@
    "categorie": "skills",
    "nom": "Extend Claude with skills",
    "gabarit": "complet",
-   "description": "Page de référence des skills de Claude Code : un dossier avec un `SKILL.md` (en-tête YAML et instructions), rangé dans `~/.claude/skills/` pour tous les projets ou dans `.claude/skills/` pour un seul. Le nom du dossier devient la commande, et la `description` permet à Claude de le charger automatiquement ; les anciennes commandes de `.claude/commands/` fonctionnent de la même façon.",
+   "description": "Page de référence des skills de Claude Code : un dossier avec un `SKILL.md` (en-tête YAML et instructions), rangé dans `~/.claude/skills/` pour tous les projets de la machine ou dans `.claude/skills/` d'un dépôt, à commiter pour le partager. Le nom du dossier devient la commande et la `description` permet à Claude de le charger seul ; les fichiers de `.claude/commands/` fonctionnent toujours.",
    "description_source": "Create, manage, and share skills to extend Claude's capabilities in Claude Code. Includes custom commands and bundled skills.",
    "usage": "mkdir -p ~/.claude/skills/summarize-changes",
    "usage_nature": "syntaxe",
    "exemple": "/summarize-changes",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Tu as quatre skills perso, dont `latex-manuscrit` et `verif-numerique` jamais invoqués, et les gestes encore faits à la main (revue machine d'une campagne, synchronisation git, piste 5) pourraient devenir des skills sur ce modèle. La page ajoute qu'un skill projet nommé `verify` est lancé par Claude avant chaque commit (v2.1.286 ou plus), sauf avec `disable-model-invocation: true`."
+    "verdict": "tester",
+    "pourquoi": "Scénario dev-claude : commiter dans discipline un skill projet `.claude/skills/verify/SKILL.md` qui reprend les critères de réception de la mission ; résultat attendu : Claude le lance avant chaque commit de la branche, hors docs et tests (v2.1.286 ou plus), sauf avec `disable-model-invocation: true`. La preuve reste celle du banc sur la révision livrée."
    },
    "sources": [
     {
@@ -1498,7 +1498,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-26",
+   "maj_le": "2026-12-08",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1590,47 +1590,109 @@
     {
      "date": "2026-10-26",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Un skill personnel se crée dans `~/.claude/skills/<nom>/SKILL.md` et vaut pour tous les projets ; le nom du dossier devient la commande et la `description` sert au chargement automatique.",
+       "source": "https://code.claude.com/docs/en/skills",
+       "releve_le": "2026-10-26",
+       "caduc_si": "La page change l'emplacement des skills personnels ou la règle de nommage."
+      },
+      {
+       "affirmation": "Quand une session démarre avec un skill nommé `verify` ou `simplify` invocable par Claude, les consignes de commit lui font lancer ce skill avant chaque commit, hors docs et tests (v2.1.286 ou plus).",
+       "source": "https://code.claude.com/docs/en/skills",
+       "releve_le": "2026-10-26",
+       "caduc_si": "La documentation retire ce lancement avant commit ou change ses conditions."
+      },
+      {
+       "affirmation": "Skills perso : maintenance-mint, deploy-site, latex-manuscrit, verif-numerique ; latex-manuscrit et verif-numerique jamais invoqués ; aucune commande slash perso.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-26",
+       "caduc_si": "La liste des skills perso ou leur usage change dans CONTEXTE.md."
+      },
+      {
+       "affirmation": "Pistes 4 et 5 : skills dormants ; restent à la main la revue machine d'une campagne et la synchronisation git.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-26",
+       "caduc_si": "Les pistes 4 et 5 sont closes."
+      }
+     ],
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tu as quatre skills perso, dont `latex-manuscrit` et `verif-numerique` jamais invoqués, et les gestes encore faits à la main (revue machine d'une campagne, synchronisation git, piste 5) pourraient devenir des skills sur ce modèle. La page ajoute qu'un skill projet nommé `verify` est lancé par Claude avant chaque commit (v2.1.286 ou plus), sauf avec `disable-model-invocation: true`."
+     },
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Quatre skills perso, deux jamais invoqués ; aucune commande slash perso, scripts de ~/.local/bin à la place."
+    "config.claude-code.regles-globales": {
+     "sha1": "8addb18efe54c99ac4386d81e85e8e2c7f677b27",
+     "pourquoi": "Une mission donne un but vérifiable et les critères de réception."
     },
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Pistes 4 et 5 : skills dormants ; restent à la main la revue machine d'une campagne et la synchronisation git."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Livraison en branche depuis un worktree ; le banc fournit la preuve sur la révision livrée."
+    },
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "Dépôt du moteur OPÉRER et des files de fusion, terrain du scénario."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "Un skill personnel se crée dans `~/.claude/skills/<nom>/SKILL.md` et vaut pour tous les projets ; le nom du dossier devient la commande et la `description` sert au chargement automatique.",
+     "affirmation": "Un skill projet `.claude/skills/<nom>/SKILL.md` se charge dans les sessions du dépôt et se commite pour l'équipe ; le nom du dossier devient la commande et la `description` sert au chargement automatique.",
      "source": "https://code.claude.com/docs/en/skills",
-     "releve_le": "2026-10-26",
-     "caduc_si": "La page change l'emplacement des skills personnels ou la règle de nommage."
+     "releve_le": "2026-12-08",
+     "caduc_si": "la page change l'emplacement des skills projet ou la règle de nommage"
     },
     {
-     "affirmation": "Quand une session démarre avec un skill nommé `verify` ou `simplify` invocable par Claude, les consignes de commit lui font lancer ce skill avant chaque commit, hors docs et tests (v2.1.286 ou plus).",
+     "affirmation": "Quand une session démarre avec un skill `verify` ou `simplify` personnel ou projet que Claude peut invoquer, les consignes de commit lui font lancer ce skill avant chaque commit, hors docs et tests (v2.1.286 ou plus).",
      "source": "https://code.claude.com/docs/en/skills",
-     "releve_le": "2026-10-26",
-     "caduc_si": "La documentation retire ce lancement avant commit ou change ses conditions."
+     "releve_le": "2026-12-08",
+     "caduc_si": "la documentation retire ce lancement avant commit ou change ses conditions"
     },
     {
-     "affirmation": "Skills perso : maintenance-mint, deploy-site, latex-manuscrit, verif-numerique ; latex-manuscrit et verif-numerique jamais invoqués ; aucune commande slash perso.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-26",
-     "caduc_si": "La liste des skills perso ou leur usage change dans CONTEXTE.md."
+     "affirmation": "Une mission donne un but vérifiable et les critères de réception.",
+     "source": "contexte:config.claude-code.regles-globales",
+     "releve_le": "2026-12-08",
+     "caduc_si": "les règles de travail changent dans CONTEXTE.md"
     },
     {
-     "affirmation": "Pistes 4 et 5 : skills dormants ; restent à la main la revue machine d'une campagne et la synchronisation git.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-26",
-     "caduc_si": "Les pistes 4 et 5 sont closes."
+     "affirmation": "Le banc fournit la preuve sur la révision livrée par le développeur depuis son worktree.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-08",
+     "caduc_si": "la preuve de livraison ne vient plus du banc"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude",
+     "chef-dev"
+    ],
+    "outil": "Claude Code (skills)",
+    "niveau": "surveiller",
+    "action": "Essayer un skill projet `verify` dans discipline et vérifier qu'il est lancé avant le commit de la branche.",
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/skills"
+   }
   },
   {
    "id": "claude-code-skills-run",
