@@ -847,7 +847,7 @@
    "categorie": "commandes",
    "nom": "/agents",
    "gabarit": "complet",
-   "description": "Ouvre le centre de commandes des agents sur le serveur connecté. Il affiche les conversations et permet de passer de l’une à l’autre.",
+   "description": "Ouvre le centre des agents. Il permet de choisir une conversation du serveur connecté.",
    "description_source": "Open the agent command center. — Browse chats and switch between agents on the connected server.",
    "usage": "/agents",
    "usage_nature": "syntaxe",
@@ -856,7 +856,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Dans la CLI sous tmux, essayer `/agents` entre deux audits trading-sim ; résultat attendu : les conversations du serveur partagé sont visibles et sélectionnables."
+    "pourquoi": "Le chef d’intégration pourrait essayer `/agents` lors d’une relecture de delta-ia ; résultat attendu : retrouver la conversation voulue avant d’en lire le verdict."
    },
    "sources": [
     {
@@ -866,17 +866,21 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "CLI sous tmux et pilotage depuis l’iPhone."
+    "methode.organisation": {
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "Le chef d’intégration compose les lots et les relecteurs vérifient indépendamment les changements."
+    },
+    "projet.delta-ia": {
+     "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+     "pourquoi": "delta-ia est un dépôt de l’équipe."
     }
    },
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-08",
    "historique": [
     {
      "date": "2026-10-14",
@@ -889,42 +893,83 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La commande `/agents` ouvre l'agent command center : elle permet de parcourir les conversations (chats) et de passer d'un agent à l'autre sur le serveur connecté.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande `/agents` disparaît de la liste des slash commands intégrées ou ne permet plus de parcourir et changer de conversation."
+      },
+      {
+       "affirmation": "Depuis le 02/10/2026, l'interface Codex de Sylvain est la CLI sous tmux avec remote control depuis l'iPhone ; l'app de bureau n'est plus lancée au démarrage.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus la CLI sous tmux comme interface Codex principale de Sylvain."
+      },
+      {
+       "affirmation": "Les sessions Codex tournent comme services utilisateur modèles `codex-session@<nom>` (tmux `-L codex-<nom>`), avec quelques conversations nommées par rôle, dont l'audit et la console.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus plusieurs sessions ou conversations Codex nommées par rôle sous tmux."
+      },
+      {
+       "affirmation": "La CLI du PATH et l'app de bureau partagent le même `$CODEX_HOME` (`~/.codex`) : les sessions et la `queue` restent cohérentes entre les deux.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md indique que la CLI et l'app de bureau n'utilisent plus le même `$CODEX_HOME`."
+      },
+      {
+       "affirmation": "Codex sert surtout à auditer ce que fait Claude, sur trading-sim et ailleurs (la console de pilotage, par exemple) ; trading-sim figure parmi les projets approuvés.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus Codex comme outil d'audit de Claude sur trading-sim."
+      }
+     ],
+     "raison": "Réévaluation selon le profil de l’équipe : retrait des anciens projets et interfaces, sources primaires relues."
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Dans la CLI sous tmux, essayer `/agents` entre deux audits trading-sim ; résultat attendu : les conversations du serveur partagé sont visibles et sélectionnables."
+     },
+     "raison": "Réévaluation selon le profil de l’équipe : retrait des anciens projets et interfaces, sources primaires relues."
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "La commande `/agents` ouvre l'agent command center : elle permet de parcourir les conversations (chats) et de passer d'un agent à l'autre sur le serveur connecté.",
+     "affirmation": "/agents ouvre le centre des agents et permet de choisir une conversation.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La commande `/agents` disparaît de la liste des slash commands intégrées ou ne permet plus de parcourir et changer de conversation."
+     "releve_le": "2026-12-08",
+     "caduc_si": "La documentation change la syntaxe ou le comportement décrit."
     },
     {
-     "affirmation": "Depuis le 02/10/2026, l'interface Codex de Sylvain est la CLI sous tmux avec remote control depuis l'iPhone ; l'app de bureau n'est plus lancée au démarrage.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus la CLI sous tmux comme interface Codex principale de Sylvain."
-    },
-    {
-     "affirmation": "Les sessions Codex tournent comme services utilisateur modèles `codex-session@<nom>` (tmux `-L codex-<nom>`), avec quelques conversations nommées par rôle, dont l'audit et la console.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus plusieurs sessions ou conversations Codex nommées par rôle sous tmux."
-    },
-    {
-     "affirmation": "La CLI du PATH et l'app de bureau partagent le même `$CODEX_HOME` (`~/.codex`) : les sessions et la `queue` restent cohérentes entre les deux.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md indique que la CLI et l'app de bureau n'utilisent plus le même `$CODEX_HOME`."
-    },
-    {
-     "affirmation": "Codex sert surtout à auditer ce que fait Claude, sur trading-sim et ailleurs (la console de pilotage, par exemple) ; trading-sim figure parmi les projets approuvés.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus Codex comme outil d'audit de Claude sur trading-sim."
+     "affirmation": "Le chef d’intégration compose les lots à partir des travaux de l’équipe.",
+     "source": "contexte:methode.organisation",
+     "releve_le": "2026-12-08",
+     "caduc_si": "La répartition des rôles change."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "chef-integration"
+    ],
+    "outil": "/agents",
+    "niveau": "surveiller",
+    "action": "Essayer /agents pour retrouver une conversation de relecture de delta-ia.",
+    "commande": "/agents",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-app",
@@ -1041,7 +1086,7 @@
    "categorie": "commandes",
    "nom": "/apps",
    "gabarit": "complet",
-   "description": "Parcourt les apps connectées et insère l'app choisie dans le prompt sous la forme `$app-slug`. Elle prépare ainsi une demande qui utilise explicitement un connecteur.",
+   "description": "Affiche les apps disponibles. Le choix insère une mention `$app-slug` dans le prompt.",
    "description_source": "Browse apps (connectors) and insert them into your prompt. — Attach an app as $app-slug before asking Codex to use it.",
    "usage": "/apps",
    "usage_nature": "syntaxe",
@@ -1050,7 +1095,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Dans delta-ia, essayer `/apps`, sélectionner Delta-IA puis demander une fiche avec ses sources ; vérifier que le connecteur est proposé et que la réponse cite la fiche."
+    "pourquoi": "Dans delta-ia, le relecteur Codex pourrait essayer `/apps` et vérifier si le connecteur de référence y figure ; si proposé, sélectionner l’app et demander une fiche sourcée, sans supposer qu’un serveur MCP apparaît nécessairement parmi les apps."
    },
    "sources": [
     {
@@ -1063,7 +1108,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-08",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1088,43 +1133,88 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La commande /apps permet de parcourir les apps (connectors) et de les insérer dans le prompt.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande /apps disparaît de la liste des built-in slash commands ou change de fonction."
+      },
+      {
+       "affirmation": "La documentation indique d'attacher une app sous la forme $app-slug avant de demander à Codex de l'utiliser.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La syntaxe $app-slug change ou n'est plus décrite dans la documentation."
+      },
+      {
+       "affirmation": "Le connecteur Delta-IA (compte OpenAI) est déclaré utilisé par Codex et par ChatGPT Work ; son usage par Codex est réglé par ~/.codex/AGENTS.md.",
+       "source": "contexte:config.codex.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne déclare plus le connecteur Delta-IA comme utilisé par Codex."
+      },
+      {
+       "affirmation": "Point à recouper : Codex a écrit « si Delta-IA devient accessible à Codex », ce qui suggère qu'il ne perçoit pas encore cet accès ; l'écart est à vérifier avant de compter sur cette consultation.",
+       "source": "contexte:config.codex.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md retire ce point à recouper ou constate que Codex perçoit bien l'accès à Delta-IA."
+      }
+     ],
+     "raison": "Réévaluation selon le profil de l’équipe : retrait des anciens projets et interfaces, sources primaires relues."
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Dans delta-ia, essayer `/apps`, sélectionner Delta-IA puis demander une fiche avec ses sources ; vérifier que le connecteur est proposé et que la réponse cite la fiche."
+     },
+     "raison": "Réévaluation selon le profil de l’équipe : retrait des anciens projets et interfaces, sources primaires relues."
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "348415614e356a98053a789013951fce3ceb4a3f",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.codex.mcp": {
-     "sha1": "489642bb494856f784b36b93dd05732ae846b6d2",
-     "pourquoi": "Delta-IA est déclaré utilisé par Codex et ChatGPT Work."
+     "sha1": "32a4a29bfe8ca1891e1aca20441225d684ba2d76",
+     "pourquoi": "Le connecteur fournit les fiches de référence et l’état des versions."
+    },
+    "projet.delta-ia": {
+     "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+     "pourquoi": "delta-ia publie la référence commune."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "La commande /apps permet de parcourir les apps (connectors) et de les insérer dans le prompt.",
+     "affirmation": "/apps insère la mention de l’app sélectionnée dans le prompt.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La commande /apps disparaît de la liste des built-in slash commands ou change de fonction."
+     "releve_le": "2026-12-08",
+     "caduc_si": "La documentation change la syntaxe ou le comportement décrit."
     },
     {
-     "affirmation": "La documentation indique d'attacher une app sous la forme $app-slug avant de demander à Codex de l'utiliser.",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La syntaxe $app-slug change ou n'est plus décrite dans la documentation."
-    },
-    {
-     "affirmation": "Le connecteur Delta-IA (compte OpenAI) est déclaré utilisé par Codex et par ChatGPT Work ; son usage par Codex est réglé par ~/.codex/AGENTS.md.",
+     "affirmation": "Le connecteur fournit les fiches de référence à Codex.",
      "source": "contexte:config.codex.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne déclare plus le connecteur Delta-IA comme utilisé par Codex."
-    },
-    {
-     "affirmation": "Point à recouper : Codex a écrit « si Delta-IA devient accessible à Codex », ce qui suggère qu'il ne perçoit pas encore cet accès ; l'écart est à vérifier avant de compter sur cette consultation.",
-     "source": "contexte:config.codex.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md retire ce point à recouper ou constate que Codex perçoit bien l'accès à Delta-IA."
+     "releve_le": "2026-12-08",
+     "caduc_si": "Le connecteur ou son rôle dans le flux documentaire change."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-codex"
+    ],
+    "outil": "/apps",
+    "niveau": "surveiller",
+    "action": "Vérifier si /apps propose le connecteur de référence, puis contrôler la mention et la source de la fiche retournée.",
+    "commande": "/apps",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-archive",
@@ -1201,16 +1291,16 @@
    "categorie": "commandes",
    "nom": "/cd",
    "gabarit": "complet",
-   "description": "Change le répertoire de travail de la conversation principale au repos. La forme `/cd <path>` choisit un chemin ; `/cd` seul sélectionne le dossier personnel, sans saisie en attente ni terminal en arrière-plan.",
+   "description": "Change le dossier de la conversation principale au repos. Sans chemin, `/cd` choisit le dossier personnel.",
    "description_source": "Change the session’s working directory. — Continue an idle primary chat in another directory.",
    "usage": "/cd",
    "usage_nature": "syntaxe",
-   "exemple": "/cd ~/projets/delta-ia",
+   "exemple": "/cd",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Dans une conversation de lecture de delta-ia au repos, essayer `/cd ~/projets/delta-ia` puis `/pwd` ; résultat attendu : le répertoire annoncé est celui du dépôt."
+    "verdict": "ignorer",
+    "pourquoi": "Les missions sont livrées depuis leur worktree ; aucun besoin de déplacer une conversation entre dépôts n’est déclaré, et `/cd` sans argument changerait son dossier vers le répertoire personnel."
    },
    "sources": [
     {
@@ -1220,17 +1310,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "CLI sous tmux et pilotage depuis l’iPhone."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Chaque développeur livre une branche depuis son worktree."
     }
    },
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-08",
    "historique": [
     {
      "date": "2026-10-14",
@@ -1243,42 +1333,67 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La commande intégrée `/cd` change le répertoire de travail de la session (« Change the session’s working directory »).",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la commande `/cd` disparaît de la liste des slash commands intégrées ou change de rôle"
+      },
+      {
+       "affirmation": "`/cd` permet de poursuivre une conversation principale au repos dans un autre répertoire (« Continue an idle primary chat in another directory »).",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la documentation ne limite plus `/cd` à une conversation principale au repos ou retire cette description"
+      },
+      {
+       "affirmation": "Depuis le 02/10/2026, Sylvain utilise Codex surtout par la CLI sous tmux, avec quelques conversations nommées par rôle, dont l'audit et la console.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus l'usage de la CLI Codex sous tmux ni ces conversations nommées par rôle"
+      },
+      {
+       "affirmation": "Codex travaille déjà sur delta-ia : `mission-codex` lance `codex exec -C <worktree>` pour des missions de développement sur delta-ia et discipline.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus l'usage de Codex sur le dépôt delta-ia"
+      },
+      {
+       "affirmation": "Le rôle déclaré de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md attribue un autre rôle principal à Codex"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Dans une conversation de lecture de delta-ia au repos, essayer `/cd ~/projets/delta-ia` puis `/pwd` ; résultat attendu : le répertoire annoncé est celui du dépôt."
+     },
+     "raison": "Réévaluation selon le profil de l’équipe : retrait des anciens projets et interfaces, sources primaires relues."
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
     }
    ],
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "La commande intégrée `/cd` change le répertoire de travail de la session (« Change the session’s working directory »).",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la commande `/cd` disparaît de la liste des slash commands intégrées ou change de rôle"
-    },
-    {
-     "affirmation": "`/cd` permet de poursuivre une conversation principale au repos dans un autre répertoire (« Continue an idle primary chat in another directory »).",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la documentation ne limite plus `/cd` à une conversation principale au repos ou retire cette description"
-    },
-    {
-     "affirmation": "Depuis le 02/10/2026, Sylvain utilise Codex surtout par la CLI sous tmux, avec quelques conversations nommées par rôle, dont l'audit et la console.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus l'usage de la CLI Codex sous tmux ni ces conversations nommées par rôle"
-    },
-    {
-     "affirmation": "Codex travaille déjà sur delta-ia : `mission-codex` lance `codex exec -C <worktree>` pour des missions de développement sur delta-ia et discipline.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus l'usage de Codex sur le dépôt delta-ia"
-    },
-    {
-     "affirmation": "Le rôle déclaré de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md attribue un autre rôle principal à Codex"
-    }
-   ],
-   "impact_equipe": null
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [],
+    "outil": "/cd",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-clear",
@@ -1596,7 +1711,7 @@
    "categorie": "commandes",
    "nom": "codex agents",
    "gabarit": "complet",
-   "description": "Ouvre le centre de commandes des agents depuis le terminal. La note de version 0.167.0 ajoute son ouverture avec `codex agents --no-daemon` et les indicateurs de résultats non lus ; la restriction inverse des anciens commentaires concernait les versions précédentes.",
+   "description": "Ouvre le centre des agents depuis le terminal. La documentation actuelle exclut `--no-daemon`.",
    "description_source": "Open the agent command center on a shared local or remote server. (maturité : Stable)",
    "usage": "codex agents",
    "usage_nature": "syntaxe",
@@ -1605,7 +1720,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Après mise à jour de la CLI terminal vers 0.167.0, essayer `codex agents` entre deux conversations d’audit trading-sim sous tmux ; résultat attendu : les résultats non lus sont repérables dans le centre. La variante `--no-daemon` est ajoutée par la release, sans remplacer le serveur partagé utilisé pour ton remote control."
+    "pourquoi": "Le chef d’intégration pourrait essayer `codex agents` pour retrouver une conversation de relecture de delta-ia ; résultat attendu : ouverture du centre et sélection de la conversation voulue."
    },
    "sources": [
     {
@@ -1615,21 +1730,21 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Codex sous tmux avec remote control et deux binaires distincts."
+    "methode.organisation": {
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "Le chef d’intégration compose les lots et traite la fusion."
     },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Conversations d’audit Codex de trading-sim."
+    "projet.delta-ia": {
+     "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+     "pourquoi": "delta-ia est un dépôt de l’équipe."
     }
    },
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Command overview",
-   "maj_le": "2026-11-06",
+   "maj_le": "2026-12-08",
    "historique": [
     {
      "date": "2026-10-14",
@@ -1692,24 +1807,65 @@
     {
      "date": "2026-11-06",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La release 0.167.0 annonce codex agents --no-daemon et les indicateurs de résultats non lus dans le centre et le sélecteur de sessions.",
+       "source": "https://github.com/openai/codex/releases/tag/rust-v0.167.0",
+       "releve_le": "2026-11-06",
+       "caduc_si": "Une release ultérieure retire cette combinaison ou modifie le centre de commandes."
+      },
+      {
+       "affirmation": "Codex sert aux audits de trading-sim et se pilote en CLI sous tmux avec remote control depuis l’iPhone.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-11-06",
+       "caduc_si": "Le rôle d’audit ou l’interface principale décrits dans CONTEXTE.md changent."
+      }
+     ],
+     "raison": "Réévaluation selon le profil de l’équipe : retrait des anciens projets et interfaces, sources primaires relues."
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Après mise à jour de la CLI terminal vers 0.167.0, essayer `codex agents` entre deux conversations d’audit trading-sim sous tmux ; résultat attendu : les résultats non lus sont repérables dans le centre. La variante `--no-daemon` est ajoutée par la release, sans remplacer le serveur partagé utilisé pour ton remote control."
+     },
+     "raison": "Réévaluation selon le profil de l’équipe : retrait des anciens projets et interfaces, sources primaires relues."
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "La release 0.167.0 annonce codex agents --no-daemon et les indicateurs de résultats non lus dans le centre et le sélecteur de sessions.",
-     "source": "https://github.com/openai/codex/releases/tag/rust-v0.167.0",
-     "releve_le": "2026-11-06",
-     "caduc_si": "Une release ultérieure retire cette combinaison ou modifie le centre de commandes."
+     "affirmation": "codex agents ouvre le centre des agents ; --no-daemon n’est pas pris en charge.",
+     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview",
+     "releve_le": "2026-12-08",
+     "caduc_si": "La documentation change la syntaxe ou le comportement décrit."
     },
     {
-     "affirmation": "Codex sert aux audits de trading-sim et se pilote en CLI sous tmux avec remote control depuis l’iPhone.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-11-06",
-     "caduc_si": "Le rôle d’audit ou l’interface principale décrits dans CONTEXTE.md changent."
+     "affirmation": "Le chef d’intégration compose les lots de l’équipe.",
+     "source": "contexte:methode.organisation",
+     "releve_le": "2026-12-08",
+     "caduc_si": "La répartition des rôles change."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "chef-integration"
+    ],
+    "outil": "codex agents",
+    "niveau": "surveiller",
+    "action": "Essayer codex agents pour retrouver une conversation de relecture de delta-ia.",
+    "commande": "codex agents",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview"
+   }
   },
   {
    "id": "codex-commandes-codex-app-server",
@@ -1960,16 +2116,16 @@
    "categorie": "commandes",
    "nom": "codex completion",
    "gabarit": "complet",
-   "description": "Génère les complétions du shell choisi sur stdout. Le shell doit être fourni.",
+   "description": "Génère un script de complétion pour le shell indiqué. Le résultat est écrit sur la sortie standard.",
    "description_source": "Generate shell completion scripts for Bash, Zsh, Fish, or PowerShell. (maturité : Stable)",
    "usage": "codex completion <SHELL>",
    "usage_nature": "syntaxe",
-   "exemple": "codex completion bash",
+   "exemple": "codex completion zsh > \"${fpath[1]}/_codex\"",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Dans le flux CLI/tmux des audits trading-sim, essaie codex completion bash : résultat attendu, un script de complétion Bash produit sans modifier le shell."
+    "verdict": "ignorer",
+    "pourquoi": "Aucun objectif de complétion du shell n’est déclaré pour les missions CLI de l’équipe ; l’exemple avec redirection écrit un fichier et ne configure pas à lui seul tous les shells."
    },
    "sources": [
     {
@@ -1982,7 +2138,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Command overview",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-08",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2011,49 +2167,74 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La commande `codex completion <SHELL>` génère des scripts de complétion de shell pour Bash, Zsh, Fish ou PowerShell.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la commande `codex completion` change de syntaxe, ne prend plus en charge Bash ou disparaît de la documentation"
+      },
+      {
+       "affirmation": "La documentation classe `codex completion` au niveau de maturité Stable.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la documentation change le niveau de maturité de `codex completion` ou retire la commande"
+      },
+      {
+       "affirmation": "L'interface Codex de Sylvain est la CLI sous tmux avec remote control depuis l'iPhone, depuis le 02/10/2026.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus l'usage de la CLI Codex sous tmux"
+      },
+      {
+       "affirmation": "Depuis le 02/10, l'essentiel de l'activité Codex passe par la CLI sous tmux, avec quelques conversations nommées par rôle, dont l'audit et la console.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus de conversation d'audit sous tmux ni l'usage principal de la CLI"
+      },
+      {
+       "affirmation": "Codex sert surtout à auditer ce que fait Claude, sur trading-sim et ailleurs ; trading-sim figure parmi les projets approuvés.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus le rôle d'audit de Codex sur trading-sim ou retire trading-sim des projets approuvés"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Dans le flux CLI/tmux des audits trading-sim, essaie codex completion bash : résultat attendu, un script de complétion Bash produit sans modifier le shell."
+     },
+     "raison": "Réévaluation selon le profil de l’équipe : retrait des anciens projets et interfaces, sources primaires relues."
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI sous tmux est utilisée et pilotée depuis l’iPhone."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "L’équipe utilise Codex CLI, sans pratique de complétion du shell décrite."
     }
    },
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "La commande `codex completion <SHELL>` génère des scripts de complétion de shell pour Bash, Zsh, Fish ou PowerShell.",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la commande `codex completion` change de syntaxe, ne prend plus en charge Bash ou disparaît de la documentation"
-    },
-    {
-     "affirmation": "La documentation classe `codex completion` au niveau de maturité Stable.",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la documentation change le niveau de maturité de `codex completion` ou retire la commande"
-    },
-    {
-     "affirmation": "L'interface Codex de Sylvain est la CLI sous tmux avec remote control depuis l'iPhone, depuis le 02/10/2026.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus l'usage de la CLI Codex sous tmux"
-    },
-    {
-     "affirmation": "Depuis le 02/10, l'essentiel de l'activité Codex passe par la CLI sous tmux, avec quelques conversations nommées par rôle, dont l'audit et la console.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus de conversation d'audit sous tmux ni l'usage principal de la CLI"
-    },
-    {
-     "affirmation": "Codex sert surtout à auditer ce que fait Claude, sur trading-sim et ailleurs ; trading-sim figure parmi les projets approuvés.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus le rôle d'audit de Codex sur trading-sim ou retire trading-sim des projets approuvés"
-    }
-   ],
-   "impact_equipe": null
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [],
+    "outil": "codex completion",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview"
+   }
   },
   {
    "id": "codex-commandes-codex-debug-app-server-send-message-v2",
