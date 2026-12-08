@@ -1,7 +1,7 @@
 {
  "perimetre": "openai",
  "categorie": "fonctionnalites",
- "maj_le": "2026-11-24",
+ "maj_le": "2026-12-08",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -3260,16 +3260,16 @@
    "categorie": "fonctionnalites",
    "nom": "Code review",
    "gabarit": "complet",
-   "description": "La relecture de code aide à examiner les changements, rechercher des défauts et préparer des observations vérifiables. La documentation distingue les revues de pull requests et les questions ciblées sur le comportement attendu.",
+   "description": "Dans Codex CLI, `/review` lance un relecteur dédié sur le diff choisi, sans modifier l’arbre de travail ; le périmètre peut être une branche, les changements non commités, un commit ou des instructions ciblées. Le plugin Code Review traite les pull requests dans les surfaces compatibles. L’extrait `@Capture` désormais repris dans usage montre une démonstration vidéo dans l’application de bureau, sans établir sa disponibilité en CLI ni remplacer `/review`.",
    "description_source": "Use ChatGPT or Codex to understand code changes, investigate potential issues, and prepare review feedback.",
-   "usage": "Walk me through this pull request. Focus on the default filter and what\nhappens when there are no matching issues. All should remain the default.",
+   "usage": "@Capture Record a short demo of the new filters on the issue board.\nSwitch from Open to Closed. Let me review the video before posting.",
    "usage_nature": "syntaxe",
-   "exemple": "Walk me through this pull request. Focus on the default filter and what\nhappens when there are no matching issues. All should remain the default.",
-   "disponibilite": null,
+   "exemple": "/review",
+   "disponibilite": "Codex CLI pour /review ; Capture documenté dans l’application de bureau, accès CLI non établi.",
    "statut_usage": "utilise",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Le relecteur-codex vérifie indépendamment le diff de la révision livrée ; conserver une relecture ciblée sur les critères de réception avant que le chef d’intégration traite la fusion."
+    "pourquoi": "Le relecteur-codex vérifie indépendamment la révision livrée avant la fusion : ouvrir `/review`, choisir Review a commit et sélectionner le commit livré, puis confronter les constats au diff et aux critères de réception. L’exemple Capture de l’application ne change pas cette pratique CLI."
    },
    "sources": [
     {
@@ -3282,7 +3282,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-12-06",
+   "maj_le": "2026-12-08",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3355,51 +3355,90 @@
     {
      "date": "2026-12-06",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "usage modifié dans la documentation",
+     "avant": "Walk me through this pull request. Focus on the default filter and what\nhappens when there are no matching issues. All should remain the default.",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "ChatGPT ou Codex permettent d’examiner des changements de code et de préparer une revue ciblée.",
+       "source": "https://learn.chatgpt.com/docs/code-review",
+       "releve_le": "2026-12-06",
+       "caduc_si": "La documentation modifie ou retire le comportement décrit."
+      },
+      {
+       "affirmation": "Les relecteurs Sonnet et Codex vérifient indépendamment les livraisons.",
+       "source": "contexte:methode.organisation",
+       "releve_le": "2026-12-06",
+       "caduc_si": "La pratique décrite dans cette section de contexte change."
+      },
+      {
+       "affirmation": "Le relecteur vérifie la révision livrée et le chef d’intégration traite ensuite la fusion.",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-12-06",
+       "caduc_si": "La pratique décrite dans cette section de contexte change."
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentée"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "L’équipe utilise Codex CLI pour les missions et les relectures."
+    },
     "methode.organisation": {
      "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
-     "pourquoi": "Les relecteurs Sonnet et Codex vérifient indépendamment les livraisons."
+     "pourquoi": "Le relecteur-codex intervient indépendamment de l’auteur."
     },
     "methode.missions": {
      "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
-     "pourquoi": "Le relecteur vérifie la révision livrée et le chef d’intégration traite ensuite la fusion."
+     "pourquoi": "La relecture porte sur la révision livrée avant la fusion par le chef d’intégration."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "ChatGPT ou Codex permettent d’examiner des changements de code et de préparer une revue ciblée.",
-     "source": "https://learn.chatgpt.com/docs/code-review",
-     "releve_le": "2026-12-06",
-     "caduc_si": "La documentation modifie ou retire le comportement décrit."
-    },
-    {
-     "affirmation": "Les relecteurs Sonnet et Codex vérifient indépendamment les livraisons.",
-     "source": "contexte:methode.organisation",
-     "releve_le": "2026-12-06",
-     "caduc_si": "La pratique décrite dans cette section de contexte change."
-    },
-    {
-     "affirmation": "Le relecteur vérifie la révision livrée et le chef d’intégration traite ensuite la fusion.",
-     "source": "contexte:methode.missions",
-     "releve_le": "2026-12-06",
-     "caduc_si": "La pratique décrite dans cette section de contexte change."
-    }
-   ],
    "impact_equipe": {
     "roles": [
      "relecteur-codex",
      "chef-integration"
     ],
-    "outil": "Code review",
+    "outil": "Codex CLI /review",
     "niveau": "agir",
-    "action": "Vérifier le diff de la révision livrée selon les critères de réception et joindre les constats sourcés.",
-    "commande": null,
+    "action": "Sur la révision livrée, ouvrir /review, choisir Review a commit et sélectionner le commit à relire ; confronter les constats au diff et aux critères de réception avant fusion.",
+    "commande": "/review",
     "url": "https://learn.chatgpt.com/docs/code-review"
-   }
+   },
+   "provenance": [
+    {
+     "affirmation": "En CLI, /review lance un relecteur dédié sur le diff sélectionné sans modifier l’arbre de travail ; Review a commit cible un commit précis.",
+     "source": "https://learn.chatgpt.com/docs/code-review",
+     "releve_le": "2026-12-08",
+     "caduc_si": "La documentation retire /review, modifie ses périmètres ou annonce une modification de l’arbre."
+    },
+    {
+     "affirmation": "La section Show a visual change with Capture et son exemple @Capture sont bornés à la surface app.",
+     "source": "https://learn.chatgpt.com/docs/code-review",
+     "releve_le": "2026-12-08",
+     "caduc_si": "La documentation étend Capture à la CLI ou change les surfaces prises en charge."
+    },
+    {
+     "affirmation": "L’équipe utilise Codex CLI pour les relectures ; le relecteur vérifie la révision livrée avant la fusion.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-08",
+     "caduc_si": "Le contexte modifie la pratique de relecture de la révision livrée."
+    }
+   ]
   },
   {
    "id": "codex-fonctionnalites-page-codex-cli",
