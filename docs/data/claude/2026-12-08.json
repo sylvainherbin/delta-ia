@@ -1,0 +1,272 @@
+{
+  "date": "2026-12-08",
+  "perimetre": "claude",
+  "agent": "claude-code",
+  "genere_le": "2026-12-08T03:10:00+00:00",
+  "synthese": "Compte et quotas : la remise à zéro complète gratuite annoncée le 10/11 expire le 10/12 à 14 h PT (22 h UTC, 23 h à Paris) : sur chaque compte où elle est encore listée, utilise-la avant (Settings > Usage). Claude semaine à 48 % et semaine Fable à 67 % (`rapports/usage.json`, relevé du 08/12 à 03 h 01 UTC, remise à zéro le 13/12 à 16 h 00 UTC), session 5 h non mesurée ; ChatGPT semaine à 68 % (relevé à 01 h 06 UTC, remise à zéro le 10/12 à 07 h 27 UTC) ; aucun quota hebdomadaire au seuil de 80 %. Claude Code 2.1.339, installée et à jour, corrige des worktrees supprimés à tort et des messages comptés deux fois dans l'usage, ajoute une confirmation avant de poursuivre une conversation sur un autre compte et peut ne pas démarrer sous Linux avec certaines limites mémoire.",
+  "sources_en_echec": [],
+  "contrat": "equipe-1",
+  "elements": [
+    {
+      "id": "claude-aide-remise-a-zero-article",
+      "ids_bruts": [
+        "claude-aide-remise-a-zero-article"
+      ],
+      "revision": true,
+      "produit": "claude",
+      "titre": "Remises à zéro : la page d'aide précise le sort d'une remise après rétrogradation ; la remise complète annoncée le 10/11 expire le 10/12 à 22 h UTC",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Page d'aide révisée. Ajoutée : « Once a cancellation or downgrade takes effect, any reset you haven't used is no longer available on the Free plan or the lower plan. » Ajoutée : « If you return to the same plan or a higher one before the reset expires, we can't guarantee you'll get it back. » Retirée : « If you downgrade or cancel before using your reset, it's no longer available. » Les trois types de remise (5 heures, hebdomadaire, Fable) sont inchangés, seule leur mise en forme l'est. La remise complète annoncée le 10/11 sur X par @ClaudeDevs, utilisable jusqu'au 10/12 à 14 h PT, ne figure pas dans cette page.",
+      "sources": [
+        {
+          "url": "https://support.claude.com/en/articles/17007452-what-is-a-limit-reset#what-is-a-limit-reset",
+          "libelle": "Claude — What is a limit reset? (centre d'aide)",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/ClaudeDevs/status/2120275296637321476",
+          "libelle": "@ClaudeDevs — remise à zéro complète, annonce du 10/11",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "fort",
+      "pour_toi": "Les limites ne changent pas, ni à la hausse ni à la baisse ; ce qui presse est une échéance : la remise complète gratuite annoncée le 10/11 pour les comptes Pro, Max, Ultra et Team est perdue après le 10/12 à 14 h PT (22 h UTC) si elle n'a pas été utilisée. L'équipe utilise Claude Code avec plusieurs comptes Claude, dont les limites et remises servent à planifier le travail : la vérification vaut pour chacun. Sur le compte relevé par OBSERVATORY le 08/12 à 03 h 01 UTC, la semaine Claude est à 48 % et la semaine Fable à 67 %, avec une remise hebdomadaire le 13/12 à 16 h 00 UTC qu'une remise utilisée ne déplace pas. Une rétrogradation ou une annulation devenue effective retire aussi une remise non utilisée, sans garantie de la retrouver.",
+      "projets_concernes": [],
+      "action": {
+        "description": "Avant le 10/12/2026 à 22 h UTC (23 h à Paris), utiliser sur chaque compte Claude de l'équipe la remise complète si elle y est encore listée.",
+        "etapes": [
+          "Ouvre https://claude.ai/settings/usage (web, Claude Desktop ou mobile, pas Claude Code), section « Limit resets » ; résultat attendu : la remise et sa date d'expiration s'affichent si le compte la détient encore.",
+          "Le 10/12/2026 avant 22 h UTC, le plus tard que tu peux t'y tenir pour qu'elle rende davantage d'usage, clique « Reset for free » puis confirme ; l'action ne s'annule pas ; résultat attendu : les limites du compte reviennent à plein.",
+          "Ne fais prendre effet à aucune rétrogradation ni annulation avant d'avoir utilisé une remise détenue."
+        ],
+        "effort": "5min"
+      },
+      "kb_refs": [
+        "claude-fonctionnalites-page-17007452-what-is-a-limit-reset"
+      ],
+      "contexte_sections": {
+        "config.claude-code": {
+          "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+          "pourquoi": "Plusieurs comptes Claude ; leurs limites et remises servent à planifier le travail."
+        },
+        "optimisation.pistes": {
+          "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+          "pourquoi": "Priorité sur les limites qui changent la capacité de livrer, relire ou poser un lot."
+        }
+      },
+      "impact_equipe": {
+        "roles": [
+          "superviseur",
+          "chef-dev"
+        ],
+        "outil": "Remise à zéro des limites Claude",
+        "niveau": "agir",
+        "action": "Avant le 10/12/2026 à 22 h UTC, utiliser sur chaque compte de l'équipe la remise complète encore listée dans Settings > Usage.",
+        "commande": null,
+        "url": "https://x.com/ClaudeDevs/status/2120275296637321476"
+      }
+    },
+    {
+      "id": "claude-code-2.1.339",
+      "ids_bruts": [
+        "claude-code-2.1.339"
+      ],
+      "produit": "claude-code",
+      "titre": "Claude Code 2.1.339 : worktrees supprimés à tort et usage compté deux fois corrigés, confirmation avant de changer de compte, nouvelles conditions de démarrage sous Linux",
+      "version": "2.1.339",
+      "date_publication": "2026-12-07",
+      "type": "changement_rupture",
+      "resume": "Ajouts : confirmation avant de poursuivre une conversation sur un autre compte ou une autre organisation, choix « don't ask again » et `CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1`, avertissements sur la fin du contrôle de sécurité intégré du mode auto, Haiku 5.5 dans `/model` sur Bedrock, Vertex et Foundry, `/background` et `/fork` en Code Mode avec Remote Control, choix du dossier d'une nouvelle session servie par `claude remote-control`. Correctifs : worktrees supprimés alors que du travail venait d'y être enregistré, premier message après une pause ou une reprise parfois envoyé et compté deux fois, coût de `/btw` après une pause, message perdu entre sessions non signalé, tâches planifiées sautées ou déclenchées en trop, `/code-review` refusant ses constats à libellé trop long, hooks Stop recevant la réponse d'un tour antérieur. Changements : démarrage sous Linux qui peut échouer avec `vm.overcommit_memory=2` ou certaines valeurs de `ulimit -d` sous 7 Go, pile d'au moins 540 Ko requise, `BUN_INSPECT` et la plupart des `BUN_OPTIONS` ignorés, demandes de permission qui attendent tant qu'un message n'est pas envoyé, ruptures pour le self-hosted runner. Le correctif de la 2.1.337 sur les requêtes refusées en boucle dans les sessions cloud à la limite d'usage est annulé.",
+      "sources": [
+        {
+          "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21339",
+          "libelle": "Claude Code 2.1.339 — CHANGELOG.md",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "fort",
+      "pour_toi": "Les limites publiées ne changent pas, mais la 2.1.339, installée et à jour (`docs/data/versions.json`), retire deux consommations en trop : le premier message après une pause ou une reprise compté deux fois, et `/btw` après une pause qui faisait repayer toute la conversation. Plusieurs comptes Claude participent au développement : le terminal demande désormais confirmation avant de poursuivre une conversation sur un autre compte, et `CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1` désactive le dialogue « This session belongs to another account ». Les développeurs livrent depuis un worktree : les suppressions à tort après un enregistrement, pendant un workflow ou pour la session lancée dedans sont corrigées. Les chefs coordonnent plusieurs sessions : Claude est prévenu quand un message à une session de la même machine se perd, et une demande de permission attend tant qu'un message non envoyé reste dans la saisie, ce qui pourrait retenir une session. Un sous-agent devrait moins souvent prendre un modèle plus coûteux que celui de la session sans demande. La baisse de mémoire n'est pas chiffrée, et le démarrage sous Linux dépend désormais des réglages mémoire du shell lanceur, à vérifier là où OPÉRER ouvre les sessions. Les variables numériques lisent `64k` comme 64000 et ignorent une durée comme `60s`. Une session qui affiche l'avertissement de fin du contrôle intégré du mode auto ne reçoit pas le contrôle côté serveur qui le remplace.",
+      "projets_concernes": [
+        "discipline",
+        "delta-ia"
+      ],
+      "action": {
+        "description": "Vérifier les conditions de démarrage et les variables numériques avant la prochaine pose ; revérifier le 2026-12-15 les correctifs d'usage, aucune échéance publiée.",
+        "etapes": [
+          "Commande : `ulimit -d; cat /proc/sys/vm/overcommit_memory` ; essai : dans le shell qui lance les sessions OPÉRER de `discipline` ; résultat attendu : `unlimited` ou au moins 7 Go, et une valeur autre que 2.",
+          "Commande : `env | grep -E '^(CLAUDE|BASH|MCP)_[A-Z_]*=[0-9]+(ms|s|k|m)$'` ; essai : dans un shell de session de `delta-ia`, puis relecture du bloc `env` de `settings.json` ; résultat attendu : aucune ligne, sinon écrire la valeur voulue sans unité.",
+          "Commande : `CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1` ; essai : garde-la hors des sessions par défaut et ne la pose que sur une session de `discipline` reprise exprès sur un autre compte ; résultat attendu : cette session reprend sans le dialogue, les autres continuent de demander.",
+          "Commande : `printenv CLAUDE_CODE_AUTO_MODE_SERVER` ; essai : dans une session de `discipline` qui affiche l'avertissement du mode auto ; résultat attendu : si la sortie est `0`, le contrôle côté serveur est désactivé par cette variable."
+        ],
+        "effort": "30min"
+      },
+      "kb_refs": [
+        "claude-code-commandes-btw",
+        "claude-code-parametres-promptcachettl",
+        "claude-code-skills-code-review",
+        "claude-code-parametres-claude-code-auto-mode-server"
+      ],
+      "contexte_sections": {
+        "config.claude-code": {
+          "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+          "pourquoi": "Claude Code en CLI avec plusieurs comptes : confirmation de changement de compte et usage."
+        },
+        "methode.missions": {
+          "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+          "pourquoi": "Livraison depuis un worktree et pose d'un lot vérifié."
+        },
+        "env.multi-sessions": {
+          "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+          "pourquoi": "Chefs qui coordonnent plusieurs sessions : messages entre sessions et demandes en attente."
+        },
+        "config.claude-code.sous-agents": {
+          "sha1": "a5779c91484048197dafff993f48a8a982194069",
+          "pourquoi": "Explorateur et relecteur en sous-agents : choix du modèle au lancement."
+        },
+        "methode.operer": {
+          "sha1": "7b29e7bd04dfe2544a9c132ebcaff6c858ea1841",
+          "pourquoi": "Mémoire et coût du moteur qui suit les missions."
+        },
+        "optimisation.pistes": {
+          "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+          "pourquoi": "Priorités : bancs et fusions, mémoire, modèles et limites."
+        },
+        "projet.discipline": {
+          "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+          "pourquoi": "Dépôt d'OPÉRER, cible des essais de démarrage."
+        },
+        "projet.delta-ia": {
+          "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+          "pourquoi": "Dépôt de la veille, cible de l'essai sur les variables."
+        }
+      },
+      "impact_equipe": {
+        "roles": [
+          "chef-dev",
+          "dev-claude",
+          "relecteur-sonnet"
+        ],
+        "outil": "Claude Code 2.1.339",
+        "niveau": "agir",
+        "action": "Vérifier la limite de données du shell lanceur et le réglage vm.overcommit_memory, puis les variables numériques écrites avec une unité.",
+        "commande": "ulimit -d; cat /proc/sys/vm/overcommit_memory",
+        "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21339"
+      }
+    },
+    {
+      "id": "anthropic-status-ghh37vs48662",
+      "ids_bruts": [
+        "anthropic-status-ghh37vs48662"
+      ],
+      "produit": "claude",
+      "titre": "Incident du 07/12 : erreurs élevées sur plusieurs modèles de 07 h 16 à 08 h 09 UTC (résolu)",
+      "version": null,
+      "date_publication": "2026-12-07",
+      "type": "nouveaute",
+      "resume": "Incident de gravité « critical » sur claude.ai, l'API, Claude Code et Claude Cowork : erreurs élevées sur les requêtes à plusieurs modèles du 07/12 à 07 h 16 UTC au 07/12 à 08 h 09 UTC. Résolu.",
+      "sources": [
+        {
+          "url": "https://status.claude.com/incidents/ghh37vs48662",
+          "libelle": "Elevated errors for multiple models — status.claude.com",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "claude-apps-notes-2026-12-07",
+      "ids_bruts": [
+        "claude-apps-notes-2026-12-07"
+      ],
+      "produit": "claude",
+      "titre": "Claude Tag : accès GitHub en lecture seule pour Team et Enterprise",
+      "version": null,
+      "date_publication": "2026-12-07",
+      "type": "nouveaute",
+      "resume": "Les administrateurs des forfaits Team et Enterprise peuvent laisser les utilisateurs de Slack interroger Claude sur un dépôt GitHub sans que Claude puisse le modifier.",
+      "sources": [
+        {
+          "url": "https://claude.com/changelog?product=claude",
+          "libelle": "Claude apps — changelog — claude.com",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "claude-apps-notes-2026-11-20",
+      "ids_bruts": [
+        "claude-apps-notes-2026-11-20"
+      ],
+      "revision": true,
+      "produit": "claude",
+      "titre": "Note des apps du 20/11 révisée : la ligne sur computer use en bêta (Team, Enterprise) est retirée",
+      "version": null,
+      "date_publication": "2026-11-20",
+      "type": "nouveaute",
+      "resume": "Note révisée. Retirée : « Computer use in beta for Team and Enterprise : Computer use is rolling out gradually in beta to Team and Enterprise plans, and it stays off until an Owner or Primary Owner turns it on for the organization. » La note ne dit pas pourquoi et n'annonce pas de retrait de la fonction.",
+      "sources": [
+        {
+          "url": "https://claude.com/changelog?product=claude",
+          "libelle": "Claude apps — changelog — claude.com",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "https://claude.com/blog/how-anthropics-engineers-turn-ideas-into-ai-agents",
+      "ids_bruts": [
+        "https://claude.com/blog/how-anthropics-engineers-turn-ideas-into-ai-agents"
+      ],
+      "produit": "claude",
+      "titre": "Article d'Anthropic : méthode pour mener un agent de l'idée à la production en grande entreprise",
+      "version": null,
+      "date_publication": "2026-12-07",
+      "type": "nouveaute",
+      "resume": "Article de bonnes pratiques : cinq phases et 13 étapes (choix du cas, conception, construction et évaluations, mise en service, suivi), avec des critères d'acceptation fixés avant les essais en production et un jeu d'évaluation gelé. Il vise des déploiements en grande entreprise et n'annonce aucun changement de produit.",
+      "sources": [
+        {
+          "url": "https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents",
+          "libelle": "How Anthropic's engineers turn ideas into AI agents — claude.com",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    }
+  ],
+  "ecartes": [],
+  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e"
+}
