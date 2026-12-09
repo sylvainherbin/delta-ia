@@ -108,12 +108,12 @@
    "description_source": "Add a working directory for file access. Type a partial path to see matching directory suggestions; press Tab to accept one. Most .claude/ configuration isn't discovered from the added directory. You can't add most network paths, such as \\\\server\\share. After a successful add, your DirectoryAdded hooks run. If you run /add-dir while Claude is responding, Claude's next tool call can access the directory once you confirm the add",
    "usage": "/add-dir <path>",
    "usage_nature": "syntaxe",
-   "exemple": "/add-dir ~/projets/discipline",
+   "exemple": "/add-dir ../discipline",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Dans une session dont le dossier est `~/projets/delta-ia` (delta, delta-ia), `/add-dir ~/projets/discipline` donnerait accès au code d'OPÉRER, par exemple au barème `codex_modeles.py`, sans relancer la session ailleurs ; vérifier que la lecture marche après confirmation et que le `.claude/` de discipline n'est pas chargé."
+    "pourquoi": "Un changement peut toucher plusieurs dépôts, par exemple la remise des missions dans discipline et la veille de delta-ia : depuis une session ouverte sur delta-ia, `/add-dir` sur le dépôt discipline donnerait la lecture du code d'OPÉRER sans changer de session ; l'essai vérifie la lecture après confirmation et que le `.claude/` de discipline n'est pas chargé."
    },
    "sources": [
     {
@@ -126,7 +126,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-15",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-09-23",
@@ -216,63 +216,100 @@
     {
      "date": "2026-11-15",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "/add-dir <path> ajoute un répertoire de travail pour l'accès aux fichiers ; on tape un chemin partiel et Tab accepte une suggestion.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-11-15",
+       "caduc_si": "La commande /add-dir change de syntaxe ou disparaît de la documentation des commandes."
+      },
+      {
+       "affirmation": "La plupart de la configuration .claude/ n'est pas découverte depuis le répertoire ajouté par /add-dir.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-11-15",
+       "caduc_si": "La documentation indique que la configuration .claude/ du répertoire ajouté est chargée."
+      },
+      {
+       "affirmation": "Lancée pendant une réponse de Claude, /add-dir rend le répertoire accessible à l'appel d'outil suivant de Claude une fois l'ajout confirmé.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-11-15",
+       "caduc_si": "La documentation indique de nouveau que la commande attend la fin du tour avant de s'appliquer."
+      },
+      {
+       "affirmation": "Les sessions delta et delta-ia partagent le dossier de travail ~/projets/delta-ia.",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-11-15",
+       "caduc_si": "CONTEXTE.md ne rattache plus delta et delta-ia au dossier ~/projets/delta-ia."
+      },
+      {
+       "affirmation": "Le dépôt ~/projets/discipline porte le Delta Core, dont OPÉRER (moteur sans modèle : missions, incidents, échéances, allocation entre Claude et Codex).",
+       "source": "contexte:projet.discipline",
+       "releve_le": "2026-11-15",
+       "caduc_si": "CONTEXTE.md ne décrit plus le dépôt ~/projets/discipline ou OPÉRER n'y est plus porté."
+      },
+      {
+       "affirmation": "mission-codex passe toujours modèle et effort explicitement selon la nature de la mission, d'après le barème codex_modeles.py de discipline.",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-11-15",
+       "caduc_si": "CONTEXTE.md ne mentionne plus le barème codex_modeles.py dans discipline pour mission-codex."
+      }
+     ],
+     "raison": "section:config.claude-code.mcp"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Dans une session dont le dossier est `~/projets/delta-ia` (delta, delta-ia), `/add-dir ~/projets/discipline` donnerait accès au code d'OPÉRER, par exemple au barème `codex_modeles.py`, sans relancer la session ailleurs ; vérifier que la lecture marche après confirmation et que le `.claude/` de discipline n'est pas chargé."
+     },
+     "raison": "section:config.claude-code.mcp"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "delta et delta-ia partagent le dossier de travail `~/projets/delta-ia`."
+    "projet.vue-ensemble": {
+     "sha1": "ee88afb227c2d23fbaed38b44c15219be98e1e8b",
+     "pourquoi": "Une nouveauté peut concerner plusieurs dépôts, comme la remise des missions et la veille."
     },
     "projet.discipline": {
-     "sha1": "94f7999d4a666931335a8f8526affbd6ca45ac97",
-     "pourquoi": "Dépôt `~/projets/discipline` qui porte OPÉRER et JUGER."
-    },
-    "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "Barème `codex_modeles.py` de `discipline` utilisé par `mission-codex`."
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "Le dépôt discipline porte OPÉRER et le moteur de missions."
     }
    },
    "exemple_origine": "compose",
    "provenance": [
     {
-     "affirmation": "/add-dir <path> ajoute un répertoire de travail pour l'accès aux fichiers ; on tape un chemin partiel et Tab accepte une suggestion.",
+     "affirmation": "/add-dir <path> ajoute un répertoire de travail pour l'accès aux fichiers ; la plupart de la configuration .claude/ n'est pas découverte depuis le répertoire ajouté.",
      "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-11-15",
-     "caduc_si": "La commande /add-dir change de syntaxe ou disparaît de la documentation des commandes."
+     "releve_le": "2026-12-09",
+     "caduc_si": "La commande /add-dir change de syntaxe, disparaît ou charge la configuration .claude/ du répertoire ajouté."
     },
     {
-     "affirmation": "La plupart de la configuration .claude/ n'est pas découverte depuis le répertoire ajouté par /add-dir.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-11-15",
-     "caduc_si": "La documentation indique que la configuration .claude/ du répertoire ajouté est chargée."
-    },
-    {
-     "affirmation": "Lancée pendant une réponse de Claude, /add-dir rend le répertoire accessible à l'appel d'outil suivant de Claude une fois l'ajout confirmé.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-11-15",
-     "caduc_si": "La documentation indique de nouveau que la commande attend la fin du tour avant de s'appliquer."
-    },
-    {
-     "affirmation": "Les sessions delta et delta-ia partagent le dossier de travail ~/projets/delta-ia.",
-     "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-11-15",
-     "caduc_si": "CONTEXTE.md ne rattache plus delta et delta-ia au dossier ~/projets/delta-ia."
-    },
-    {
-     "affirmation": "Le dépôt ~/projets/discipline porte le Delta Core, dont OPÉRER (moteur sans modèle : missions, incidents, échéances, allocation entre Claude et Codex).",
-     "source": "contexte:projet.discipline",
-     "releve_le": "2026-11-15",
-     "caduc_si": "CONTEXTE.md ne décrit plus le dépôt ~/projets/discipline ou OPÉRER n'y est plus porté."
-    },
-    {
-     "affirmation": "mission-codex passe toujours modèle et effort explicitement selon la nature de la mission, d'après le barème codex_modeles.py de discipline.",
-     "source": "contexte:methode.missions",
-     "releve_le": "2026-11-15",
-     "caduc_si": "CONTEXTE.md ne mentionne plus le barème codex_modeles.py dans discipline pour mission-codex."
+     "affirmation": "Une nouveauté peut concerner plusieurs dépôts, par exemple la remise des missions et la veille elle-même.",
+     "source": "contexte:projet.vue-ensemble",
+     "releve_le": "2026-12-09",
+     "caduc_si": "CONTEXTE.md ne décrit plus de changements qui touchent plusieurs dépôts."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "Claude Code /add-dir",
+    "niveau": "surveiller",
+    "action": "Essayer /add-dir sur le dépôt discipline depuis une session delta-ia et vérifier la lecture et l'absence de chargement de son .claude/.",
+    "commande": "/add-dir <path>",
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-advisor",

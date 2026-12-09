@@ -2520,16 +2520,16 @@
    "categorie": "skills",
    "nom": "What are skills?",
    "gabarit": "complet",
-   "description": "Présentation des skills dans l'app Claude : des dossiers d'instructions, de scripts et de ressources que Claude charge dynamiquement quand une tâche spécialisée le demande. Ils servent à refaire une tâche de façon reproductible ; contrairement à un Projet, dont le contexte est toujours chargé, un skill ne s'active que quand il sert, partout dans Claude.",
+   "description": "Présentation des skills dans l'app Claude : des dossiers d'instructions, de scripts et de ressources que Claude charge dynamiquement quand une tâche spécialisée le demande. Ils servent à refaire une tâche de façon reproductible ; contrairement à un Projet, dont le contexte est toujours chargé, un skill ne s'active que quand il sert.",
    "description_source": "Skills are folders of instructions, scripts, and resources that Claude loads dynamically to improve performance on specialized tasks. Skills teach Claude how to complete specific tasks in a repeatable way, whether that's creating documents with your company's brand guidelines, analyzing data using your organization's specific workflows, or automating personal tasks.",
    "usage": "Skills are folders of instructions, scripts, and resources that Claude loads dynamically to improve performance on specialized tasks. Skills teach Claude how to complete specific tasks in a repeatable way, whether that's creating documents with your company's brand guidelines, analyzing data using your organization's specific workflows, or automating personal tasks.",
    "usage_nature": "etapes",
    "exemple": null,
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Tu utilises les skills de claude.ai, surtout red-team ; la page sert de repère avant d'en écrire d'autres : un skill ne se charge que quand la tâche le demande, alors qu'un Projet charge toujours son contexte."
+    "verdict": "ignorer",
+    "pourquoi": "Page de présentation des skills de l'app Claude ; CONTEXTE.md ne décrit aucun usage de skills dans l'app."
    },
    "sources": [
     {
@@ -2542,7 +2542,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-10-26",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2615,30 +2615,55 @@
     {
      "date": "2026-10-26",
      "changement": "commentaire révisé"
-    }
-   ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
-   "contexte_sections": {
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Skills claude.ai utilisés, surtout red-team ; skills cités parmi les fonctions de Claude utilisées."
-    }
-   },
-   "provenance": [
-    {
-     "affirmation": "Les skills sont des dossiers d'instructions, de scripts et de ressources que Claude charge dynamiquement ; ils s'activent quand ils servent et fonctionnent partout dans Claude, alors qu'un Projet fournit un contexte toujours chargé.",
-     "source": "https://support.claude.com/en/articles/12512176-what-are-skills",
-     "releve_le": "2026-10-26",
-     "caduc_si": "La page change la définition ou le mode de chargement des skills."
     },
     {
-     "affirmation": "Sylvain utilise les skills de claude.ai, surtout red-team, les autres peu ou pas.",
-     "source": "contexte:usage.hors-machine",
-     "releve_le": "2026-10-26",
-     "caduc_si": "CONTEXTE.md ne cite plus d'usage des skills claude.ai."
+     "date": "2026-12-09",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Les skills sont des dossiers d'instructions, de scripts et de ressources que Claude charge dynamiquement ; ils s'activent quand ils servent et fonctionnent partout dans Claude, alors qu'un Projet fournit un contexte toujours chargé.",
+       "source": "https://support.claude.com/en/articles/12512176-what-are-skills",
+       "releve_le": "2026-10-26",
+       "caduc_si": "La page change la définition ou le mode de chargement des skills."
+      },
+      {
+       "affirmation": "Sylvain utilise les skills de claude.ai, surtout red-team, les autres peu ou pas.",
+       "source": "contexte:usage.hors-machine",
+       "releve_le": "2026-10-26",
+       "caduc_si": "CONTEXTE.md ne cite plus d'usage des skills claude.ai."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tu utilises les skills de claude.ai, surtout red-team ; la page sert de repère avant d'en écrire d'autres : un skill ne se charge que quand la tâche le demande, alors qu'un Projet charge toujours son contexte."
+     },
+     "raison": "section:usage.hors-machine"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentaire révisé"
     }
    ],
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "L'équipe utilise Claude Code en CLI ; aucun skill de l'app Claude n'est décrit."
+    }
+   },
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude, skills de l'app",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://support.claude.com/en/articles/12512176-what-are-skills"
+   }
   },
   {
    "id": "claude-skills-page-12512180-use-skills-in-claude",
@@ -2646,16 +2671,16 @@
    "categorie": "skills",
    "nom": "Use skills in Claude",
    "gabarit": "complet",
-   "description": "Mode d'emploi des skills dans l'app Claude : sur Free, Pro, Max et Ultra, activer « Code execution and file creation » (« Create and edit files » dans la nouvelle disposition) dans Settings > Capabilities, puis activer ou désactiver chaque skill dans Customize > Skills. Un skill perso s'ajoute en téléversant un dossier zippé ; les skills Anthropic se déclenchent seuls.",
+   "description": "Mode d'emploi des skills dans l'app Claude : sur Free, Pro, Max et Ultra, activer « Code execution and file creation » (« Create and edit files » dans la nouvelle disposition) dans Settings > Capabilities, puis activer ou désactiver chaque skill dans Customize > Skills. Sur Team et Enterprise, l'activation passe par Organization settings > Plugins & skills.",
    "description_source": "Skills extend Claude's capabilities by giving it access to specialized knowledge and workflows. This guide shows you how to enable, discover, and use skills in Claude.",
    "usage": "1. For Team / Enterprise plans: Navigate to **[Organization settings > Plugins & skills](https://claude.ai/admin-settings/skills)**, click the “Policy” tab, and ensure that both **Cloud code execution and file creation** and **Skills** are enabled.\n2. For individual Free, Pro, Max, and Ultra plans: Navigate to **Settings > Capabilities** and ensure that **Code execution and file creation** (called **Create and edit files** in the updated Settings layout) is enabled.\n3. Go to **[Customize > Skills](https://claude.ai/customize/skills)**.\n4. Toggle individual skills on or off as needed.",
    "usage_nature": "etapes",
    "exemple": null,
-   "disponibilite": "Free, Pro, Max et Ultra (Team et Enterprise : réglage d'organisation)",
-   "statut_usage": "utilise",
+   "disponibilite": "Free, Pro, Max, Ultra, Team, Enterprise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Tes skills claude.ai (surtout red-team) s'activent et se désactivent dans Customize > Skills ; ceux jamais invoqués dans Claude Code (orchestrator, scientific-adversary…) pourraient y être coupés."
+    "verdict": "ignorer",
+    "pourquoi": "Réglages des skills de l'app Claude ; CONTEXTE.md ne décrit aucun usage de skills dans l'app."
    },
    "sources": [
     {
@@ -2668,7 +2693,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-10-31",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2783,34 +2808,55 @@
     {
      "date": "2026-10-31",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Sur les forfaits individuels Free, Pro, Max et Ultra, les skills se gèrent dans Customize > Skills, après activation de « Code execution and file creation » dans Settings > Capabilities.",
+       "source": "https://support.claude.com/en/articles/12512180-use-skills-in-claude",
+       "releve_le": "2026-10-31",
+       "caduc_si": "les écrans Settings > Capabilities ou Customize > Skills changent de nom ou de place"
+      },
+      {
+       "affirmation": "Sylvain utilise surtout le skill red-team ; les autres skills claude.ai sont peu ou pas utilisés.",
+       "source": "contexte:usage.hors-machine",
+       "releve_le": "2026-10-31",
+       "caduc_si": "l'usage des skills claude.ai change"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tes skills claude.ai (surtout red-team) s'activent et se désactivent dans Customize > Skills ; ceux jamais invoqués dans Claude Code (orchestrator, scientific-adversary…) pourraient y être coupés."
+     },
+     "raison": "section:usage.hors-machine"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Skills claude.ai : surtout red-team ; les autres peu ou pas utilisés."
-    },
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Skills claude.ai synchronisés, la plupart non invoqués dans Claude Code."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "L'équipe utilise Claude Code en CLI ; aucun skill de l'app Claude n'est décrit."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "Sur les forfaits individuels Free, Pro, Max et Ultra, les skills se gèrent dans Customize > Skills, après activation de « Code execution and file creation » dans Settings > Capabilities.",
-     "source": "https://support.claude.com/en/articles/12512180-use-skills-in-claude",
-     "releve_le": "2026-10-31",
-     "caduc_si": "les écrans Settings > Capabilities ou Customize > Skills changent de nom ou de place"
-    },
-    {
-     "affirmation": "Sylvain utilise surtout le skill red-team ; les autres skills claude.ai sont peu ou pas utilisés.",
-     "source": "contexte:usage.hors-machine",
-     "releve_le": "2026-10-31",
-     "caduc_si": "l'usage des skills claude.ai change"
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude, skills de l'app",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://support.claude.com/en/articles/12512180-use-skills-in-claude"
+   }
   },
   {
    "id": "claude-skills-page-12512198-how-to-create-custom-skills",
