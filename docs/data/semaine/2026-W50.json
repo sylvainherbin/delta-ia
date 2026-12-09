@@ -2,7 +2,7 @@
   "semaine": "2026-W50",
   "du": "2026-12-07",
   "au": "2026-12-13",
-  "genere_le": "2026-12-08T03:06:37+00:00",
+  "genere_le": "2026-12-09T03:06:45+00:00",
   "statut": "ok",
   "raison": null,
   "sources": {
@@ -11,7 +11,8 @@
       "raison": null,
       "jours": [
         "2026-12-07",
-        "2026-12-08"
+        "2026-12-08",
+        "2026-12-09"
       ]
     },
     "actu": {
@@ -19,14 +20,16 @@
       "raison": null,
       "jours": [
         "2026-12-07",
-        "2026-12-08"
+        "2026-12-08",
+        "2026-12-09"
       ]
     },
     "openai": {
       "statut": "ok",
       "raison": null,
       "jours": [
-        "2026-12-07"
+        "2026-12-07",
+        "2026-12-08"
       ]
     },
     "kb-claude": {
@@ -73,6 +76,18 @@
   "elements": [
     {
       "perimetre": "claude",
+      "id": "claude-code-2.1.340",
+      "produit": "claude-code",
+      "titre": "Claude Code 2.1.340 : accept edits demande désormais avant chaque `mv` ; `grep` et `diff` tués, `claude respawn --all` et blocages sur git corrigés",
+      "version": "2.1.340",
+      "impact": "fort",
+      "certitude": "officiel",
+      "date_publication": "2026-12-08",
+      "jour": "2026-12-09",
+      "action": "Avant la prochaine mission sans interface, chercher les lanceurs en mode accept edits avec `git grep -n 'acceptEdits' -- '*.sh' '*.py'` dans `delta-desktop` et `discipline` ; résultat attendu : la liste des lanceurs concernés, chacun avec ou sans règle `Bash(mv *)`."
+    },
+    {
+      "perimetre": "claude",
       "id": "claude-code-2.1.339",
       "produit": "claude-code",
       "titre": "Claude Code 2.1.339 : worktrees supprimés à tort et usage compté deux fois corrigés, confirmation avant de changer de compte, nouvelles conditions de démarrage sous Linux",
@@ -87,6 +102,18 @@
   "base_ajoutees": [
     {
       "perimetre": "claude",
+      "id": "claude-code-parametres-desktopmcpserverslistscope",
+      "produit": "claude-code",
+      "categorie": "parametres",
+      "nom": "desktopMcpServersListScope",
+      "usage": "{\n  \"allowedMcpServers\": [{ \"serverName\": \"tickets\" }],\n  \"desktopMcpServersListScope\": \"all\"\n}",
+      "exemple": null,
+      "exemple_origine": null,
+      "verdict": "ignorer",
+      "date_ajout": "2026-12-09"
+    },
+    {
+      "perimetre": "claude",
       "id": "claude-code-mcp-send-files-to-a-connector",
       "produit": "claude-code",
       "categorie": "mcp",
@@ -99,6 +126,66 @@
     }
   ],
   "base_verdicts": [
+    {
+      "perimetre": "claude",
+      "id": "claude-code-parametres-print",
+      "produit": "claude-code",
+      "categorie": "parametres",
+      "nom": "--print",
+      "usage": "--print, -p",
+      "exemple": null,
+      "exemple_origine": null,
+      "verdict": "tester",
+      "date": "2026-12-08",
+      "verdict_avant": "utiliser",
+      "verdict_apres": "tester",
+      "pourquoi": "Scénario relecteur-sonnet : passer le diff borné et ses critères à `claude -p` ; attendu : des constats rejouables sans session ouverte. La chaîne de nuit, qui enchaîne sans intervention les étapes de veille Claude, reposerait déjà sur ce mode."
+    },
+    {
+      "perimetre": "claude",
+      "id": "claude-code-parametres-resume",
+      "produit": "claude-code",
+      "categorie": "parametres",
+      "nom": "--resume",
+      "usage": "--resume, -r",
+      "exemple": null,
+      "exemple_origine": null,
+      "verdict": "tester",
+      "date": "2026-12-08",
+      "verdict_avant": "utiliser",
+      "verdict_apres": "tester",
+      "pourquoi": "Scénario dev-claude : après une interruption d'une mission de discipline, reprendre la session par `claude --resume <nom>` depuis le dépôt principal ; résultat attendu : la conversation menée dans le worktree de la mission est retrouvée, la recherche couvrant les worktrees git du projet."
+    },
+    {
+      "perimetre": "claude",
+      "id": "claude-code-parametres-model-and-responses-model",
+      "produit": "claude-code",
+      "categorie": "parametres",
+      "nom": "model",
+      "usage": "{\n  \"model\": \"claude-sonnet-5\"\n}",
+      "exemple": "{\n  \"model\": \"claude-sonnet-5\"\n}",
+      "exemple_origine": "source",
+      "verdict": "tester",
+      "date": "2026-12-08",
+      "verdict_avant": "utiliser",
+      "verdict_apres": "tester",
+      "pourquoi": "Scénario relecteur-sonnet : poser `\"model\": \"claude-sonnet-5-5\"` dans `.claude/settings.local.json` du worktree de relecture ; attendu : toute nouvelle session y part sur le modèle du tableau sans `--model`, qui reste prioritaire pour une session."
+    },
+    {
+      "perimetre": "claude",
+      "id": "claude-code-skills-page-skills",
+      "produit": "claude-code",
+      "categorie": "skills",
+      "nom": "Extend Claude with skills",
+      "usage": "mkdir -p ~/.claude/skills/summarize-changes",
+      "exemple": "/summarize-changes",
+      "exemple_origine": "source",
+      "verdict": "tester",
+      "date": "2026-12-08",
+      "verdict_avant": "utiliser",
+      "verdict_apres": "tester",
+      "pourquoi": "Scénario dev-claude : commiter dans discipline un skill projet `.claude/skills/verify/SKILL.md` qui reprend les critères de réception de la mission ; résultat attendu : Claude le lance avant chaque commit de la branche, hors docs et tests (v2.1.286 ou plus), sauf avec `disable-model-invocation: true`. La preuve reste celle du banc sur la révision livrée."
+    },
     {
       "perimetre": "claude",
       "id": "claude-code-fonctionnalites-page-sessions",
