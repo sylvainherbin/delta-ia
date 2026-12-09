@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "parametres",
- "maj_le": "2026-12-08",
+ "maj_le": "2026-12-09",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -46,8 +46,8 @@
   "projet.veille-shopify",
   "usage.hors-machine"
  ],
- "total": 704,
- "commentees": 560,
+ "total": 705,
+ "commentees": 558,
  "entrees": [
   {
    "id": "claude-code-parametres-add-dir",
@@ -18063,7 +18063,7 @@
    "nom": "CLAUDE_CODE_WEBFETCH_SILENCE_MS",
    "gabarit": "court",
    "description": "Durée maximale, en millisecondes, pendant laquelle WebFetch attend sans recevoir de données avant d'échouer (message du type « No data for 30s ») ; `0` retire cette limite, mais avec `0` ou une valeur au-delà de 60000 un fetch sans données peut encore expirer après 60 secondes (Claude Code 2.1.333 ou plus).",
-   "description_source": "Upper bound in milliseconds on how long WebFetch waits with no data arriving before the fetch fails with a message such as No data for 30s. Set to 0 to turn this limit off. With 0 or a value above 60000, a fetch can still time out after 60 seconds with no data. Requires Claude Code v2.1.333 or later",
+   "description_source": "Upper bound in milliseconds on how long WebFetch waits with no data arriving before the fetch fails with a message such as No data for 30s. The default is 30000 on v2.1.336 or later. Set to 0 to turn this limit off. With 0 or a value above 60000, a fetch can still time out after 60 seconds with no data. Requires Claude Code v2.1.333 or later",
    "usage": "CLAUDE_CODE_WEBFETCH_SILENCE_MS",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -18080,7 +18080,7 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
    "contexte_sections": {
     "config.claude-code.skills": {
@@ -18091,7 +18091,7 @@
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-12-04",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-12-04",
@@ -18108,6 +18108,10 @@
     {
      "date": "2026-12-04",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "impact_equipe": null
@@ -20241,6 +20245,54 @@
     }
    ],
    "impact_equipe": null
+  },
+  {
+   "id": "claude-code-parametres-desktopmcpserverslistscope",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "desktopMcpServersListScope",
+   "gabarit": "court",
+   "description": "Réglage géré (`code` par défaut, `all` ou `off`) qui choisit où l'app Claude Desktop confronte les serveurs MCP ajoutés par les utilisateurs aux listes `allowedMcpServers` et `deniedMcpServers` (Claude Desktop v6.28899.2 ou ultérieure).",
+   "description_source": "Choose where the desktop app checks the MCP servers people add to it against your managed allowedMcpServers and deniedMcpServers lists. Requires Claude Desktop v6.28899.2 or later.",
+   "usage": "{\n  \"allowedMcpServers\": [{ \"serverName\": \"tickets\" }],\n  \"desktopMcpServersListScope\": \"all\"\n}",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md décrit Claude Code en CLI, sans app de bureau Claude ni réglages gérés d'organisation sur lesquels ce réglage agirait."
+   },
+   "impact_equipe": null,
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/settings-reference#desktopmcpserverslistscope",
+     "libelle": "settings-reference",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI par l'équipe."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-reglages",
+   "groupe": "MCP",
+   "maj_le": "2026-12-09",
+   "historique": [
+    {
+     "date": "2026-12-09",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentée"
+    }
+   ]
   },
   {
    "id": "claude-code-parametres-desktopsessioncleanupperioddays",
@@ -28520,7 +28572,7 @@
    "nom": "IS_DEMO",
    "gabarit": "court",
    "description": "Variable du mode démo, qui masque l'adresse électronique et l'organisation et saute l'accueil ; toute valeur non vide l'active.",
-   "description_source": "Set to any non-empty value, such as 1, to enable demo mode: hides your email and organization name from the header and /status output, and skips onboarding. Setting it to 0 or false still enables demo mode, unlike most on/off variables; unset the variable to turn it off. Useful when streaming or recording a session",
+   "description_source": "Set to 1 to enable demo mode: hides your email and organization name from the header and /status output, and skips onboarding. Useful when streaming or recording a session",
    "usage": "IS_DEMO",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -28537,11 +28589,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-09-23",
@@ -28550,6 +28602,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
@@ -32233,7 +32289,7 @@
    "nom": "pluginTrustMessage",
    "gabarit": "court",
    "description": "Réglage d'un texte d'organisation ajouté à l'avertissement de confiance avant l'installation d'un plugin.",
-   "description_source": "Add your organization's own text to the plugin trust warning Claude Code shows before installation, for example to confirm that plugins from your internal marketplace are vetted.",
+   "description_source": "Add your organization's own text to the plugin trust warning in the /plugin details pane, for example to confirm that plugins from your internal marketplace are vetted. Users who install from a git address see your text after the install succeeds.",
    "usage": "{\n  \"pluginTrustMessage\": \"All plugins from our marketplace are approved by IT\"\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -32250,11 +32306,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Plugins and skills",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-09-23",
@@ -32263,6 +32319,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",

@@ -1,0 +1,401 @@
+{
+  "date": "2026-12-09",
+  "perimetre": "claude",
+  "agent": "claude-code",
+  "genere_le": "2026-12-09T03:04:00+00:00",
+  "synthese": "Compte et quotas : aucune limite, offre ni tarif Claude Code nouveau ; la remise à zéro complète gratuite annoncée le 10/11 expire demain, le 10/12 à 14 h PT (22 h UTC, 23 h à Paris) : sur chaque compte où elle est encore listée, utilise-la avant (Settings > Usage). Claude semaine à 52 % et semaine Fable à 67 % (`rapports/usage.json`, relevé du 09/12 à 03 h 01 UTC, remise à zéro le 13/12 à 16 h 00 UTC), session 5 h non mesurée ; ChatGPT semaine à 74 % (même relevé, remise à zéro le 10/12 à 07 h 27 UTC) ; aucun quota hebdomadaire au seuil de 80 %. Claude Code 2.1.340, installée et à jour, change le mode accept edits : chaque `mv` demande un accord, et une exécution sans interface dans ce mode a besoin d'une règle `Bash(mv *)`. Elle corrige aussi un `grep` ou un `diff` tué rapporté comme un résultat.",
+  "sources_en_echec": [],
+  "contrat": "equipe-1",
+  "elements": [
+    {
+      "id": "claude-code-2.1.340",
+      "ids_bruts": [
+        "claude-code-2.1.340"
+      ],
+      "produit": "claude-code",
+      "titre": "Claude Code 2.1.340 : accept edits demande désormais avant chaque `mv` ; `grep` et `diff` tués, `claude respawn --all` et blocages sur git corrigés",
+      "version": "2.1.340",
+      "date_publication": "2026-12-08",
+      "type": "changement_rupture",
+      "resume": "Changements : le mode accept edits demande avant chaque `mv`, et les exécutions sans interface, d'arrière-plan ou planifiées dans ce mode ont besoin d'une règle d'autorisation comme `Bash(mv *)` ; le mode auto bloque les actions navigateur et simulateur de serveurs MCP signalées par son contrôle, même autorisées par une règle ; une skill, une commande ou un agent de projet ou de plugin au frontmatter de plus de 64 Ko ne se charge plus. Ajouts : `lockedEffortLevel` dans les réglages gérés, connexion Google dans `/login` pour Vertex AI sous la console Enterprise, avertissements quand `claude -p` ne peut pas enregistrer son transcript ou qu'un plugin d'organisation ne s'installe pas. Correctifs : `grep` ou `diff` tué rapporté comme « No matches found » ou « Files differ », blocage quand git ne répond pas, messages absents d'une conversation reprise après un arrêt forcé, `claude respawn --all` qui rejouait des commandes, outils MCP indisponibles après une réponse lente, `pkill` et `kill` terminant parfois leur propre session, plugins désactivés par la mise à jour 2.1.339. Rupture pour le self-hosted runner.",
+      "sources": [
+        {
+          "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21340",
+          "libelle": "Claude Code 2.1.340 — CHANGELOG.md",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "fort",
+      "pour_toi": "La 2.1.340 est installée et à jour (`docs/data/versions.json`), sans changement publié des limites. Les développeurs et les missions passent par des sessions Claude : en mode accept edits, chaque `mv` demande désormais un accord, et un lanceur sans interface dans ce mode, sans règle `Bash(mv *)`, ne pourrait plus déplacer de fichier. Un fait qui fonde une décision s'appuie sur un fichier ou une mesure : un `grep` ou un `diff` tué ne passe plus pour une absence de résultat ou une différence. Les développeurs livrent depuis un worktree : Claude Code ne reste plus bloqué quand git ne répond pas. Les chefs coordonnent plusieurs sessions : `claude respawn --all` ne rejoue plus les commandes déjà exécutées et met à jour les sessions d'arrière-plan terminées, et une conversation reprise après un arrêt forcé ne devrait plus perdre de messages. Avec `claude -p`, un transcript impossible à enregistrer est maintenant signalé. Les sessions consultent un connecteur de référence distant : ses outils ne restent plus indisponibles après une réponse lente. L'équipe emploie des sous-agents : un fichier d'agent au frontmatter de plus de 64 Ko ne se charge plus, et `/status` le nomme.",
+      "projets_concernes": [
+        "discipline",
+        "delta-desktop",
+        "delta-ia"
+      ],
+      "action": {
+        "description": "Avant la prochaine mission sans interface, chercher les lanceurs en mode accept edits avec `git grep -n 'acceptEdits' -- '*.sh' '*.py'` dans `delta-desktop` et `discipline` ; résultat attendu : la liste des lanceurs concernés, chacun avec ou sans règle `Bash(mv *)`.",
+        "etapes": [
+          "Commande : `git grep -n 'acceptEdits' -- '*.sh' '*.py'` ; essai : à la racine d'un worktree de `delta-desktop`, puis de `discipline` ; résultat attendu : les lanceurs qui démarrent `claude -p` avec `--permission-mode acceptEdits` apparaissent ; pour ceux qui doivent déplacer des fichiers, la règle `Bash(mv *)` relève d'une décision de droits.",
+          "Commande : `/status` ; essai : dans une session de `delta-ia` qui charge les agents explorateur et relecteur ; résultat attendu : aucun fichier signalé pour un frontmatter de plus de 64 Ko.",
+          "Commande : `claude -p \"réponds ok\"` ; essai : à la racine de `delta-ia` ; résultat attendu : la réponse s'affiche sans avertissement sur l'enregistrement du transcript."
+        ],
+        "effort": "30min"
+      },
+      "kb_refs": [
+        "claude-code-commandes-claude-respawn-id",
+        "claude-code-parametres-permission-mode",
+        "claude-code-commandes-status",
+        "claude-code-commandes-claude-p-query"
+      ],
+      "contexte_sections": {
+        "config.claude-code": {
+          "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+          "pourquoi": "Claude Code en CLI : changement du mode accept edits et correctifs."
+        },
+        "config.claude-code.regles-globales": {
+          "sha1": "8addb18efe54c99ac4386d81e85e8e2c7f677b27",
+          "pourquoi": "Un fait qui fonde une décision s'appuie sur un fichier ou une mesure."
+        },
+        "config.claude-code.sous-agents": {
+          "sha1": "a5779c91484048197dafff993f48a8a982194069",
+          "pourquoi": "Explorateur et relecteur : limite de taille du frontmatter."
+        },
+        "config.claude-code.mcp": {
+          "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+          "pourquoi": "Connecteur de référence distant consulté par les sessions."
+        },
+        "env.multi-sessions": {
+          "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+          "pourquoi": "Chefs qui coordonnent des sessions, missions de développement."
+        },
+        "methode.missions": {
+          "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+          "pourquoi": "Livraison depuis un worktree."
+        },
+        "projet.discipline": {
+          "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+          "pourquoi": "Moteur de missions : lanceurs à vérifier."
+        },
+        "projet.delta-desktop": {
+          "sha1": "8f504cb798db7c8cdd5d126fc2cdd0f429d20969",
+          "pourquoi": "Dépôt du Bureau et de l'Univers 3D : lanceurs à vérifier."
+        },
+        "projet.delta-ia": {
+          "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+          "pourquoi": "Dépôt de la veille, cible des essais."
+        }
+      },
+      "impact_equipe": {
+        "roles": [
+          "chef-dev",
+          "chef-desktop",
+          "dev-claude"
+        ],
+        "outil": "Claude Code 2.1.340",
+        "niveau": "agir",
+        "action": "Chercher les lanceurs en mode accept edits et vérifier s'ils portent une règle pour `mv`.",
+        "commande": "git grep -n 'acceptEdits' -- '*.sh' '*.py'",
+        "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21340"
+      }
+    },
+    {
+      "id": "x-2130377920824877172",
+      "ids_bruts": [
+        "x-2130377920824877172"
+      ],
+      "produit": "claude",
+      "titre": "@ClaudeDevs annonce un article sur les anti-motifs des harnais d'agents, avec une skill pour les repérer",
+      "version": null,
+      "date_publication": "2026-12-08",
+      "type": "nouveaute",
+      "resume": "Un article d'Anthropic sur des anti-motifs courants des harnais d'agents qui brident les résultats de Claude, accompagné d'une skill pour les trouver et les corriger, est annoncé sur X, pas encore confirmé par la documentation. Ni le nom de la skill ni la liste des anti-motifs ne sont dans les sources du jour.",
+      "sources": [
+        {
+          "url": "https://x.com/ClaudeDevs/status/2130377920824877172",
+          "libelle": "@ClaudeDevs — post du 08/12",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "faible",
+      "pour_toi": "`work-methods` décrit les méthodes de travail avec les assistants et les rôles OPÉRER : l'article annoncé pourrait servir à relire ces consignes et les lanceurs d'agents, une fois son contenu lu.",
+      "projets_concernes": [
+        "work-methods"
+      ],
+      "action": {
+        "description": "Ouvrir l'article lié depuis le post et noter le nom de la skill avant de l'essayer sur les consignes de `work-methods`.",
+        "etapes": [
+          "Ouvre https://x.com/ClaudeDevs/status/2130377920824877172 et suis le lien vers l'article ; résultat attendu : le nom de la skill et sa liste d'anti-motifs."
+        ],
+        "effort": "30min"
+      },
+      "kb_refs": [],
+      "contexte_sections": {
+        "projet.work-methods": {
+          "sha1": "4d708de974efacea5400ce8285bff6a1f1cc9e05",
+          "pourquoi": "Dépôt des méthodes de travail avec les assistants et des rôles."
+        }
+      },
+      "impact_equipe": {
+        "roles": [
+          "chef-dev"
+        ],
+        "outil": "Skill de relecture de harnais d'agents",
+        "niveau": "surveiller",
+        "action": "Lire l'article annoncé et relever le nom de la skill.",
+        "commande": null,
+        "url": "https://x.com/ClaudeDevs/status/2130377920824877172"
+      }
+    },
+    {
+      "id": "claude-platform-notes-2026-12-08",
+      "ids_bruts": [
+        "claude-platform-notes-2026-12-08",
+        "https://claude.com/blog/workload-authorization-grant",
+        "x-2130359349377986909",
+        "x-2130359352934773075",
+        "x-2130359354142474590"
+      ],
+      "produit": "claude",
+      "titre": "Workload Authorization Grant en bêta : identité propre aux agents pour Managed Agents et Claude Tag ; clés Admin API désormais limitées à une organisation",
+      "version": null,
+      "date_publication": "2026-12-08",
+      "type": "nouveaute",
+      "resume": "WAG, standard ouvert fondé sur OAuth, donne à chaque agent un identifiant de courte durée à la place d'une clé partagée : bêta publique dans Claude Tag, bêta privée sur demande pour Claude Managed Agents. La gestion centralisée sort de bêta : les nouvelles clés Admin API créées depuis claude.ai ou la Console ne couvrent qu'une organisation, les clés existantes gardent leur accès. Les clés Compliance API limitées à une organisation lisent davantage du flux d'activité, et une page peut contenir moins d'entrées que `limit`.",
+      "sources": [
+        {
+          "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+          "libelle": "Claude Platform — notes de version",
+          "officielle": true
+        },
+        {
+          "url": "https://claude.com/resources/articles/workload-authorization-grant",
+          "libelle": "Claude — Workload Authorization Grant",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/ClaudeDevs/status/2130359349377986909",
+          "libelle": "@ClaudeDevs — post du 08/12",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "claude-apps-notes-2026-12-08",
+      "ids_bruts": [
+        "claude-apps-notes-2026-12-08",
+        "https://claude.com/blog/claude-tag-generally-available-in-slack"
+      ],
+      "produit": "claude",
+      "titre": "Claude Tag généralement disponible dans Slack (Team, Enterprise) ; garde-fous cyber et Usage Policy étendus à la cryptanalyse",
+      "version": null,
+      "date_publication": "2026-12-08",
+      "type": "nouveaute",
+      "resume": "Claude Tag sort de bêta sur les forfaits Team et Enterprise : pas de coût par siège pour l'ajout à Slack, le travail en canal est facturé à l'usage sous plafonds de dépense, et les forfaits Team achètent d'abord des crédits d'usage. Anthropic étend ses garde-fous cyber et modifie son Usage Policy pour empêcher de nouveaux moyens de casser la cryptographie répandue. La même note annonce le plugin QuickBooks.",
+      "sources": [
+        {
+          "url": "https://claude.com/changelog?product=claude",
+          "libelle": "Claude apps — changelog — claude.com",
+          "officielle": true
+        },
+        {
+          "url": "https://claude.com/resources/articles/claude-tag-generally-available-in-slack",
+          "libelle": "Claude Tag is now generally available in Slack — claude.com",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "anthropic-status-9hy5kp9hjyd2",
+      "ids_bruts": [
+        "anthropic-status-9hy5kp9hjyd2"
+      ],
+      "produit": "claude",
+      "titre": "Incident du 09/12 : achats impossibles dans l'app Claude pour iOS pour certains utilisateurs (résolu)",
+      "version": null,
+      "date_publication": "2026-12-09",
+      "type": "nouveaute",
+      "resume": "Incident de gravité mineure dû à un prestataire : les achats dans l'app iOS (nouveaux abonnements, changements de forfait, crédits d'usage) échouaient le 09/12 de 00 h 18 à 01 h 57 UTC. Résolu.",
+      "sources": [
+        {
+          "url": "https://status.claude.com/incidents/9hy5kp9hjyd2",
+          "libelle": "Purchases in the Claude iOS app — status.claude.com",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "claude-apps-notes-2026-12-07",
+      "ids_bruts": [
+        "claude-apps-notes-2026-12-07"
+      ],
+      "revision": true,
+      "produit": "claude",
+      "titre": "Note des apps du 07/12 révisée : page Plugins unique sur les forfaits Enterprise",
+      "version": null,
+      "date_publication": "2026-12-07",
+      "type": "nouveaute",
+      "resume": "Note révisée. Ajoutée : « The Plugins page is now available on Enterprise plans : Enterprise plans now get one Plugins page for everything you add to Claude, with your own plugins listed first. »",
+      "sources": [
+        {
+          "url": "https://claude.com/changelog?product=claude",
+          "libelle": "Claude apps — changelog — claude.com",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "claude-apps-notes-2026-11-24",
+      "ids_bruts": [
+        "claude-apps-notes-2026-11-24"
+      ],
+      "revision": true,
+      "produit": "claude",
+      "titre": "Note des apps du 24/11 révisée : la ligne sur le récapitulatif mensuel sur mobile est retirée",
+      "version": null,
+      "date_publication": "2026-11-24",
+      "type": "nouveaute",
+      "resume": "Note révisée. Retirée : « Monthly recap is now available on mobile : Your monthly recap of how you work with Claude is now generally available, including in the iPhone and Android apps. » La note ne dit pas pourquoi.",
+      "sources": [
+        {
+          "url": "https://claude.com/changelog?product=claude",
+          "libelle": "Claude apps — changelog — claude.com",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "claude-platform-notes-2026-09-28",
+      "ids_bruts": [
+        "claude-platform-notes-2026-09-28"
+      ],
+      "revision": true,
+      "produit": "claude",
+      "titre": "Notes Platform du 28/09 révisées : acteur système sur les activités de migration de la mémoire (Compliance API)",
+      "version": null,
+      "date_publication": "2026-09-28",
+      "type": "nouveaute",
+      "resume": "Note révisée. Ajoutées : « The Compliance API Activity Feed now records a system_actor on memory activities from Anthropic’s bulk migration off the legacy memory experience. », « The actor’s service is memory-migration. », « These memory activities used to have a user_actor for the user who owns the memory. » et « The change did not relabel activities that were already recorded. » Le reste de la note, dont le lancement de Claude Sonnet 5.5 (`claude-sonnet-5-5`), ne change pas.",
+      "sources": [
+        {
+          "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+          "libelle": "Claude Platform — notes de version",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "kb-claude-code-parametres-desktopmcpserverslistscope",
+      "ids_bruts": [
+        "kb-claude-code-parametres-desktopmcpserverslistscope"
+      ],
+      "produit": "claude-code",
+      "titre": "Base de référence : réglage géré `desktopMcpServersListScope`",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Ajout à la base, catégorie paramètres : `desktopMcpServersListScope` choisit où l'app de bureau confronte les serveurs MCP ajoutés par les utilisateurs aux listes gérées `allowedMcpServers` et `deniedMcpServers` (Claude Desktop v6.28899.2 ou ultérieure).",
+      "sources": [
+        {
+          "url": "https://code.claude.com/docs/en/settings-reference#desktopmcpserverslistscope",
+          "libelle": "Claude Code — référence des réglages",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-code-parametres-desktopmcpserverslistscope"
+      ],
+      "contexte_sections": {},
+      "impact_equipe": null
+    }
+  ],
+  "ecartes": [
+    {
+      "id": "x-2130380794904317956",
+      "raison": "post X sans rapport"
+    },
+    {
+      "id": "x-2130380798281068685",
+      "raison": "post X sans rapport"
+    },
+    {
+      "id": "x-2130380800130420948",
+      "raison": "post X sans rapport"
+    },
+    {
+      "id": "x-2130380802764746820",
+      "raison": "post X sans rapport"
+    },
+    {
+      "id": "x-2130380804639375667",
+      "raison": "post X sans rapport"
+    },
+    {
+      "id": "x-2130290328305565878",
+      "raison": "post X sans rapport"
+    },
+    {
+      "id": "x-2130290330486337765",
+      "raison": "post X sans rapport"
+    },
+    {
+      "id": "https://claude.com/blog/intuit-quickbooks-in-claude",
+      "raison": "application sectorielle (comptabilité), sans rapport avec l'usage des outils de développement"
+    }
+  ],
+  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e"
+}
