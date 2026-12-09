@@ -47,7 +47,7 @@
   "usage.hors-machine"
  ],
  "total": 60,
- "commentees": 55,
+ "commentees": 60,
  "entrees": [
   {
    "id": "claude-code-mcp-add-a-connector-from-your-terminal",
@@ -108,7 +108,7 @@
    "categorie": "mcp",
    "nom": "Add a server from setup instructions written for another client",
    "gabarit": "complet",
-   "description": "Quand les instructions d'un serveur MCP visent Claude Desktop, Cursor ou un autre client et ne donnent pas de commande `claude mcp add`, on y cherche une URL, une commande de lancement ou un bloc JSON, puis on l'ajoute avec la commande correspondante (`--transport http` pour une URL).",
+   "description": "Quand les instructions d'un serveur MCP visent Claude Desktop, Cursor ou un autre client et ne donnent pas de commande `claude mcp add`, on y cherche une URL, une commande de lancement ou un bloc JSON `mcpServers`. Une URL `https://` s'ajoute avec `--transport http`, une commande de lancement après `--`, un bloc JSON avec `claude mcp add-json` (sans l'enveloppe `mcpServers`, avec un `type` pour une entrée `url`) ; chaque commande écrit en portée locale sauf `--scope project` ou `--scope user`.",
    "description_source": "MCP servers aren't specific to Claude Code, so a server's setup instructions may be written for Claude Desktop, Cursor, or another MCP client and give no claude mcp add command. To add the server, look in those instructions for a URL, a launch command, or a JSON block:",
    "usage": "claude mcp add --transport http example https://mcp.example.com/mcp",
    "usage_nature": "syntaxe",
@@ -117,7 +117,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Tu n'ajoutes des serveurs MCP que rarement (delta-ia, dont tu connais l'URL) ; la procédure sert seulement le jour où une documentation ne vise pas Claude Code."
+    "pourquoi": "Le seul serveur MCP que CONTEXTE.md décrit est le connecteur de référence, dont l'adresse est connue ; la procédure ne sert que pour un serveur tiers documenté pour un autre client."
    },
    "sources": [
     {
@@ -126,11 +126,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Installing MCP servers",
-   "maj_le": "2026-11-30",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-09-23",
@@ -147,12 +147,28 @@
     {
      "date": "2026-11-30",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
-   "contexte_sections": null,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code.mcp": {
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Connecteur de référence décrit avec son adresse publique ; aucun autre serveur MCP cité."
+    }
+   },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "claude mcp add",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/mcp#add-a-server-from-setup-instructions-written-for-another-client"
+   }
   },
   {
    "id": "claude-code-mcp-answer-an-elicitation-request-in-a-cloud-session",
@@ -338,7 +354,7 @@
    "categorie": "mcp",
    "nom": "Automatic backgrounding of long tool calls",
    "gabarit": "complet",
-   "description": "Un appel d'outil MCP de la conversation principale encore en cours après deux minutes passe en tâche d'arrière-plan au lieu de bloquer la session ; Claude reçoit l'identifiant de la tâche et continue, le résultat arrive en notification. `/tasks` liste ces tâches et permet de les arrêter ; elles ne survivent pas à la sortie de la session, sauf les tâches MCP exécutées par le serveur lui-même.",
+   "description": "Un appel d'outil MCP de la conversation principale encore en cours après deux minutes passe en tâche d'arrière-plan au lieu de bloquer la session ; Claude reçoit l'identifiant de la tâche et continue, le résultat arrive en notification. `/tasks` liste ces tâches et permet de les arrêter, sans garantie que le serveur s'arrête ; elles ne survivent pas à la sortie de la session. `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` change le seuil (`0` coupe le mécanisme) ; les appels des sous-agents et du mode non interactif ne passent pas en arrière-plan.",
    "description_source": "If a background call's detail view in /tasks says the call keeps running after you exit, see MCP tasks that run on the server.",
    "usage": "/tasks",
    "usage_nature": "syntaxe",
@@ -347,7 +363,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Comportement automatique, sans réglage à poser, et CONTEXTE.md ne décrit aucun outil MCP à appel long dans tes sessions."
+    "pourquoi": "Comportement automatique sans réglage à poser, et CONTEXTE.md ne décrit aucun appel long au connecteur de référence."
    },
    "sources": [
     {
@@ -356,11 +372,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Installing MCP servers",
-   "maj_le": "2026-11-19",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-09-23",
@@ -389,17 +405,28 @@
     {
      "date": "2026-11-19",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "Serveurs MCP décrits : connecteur delta-ia en HTTP et connecteurs de compte claude.ai, sans appel long signalé."
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Connecteur de référence consulté avant un choix, sans appel long décrit."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "/tasks",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/mcp#automatic-backgrounding-of-long-tool-calls"
+   }
   },
   {
    "id": "claude-code-mcp-automatic-reconnection",
@@ -1356,16 +1383,16 @@
    "categorie": "mcp",
    "nom": "Local scope",
    "gabarit": "complet",
-   "description": "Portée par défaut : le serveur n'est chargé que dans le projet où on l'a ajouté, reste privé, et Claude Code l'enregistre dans `~/.claude.json` sous le chemin de ce projet. Elle convient aux serveurs personnels, expérimentaux ou porteurs d'identifiants à garder hors du dépôt.",
+   "description": "Portée par défaut d'un serveur MCP : il n'est chargé que dans le projet où on l'a ajouté, reste privé, et Claude Code l'enregistre dans `~/.claude.json` sous le chemin de ce projet. Elle convient aux serveurs personnels, expérimentaux ou porteurs d'identifiants à garder hors du dépôt ; `--scope project` ou `--scope user` changent cette portée.",
    "description_source": "Local scope is the default. A local-scoped server loads only in the project where you added it and stays private to you. Claude Code stores it in ~/.claude.json under that project's path. Use local scope for personal development servers, experimental configurations, or servers with credentials you don't want in version control.",
    "usage": "# Add a local-scoped server (default)\nclaude mcp add --transport http stripe https://mcp.stripe.com\n\n# Explicitly specify local scope\nclaude mcp add --transport http stripe --scope local https://mcp.stripe.com",
    "usage_nature": "syntaxe",
    "exemple": "claude mcp add --transport http --scope local delta-ia https://delta-mcp-ruddy.vercel.app/mcp",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "C'est la portée choisie pour delta-ia le 24/09, dans `~/projets` et `~/projets/delta-ia` ; comme elle suit le dossier de travail, elle tient trading-sim à l'écart, session-trading travaillant dans `~/projets/trading-sim`."
+    "verdict": "tester",
+    "pourquoi": "Les sessions consultent le connecteur de référence et chaque développeur livre depuis son worktree : un connecteur ajouté en portée locale, rangé sous le chemin d'un projet, pourrait manquer dans un worktree au chemin différent. L'essai : dans un worktree neuf de delta-ia, vérifier que le connecteur se charge, sinon l'ajouter sous la portée voulue."
    },
    "sources": [
     {
@@ -1374,11 +1401,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "MCP installation scopes",
-   "maj_le": "2026-11-24",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1432,17 +1459,54 @@
       }
      ],
      "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "delta-ia ajouté en `--scope local` dans ~/projets et ~/projets/delta-ia ; portée liée au cwd, absent de trading-sim."
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Les sessions consultent le connecteur de référence, d'adresse publique connue."
+    },
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Chaque développeur livre une branche depuis son worktree."
     }
    },
    "exemple_origine": "compose",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "claude mcp add --scope local",
+    "niveau": "surveiller",
+    "action": "Vérifier dans un worktree neuf que le connecteur de référence se charge, et sinon l'ajouter sous la portée voulue.",
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/mcp#local-scope"
+   },
+   "provenance": [
+    {
+     "affirmation": "La portée locale est la portée par défaut : le serveur ne se charge que dans le projet où il a été ajouté et Claude Code l'enregistre dans ~/.claude.json sous le chemin de ce projet.",
+     "source": "https://code.claude.com/docs/en/mcp#local-scope",
+     "releve_le": "2026-12-09",
+     "caduc_si": "La documentation change la portée par défaut ou le rattachement de la portée locale au chemin du projet."
+    },
+    {
+     "affirmation": "Les sessions consultent le connecteur de référence, dont l'adresse publique est donnée dans CONTEXTE.md.",
+     "source": "contexte:config.claude-code.mcp",
+     "releve_le": "2026-12-09",
+     "caduc_si": "CONTEXTE.md ne décrit plus la consultation du connecteur par les sessions."
+    },
+    {
+     "affirmation": "Un développeur livre une branche depuis son worktree.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-09",
+     "caduc_si": "Les livraisons ne passent plus par un worktree par développeur."
+    }
+   ]
   },
   {
    "id": "claude-code-mcp-managing-your-servers",
@@ -1789,7 +1853,7 @@
    "categorie": "mcp",
    "nom": "MCP tasks that run on the server",
    "gabarit": "complet",
-   "description": "Une tâche MCP est un travail long (export de rapport, build) que le serveur exécute lui-même ; l'appel d'outil de Claude rend la main dès que le serveur l'accepte, et le transcript indique la fin (« MCP task … completed »).",
+   "description": "Une tâche MCP est un travail long (export de rapport, build) que le serveur exécute lui-même grâce à l'extension MCP tasks ; l'appel d'outil de Claude rend la main dès que le serveur accepte le travail, et le transcript indique la fin (« MCP task … completed »), le résultat allant à Claude. Une tâche d'un serveur distant continue après la sortie ; `/tasks` puis `x` demande son annulation. Il faut Claude Code 2.1.304 ou plus.",
    "description_source": "An MCP task is a long job, such as a report export or a build, that an MCP server runs itself using the MCP tasks extension. In the main conversation, Claude's tool call returns once the server accepts the job, so Claude keeps working unless you make Claude wait. When the job ends, the transcript says so and Claude gets the result. Ask Claude for it.",
    "usage": "MCP task <server task id> (<server>/<tool>) completed.",
    "usage_nature": "syntaxe",
@@ -1798,7 +1862,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucun serveur MCP décrit dans CONTEXTE.md ne renvoie de tâche longue ; l'entrée ne change rien à tes sessions."
+    "pourquoi": "CONTEXTE.md ne décrit aucun serveur MCP qui lance des tâches longues ; le connecteur de référence sert à consulter des fiches."
    },
    "sources": [
     {
@@ -1807,18 +1871,18 @@
      "officielle": true
     }
    ],
-   "commentee": false,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "Seul le serveur delta-ia est décrit, sans tâche longue."
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Seul le connecteur de référence est décrit, consulté pour des fiches, sans tâche longue."
     }
    },
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Installing MCP servers",
-   "maj_le": "2026-11-25",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-10-24",
@@ -1835,10 +1899,21 @@
     {
      "date": "2026-11-25",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentée"
     }
    ],
    "exemple_impossible": "L'usage est le message affiché dans le transcript à la fin d'une tâche MCP, pas une commande ni une configuration à exécuter.",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "MCP tasks",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/mcp#mcp-tasks-that-run-on-the-server"
+   }
   },
   {
    "id": "claude-code-mcp-option-1-add-a-remote-http-server",
@@ -2503,7 +2578,7 @@
    "categorie": "mcp",
    "nom": "Restrict OAuth scopes",
    "gabarit": "complet",
-   "description": "`oauth.scopes` fixe les autorisations OAuth demandées lors de la connexion, pour limiter un serveur à un sous-ensemble approuvé quand le serveur d'autorisation en propose davantage.",
+   "description": "`oauth.scopes` fixe les autorisations OAuth que Claude Code demande lors de la connexion, en une chaîne séparée par des espaces, pour limiter un serveur à un sous-ensemble approuvé quand le serveur d'autorisation en propose davantage. Il prime sur `authServerMetadataUrl` et sur les autorisations découvertes ; `offline_access` est ajouté s'il est annoncé.",
    "description_source": "Set oauth.scopes to pin the scopes Claude Code requests during the authorization flow. This is the supported way to restrict an MCP server to an approved subset when the upstream authorization server advertises more scopes than you want to grant. The value is a single space-separated string, matching the scope parameter format in RFC 6749 §3.3.",
    "usage": "{\n  \"mcpServers\": {\n    \"slack\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.slack.com/mcp\",\n      \"oauth\": {\n        \"scopes\": \"channels:read chat:write search:read\"\n      }\n    }\n  }\n}",
    "usage_nature": "syntaxe",
@@ -2512,7 +2587,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "CONTEXTE.md ne décrit aucun serveur MCP qui exige ce type d'authentification ; delta-ia n'en a aucune."
+    "pourquoi": "CONTEXTE.md ne décrit aucun serveur MCP connecté par OAuth ; le connecteur de référence est décrit par sa seule adresse publique."
    },
    "sources": [
     {
@@ -2521,11 +2596,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Authenticate with remote MCP servers",
-   "maj_le": "2026-11-25",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2542,12 +2617,28 @@
     {
      "date": "2026-11-25",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
-   "contexte_sections": null,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code.mcp": {
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Connecteur de référence décrit par son adresse publique, sans authentification OAuth citée."
+    }
+   },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "oauth.scopes",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/mcp#restrict-oauth-scopes"
+   }
   },
   {
    "id": "claude-code-mcp-scope-hierarchy-and-precedence",
