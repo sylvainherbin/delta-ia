@@ -588,7 +588,7 @@ def verifier_chemins_personnels(racine: Path, r: Rapport, *, route: Path | None 
         relatif = chemin.relative_to(racine)
         servi = identifiants.servi_par(relatif)
         parite = servi and not relatif.is_relative_to(ROUTE_COMMUNE) and not (base / relatif).is_relative_to(route)
-        garder_fichier(chemin, relatif.as_posix(), servi, utilisateurs, r, parite=parite)
+        garder_fichier(chemin, relatif.as_posix(), servi, utilisateurs, r)
 
 
 def garder_fichier(chemin: Path, ou: str, servi: bool, utilisateurs: tuple[str, ...], r: Rapport, *,
