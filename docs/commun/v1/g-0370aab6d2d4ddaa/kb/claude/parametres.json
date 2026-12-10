@@ -5111,6 +5111,38 @@
   },
   {
    "categorie": "parametres",
+   "description_source": "Interval in milliseconds after which Claude Code refreshes the headers from customHeadersHelper. Defaults to 300000, or five minutes. Requires Claude Code v2.1.341 or later",
+   "empreinte": "6583f47aa2871125cd6590d7aa98c09d9a900a56dc1fa46c733dc0456126be2d",
+   "gabarit": "court",
+   "groupe": "Variables",
+   "id": "claude-code-parametres-claude-code-custom-headers-helper-ttl-ms",
+   "identite": "kb:claude:claude-code-parametres-claude-code-custom-headers-helper-ttl-ms",
+   "nom": "CLAUDE_CODE_CUSTOM_HEADERS_HELPER_TTL_MS",
+   "origine": "cc-variables",
+   "produit": "claude-code",
+   "retiree": false,
+   "sources": [
+    {
+     "libelle": "env-vars",
+     "officielle": true,
+     "url": "https://code.claude.com/docs/en/env-vars"
+    }
+   ],
+   "systemes": null,
+   "textes": {
+    "description": {
+     "en": {
+      "origine": "description_source",
+      "statut": "source",
+      "texte": "Interval in milliseconds after which Claude Code refreshes the headers from customHeadersHelper. Defaults to 300000, or five minutes. Requires Claude Code v2.1.341 or later"
+     }
+    }
+   },
+   "usage": "CLAUDE_CODE_CUSTOM_HEADERS_HELPER_TTL_MS",
+   "usage_nature": "syntaxe"
+  },
+  {
+   "categorie": "parametres",
    "description_source": "Minimum log level written to the debug log file. Values: verbose, debug (default), info, warn, error. Set to verbose to include high-volume diagnostics like full status line command output, or raise to error to reduce noise",
    "empreinte": "9990bd2a8f83c031a579070ccf00af07649b6046331f0b561304e116a25bc14d",
    "gabarit": "court",
@@ -5341,6 +5373,38 @@
     }
    },
    "usage": "CLAUDE_CODE_DISABLE_ADVISOR_TOOL",
+   "usage_nature": "syntaxe"
+  },
+  {
+   "categorie": "parametres",
+   "description_source": "Set to 1 to stop the requests that write subagents' progress summaries, such as \"Running auth module tests\". Those requests have query_source set to agent_summary in the API request event. Subagents keep working without them. Overrides agentProgressSummaries: Agent SDK apps passing true get subagents' task_progress events without the summary field. Requires Claude Code v2.1.318 or later",
+   "empreinte": "f381b8b9db43e4dd6253a3845023781f1164fb401b1ab742eac55150e19131d7",
+   "gabarit": "court",
+   "groupe": "Variables",
+   "id": "claude-code-parametres-claude-code-disable-agent-progress-summaries",
+   "identite": "kb:claude:claude-code-parametres-claude-code-disable-agent-progress-summaries",
+   "nom": "CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES",
+   "origine": "cc-variables",
+   "produit": "claude-code",
+   "retiree": false,
+   "sources": [
+    {
+     "libelle": "env-vars",
+     "officielle": true,
+     "url": "https://code.claude.com/docs/en/env-vars"
+    }
+   ],
+   "systemes": null,
+   "textes": {
+    "description": {
+     "en": {
+      "origine": "description_source",
+      "statut": "source",
+      "texte": "Set to 1 to stop the requests that write subagents' progress summaries, such as \"Running auth module tests\". Those requests have query_source set to agent_summary in the API request event. Subagents keep working without them. Overrides agentProgressSummaries: Agent SDK apps passing true get subagents' task_progress events without the summary field. Requires Claude Code v2.1.318 or later"
+     }
+    }
+   },
+   "usage": "CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES",
    "usage_nature": "syntaxe"
   },
   {
@@ -13561,6 +13625,38 @@
   },
   {
    "categorie": "parametres",
+   "description_source": "Run your own command to generate HTTP headers, for a gateway that requires a short-lived token in an extra header. The command must print a JSON object of string values, such as {\"X-Workspace-Token\": \"abc123\"}. Sessions that get their provider from Claude Desktop's configuration or the Enterprise Admin Console ignore this key. Requires Claude Code v2.1.341 or later.",
+   "empreinte": "1cc68234d1b7254df3cbdafdc2e441ae74b88854bc2a552d4cb9f6b6e032c916",
+   "gabarit": "court",
+   "groupe": "Authentication and providers",
+   "id": "claude-code-parametres-customheadershelper",
+   "identite": "kb:claude:claude-code-parametres-customheadershelper",
+   "nom": "customHeadersHelper",
+   "origine": "cc-reglages",
+   "produit": "claude-code",
+   "retiree": false,
+   "sources": [
+    {
+     "libelle": "settings-reference",
+     "officielle": true,
+     "url": "https://code.claude.com/docs/en/settings-reference#customheadershelper"
+    }
+   ],
+   "systemes": null,
+   "textes": {
+    "description": {
+     "en": {
+      "origine": "description_source",
+      "statut": "source",
+      "texte": "Run your own command to generate HTTP headers, for a gateway that requires a short-lived token in an extra header. The command must print a JSON object of string values, such as {\"X-Workspace-Token\": \"abc123\"}. Sessions that get their provider from Claude Desktop's configuration or the Enterprise Admin Console ignore this key. Requires Claude Code v2.1.341 or later."
+     }
+    }
+   },
+   "usage": "{\n  \"customHeadersHelper\": \"/usr/local/bin/gateway-headers.sh\"\n}",
+   "usage_nature": "syntaxe"
+  },
+  {
+   "categorie": "parametres",
    "description_source": "Enable channels that are not on the approved allowlist, for local development. Accepts plugin:<name>@<marketplace> and server:<name> entries. Prompts for confirmation, so it takes effect in interactive sessions. With -p, Claude Code ignores the flag — claude --dangerously-load-development-channels server:webhook",
    "empreinte": "f7c61c5ae7b1ef1a9cec8e99310471cfe37d23c17c38814f1c99f247decac828",
    "gabarit": "court",
@@ -13795,8 +13891,8 @@
   },
   {
    "categorie": "parametres",
-   "description_source": "Block specific MCP servers. Claude Code refuses to load a matching server wherever it's defined, including plugin servers, servers passed with --mcp-config, servers from managed-mcp.json, servers from managedMcpServers, and the claude.ai connectors it fetches itself. In-process type: \"sdk\" servers are exempt; the app that started the session registers them.",
-   "empreinte": "7474ec7c4e81746cc72c9388bb2961eb81544a2d671cec726a63bca263c1e8b4",
+   "description_source": "Block specific MCP servers. An entry in managed or user settings blocks a matching server wherever it's defined, other than in-process type: \"sdk\" servers. The entry can block servers from managed-mcp.json or managedMcpServers, and the claude.ai connectors Claude Code fetches itself.",
+   "empreinte": "ada8b097eaaf5cb72f3bc617b8c6ed346f628f6ea3b045c5a8d2cb27212eadd5",
    "gabarit": "court",
    "groupe": "MCP",
    "id": "claude-code-parametres-deniedmcpservers",
@@ -13818,14 +13914,7 @@
      "en": {
       "origine": "description_source",
       "statut": "source",
-      "texte": "Block specific MCP servers. Claude Code refuses to load a matching server wherever it's defined, including plugin servers, servers passed with --mcp-config, servers from managed-mcp.json, servers from managedMcpServers, and the claude.ai connectors it fetches itself. In-process type: \"sdk\" servers are exempt; the app that started the session registers them."
-     },
-     "fr": {
-      "de": "en",
-      "glossaire": "r1",
-      "source_sha256": "46f2a183b4db3eb10f5745011ae9b42a811dfc5c47b9143e388e85274bef4e45",
-      "statut": "automatique",
-      "texte": "Bloquer certains serveurs MCP. Claude Code refuse de charger un serveur correspondant, où qu'il soit défini, y compris les serveurs de plugins, les serveurs transmis avec --mcp-config, les serveurs issus de managed-mcp.json, les serveurs issus de managedMcpServers et les connecteurs claude.ai qu'il récupère lui-même. Les serveurs de type in-process, avec type: \"sdk\", sont exemptés ; c'est l'application qui a démarré la session qui les enregistre."
+      "texte": "Block specific MCP servers. An entry in managed or user settings blocks a matching server wherever it's defined, other than in-process type: \"sdk\" servers. The entry can block servers from managed-mcp.json or managedMcpServers, and the claude.ai connectors Claude Code fetches itself."
      }
     }
    },
@@ -17234,7 +17323,7 @@
   {
    "categorie": "parametres",
    "description_source": "Runs when a shell command in the main conversation changes the working directory, for example when Claude executes a cd command. Use this to react to directory changes: reload environment variables, activate project-specific toolchains, or run setup scripts automatically. Pairs with FileChanged for tools like direnv that manage per-directory environment.",
-   "empreinte": "90f160a5cc9897ea9623313f80b5884ed5e6660b1ed658bfdb1b803e566c13fe",
+   "empreinte": "26fcafd9d84eb9a738dc425d99fa72bbfad760402de905e5e49aa71b1d7462f2",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-cwdchanged",
@@ -17267,13 +17356,13 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../transcript.jsonl\",\n  \"cwd\": \"/Users/my-project/src\",\n  \"hook_event_name\": \"CwdChanged\",\n  \"old_cwd\": \"/Users/my-project\",\n  \"new_cwd\": \"/Users/my-project/src\"\n}",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/.claude/projects/.../transcript.jsonl\",\n  \"cwd\": \"<dossier-personnel>/my-project/src\",\n  \"hook_event_name\": \"CwdChanged\",\n  \"old_cwd\": \"<dossier-personnel>/my-project\",\n  \"new_cwd\": \"<dossier-personnel>/my-project/src\"\n}",
    "usage_nature": "syntaxe"
   },
   {
    "categorie": "parametres",
    "description_source": "Runs after you add a working directory mid-session with the /add-dir command, or after an SDK client adds one with the register_repo_root control request. Use this to prepare a newly added repository, for example by installing its dependencies.",
-   "empreinte": "6c98b280312bb9ec7af80d2ff291c78e6018d067000284ab63eab2f0b4a17d97",
+   "empreinte": "f612f5245d0876bbc3431c83e7a9535a011c055c820b21f19cd4f8ecbba086ec",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-directoryadded",
@@ -17306,13 +17395,13 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../transcript.jsonl\",\n  \"cwd\": \"/Users/my-project\",\n  \"hook_event_name\": \"DirectoryAdded\",\n  \"directory\": \"/Users/my-other-repo\",\n  \"source\": \"slash_command\"\n}",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/.claude/projects/.../transcript.jsonl\",\n  \"cwd\": \"<dossier-personnel>/my-project\",\n  \"hook_event_name\": \"DirectoryAdded\",\n  \"directory\": \"<dossier-personnel>/my-other-repo\",\n  \"source\": \"slash_command\"\n}",
    "usage_nature": "syntaxe"
   },
   {
    "categorie": "parametres",
    "description_source": "Runs when an MCP server requests user input mid-task. By default, Claude Code shows an interactive dialog for the user to respond. Hooks can intercept this request and respond programmatically, skipping the dialog entirely.",
-   "empreinte": "545d2c36aafae8d96ba4f3326c1a49a71b982c0aa460a803e0edb93aec30a180",
+   "empreinte": "375410ef7c11d4be3074f91291c3bfba0b814c1819715810465a0a81892fd1a5",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-elicitation",
@@ -17345,13 +17434,13 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"hook_event_name\": \"Elicitation\",\n  \"mcp_server_name\": \"my-mcp-server\",\n  \"message\": \"Please provide your username\",\n  \"mode\": \"form\",\n  \"requested_schema\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"username\": { \"type\": \"string\", \"title\": \"Username\" }\n…",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"<dossier-personnel>\",\n  \"hook_event_name\": \"Elicitation\",\n  \"mcp_server_name\": \"my-mcp-server\",\n  \"message\": \"Please provide your username\",\n  \"mode\": \"form\",\n  \"requested_schema\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"username\": { \"type\": \"string\", \"title\": \"Username\" }\n…",
    "usage_nature": "syntaxe"
   },
   {
    "categorie": "parametres",
    "description_source": "Runs after a user responds to an MCP elicitation. Hooks can observe, modify, or block the response before it is sent back to the MCP server.",
-   "empreinte": "1a9c7700ed72039a1a7535118d1d431c22018524fdacaa60de06fc4a9efbaeb7",
+   "empreinte": "da1f63853c4317b7ebdbca3b55852b8070c81def0e58fdf0177d5fa078c99fd5",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-elicitationresult",
@@ -17384,7 +17473,7 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"hook_event_name\": \"ElicitationResult\",\n  \"mcp_server_name\": \"my-mcp-server\",\n  \"action\": \"accept\",\n  \"content\": { \"username\": \"alice\" },\n  \"mode\": \"form\"\n}",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"<dossier-personnel>\",\n  \"hook_event_name\": \"ElicitationResult\",\n  \"mcp_server_name\": \"my-mcp-server\",\n  \"action\": \"accept\",\n  \"content\": { \"username\": \"alice\" },\n  \"mode\": \"form\"\n}",
    "usage_nature": "syntaxe"
   },
   {
@@ -17429,7 +17518,7 @@
   {
    "categorie": "parametres",
    "description_source": "Fires when a CLAUDE.md or .claude/rules/*.md file is loaded into context. This event fires at session start for eagerly loaded files and again later when files are lazily loaded, for example when Claude accesses a subdirectory that contains a nested CLAUDE.md or when conditional rules with paths: frontmatter match. The hook doesn't support blocking or decision control. It runs asynchronously for observability purposes.",
-   "empreinte": "0afddde8ebe92f12c9f47213252a8260cf147c256d7abea7bd2a050f94925816",
+   "empreinte": "1f96ff71317219f15dea8dc1387703ca1b9713f8d35b647ff7b9e34529912369",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-instructionsloaded",
@@ -17462,13 +17551,13 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../transcript.jsonl\",\n  \"cwd\": \"/Users/my-project\",\n  \"hook_event_name\": \"InstructionsLoaded\",\n  \"file_path\": \"/Users/my-project/CLAUDE.md\",\n  \"memory_type\": \"Project\",\n  \"load_reason\": \"session_start\"\n}",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/.claude/projects/.../transcript.jsonl\",\n  \"cwd\": \"<dossier-personnel>/my-project\",\n  \"hook_event_name\": \"InstructionsLoaded\",\n  \"file_path\": \"<dossier-personnel>/my-project/CLAUDE.md\",\n  \"memory_type\": \"Project\",\n  \"load_reason\": \"session_start\"\n}",
    "usage_nature": "syntaxe"
   },
   {
    "categorie": "parametres",
    "description_source": "Runs while an assistant message streams to the screen. Claude Code displays the message in increments: each time a batch of newly completed lines is ready to render, the hook runs once with those lines and Claude Code renders the hook's replacement text in their place. A long message produces several calls; a short message may produce only one.",
-   "empreinte": "6f2121fbbfb5f2fa6f5a1fba3224b691f9d85898bb85affd1216b62b5b2d9b11",
+   "empreinte": "dd4ecdb7723741c05467f853e921cf01f1a2e723210347ea0ced18c32f57eff6",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-messagedisplay",
@@ -17501,7 +17590,7 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../transcript.jsonl\",\n  \"cwd\": \"/Users/my-project\",\n  \"hook_event_name\": \"MessageDisplay\",\n  \"turn_id\": \"0c9e6a2f-7d41-4f4e-9a15-3f4f7c2b8d10\",\n  \"message_id\": \"5b2a9c8e-1f63-4d8a-b7c4-9e0d2a6f1c3b\",\n  \"index\": 0,\n  \"final\": false,\n  \"delta\": \"Here is the plan:\\n\"\n}",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/.claude/projects/.../transcript.jsonl\",\n  \"cwd\": \"<dossier-personnel>/my-project\",\n  \"hook_event_name\": \"MessageDisplay\",\n  \"turn_id\": \"0c9e6a2f-7d41-4f4e-9a15-3f4f7c2b8d10\",\n  \"message_id\": \"5b2a9c8e-1f63-4d8a-b7c4-9e0d2a6f1c3b\",\n  \"index\": 0,\n  \"final\": false,\n  \"delta\": \"Here is the plan:\\n\"\n}",
    "usage_nature": "syntaxe"
   },
   {
@@ -17546,7 +17635,7 @@
   {
    "categorie": "parametres",
    "description_source": "Runs when the auto mode classifier denies a tool call. That includes a denial with no verdict because a safety check separate from auto mode refused the classifier's own request or the classifier's response didn't parse. Use PermissionDenied to log denials, adjust configuration, or tell the model it may retry the tool call.",
-   "empreinte": "301f49bf409afbd14d29f81d34e47509db6ac4a58477d8924e23f6d60a6d9afd",
+   "empreinte": "d2e9f636c4941b26c99fff306efd170243eeb9a3997e60d1b93d3546b767ad17",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-permissiondenied",
@@ -17572,13 +17661,13 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"permission_mode\": \"auto\",\n  \"hook_event_name\": \"PermissionDenied\",\n  \"tool_name\": \"Bash\",\n  \"tool_input\": {\n    \"command\": \"rm -rf /tmp/build\",\n    \"description\": \"Clean build directory\"\n  },\n  \"tool_use_id\": \"toolu_01ABC123...\",\n…",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"<dossier-personnel>\",\n  \"permission_mode\": \"auto\",\n  \"hook_event_name\": \"PermissionDenied\",\n  \"tool_name\": \"Bash\",\n  \"tool_input\": {\n    \"command\": \"rm -rf /tmp/build\",\n    \"description\": \"Clean build directory\"\n  },\n  \"tool_use_id\": \"toolu_01ABC123...\",\n…",
    "usage_nature": "syntaxe"
   },
   {
    "categorie": "parametres",
    "description_source": "Runs when Claude Code is about to ask you for permission to use a tool. For a call that reaches a --permission-prompt-tool or the Agent SDK's canUseTool callback, the hooks run alongside your host, and whichever decides first applies. Use PermissionRequest decision control to allow or deny on behalf of the user.",
-   "empreinte": "603a67a683796ffb2c2e3ca5e1128096194d86b53934332ec8bdaa3e7b596ed3",
+   "empreinte": "8f9e3cbd783e5659b66aad332590f739901597c4dc0bce1ac777b6997f08b23b",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-permissionrequest",
@@ -17604,13 +17693,13 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"permission_mode\": \"default\",\n  \"hook_event_name\": \"PermissionRequest\",\n  \"tool_name\": \"Bash\",\n  \"tool_input\": {\n    \"command\": \"rm -rf node_modules\",\n    \"description\": \"Remove node_modules directory\"\n  },\n  \"permission_suggestions\": [\n…",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"<dossier-personnel>\",\n  \"permission_mode\": \"default\",\n  \"hook_event_name\": \"PermissionRequest\",\n  \"tool_name\": \"Bash\",\n  \"tool_input\": {\n    \"command\": \"rm -rf node_modules\",\n    \"description\": \"Remove node_modules directory\"\n  },\n  \"permission_suggestions\": [\n…",
    "usage_nature": "syntaxe"
   },
   {
    "categorie": "parametres",
    "description_source": "Runs after Claude Code completes a compact operation. Use this event to react to the new compacted state, for example to log the generated summary or update external state. Claude Code discards a PostCompact hook's systemMessage and continue fields.",
-   "empreinte": "d98f19849c90182817c32ebad4ac078d5f3bd8ff851625c1d7d8ca4e25416ed2",
+   "empreinte": "2b83917a707a29d07bac890b8367918c649eff9add6cc5da8132446c0638744f",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-postcompact",
@@ -17643,7 +17732,7 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"hook_event_name\": \"PostCompact\",\n  \"trigger\": \"manual\",\n  \"compact_summary\": \"Summary of the compacted conversation...\"\n}",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"<dossier-personnel>\",\n  \"hook_event_name\": \"PostCompact\",\n  \"trigger\": \"manual\",\n  \"compact_summary\": \"Summary of the compacted conversation...\"\n}",
    "usage_nature": "syntaxe"
   },
   {
@@ -17688,7 +17777,7 @@
   {
    "categorie": "parametres",
    "description_source": "Runs once after every tool call in a batch has resolved, before Claude Code sends the next request to the model. PostToolUse fires once per tool, which means it fires concurrently when Claude makes parallel tool calls. PostToolBatch fires exactly once with the full batch, so it is the right place to inject context that depends on the set of tools that ran rather than on any single tool. There is no matcher for this event.",
-   "empreinte": "e6459a68576eafa2c35516933438bc27e45ad7f45dbc9ecce668a59a2efe8969",
+   "empreinte": "3fc35b7bdcc1021900ec748cbd8a9d3d2b0f686c6d545ba4116a8e8c898d0e11",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-posttoolbatch",
@@ -17721,13 +17810,13 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"permission_mode\": \"default\",\n  \"hook_event_name\": \"PostToolBatch\",\n  \"tool_calls\": [\n    {\n      \"tool_name\": \"Read\",\n      \"tool_input\": {\"file_path\": \"/.../ledger/accounts.py\"},\n      \"tool_use_id\": \"toolu_01...\",\n      \"tool_response\": \"1\\tfrom __future__ import annotations\\n2\\t...\"\n…",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"<dossier-personnel>\",\n  \"permission_mode\": \"default\",\n  \"hook_event_name\": \"PostToolBatch\",\n  \"tool_calls\": [\n    {\n      \"tool_name\": \"Read\",\n      \"tool_input\": {\"file_path\": \"/.../ledger/accounts.py\"},\n      \"tool_use_id\": \"toolu_01...\",\n      \"tool_response\": \"1\\tfrom __future__ import annotations\\n2\\t...\"\n…",
    "usage_nature": "syntaxe"
   },
   {
    "categorie": "parametres",
    "description_source": "Runs immediately after a tool completes successfully. In the main conversation, PostToolUse hooks from managed settings also run after some failed calls, so write them to handle both.",
-   "empreinte": "59c53bd75ddbf36ffebae911c56bc3c36b8f2050849b03191be0cd7633da7a97",
+   "empreinte": "53d8288df1eba1a6ee17158d85b8b50b3885f9310a8cebb765580c381c5f14bd",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-posttooluse",
@@ -17753,13 +17842,13 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"permission_mode\": \"default\",\n  \"hook_event_name\": \"PostToolUse\",\n  \"tool_name\": \"Write\",\n  \"tool_input\": {\n    \"file_path\": \"/path/to/file.txt\",\n    \"content\": \"file content\"\n  },\n  \"tool_response\": {\n…",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"<dossier-personnel>\",\n  \"permission_mode\": \"default\",\n  \"hook_event_name\": \"PostToolUse\",\n  \"tool_name\": \"Write\",\n  \"tool_input\": {\n    \"file_path\": \"/path/to/file.txt\",\n    \"content\": \"file content\"\n  },\n  \"tool_response\": {\n…",
    "usage_nature": "syntaxe"
   },
   {
    "categorie": "parametres",
    "description_source": "Runs when a tool that started executing fails: the tool threw an error, or an MCP tool returned an error result. Use this to log failures, send alerts, or provide corrective feedback to Claude.",
-   "empreinte": "2661ecadbf8dbadc6fd6a055e1d03869755eb9b6e7117c7ea0439e177ea28f22",
+   "empreinte": "28462c00813b052af62ca86f5301dfc6e01345e09c8c5594dc82de823f6dc8a0",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-posttoolusefailure",
@@ -17792,13 +17881,13 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"permission_mode\": \"default\",\n  \"hook_event_name\": \"PostToolUseFailure\",\n  \"tool_name\": \"Bash\",\n  \"tool_input\": {\n    \"command\": \"npm test\",\n    \"description\": \"Run test suite\"\n  },\n  \"tool_use_id\": \"toolu_01ABC123...\",\n…",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"<dossier-personnel>\",\n  \"permission_mode\": \"default\",\n  \"hook_event_name\": \"PostToolUseFailure\",\n  \"tool_name\": \"Bash\",\n  \"tool_input\": {\n    \"command\": \"npm test\",\n    \"description\": \"Run test suite\"\n  },\n  \"tool_use_id\": \"toolu_01ABC123...\",\n…",
    "usage_nature": "syntaxe"
   },
   {
    "categorie": "parametres",
    "description_source": "Runs before Claude Code is about to run a compact operation.",
-   "empreinte": "e318c9fb8289dc0ddc94dfff692421c54f8769a8e92dd24579b284d2725cd0ad",
+   "empreinte": "bb11fbfaafeddb301ac95664d876f14e49edf2df8936082d8fbd6fbb7199f27d",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-precompact",
@@ -17831,13 +17920,13 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"hook_event_name\": \"PreCompact\",\n  \"trigger\": \"manual\",\n  \"custom_instructions\": null\n}",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"<dossier-personnel>\",\n  \"hook_event_name\": \"PreCompact\",\n  \"trigger\": \"manual\",\n  \"custom_instructions\": null\n}",
    "usage_nature": "syntaxe"
   },
   {
    "categorie": "parametres",
    "description_source": "Runs before Claude Code applies a model switch that you or a client requested. Use it to block a switch, require confirmation, or show what the switch will cost before it happens.",
-   "empreinte": "8a477edb573e9f886e3fa61ddc10289c3767c3c753fb2f0c7a62301105e1e76d",
+   "empreinte": "a022da2b5e8c956f33cd1f9767829a77973ae9027e70c6976223ebec646cc672",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-premodelswitch",
@@ -17870,7 +17959,7 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"hook_event_name\": \"PreModelSwitch\",\n  \"from_model\": \"claude-sonnet-5\",\n  \"to_model\": \"claude-opus-5\",\n  \"requested_model\": \"opus\",\n  \"source\": \"command\",\n  \"context_tokens\": 182340,\n  \"prompt_cache_warm\": true,\n  \"cache_ttl\": \"5m\",\n…",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"<dossier-personnel>\",\n  \"hook_event_name\": \"PreModelSwitch\",\n  \"from_model\": \"claude-sonnet-5\",\n  \"to_model\": \"claude-opus-5\",\n  \"requested_model\": \"opus\",\n  \"source\": \"command\",\n  \"context_tokens\": 182340,\n  \"prompt_cache_warm\": true,\n  \"cache_ttl\": \"5m\",\n…",
    "usage_nature": "syntaxe"
   },
   {
@@ -17940,7 +18029,7 @@
   {
    "categorie": "parametres",
    "description_source": "Runs when a Claude Code session ends. Useful for cleanup tasks, logging session statistics, or saving session state. Supports matchers to filter by exit reason.",
-   "empreinte": "68c56fdd2214452fa8457c76f1d36e96fb24cc9f434e6dd32dd060fc8392383c",
+   "empreinte": "bb58ccc4762b7c16d4283583c0fbc3358de76f8d2465555a6f567211eb009c31",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-sessionend",
@@ -17973,13 +18062,13 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"hook_event_name\": \"SessionEnd\",\n  \"reason\": \"other\"\n}",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"<dossier-personnel>\",\n  \"hook_event_name\": \"SessionEnd\",\n  \"reason\": \"other\"\n}",
    "usage_nature": "syntaxe"
   },
   {
    "categorie": "parametres",
    "description_source": "Runs when Claude Code starts a new session or resumes an existing session. Useful for loading development context like existing issues or recent changes to your codebase, or setting up environment variables.",
-   "empreinte": "e85271d11193e92e02b6c0b480c305603c1a7d8c60fc499b9d81d6c1c35aa12e",
+   "empreinte": "772f0b72a0d88c37a387885b3363030d1410916b20b33064c498e93cad8475f9",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-sessionstart",
@@ -18005,13 +18094,13 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"hook_event_name\": \"SessionStart\",\n  \"source\": \"resume\",\n  \"model\": \"claude-opus-5\",\n  \"seconds_since_last_response\": 5400,\n  \"context_tokens\": 182340,\n  \"prompt_cache_likely_expired\": true,\n  \"estimated_cache_write_usd\": 1.1396\n}",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"<dossier-personnel>\",\n  \"hook_event_name\": \"SessionStart\",\n  \"source\": \"resume\",\n  \"model\": \"claude-opus-5\",\n  \"seconds_since_last_response\": 5400,\n  \"context_tokens\": 182340,\n  \"prompt_cache_likely_expired\": true,\n  \"estimated_cache_write_usd\": 1.1396\n}",
    "usage_nature": "syntaxe"
   },
   {
    "categorie": "parametres",
    "description_source": "Fires only when you launch Claude Code with --init-only, or with --init or --maintenance in non-interactive mode with the -p flag. Use it for one-time dependency installation or scheduled cleanup that you trigger explicitly from CI or scripts. For per-session initialization, use SessionStart instead.",
-   "empreinte": "c8a6b947745d1ad6e1e39f6bb0eeffbbe89d44adee176e40285fe306492d0c70",
+   "empreinte": "17f3999ff56cb2b9a72a12565221138be407074ce62a02cadac1076ff50f0059",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-setup",
@@ -18037,13 +18126,13 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"hook_event_name\": \"Setup\",\n  \"trigger\": \"init\"\n}",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"<dossier-personnel>\",\n  \"hook_event_name\": \"Setup\",\n  \"trigger\": \"init\"\n}",
    "usage_nature": "syntaxe"
   },
   {
    "categorie": "parametres",
    "description_source": "Runs when the main Claude Code agent has finished responding. Does not run if the stoppage occurred due to a user interrupt. API errors fire StopFailure instead.",
-   "empreinte": "ace92ee794070e3d68c2da951b3a9beb8200e2752f5fc9b8d735e56a7b4fb31e",
+   "empreinte": "ffae35b2c8c10554183b3a1acd7aebd95ee02a9021354e757c2a8529b848cae0",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-stop",
@@ -18076,13 +18165,13 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"~/.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"permission_mode\": \"default\",\n  \"hook_event_name\": \"Stop\",\n  \"stop_hook_active\": true,\n  \"last_assistant_message\": \"I've completed the refactoring. Here's a summary...\",\n  \"background_tasks\": [\n    {\n      \"id\": \"task-001\",\n      \"type\": \"shell\",\n…",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"~/.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"<dossier-personnel>\",\n  \"permission_mode\": \"default\",\n  \"hook_event_name\": \"Stop\",\n  \"stop_hook_active\": true,\n  \"last_assistant_message\": \"I've completed the refactoring. Here's a summary...\",\n  \"background_tasks\": [\n    {\n      \"id\": \"task-001\",\n      \"type\": \"shell\",\n…",
    "usage_nature": "syntaxe"
   },
   {
    "categorie": "parametres",
    "description_source": "Runs instead of Stop when the turn ends due to an API error. Claude Code ignores the hook's output and exit code, apart from terminalSequence. Use this to log failures, send alerts, or take recovery actions.",
-   "empreinte": "80fb898cba3ce4f7a0f7ae94a52892524dc12a9107b6aa94da76eabd88b9585a",
+   "empreinte": "6fd3bcd55ea1618b04139ecac72afacf9182cb4b2d9c0382933038f6e0b69d55",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-stopfailure",
@@ -18108,13 +18197,13 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"hook_event_name\": \"StopFailure\",\n  \"error\": \"rate_limit\",\n  \"error_details\": \"429 Too Many Requests\",\n  \"last_assistant_message\": \"API Error: Rate limit reached\"\n}",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"<dossier-personnel>\",\n  \"hook_event_name\": \"StopFailure\",\n  \"error\": \"rate_limit\",\n  \"error_details\": \"429 Too Many Requests\",\n  \"last_assistant_message\": \"API Error: Rate limit reached\"\n}",
    "usage_nature": "syntaxe"
   },
   {
    "categorie": "parametres",
    "description_source": "Runs when Claude spawns a subagent with the Agent tool, when Claude resumes a subagent, and each time an in-process agent team teammate handles a new message. Supports matchers to filter by agent type name. For built-in agents, this is the agent name like general-purpose, Explore, or Plan. For custom subagents, this is the name field from the agent's frontmatter, not the filename.",
-   "empreinte": "f89c4611d6dcf77d616b80d883c68f7de2dec18a33ef3e45d2fe5558bcfa5cec",
+   "empreinte": "6b7d46b2dd99c989c8975fa4a9abf8c9d517fd129af279b4d59b0faa53de18dc",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-subagentstart",
@@ -18147,13 +18236,13 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"hook_event_name\": \"SubagentStart\",\n  \"agent_id\": \"agent-abc123\",\n  \"agent_type\": \"Explore\"\n}",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"<dossier-personnel>\",\n  \"hook_event_name\": \"SubagentStart\",\n  \"agent_id\": \"agent-abc123\",\n  \"agent_type\": \"Explore\"\n}",
    "usage_nature": "syntaxe"
   },
   {
    "categorie": "parametres",
    "description_source": "Runs when a Claude Code subagent has finished responding. Matches on agent type, same values as SubagentStart.",
-   "empreinte": "18820bc945f8fa5657bd81ee912aeae5bf3ad38b85da4fef9842098ed013bd7e",
+   "empreinte": "7302517d86d8c72a18a8d50ad9b4b3af61f70504a69d1c3cc66db80cd57d739c",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-subagentstop",
@@ -18186,13 +18275,13 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"~/.claude/projects/.../abc123.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"permission_mode\": \"default\",\n  \"hook_event_name\": \"SubagentStop\",\n  \"stop_hook_active\": false,\n  \"agent_id\": \"def456\",\n  \"agent_type\": \"Explore\",\n  \"agent_transcript_path\": \"~/.claude/projects/.../abc123/subagents/agent-def456.jsonl\",\n  \"last_assistant_message\": \"Analysis complete. Found 3 potential issues...\",\n  \"background_tasks\": [],\n…",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"~/.claude/projects/.../abc123.jsonl\",\n  \"cwd\": \"<dossier-personnel>\",\n  \"permission_mode\": \"default\",\n  \"hook_event_name\": \"SubagentStop\",\n  \"stop_hook_active\": false,\n  \"agent_id\": \"def456\",\n  \"agent_type\": \"Explore\",\n  \"agent_transcript_path\": \"~/.claude/projects/.../abc123/subagents/agent-def456.jsonl\",\n  \"last_assistant_message\": \"Analysis complete. Found 3 potential issues...\",\n  \"background_tasks\": [],\n…",
    "usage_nature": "syntaxe"
   },
   {
    "categorie": "parametres",
    "description_source": "Runs when a task is being marked as completed. This fires in two situations: when any agent explicitly marks a task as completed through the TaskUpdate tool, or when an agent team teammate finishes its turn with in-progress tasks. Use this to enforce completion criteria like passing tests or lint checks before a task can close.",
-   "empreinte": "4d17a80842b14c0b26cd1377744cec6ca0c45d31f497814015e6ee1f740fe091",
+   "empreinte": "07c1a7b921dede1c209179b53c4e53f7321e2cbeb623b9add8de0ef5861a40c9",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-taskcompleted",
@@ -18225,13 +18314,13 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"permission_mode\": \"default\",\n  \"hook_event_name\": \"TaskCompleted\",\n  \"task_id\": \"1\",\n  \"task_subject\": \"Implement user authentication\",\n  \"task_description\": \"Add login and signup endpoints\",\n  \"teammate_name\": \"implementer\",\n  \"team_name\": \"session-a1b2c3d4\"\n}",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"<dossier-personnel>\",\n  \"permission_mode\": \"default\",\n  \"hook_event_name\": \"TaskCompleted\",\n  \"task_id\": \"1\",\n  \"task_subject\": \"Implement user authentication\",\n  \"task_description\": \"Add login and signup endpoints\",\n  \"teammate_name\": \"implementer\",\n  \"team_name\": \"session-a1b2c3d4\"\n}",
    "usage_nature": "syntaxe"
   },
   {
    "categorie": "parametres",
    "description_source": "Runs when a task is being created via the TaskCreate tool. Use this to enforce naming conventions, require task descriptions, or prevent certain tasks from being created. In a session without the Task tools, this event doesn't fire.",
-   "empreinte": "faa8d6d4a5e5ee77a782a9e7b3c783160307a3a38c4976e51e38f4e3ea9e9376",
+   "empreinte": "833610f62100adb8fcb9d84b5abb9841bec9cb133dc2df706b9272e4952b4ac1",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-taskcreated",
@@ -18264,13 +18353,13 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"hook_event_name\": \"TaskCreated\",\n  \"task_id\": \"1\",\n  \"task_subject\": \"Implement user authentication\",\n  \"task_description\": \"Add login and signup endpoints\",\n  \"teammate_name\": \"implementer\",\n  \"team_name\": \"session-a1b2c3d4\"\n}",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"<dossier-personnel>\",\n  \"hook_event_name\": \"TaskCreated\",\n  \"task_id\": \"1\",\n  \"task_subject\": \"Implement user authentication\",\n  \"task_description\": \"Add login and signup endpoints\",\n  \"teammate_name\": \"implementer\",\n  \"team_name\": \"session-a1b2c3d4\"\n}",
    "usage_nature": "syntaxe"
   },
   {
    "categorie": "parametres",
    "description_source": "Runs when an agent team teammate is about to go idle after finishing its turn. Use this to enforce quality gates before a teammate stops working, such as requiring passing lint checks or verifying that output files exist.",
-   "empreinte": "e7bd9a8e04be95c7e638e136649d517494875c3a52b9ba67e753d0bffca43e07",
+   "empreinte": "370b8725a7e41b3d00e85105e739586a05c87584e86570f1c962d04dd8680a69",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-teammateidle",
@@ -18303,13 +18392,13 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"permission_mode\": \"default\",\n  \"hook_event_name\": \"TeammateIdle\",\n  \"teammate_name\": \"researcher\",\n  \"team_name\": \"session-a1b2c3d4\"\n}",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"<dossier-personnel>\",\n  \"permission_mode\": \"default\",\n  \"hook_event_name\": \"TeammateIdle\",\n  \"teammate_name\": \"researcher\",\n  \"team_name\": \"session-a1b2c3d4\"\n}",
    "usage_nature": "syntaxe"
   },
   {
    "categorie": "parametres",
    "description_source": "Runs when a user-typed command expands into a prompt before reaching Claude. Use this to block specific commands from direct invocation, inject context for a particular skill, or log which commands users invoke. For example, a hook matching deploy can block /deploy unless an approval file is present, or a hook matching a review skill can append the team's review checklist as additionalContext.",
-   "empreinte": "2748156de7b03d1c07dc035e5624948e0fcff155101e45998ce899c1c4db5d13",
+   "empreinte": "ffeb0ebfafd6d168183861b0b13abe521755bdd368183f0f8cd94d65336e5272",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-userpromptexpansion",
@@ -18342,13 +18431,13 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../00893aaf.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"permission_mode\": \"default\",\n  \"hook_event_name\": \"UserPromptExpansion\",\n  \"expansion_type\": \"slash_command\",\n  \"command_name\": \"my-plugin:example-skill\",\n  \"command_args\": \"arg1 arg2\",\n  \"command_source\": \"plugin\",\n  \"prompt\": \"/my-plugin:example-skill arg1 arg2\"\n}",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/00893aaf.jsonl\",\n  \"cwd\": \"<dossier-personnel>\",\n  \"permission_mode\": \"default\",\n  \"hook_event_name\": \"UserPromptExpansion\",\n  \"expansion_type\": \"slash_command\",\n  \"command_name\": \"my-plugin:example-skill\",\n  \"command_args\": \"arg1 arg2\",\n  \"command_source\": \"plugin\",\n  \"prompt\": \"/my-plugin:example-skill arg1 arg2\"\n}",
    "usage_nature": "syntaxe"
   },
   {
    "categorie": "parametres",
    "description_source": "Runs when a prompt is submitted, before Claude processes it. This allows you to add additional context based on the prompt/conversation, validate prompts, or block certain types of prompts.",
-   "empreinte": "299055e46ae64af315190bbe5c3d7a422090164b65f121646dff6f5d8632bfa7",
+   "empreinte": "e32de3dcad1f98be788f748c4babc7d0b35d786f835a4988c3458e675b558fdb",
    "gabarit": "court",
    "groupe": "Hook events",
    "id": "claude-code-parametres-hook-userpromptsubmit",
@@ -18381,7 +18470,7 @@
      }
     }
    },
-   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"/Users/...\",\n  \"permission_mode\": \"default\",\n  \"hook_event_name\": \"UserPromptSubmit\",\n  \"prompt\": \"Write a function to calculate the factorial of a number\"\n}",
+   "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"<dossier-personnel>/.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"<dossier-personnel>\",\n  \"permission_mode\": \"default\",\n  \"hook_event_name\": \"UserPromptSubmit\",\n  \"prompt\": \"Write a function to calculate the factorial of a number\"\n}",
    "usage_nature": "syntaxe"
   },
   {
@@ -21277,8 +21366,8 @@
   },
   {
    "categorie": "parametres",
-   "description_source": "Add your organization's own text to the plugin trust warning in the /plugin details pane, for example to confirm that plugins from your internal marketplace are vetted. Users who install from a git address see your text after the install succeeds.",
-   "empreinte": "c1e00ad72ba4a2b7f97186135d320edbae0ed26d4a1f6478c4297817985f7f43",
+   "description_source": "Add your organization's own text to the plugin trust warning in the /plugin details pane, for example to confirm that plugins from your internal marketplace are vetted. On v2.1.339 or later, users who type /plugin install with name@marketplace or a git address see your text after the install succeeds.",
+   "empreinte": "4a634087b4e89a1bfd8420963eb2df8060ea015130debb63b310aadb107a0805",
    "gabarit": "court",
    "groupe": "Plugins and skills",
    "id": "claude-code-parametres-plugintrustmessage",
@@ -21300,7 +21389,7 @@
      "en": {
       "origine": "description_source",
       "statut": "source",
-      "texte": "Add your organization's own text to the plugin trust warning in the /plugin details pane, for example to confirm that plugins from your internal marketplace are vetted. Users who install from a git address see your text after the install succeeds."
+      "texte": "Add your organization's own text to the plugin trust warning in the /plugin details pane, for example to confirm that plugins from your internal marketplace are vetted. On v2.1.339 or later, users who type /plugin install with name@marketplace or a git address see your text after the install succeeds."
      }
     }
    },
@@ -22225,7 +22314,7 @@
   {
    "categorie": "parametres",
    "description_source": "Isolate the Bash commands Claude runs from your filesystem and network with sandboxing. Turn the sandbox on with enabled, then narrow or widen what sandboxed commands can touch with the filesystem, network, and credentials sub-objects. The sandbox runs on macOS, Linux, and WSL2.",
-   "empreinte": "d7599719ad76196992668a68fab52be9923a600407d6eed246e8aa1303219321",
+   "empreinte": "a4d694e50579e5ca249be298094c18f930541f255e8c89addc36d4b57d82f510",
    "gabarit": "court",
    "groupe": "Sandbox settings",
    "id": "claude-code-parametres-sandbox",
@@ -22258,7 +22347,7 @@
      }
     }
    },
-   "usage": "{\n  \"sandbox\": {\n    \"enabled\": true,\n    \"autoAllowBashIfSandboxed\": true,\n    \"excludedCommands\": [\"docker *\"],\n    \"filesystem\": {\n      \"allowWrite\": [\"/tmp/build\", \"~/.kube\"],\n      \"denyRead\": [\"~/.aws/credentials\"]\n    },\n    \"network\": {\n      \"allowedDomains\": [\"github.com\", \"*.npmjs.org\"]\n    }\n…",
+   "usage": "{\n  \"sandbox\": {\n    \"enabled\": true,\n    \"autoAllowBashIfSandboxed\": true,\n    \"excludedCommands\": [\"docker *\"],\n    \"filesystem\": {\n      \"allowWrite\": [\"/tmp/build\", \"~/.kube\"],\n      \"denyRead\": [\"~/.pgpass\"]\n    },\n    \"network\": {\n      \"allowedDomains\": [\"github.com\", \"*.npmjs.org\"]\n    }\n…",
    "usage_nature": "syntaxe"
   },
   {
@@ -22451,8 +22540,8 @@
   },
   {
    "categorie": "parametres",
-   "description_source": "Declare the credential files and environment variables to protect from sandboxed commands. Each entry names a file path or a variable name and a mode: deny hides the credential inside the sandbox, and mask shows sandboxed commands a placeholder while the sandbox proxy substitutes the real value on outbound requests. Claude Code protects only the entries you list; there is no built-in credential deny list.",
-   "empreinte": "2579ce34f02d8a5e784969c2cae3234a4480d1422e998ea88cbf3c977cb72a7f",
+   "description_source": "Declare the credential files and environment variables to protect from sandboxed commands. Each entry names a file path or a variable name and a mode. deny hides the credential inside the sandbox, and mask shows sandboxed commands a placeholder while the sandbox proxy substitutes the real value on outbound requests.",
+   "empreinte": "72c16a1d76ddb41e0ed357e16fd0df0b80a437049e438160503765ff4507ad78",
    "gabarit": "court",
    "groupe": "Sandbox settings",
    "id": "claude-code-parametres-sandbox-credentials",
@@ -22474,18 +22563,11 @@
      "en": {
       "origine": "description_source",
       "statut": "source",
-      "texte": "Declare the credential files and environment variables to protect from sandboxed commands. Each entry names a file path or a variable name and a mode: deny hides the credential inside the sandbox, and mask shows sandboxed commands a placeholder while the sandbox proxy substitutes the real value on outbound requests. Claude Code protects only the entries you list; there is no built-in credential deny list."
-     },
-     "fr": {
-      "de": "en",
-      "glossaire": "r1",
-      "source_sha256": "55447a13cf6cb4312322871cdcfd2fd7a5ddf7a07ffc137cab25cf60e57496f3",
-      "statut": "automatique",
-      "texte": "Déclarer les fichiers d'identifiants et les variables d'environnement à protéger des commandes sandboxées. Chaque entrée indique un chemin de fichier ou un nom de variable, ainsi qu'un mode : deny masque l'identifiant à l'intérieur du sandbox, et mask montre aux commandes sandboxées un espace réservé tandis que le proxy du sandbox remplace la valeur réelle dans les requêtes sortantes. Claude Code ne protège que les entrées listées ; il n'existe pas de liste de refus d'identifiants intégrée."
+      "texte": "Declare the credential files and environment variables to protect from sandboxed commands. Each entry names a file path or a variable name and a mode. deny hides the credential inside the sandbox, and mask shows sandboxed commands a placeholder while the sandbox proxy substitutes the real value on outbound requests."
      }
     }
    },
-   "usage": "{\n  \"sandbox\": {\n    \"credentials\": {\n      \"files\": [{ \"path\": \"~/.aws/credentials\", \"mode\": \"deny\" }],\n      \"envVars\": [{ \"name\": \"GITHUB_TOKEN\", \"mode\": \"deny\" }]\n    }\n  }\n}",
+   "usage": "{\n  \"sandbox\": {\n    \"credentials\": {\n      \"files\": [{ \"path\": \"~/.pgpass\", \"mode\": \"deny\" }],\n      \"envVars\": [{ \"name\": \"GITHUB_TOKEN\", \"mode\": \"deny\" }]\n    }\n  }\n}",
    "usage_nature": "syntaxe"
   },
   {
@@ -22562,7 +22644,7 @@
   {
    "categorie": "parametres",
    "description_source": "Protect credential files or directories from sandboxed commands. With \"mode\": \"deny\", Claude Code blocks reads of the path inside the sandbox, the same read block as sandbox.filesystem.denyRead. With \"mode\": \"mask\", sandboxed commands on Linux and WSL2 read a sentinel copy of the file, and the sandbox proxy substitutes the real value on outbound requests to that entry's injectHosts; on macOS the file is unreadable inside the sandbox instead. \"mode\": \"mask\" requires Claude Code v2.1.221 or later.",
-   "empreinte": "9804cfda51835731754c6c20004a30528401b19f9980491d6862e5b6ad319282",
+   "empreinte": "220a6efd73fad206ca0af7d8f42e489cdc8b690b572e0f48bfd556f6bf01bbfa",
    "gabarit": "court",
    "groupe": "Sandbox settings",
    "id": "claude-code-parametres-sandbox-credentials-files",
@@ -22595,7 +22677,39 @@
      }
     }
    },
-   "usage": "{\n  \"sandbox\": {\n    \"credentials\": {\n      \"files\": [\n        { \"path\": \"~/.aws/credentials\", \"mode\": \"deny\" },\n        { \"path\": \"~/.config/gh/hosts.yml\", \"mode\": \"mask\", \"injectHosts\": [\"api.github.com\"] }\n      ]\n    }\n  }\n}",
+   "usage": "{\n  \"sandbox\": {\n    \"credentials\": {\n      \"files\": [\n        { \"path\": \"~/.pgpass\", \"mode\": \"deny\" },\n        { \"path\": \"~/.config/gh/hosts.yml\", \"mode\": \"mask\", \"injectHosts\": [\"api.github.com\"] }\n      ]\n    }\n  }\n}",
+   "usage_nature": "syntaxe"
+  },
+  {
+   "categorie": "parametres",
+   "description_source": "Choose whether sandboxed commands can read common credential locations, such as ~/.ssh and ~/.aws. Credentials hidden by default, on the sandboxing page, lists them. Requires Claude Code v2.1.341 or later.",
+   "empreinte": "84a72ccef99c11ab3776072a6b1070303b92d68b1a5a471d374b7aef44806874",
+   "gabarit": "court",
+   "groupe": "Sandbox settings",
+   "id": "claude-code-parametres-sandbox-credentials-preset",
+   "identite": "kb:claude:claude-code-parametres-sandbox-credentials-preset",
+   "nom": "sandbox.credentials.preset",
+   "origine": "cc-reglages",
+   "produit": "claude-code",
+   "retiree": false,
+   "sources": [
+    {
+     "libelle": "settings-reference",
+     "officielle": true,
+     "url": "https://code.claude.com/docs/en/settings-reference#sandboxcredentialspreset"
+    }
+   ],
+   "systemes": null,
+   "textes": {
+    "description": {
+     "en": {
+      "origine": "description_source",
+      "statut": "source",
+      "texte": "Choose whether sandboxed commands can read common credential locations, such as ~/.ssh and ~/.aws. Credentials hidden by default, on the sandboxing page, lists them. Requires Claude Code v2.1.341 or later."
+     }
+    }
+   },
+   "usage": "{\n  \"sandbox\": {\n    \"credentials\": {\n      \"preset\": \"none\"\n    }\n  }\n}",
    "usage_nature": "syntaxe"
   },
   {
@@ -22827,8 +22941,8 @@
   },
   {
    "categorie": "parametres",
-   "description_source": "Control which paths sandboxed commands can read and write. By default they can write to the working directory, the per-user temp directory, and directories you add with --add-dir, /add-dir, or permissions.additionalDirectories, and can read the rest of the filesystem, including credential files. Widen or narrow that with the four path lists, or switch the filesystem layer off with disabled. See Filesystem isolation for the default boundaries.",
-   "empreinte": "6ccc1b1678e9070585727c8e1fe9f82ffc97858e2321ab928980681a5197e5c1",
+   "description_source": "Control which paths sandboxed commands can read and write. By default they can write to the working directory, the per-user temp directory, and directories you add with --add-dir, /add-dir, or permissions.additionalDirectories. They can read most of the filesystem, including credential files that aren't hidden by default.",
+   "empreinte": "d05ab98cc314ada0febf19bbedb8fa683de09d19cbdfa643f0a5b80b18ae8ca6",
    "gabarit": "court",
    "groupe": "Sandbox settings",
    "id": "claude-code-parametres-sandbox-filesystem",
@@ -22850,24 +22964,17 @@
      "en": {
       "origine": "description_source",
       "statut": "source",
-      "texte": "Control which paths sandboxed commands can read and write. By default they can write to the working directory, the per-user temp directory, and directories you add with --add-dir, /add-dir, or permissions.additionalDirectories, and can read the rest of the filesystem, including credential files. Widen or narrow that with the four path lists, or switch the filesystem layer off with disabled. See Filesystem isolation for the default boundaries."
-     },
-     "fr": {
-      "de": "en",
-      "glossaire": "r1",
-      "source_sha256": "f8db74082c9e05567fa895be2fe8be0ecbb7cc17eacf08dfad45d25f181d7f45",
-      "statut": "automatique",
-      "texte": "Contrôler les chemins que les commandes sandboxées peuvent lire et écrire. Par défaut, elles peuvent écrire dans le répertoire de travail, le répertoire temporaire propre à l'utilisateur et les répertoires ajoutés avec --add-dir, /add-dir ou permissions.additionalDirectories, et peuvent lire le reste du système de fichiers, y compris les fichiers d'identifiants. Élargir ou restreindre ce périmètre avec les quatre listes de chemins, ou désactiver la couche de système de fichiers avec disabled. Voir Filesystem isolation pour les frontières par défaut."
+      "texte": "Control which paths sandboxed commands can read and write. By default they can write to the working directory, the per-user temp directory, and directories you add with --add-dir, /add-dir, or permissions.additionalDirectories. They can read most of the filesystem, including credential files that aren't hidden by default."
      }
     }
    },
-   "usage": "{\n  \"sandbox\": {\n    \"filesystem\": {\n      \"allowWrite\": [\"/tmp/build\", \"~/.kube\"],\n      \"denyRead\": [\"~/.aws/credentials\"]\n    }\n  }\n}",
+   "usage": "{\n  \"sandbox\": {\n    \"filesystem\": {\n      \"allowWrite\": [\"/tmp/build\", \"~/.kube\"],\n      \"denyRead\": [\"~/.pgpass\"]\n    }\n  }\n}",
    "usage_nature": "syntaxe"
   },
   {
    "categorie": "parametres",
-   "description_source": "Re-open reading for specific paths inside a region that denyRead blocks, to build workspace-only read access. An exact or wildcard denyRead entry stays blocked inside a broader allowRead, as the overlap table shows. When a wildcard denyRead entry such as ~//.env matches a directory, Claude Code blocks reads of its contents as well. Before v2.1.236 on macOS, Claude Code re-opened the paths a wildcard denyRead entry matched wherever a broader allowRead entry covered them, and left a matched directory's contents readable.",
-   "empreinte": "f5b4de5650e64c39dae73521c137b87a06577a2bfb353022a26b436dbfb76fb0",
+   "description_source": "Re-open reading for specific paths inside a region that denyRead blocks or that's hidden by default, for example to build workspace-only read access. An exact or wildcard denyRead entry stays blocked inside a broader allowRead, as the overlap table shows.",
+   "empreinte": "3869c26500d90e923a7ecd99a6361623b5276473885f6694c09a727d1b035264",
    "gabarit": "court",
    "groupe": "Sandbox settings",
    "id": "claude-code-parametres-sandbox-filesystem-allowread",
@@ -22889,14 +22996,7 @@
      "en": {
       "origine": "description_source",
       "statut": "source",
-      "texte": "Re-open reading for specific paths inside a region that denyRead blocks, to build workspace-only read access. An exact or wildcard denyRead entry stays blocked inside a broader allowRead, as the overlap table shows. When a wildcard denyRead entry such as ~//.env matches a directory, Claude Code blocks reads of its contents as well. Before v2.1.236 on macOS, Claude Code re-opened the paths a wildcard denyRead entry matched wherever a broader allowRead entry covered them, and left a matched directory's contents readable."
-     },
-     "fr": {
-      "de": "en",
-      "glossaire": "r1",
-      "source_sha256": "f1f5063eccfd1631d09e1a38cd2bacdfe5f86a4d9b0eb43884d6d0dad18e3155",
-      "statut": "automatique",
-      "texte": "Rétablir la lecture pour des chemins précis situés dans une zone bloquée par denyRead, afin de construire un accès en lecture limité à l'espace de travail. Une entrée denyRead exacte ou à caractère générique reste bloquée à l'intérieur d'un allowRead plus large, comme le montre le tableau de chevauchement. Lorsqu'une entrée denyRead à caractère générique, telle que ~//.env, correspond à un répertoire, Claude Code bloque aussi la lecture de son contenu. Avant la v2.1.236 sous macOS, Claude Code rétablissait la lecture des chemins couverts par une entrée denyRead à caractère générique partout où une entrée allowRead plus large les couvrait, et laissait lisible le contenu d'un répertoire correspondant."
+      "texte": "Re-open reading for specific paths inside a region that denyRead blocks or that's hidden by default, for example to build workspace-only read access. An exact or wildcard denyRead entry stays blocked inside a broader allowRead, as the overlap table shows."
      }
     }
    },
@@ -22945,7 +23045,7 @@
   {
    "categorie": "parametres",
    "description_source": "Block sandboxed commands from reading specific paths, such as credential files that the default read policy would otherwise expose. To protect a credential file and keep it usable through the sandbox proxy, see sandbox.credentials instead.",
-   "empreinte": "02a5725980ba8f364fa1621aa0a612bec60885022211e27a1912b465c8c0df49",
+   "empreinte": "1243b262f209d6754af68e2599086dc0d4cfd8489c543523080c36a3989bc069",
    "gabarit": "court",
    "groupe": "Sandbox settings",
    "id": "claude-code-parametres-sandbox-filesystem-denyread",
@@ -22978,7 +23078,7 @@
      }
     }
    },
-   "usage": "{\n  \"sandbox\": {\n    \"filesystem\": {\n      \"denyRead\": [\"~/.aws/credentials\"]\n    }\n  }\n}",
+   "usage": "{\n  \"sandbox\": {\n    \"filesystem\": {\n      \"denyRead\": [\"~/.pgpass\"]\n    }\n  }\n}",
    "usage_nature": "syntaxe"
   },
   {
@@ -23282,7 +23382,7 @@
   {
    "categorie": "parametres",
    "description_source": "List the Unix socket paths sandboxed commands can connect to on macOS. Claude Code ignores this list on Linux and WSL2, where the seccomp filter can't inspect socket paths; use allowAllUnixSockets there instead.",
-   "empreinte": "52847c836dfb7e11d43a37eb321ab0752feb94a87f1dcc14f8d94f957b17a120",
+   "empreinte": "261021aa2254c8a1b4fcd6e961f5ab95576cd8d9b41114588c477c252854d342",
    "gabarit": "court",
    "groupe": "Sandbox settings",
    "id": "claude-code-parametres-sandbox-network-allowunixsockets",
@@ -23315,7 +23415,7 @@
      }
     }
    },
-   "usage": "{\n  \"sandbox\": {\n    \"network\": {\n      \"allowUnixSockets\": [\"~/.ssh/agent-socket\"]\n    }\n  }\n}",
+   "usage": "{\n  \"sandbox\": {\n    \"network\": {\n      \"allowUnixSockets\": [\"~/.ssh-agent.sock\"]\n    }\n  }\n}",
    "usage_nature": "syntaxe"
   },
   {
@@ -26418,9 +26518,9 @@
   }
  ],
  "famille": "kb",
- "maj_le": "2026-12-09",
+ "maj_le": "2026-12-10",
  "perimetre": "claude",
  "schema": "delta.commun",
  "schema_version": 1,
- "total": 706
+ "total": 710
 }
