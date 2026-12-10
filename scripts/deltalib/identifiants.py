@@ -253,7 +253,8 @@ def _remplacements(texte: str, regex: re.Pattern | None, adresses: bool, servi: 
     """Remplacements de la règle dans `texte`, triés et sans recouvrement : (début, fin, remplaçant). Ordre de priorité :
     chemin personnel, adresse privée, numéro de mission (`servi`), jeton local ; un motif inclus dans un autre déjà pris
     (le jeton d'un chemin personnel) disparaît avec lui."""
-    trouves = [_remplacement_dossier(m) for m in RE_DOSSIER_A_MASQUER.finditer(texte)]
+    trouves = [_remplacement_dossier(m) for m in RE_DOSSIER_A_MASQUER.finditer(texte)
+               if not RE_NOM_EXEMPLE.fullmatch(m["nom"])]
     if adresses:
         trouves += [(m.start(), m.end(), MASQUE_ADRESSE) for m in RE_IPV4.finditer(texte) if _est_privee(m.group(0))]
     if servi:
