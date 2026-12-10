@@ -495,7 +495,6 @@ def _noter_source_modifiee(e: dict, jour: str, changement: str, avant, recommand
 def fusionner(existantes: dict[str, dict], extraites: list[EntreeExtraite], docs_ok: set[str],
               jour: str | None = None, docs_desactives: frozenset[str] | set[str] = frozenset()) -> tuple[dict[str, dict], dict]:
     jour = jour or date.today().isoformat()
-    utilisateurs = identifiants.utilisateurs_locaux()
     res = {k: dict(v) for k, v in existantes.items()}
     modif = {"ajoutees": [], "usage_modifie": [], "description_source_modifiee": [], "retirees": [], "reapparues": []}
     presentes = set()
@@ -513,11 +512,8 @@ def fusionner(existantes: dict[str, dict], extraites: list[EntreeExtraite], docs
             e["maj_le"] = jour
             modif["reapparues"].append(x.id)
         recommandait = recommande(e)  # D127 : seules les fiches qui recommandent gardent l'ancienne valeur et la raison
-        usage_avant = e.get("usage")
-        # Comparer dans la forme publiée, masquée par la même règle à l'écriture du catalogue.
-        if (identifiants.masquer_valeur(usage_avant, utilisateurs, servi=True)
-                != identifiants.masquer_valeur(x.usage, utilisateurs, servi=True)):
-            _noter_source_modifiee(e, jour, "usage modifié dans la documentation", usage_avant, recommandait)
+        if e.get("usage") != x.usage:
+            _noter_source_modifiee(e, jour, "usage modifié dans la documentation", e.get("usage"), recommandait)
             e["usage"] = x.usage
             e["commentee"] = False
             e["maj_le"] = jour
