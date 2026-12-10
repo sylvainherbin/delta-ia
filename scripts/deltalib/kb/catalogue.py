@@ -496,61 +496,75 @@ def fusionner(existantes: dict[str, dict], extraites: list[EntreeExtraite], docs
               jour: str | None = None, docs_desactives: frozenset[str] | set[str] = frozenset()) -> tuple[dict[str, dict], dict]:
     jour = jour or date.today().isoformat()
     utilisateurs = identifiants.utilisateurs_locaux()
-    res = {k: dict(v) for k, v in existantes.items()}
+
+    def forme_publiee(valeur):
+        return identifiants.masquer_valeur(valeur, utilisateurs, servi=True)
+
+    def differe(avant, apres):
+        return forme_publiee(avant) != forme_publiee(apres)
+
+    res = {}
+    for k, entree in existantes.items():
+        ident = forme_publiee(k)
+        res[ident] = dict(entree, id=ident)
+    origines_ok = {forme_publiee(origine) for origine in docs_ok}
+    origines_desactivees = {forme_publiee(origine) for origine in docs_desactives}
     modif = {"ajoutees": [], "usage_modifie": [], "description_source_modifiee": [], "retirees": [], "reapparues": []}
     presentes = set()
     for x in extraites:
-        presentes.add(x.id)
-        e = res.get(x.id)
+        ident = forme_publiee(x.id)
+        presentes.add(ident)
+        e = res.get(ident)
         if e is None:
-            res[x.id] = nouvelle_entree(x, jour)
-            res[x.id]["retiree"] = x.retiree
-            modif["ajoutees"].append(x.id)
+            e = nouvelle_entree(x, jour)
+            e.update(id=ident, retiree=x.retiree)
+            res[ident] = e
+            modif["ajoutees"].append(ident)
             continue
         if e.get("retiree") and not x.retiree:
             e["retiree"] = False
             e["historique"] = e.get("historique", []) + [{"date": jour, "changement": "de nouveau dans la documentation"}]
             e["maj_le"] = jour
-            modif["reapparues"].append(x.id)
+            modif["reapparues"].append(ident)
         recommandait = recommande(e)  # D127 : seules les fiches qui recommandent gardent l'ancienne valeur et la raison
         usage_avant = e.get("usage")
-        # Comparer dans la forme publiée, masquée par la même règle à l'écriture du catalogue.
-        if (identifiants.masquer_valeur(usage_avant, utilisateurs, servi=True)
-                != identifiants.masquer_valeur(x.usage, utilisateurs, servi=True)):
+        if differe(usage_avant, x.usage):
             _noter_source_modifiee(e, jour, "usage modifié dans la documentation", usage_avant, recommandait)
             e["usage"] = x.usage
             e["commentee"] = False
             e["maj_le"] = jour
-            modif["usage_modifie"].append(x.id)
-        if e.get("description_source") != x.description_source:  # D48
-            _noter_source_modifiee(e, jour, "description d'origine modifiée dans la documentation", e.get("description_source"), recommandait)
+            modif["usage_modifie"].append(ident)
+        description_avant = e.get("description_source")
+        if differe(description_avant, x.description_source):  # D48
+            _noter_source_modifiee(e, jour, "description d'origine modifiée dans la documentation", description_avant, recommandait)
             e["description_source"] = x.description_source
             e["commentee"] = False
             e["maj_le"] = jour
-            modif["description_source_modifiee"].append(x.id)
+            modif["description_source_modifiee"].append(ident)
         e["usage_nature"] = x.usage_nature
         e["sources"] = [{"url": x.url, "libelle": x.libelle, "officielle": True}] + [
-            s for s in e.get("sources", [])[1:] if s.get("url") != x.url]
+            s for s in e.get("sources", [])[1:] if differe(s.get("url"), x.url)]
         e["nom"], e["groupe"], e["origine"] = x.nom, x.groupe, x.origine
         if x.retiree and not e.get("retiree"):  # D118 : listée, mais dite retirée par la page
             e["retiree"] = True
             e["historique"] = e.get("historique", []) + [{"date": jour, "changement": "retirée dans la documentation"}]
             e["maj_le"] = jour
-            modif["retirees"].append(x.id)
+            modif["retirees"].append(ident)
     for k, e in res.items():
-        if k not in presentes and e.get("origine") in docs_ok and not e.get("retiree"):
+        if k not in presentes and forme_publiee(e.get("origine")) in origines_ok and not e.get("retiree"):
             e["retiree"] = True
             e["historique"] = e.get("historique", []) + [{"date": jour, "changement": "absente de la documentation"}]
             e["maj_le"] = jour
             modif["retirees"].append(k)
     for k, e in res.items():  # source passée `desactive` (ex. app de bureau, CLI seulement) : ses fiches sont retirées, jamais supprimées
-        if e.get("origine") in docs_desactives and not e.get("retiree"):
+        if forme_publiee(e.get("origine")) in origines_desactivees and not e.get("retiree"):
             e["retiree"] = True
             e["historique"] = e.get("historique", []) + [{"date": jour, "changement": "source désactivée (hors du périmètre suivi)"}]
             e["maj_le"] = jour
             modif["retirees"].append(k)
         impact = e.get("impact_equipe")
-        if impact and (e.get("retiree") or not e.get("commentee") or impact["url"] not in {s["url"] for s in e["sources"]}):
+        if impact and (e.get("retiree") or not e.get("commentee")
+                       or all(differe(impact["url"], s["url"]) for s in e["sources"])):
             e["impact_equipe"] = None
     return res, modif
 
