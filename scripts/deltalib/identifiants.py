@@ -243,9 +243,7 @@ def _remplacement_dossier(m: re.Match) -> tuple[int, int, str]:
     if m["nom"] == "...":
         return m.start(), m.end(), GABARIT_DOSSIER
     if RE_NOM_EXEMPLE.fullmatch(m["nom"]):
-        # Garder le séparateur et laisser les autres motifs contrôler le nom d'exemple et le suffixe.
-        fin = m.start() + len(m["racine"].rstrip("/\\"))
-        return m.start(), fin, GABARIT_DOSSIER
+        return m.start(), m.end(), "~"
     return m.start(), m.end(), "~"
 
 
