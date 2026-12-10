@@ -2,7 +2,7 @@
   "semaine": "2026-W50",
   "du": "2026-12-07",
   "au": "2026-12-13",
-  "genere_le": "2026-12-09T03:06:45+00:00",
+  "genere_le": "2026-12-10T03:08:01+00:00",
   "statut": "ok",
   "raison": null,
   "sources": {
@@ -12,7 +12,8 @@
       "jours": [
         "2026-12-07",
         "2026-12-08",
-        "2026-12-09"
+        "2026-12-09",
+        "2026-12-10"
       ]
     },
     "actu": {
@@ -21,7 +22,8 @@
       "jours": [
         "2026-12-07",
         "2026-12-08",
-        "2026-12-09"
+        "2026-12-09",
+        "2026-12-10"
       ]
     },
     "openai": {
@@ -29,7 +31,8 @@
       "raison": null,
       "jours": [
         "2026-12-07",
-        "2026-12-08"
+        "2026-12-08",
+        "2026-12-09"
       ]
     },
     "kb-claude": {
@@ -71,6 +74,18 @@
       "date_publication": null,
       "jour": "2026-12-08",
       "action": "Avant le 10/12/2026 à 22 h UTC (23 h à Paris), utiliser sur chaque compte Claude de l'équipe la remise complète si elle y est encore listée."
+    },
+    {
+      "perimetre": "claude",
+      "id": "claude-aide-claude-code-pro-max-article",
+      "produit": "claude",
+      "titre": "Pages d'aide compte et limites : `claude login` et `claude logout` deviennent `claude auth login` et `claude auth logout`, lien du plan Ultra corrigé",
+      "version": null,
+      "impact": "moyen",
+      "certitude": "officiel",
+      "date_publication": null,
+      "jour": "2026-12-10",
+      "action": "Chercher les anciennes formes `claude login` et `claude logout` dans les scripts et la documentation de `delta-ia` et de `discipline`, et les remplacer par `claude auth login` et `claude auth logout` si la page d'aide s'applique à ton cas."
     }
   ],
   "elements": [
@@ -87,6 +102,18 @@
       "action": "Avant la prochaine mission sans interface, chercher les lanceurs en mode accept edits avec `git grep -n 'acceptEdits' -- '*.sh' '*.py'` dans `delta-desktop` et `discipline` ; résultat attendu : la liste des lanceurs concernés, chacun avec ou sans règle `Bash(mv *)`."
     },
     {
+      "perimetre": "openai",
+      "id": "rust-v0.175.0",
+      "produit": "codex",
+      "titre": "Codex CLI 0.175.0 : exécution Cloud et restriction des surcharges de configuration",
+      "version": "0.175.0",
+      "impact": "fort",
+      "certitude": "officiel",
+      "date_publication": "2026-12-09",
+      "jour": "2026-12-09",
+      "action": "Qualifier la version 0.175.0 sur le flux de relecture delta-ia et la compatibilité du lanceur avant déploiement ; revérifier le 10/12, aucune échéance publiée."
+    },
+    {
       "perimetre": "claude",
       "id": "claude-code-2.1.339",
       "produit": "claude-code",
@@ -97,9 +124,69 @@
       "date_publication": "2026-12-07",
       "jour": "2026-12-08",
       "action": "Vérifier les conditions de démarrage et les variables numériques avant la prochaine pose ; revérifier le 2026-12-15 les correctifs d'usage, aucune échéance publiée."
+    },
+    {
+      "perimetre": "claude",
+      "id": "claude-code-2.1.341",
+      "produit": "claude-code",
+      "titre": "Claude Code 2.1.341 : `claude -p` s'arrête avant de reprendre la session d'un autre compte, commandes isolées sans accès aux identifiants par défaut, `customHeadersHelper`",
+      "version": "2.1.341",
+      "impact": "moyen",
+      "certitude": "officiel",
+      "date_publication": "2026-12-09",
+      "jour": "2026-12-10",
+      "action": "Repérer les lanceurs `claude -p` qui reprennent une session et décider, pour chacun, si la reprise d'un autre compte est voulue avant d'ajouter `--allow-account-switch`."
     }
   ],
   "base_ajoutees": [
+    {
+      "perimetre": "claude",
+      "id": "claude-code-parametres-claude-code-custom-headers-helper-ttl-ms",
+      "produit": "claude-code",
+      "categorie": "parametres",
+      "nom": "CLAUDE_CODE_CUSTOM_HEADERS_HELPER_TTL_MS",
+      "usage": "CLAUDE_CODE_CUSTOM_HEADERS_HELPER_TTL_MS",
+      "exemple": null,
+      "exemple_origine": null,
+      "verdict": "ignorer",
+      "date_ajout": "2026-12-10"
+    },
+    {
+      "perimetre": "claude",
+      "id": "claude-code-parametres-claude-code-disable-agent-progress-summaries",
+      "produit": "claude-code",
+      "categorie": "parametres",
+      "nom": "CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES",
+      "usage": "CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES",
+      "exemple": null,
+      "exemple_origine": null,
+      "verdict": "ignorer",
+      "date_ajout": "2026-12-10"
+    },
+    {
+      "perimetre": "claude",
+      "id": "claude-code-parametres-customheadershelper",
+      "produit": "claude-code",
+      "categorie": "parametres",
+      "nom": "customHeadersHelper",
+      "usage": "{\n  \"customHeadersHelper\": \"/usr/local/bin/gateway-headers.sh\"\n}",
+      "exemple": null,
+      "exemple_origine": null,
+      "verdict": "ignorer",
+      "date_ajout": "2026-12-10"
+    },
+    {
+      "perimetre": "claude",
+      "id": "claude-code-parametres-sandbox-credentials-preset",
+      "produit": "claude-code",
+      "categorie": "parametres",
+      "nom": "sandbox.credentials.preset",
+      "usage": "{\n  \"sandbox\": {\n    \"credentials\": {\n      \"preset\": \"none\"\n    }\n  }\n}",
+      "exemple": null,
+      "exemple_origine": null,
+      "verdict": "ignorer",
+      "date_ajout": "2026-12-10"
+    },
     {
       "perimetre": "claude",
       "id": "claude-code-parametres-desktopmcpserverslistscope",
@@ -126,6 +213,36 @@
     }
   ],
   "base_verdicts": [
+    {
+      "perimetre": "openai",
+      "id": "codex-commandes-diff",
+      "produit": "codex",
+      "categorie": "commandes",
+      "nom": "/diff",
+      "usage": "/diff",
+      "exemple": "/diff",
+      "exemple_origine": "source",
+      "verdict": "utiliser",
+      "date": "2026-12-09",
+      "verdict_avant": "tester",
+      "verdict_apres": "utiliser",
+      "pourquoi": "Pour préparer une livraison de discipline depuis un worktree, consulter `/diff` avant le commit afin de contrôler les modifications et les fichiers ajoutés ; la relecture indépendante porte ensuite sur la révision livrée."
+    },
+    {
+      "perimetre": "claude",
+      "id": "claude-fonctionnalites-page-14604416-get-started-with-claude-design",
+      "produit": "claude",
+      "categorie": "fonctionnalites",
+      "nom": "Get started with Claude Design",
+      "usage": "1. Start a design from a conversation or the \"Artifacts\" tab.\n2. Attach or import the design system you want Claude to build with.\n3. Add any relevant context (screenshots, a codebase).\n4. Describe what you want to build.\n5. Review what Claude generates on the canvas.\n6. Refine through chat, edit directly on the canvas, or leave inline comments.\n7. Export or share when you’re happy with the result.",
+      "exemple": null,
+      "exemple_origine": null,
+      "verdict": "tester",
+      "date": "2026-12-09",
+      "verdict_avant": "utiliser",
+      "verdict_apres": "tester",
+      "pourquoi": "Les équipes Design définissent les effets attendus du Bureau avant la réception visuelle : un essai sur delta-desktop consisterait à importer son design system par `/design-sync` puis à prototyper une interaction de Lanternes sur le canevas, et à juger si ce prototype sert de critère visible. L'usage puise dans le même quota que les sessions Claude Code."
+    },
     {
       "perimetre": "claude",
       "id": "claude-code-parametres-print",
