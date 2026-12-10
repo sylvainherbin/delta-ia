@@ -20,6 +20,12 @@ CHEMIN_EXEMPLE = "/Users/" + "my-project/src"
 MOTIF_LOT = re.compile(r"(?P<racine>[/]home/|/Users/|(?i:[A-Z]:\\+Users\\+))(?P<nom>[\w][\w.-]*)")
 
 
+@pytest.fixture
+def identite_exemple(monkeypatch):
+    monkeypatch.setattr(identifiants, "utilisateurs_locaux", lambda: (PERSONNE,))
+    monkeypatch.setattr(valider, "nom_instance", lambda: PERSONNE)
+
+
 def _racine(tmp_path):
     (tmp_path / "CONTEXTE.md").write_text((FIXTURES_PROFILS / "camille" / "CONTEXTE.md").read_text(encoding="utf-8"), encoding="utf-8")
     ecrire_quotidien(tmp_path, "openai", {}, "2026-10-04")
@@ -42,7 +48,7 @@ def test_cli_refuse_un_chemin_personnel_dans_tout_fichier_publie(tmp_path, capsy
         assert "exemple/" not in err, "le chemin n'est pas recopié"
 
 
-def test_t1_masquage_neutralise_les_chemins_d_exemple(tmp_path):
+def test_t1_masquage_neutralise_les_chemins_d_exemple(tmp_path, identite_exemple):
     dossier = tmp_path / "docs"
     dossier.mkdir()
     cible = dossier / "exemples.json"
@@ -60,7 +66,7 @@ def test_t2_masquage_conserve_le_tilde_pour_un_nom_reel():
 
 
 @pytest.mark.parametrize("encodage", ["utf-8", "utf-16"])
-def test_t3_cli_refuse_un_chemin_d_exemple_dans_un_fichier_servi_hors_route(tmp_path, capsys, encodage):
+def test_t3_cli_refuse_un_chemin_d_exemple_dans_un_fichier_servi_hors_route(tmp_path, capsys, encodage, identite_exemple):
     args = _racine(tmp_path)
     cible = tmp_path / "docs" / "notes.txt"
     cible.write_text(f"Exemples\n{CHEMIN_EXEMPLE}\n~/projets/veille\n", encoding=encodage)

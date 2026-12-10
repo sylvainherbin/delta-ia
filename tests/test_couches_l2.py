@@ -276,7 +276,8 @@ def _lectrice(tmp_path, nom="lectrice"):
 def test_t6_publication_refuse_un_chemin_d_exemple_avant_ecriture(depot, instance, tmp_path):
     route = tmp_path / "route"
     t0 = MAINTENANT_FIXTURE
-    initiale = importer(depot, instance).generation
+    detecteur = Detecteur(("exemple-compte",))
+    initiale = importer(depot, instance, detecteur=detecteur).generation
     publication.publier(instance, route, t0)
     index_initial = (route / "index.json").read_bytes()
     avant = sorted(p.relative_to(route) for p in route.rglob("*"))
@@ -285,21 +286,22 @@ def test_t6_publication_refuse_un_chemin_d_exemple_avant_ecriture(depot, instanc
     fichier = depot / "docs" / "data" / rel
     doc = json.loads(fichier.read_bytes())
     chemin = "/Users/" + "my-project/src"
-    doc["entrees"][0]["exemple"] = chemin
+    doc["entrees"][0]["usage"] = chemin
     _json(fichier, doc)
-    non_neutralisee = importer(depot, instance)
-    numero = next(n for n, ligne in enumerate((non_neutralisee.dossier / rel).read_text(encoding="utf-8").splitlines(), 1)
-                  if chemin in ligne)
+    non_neutralisee = importer(depot, instance, detecteur=detecteur)
+    lignes = (non_neutralisee.dossier / rel).read_text(encoding="utf-8").splitlines()
+    numeros = [n for n, ligne in enumerate(lignes, 1) if chemin in ligne]
+    assert len(numeros) == 1, "T6 : l'usage non neutralisé doit atteindre la génération commune"
     with pytest.raises(publication.PublicationImpossible) as erreur:
         publication.publier(instance, route, t0 + timedelta(days=1))
-    assert str(erreur.value) == (f"{non_neutralisee.generation}/{rel}:{numero}: chemin personnel refusé par la garde "
+    assert str(erreur.value) == (f"{non_neutralisee.generation}/{rel}:{numeros[0]}: chemin personnel refusé par la garde "
                                  "des lots (motif /Users/<utilisateur>)")
     assert sorted(p.relative_to(route) for p in route.rglob("*")) == avant
     assert (route / "index.json").read_bytes() == index_initial
 
-    doc["entrees"][0]["exemple"] = "<dossier-personnel>/my-project/src"
+    doc["entrees"][0]["usage"] = "<dossier-personnel>/my-project/src"
     _json(fichier, doc)
-    neutralisee = importer(depot, instance).generation
+    neutralisee = importer(depot, instance, detecteur=detecteur).generation
     assert publication.publier(instance, route, t0 + timedelta(days=1)) == {
         "generation": neutralisee, "precedente": initiale, "nouvelle": True}
     assert publication.valider_route(route) == []

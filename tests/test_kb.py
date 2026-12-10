@@ -9,9 +9,10 @@ import pytest
 
 import fetch
 from conftest import FIXTURES_PROFILS, FauxClient, RACINE
+from deltalib import identifiants
 from deltalib.http import Reponse
 from deltalib.kb import catalogue as cat
-from deltalib.kb.documentation import charger_documentation, recuperer
+from deltalib.kb.documentation import charger_documentation, chemin_cache, recuperer
 from deltalib.kb.extracteurs import EXTRACTEURS, _garder_linux
 from deltalib.kb.markdown import cellules, sections, tableaux, usage_de
 from deltalib.kb.modeles import EntreeExtraite
@@ -386,6 +387,33 @@ def test_fetch_kb_de_bout_en_bout(racine_kb, monkeypatch, capsys):
     modif = json.loads((racine_kb / "raw" / "kb" / "claude-modifications.json").read_text())
     assert not modif["ajoutees"] and not modif["usage_modifie"] and not modif["retirees"]
     assert "0 modifiée(s)" in capsys.readouterr().out
+
+
+def test_t7_usage_d_exemple_neutralise_ne_remet_pas_la_fiche_a_commenter(tmp_path, docs, monkeypatch):
+    monkeypatch.setattr(identifiants, "utilisateurs_locaux", lambda: ("exemple",))
+    doc = docs["cc-hooks"]
+    cache = chemin_cache(tmp_path, doc, "page")
+    cache.parent.mkdir(parents=True)
+    usage = json.dumps({"cwd": "/Users/" + "my-project/src"})
+    cache.write_text(f"## Hook events\n\n### CwdChanged\n\nExemple de changement de dossier.\n\n"
+                     f"```json\n{usage}\n```\n", encoding="utf-8")
+
+    ident = "claude-code-parametres-hook-cwdchanged"
+    premier = cat.mettre_a_jour(tmp_path, "claude", [doc])
+    assert premier["docs_extraites"] == [doc.id] and premier["ajoutees"] == [ident]
+    entrees = cat.charger(tmp_path, "claude")
+    fiche = entrees[ident]
+    assert json.loads(fiche["usage"]) == {"cwd": "<dossier-personnel>/my-project/src"}
+    fiche["commentee"] = True
+    cat.ecrire(tmp_path, "claude", entrees)
+
+    second = cat.mettre_a_jour(tmp_path, "claude", [doc])
+    assert second["docs_extraites"] == [doc.id] and not second["echecs"]
+    assert second["usage_modifie"] == [], "T7 : la même source ne doit pas signaler de changement d'usage"
+    assert ident not in second["a_commenter"]
+    apres = cat.charger(tmp_path, "claude")[ident]
+    assert apres["commentee"] is True
+    assert apres["historique"] == fiche["historique"]
 
 
 def test_fetch_kb_page_modifiee_repasse_en_attente(racine_kb, monkeypatch):
