@@ -24,6 +24,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urljoin
 
+from ..identifiants import refus_des_lots
 from . import config as mod_config, schemas
 from .racines import Racines
 from .sentinelles import Detecteur
@@ -65,6 +66,22 @@ def _derniers_jours(dossier: Path) -> dict:
 
 # --------------------------------------------------------------------------------------------------- producteur
 
+def _lire_generation_pour_publication(dossier: Path) -> dict[Path, bytes]:
+    """Contrôle les octets à publier et les garde pour la copie, avant toute écriture sur la route."""
+    contenus = {}
+    for fichier in sorted(p for p in dossier.rglob("*") if p.is_file()):
+        rel = fichier.relative_to(dossier)
+        if fichier.is_symlink():
+            raise PublicationImpossible(f"{dossier.name}/{rel.as_posix()} : lien symbolique dans la génération")
+        contenu = fichier.read_bytes()
+        refus = next(refus_des_lots(contenu, f"{dossier.name}/{rel.as_posix()}"), None)
+        if refus:
+            emplacement, motif = refus
+            raise PublicationImpossible(f"{emplacement}: {motif}")
+        contenus[rel] = contenu
+    return contenus
+
+
 def publier(racines: Racines, route: Path, maintenant: datetime | None = None, cycle_attendu_h: int = 24) -> dict:
     """Copie la génération active de l'instance productrice dans `route` et réécrit `index.json`. Garde la génération
     publiée précédente (retour), retire les plus anciennes. Rend {generation, precedente, nouvelle}."""
@@ -73,6 +90,7 @@ def publier(racines: Racines, route: Path, maintenant: datetime | None = None, c
         raise PublicationImpossible("aucune génération commune active à publier")
     generation = actif["generation"]
     source = racines.commun / generation
+    contenus = _lire_generation_pour_publication(source)
     erreurs = schemas.valider_generation(source, Detecteur())
     if erreurs:
         raise PublicationImpossible(f"génération {generation} invalide : {erreurs[0]}")
@@ -85,9 +103,11 @@ def publier(racines: Racines, route: Path, maintenant: datetime | None = None, c
         chantier = route / f".tmp-{generation}"
         if chantier.exists():
             shutil.rmtree(chantier)
-        for f in sorted(p for p in source.rglob("*") if p.is_file()):
-            ecrire_octets_public(chantier / f.relative_to(source), f.read_bytes())
+        for rel, contenu in contenus.items():
+            ecrire_octets_public(chantier / rel, contenu)
         chantier.rename(cible)
+    else:
+        _lire_generation_pour_publication(cible)
     erreurs = schemas.valider_generation(cible, Detecteur())
     if erreurs:
         raise PublicationImpossible(f"copie publiée de {generation} invalide : {erreurs[0]}")

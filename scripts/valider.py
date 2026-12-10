@@ -539,6 +539,7 @@ def verifier_organisation_privee(racine: Path, r: Rapport) -> None:
 
 # Hors dépôt Git seulement (arbre de fixture sans index) : les dossiers que le site et la sélection publient.
 DOSSIERS_PUBLIES_HORS_GIT = ("docs", "rapports")
+ROUTE_COMMUNE = Path("docs/commun/v1")
 
 
 def fichiers_publies(racine: Path) -> list[Path]:
@@ -571,7 +572,7 @@ def utilisateurs_publies() -> set[str]:
     return {u for u in (nom_instance(), *identifiants.utilisateurs_locaux()) if u}
 
 
-def verifier_chemins_personnels(racine: Path, r: Rapport) -> None:
+def verifier_chemins_personnels(racine: Path, r: Rapport, *, route: Path | None = None) -> None:
     """Garde de la règle `identifiants-locaux` (deltalib.identifiants) sur chaque fichier publié (`fichiers_publies` : tout
     `git ls-files`), quel qu'en soit l'écrivain : ni chemin de dossier personnel (hors noms d'exemple de la documentation),
     ni jeton formé sur l'utilisateur local (nom de machine ou de session `<nom>-…`, nom seul), lu à l'exécution, ni adresse
@@ -579,21 +580,30 @@ def verifier_chemins_personnels(racine: Path, r: Rapport) -> None:
     décodée (`%XX`, jusqu'à stabilité) est contrôlée. Un fichier JSON se lit aussi sur chacune de ses chaînes décodées
     (`motifs_json`) ; illisible, il est refusé. Seules les exemptions par fichier et par motif de `identifiants.EXEMPTIONS`
     s'appliquent. L'erreur nomme le motif, le fichier et la ligne ; l'identifiant n'est jamais
-    recopié. Le masquage à l'écriture applique la même règle : cette garde reste la dernière défense."""
+    recopié. Les fichiers servis hors route commune sont également contrôlés par le motif de la garde des lots."""
     utilisateurs = tuple(sorted(utilisateurs_publies()))
+    base = racine.resolve()
+    route = route.resolve() if route is not None else base / ROUTE_COMMUNE
     for chemin in fichiers_publies(racine):
-        ou = str(chemin.relative_to(racine))
-        garder_fichier(chemin, ou, identifiants.servi_par(ou), utilisateurs, r)  # R4 : `ou` relatif à la racine
+        relatif = chemin.relative_to(racine)
+        servi = identifiants.servi_par(relatif)
+        parite = servi and not relatif.is_relative_to(ROUTE_COMMUNE) and not (base / relatif).is_relative_to(route)
+        garder_fichier(chemin, relatif.as_posix(), servi, utilisateurs, r, parite=parite)
 
 
-def garder_fichier(chemin: Path, ou: str, servi: bool, utilisateurs: tuple[str, ...], r: Rapport) -> None:
+def garder_fichier(chemin: Path, ou: str, servi: bool, utilisateurs: tuple[str, ...], r: Rapport, *,
+                   parite: bool = False) -> None:
     """Règle `identifiants-locaux` sur un fichier : seule lecture de la garde, commune à la garde globale
     (`verifier_chemins_personnels`) et à celle de la route publiée (`verifier_route_publiee`)."""
     try:
-        texte = chemin.read_bytes().decode("utf-8", errors="replace")
+        contenu = chemin.read_bytes()
     except OSError:
         r.erreur(ou, "fichier illisible pour le contrôle des chemins personnels")
         return
+    if parite:
+        for emplacement, motif in identifiants.refus_des_lots(contenu, ou):
+            r.erreur(emplacement, motif)
+    texte = contenu.decode("utf-8", errors="replace")
     lire = identifiants.motifs  # K1 : un fichier JSON se lit aussi sur ses chaînes décodées (clés comprises)
     json_ = identifiants.est_json(chemin)
     if json_:
@@ -1761,7 +1771,7 @@ def main(argv: list[str] | None = None) -> int:
         # sur les identifiants qu'elle porte, et c'est ce contrôle qui conditionne le déploiement de Pages.
         garde = Rapport()
         verifier_organisation_privee(args.racine, garde)
-        verifier_chemins_personnels(args.racine, garde)
+        verifier_chemins_personnels(args.racine, garde, route=args.publication)
         verifier_route_publiee(args.publication, args.racine, garde)
         erreurs = list(dict.fromkeys(garde.erreurs)) + valider_route(args.publication)
         if not erreurs:

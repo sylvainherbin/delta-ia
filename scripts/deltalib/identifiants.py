@@ -4,8 +4,10 @@ Une seule règle, partagée par la garde (`valider.py`, sur tous les fichiers su
 (`ecrire_masque`, seule voie d'écriture d'une donnée publiée ; `scripts/masquer_identifiants.py`), les gardes d'entrée
 (`catalogue.appliquer_commentaires`) et `reglages_pont.py` :
 
-1. **chemin personnel** : un dossier personnel (`/home/<x>`, `/Users/<x>`, `C:\\Users\\<x>`), hors noms d'exemple de la
-   documentation publique (`/Users/me`, `/home/runner`…). Masqué en `~`.
+1. **chemin de dossier personnel** (`/home/<x>`, `/Users/<x>`, `C:\\Users\\<x>`) : masqué en `~` pour un nom réel.
+   Pour un nom d'exemple de la documentation, le préfixe devient `<dossier-personnel>` et le nom est conservé.
+   Les préfixes à pointillés sont ramenés au même gabarit. La garde des lots exige cette neutralisation dans les
+   fichiers servis, en plus du contrôle des données personnelles.
 2. **jeton local** : un jeton formé sur le nom d'utilisateur local, lu à l'exécution (nom du HOME et compte courant),
    en mot entier, casse ignorée :
    - suivi d'un tiret, c'est un **nom de machine** ou de session (`<utilisateur>-<suffixe>`, `<a>-<utilisateur>-<b>`) :
@@ -36,19 +38,27 @@ Aucun nom de machine, de session ou d'utilisateur n'est écrit ici : ils sont lu
 
 from __future__ import annotations
 
+import codecs
 import getpass
+import io
 import ipaddress
 import json
 import os
 import re
+from collections.abc import Iterator
 from pathlib import Path
 from urllib.parse import quote, unquote
 
 REGLE = "identifiants-locaux"
 
 RE_DOSSIER_PERSONNEL = re.compile(r"(?:/home/|/Users/|[A-Za-z]:\\+Users\\+)([A-Za-z0-9_][\w.-]*)")
-# Noms d'exemple de la documentation publique (`/Users/me/.codex`, `/Users/my-project/src`) : pas le dossier d'une personne.
+# Motif de la garde des lots, discipline/src/delta/portabilite/monde_know.py:22. Les dépôts sont indépendants.
+_RACINE_CHEMIN_LOT = r"(?P<racine>[/]home/|/Users/|(?i:[A-Z]:\\+Users\\+))"
+RE_CHEMIN_LOT = re.compile(_RACINE_CHEMIN_LOT + r"(?P<nom>[\w][\w.-]*)")
+RE_DOSSIER_A_MASQUER = re.compile(_RACINE_CHEMIN_LOT + r"(?P<nom>[\w][\w.-]*|\.\.\.(?![\w.-]))")
+# Noms d'exemple de la documentation publique : le masquage conserve leur sens.
 RE_NOM_EXEMPLE = re.compile(r"(?:me|you|user|username|name|example|alice|bob|jane|john|runner|(?:my|your)-[\w.-]*)", re.I)
+GABARIT_DOSSIER = "<dossier-personnel>"
 # Comptes système ou d'intégration continue : leur nom est un mot courant de la documentation, pas une personne.
 COMPTES_GENERIQUES = {"root", "admin", "ubuntu", "debian", "runner", "vscode", "codespace", "node", "app", "build", "ci"}
 # Mots du masquage : jamais pris pour un utilisateur local, sans quoi le masquage ne serait pas idempotent.
@@ -170,6 +180,24 @@ def chemin_personnel(texte: str) -> str | None:
     return next((c for t in formes(texte) if (c := _chemin_clair(t))), None)
 
 
+def refus_des_lots(contenu: bytes, fichier: str) -> Iterator[tuple[str, str]]:
+    """Diagnostics sur les lignes physiques, avec le décodage de discipline/src/delta/portabilite/lot.py:284-300."""
+    debut = contenu[:8192]
+    if debut.startswith((codecs.BOM_UTF32_LE, codecs.BOM_UTF32_BE)):
+        encodage = "utf-32"
+    elif debut.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        encodage = "utf-16"
+    elif b"\x00" in debut:
+        return
+    else:
+        encodage = "utf-8-sig"
+    fichier = RE_CHEMIN_LOT.sub(r"\g<racine><utilisateur>", fichier)
+    texte = io.StringIO(contenu.decode(encodage, errors="replace"), newline=None)
+    for numero, ligne in enumerate(texte, 1):
+        if (m := RE_CHEMIN_LOT.search(ligne)):
+            yield f"{fichier}:{numero}", f"chemin personnel refusé par la garde des lots (motif {m['racine']}<utilisateur>)"
+
+
 def jeton_local(texte: str, utilisateurs=None) -> str | None:
     """Nature du premier jeton local de `texte` ou de ses formes décodées (`nom de machine` ou `nom d'utilisateur`), sans le
     recopier, ou None."""
@@ -191,10 +219,12 @@ def numero_de_mission(texte: str) -> bool:
     return any(RE_NUMERO_MISSION.search(t) for t in formes(texte))
 
 
-def motifs(texte: str, utilisateurs=None, *, servi: bool = False) -> list[str]:
+def motifs(texte: str, utilisateurs=None, *, servi: bool = False, exemples: bool = False) -> list[str]:
     """Motifs de la règle que porte `texte`, dans l'ordre chemin, jeton, adresse, mission ; jamais l'identifiant lui-même.
-    `servi` : le texte vient d'un fichier servi sous `docs/` (les numéros de mission n'y sont pas admis)."""
-    trouves = [CHEMIN_PERSONNEL] if chemin_personnel(texte) else []
+    `servi` : le texte vient d'un fichier servi sous `docs/` (les numéros de mission n'y sont pas admis).
+    `exemples` : le compte avant masquage inclut les chemins d'exemple à neutraliser."""
+    chemin = (any(RE_DOSSIER_A_MASQUER.search(t) for t in formes(texte)) if exemples else chemin_personnel(texte))
+    trouves = [CHEMIN_PERSONNEL] if chemin else []
     if (jeton := jeton_local(texte, utilisateurs)):
         trouves.append(jeton)
     if adresse_privee(texte):
@@ -209,12 +239,21 @@ def role_du_jeton(m: re.Match) -> str:
     return mot.upper() if m.group(0).isupper() else mot
 
 
+def _remplacement_dossier(m: re.Match) -> tuple[int, int, str]:
+    if m["nom"] == "...":
+        return m.start(), m.end(), GABARIT_DOSSIER
+    if RE_NOM_EXEMPLE.fullmatch(m["nom"]):
+        # Garder le séparateur et laisser les autres motifs contrôler le nom d'exemple et le suffixe.
+        fin = m.start() + len(m["racine"].rstrip("/\\"))
+        return m.start(), fin, GABARIT_DOSSIER
+    return m.start(), m.end(), "~"
+
+
 def _remplacements(texte: str, regex: re.Pattern | None, adresses: bool, servi: bool = False) -> list[tuple]:
     """Remplacements de la règle dans `texte`, triés et sans recouvrement : (début, fin, remplaçant). Ordre de priorité :
     chemin personnel, adresse privée, numéro de mission (`servi`), jeton local ; un motif inclus dans un autre déjà pris
     (le jeton d'un chemin personnel) disparaît avec lui."""
-    trouves = [(m.start(), m.end(), "~") for m in RE_DOSSIER_PERSONNEL.finditer(texte)
-               if not RE_NOM_EXEMPLE.fullmatch(m.group(1))]
+    trouves = [_remplacement_dossier(m) for m in RE_DOSSIER_A_MASQUER.finditer(texte)]
     if adresses:
         trouves += [(m.start(), m.end(), MASQUE_ADRESSE) for m in RE_IPV4.finditer(texte) if _est_privee(m.group(0))]
     if servi:
@@ -345,17 +384,16 @@ def _masquer_encode(brut: str, regex: re.Pattern | None, adresses: bool, servi: 
 
 
 def _porte(texte: str, regex: re.Pattern | None, adresses: bool, servi: bool = False) -> bool:
-    return any(_chemin_clair(t) or (regex and regex.search(t))
+    return any(RE_DOSSIER_A_MASQUER.search(t) or (regex and regex.search(t))
                or (adresses and any(_est_privee(m.group(0)) for m in RE_IPV4.finditer(t)))
                or (servi and RE_NUMERO_MISSION.search(t)) for t in formes(texte))
 
 
 def masquer_texte(texte: str, utilisateurs=None, *, adresses: bool = True, servi: bool = False) -> str:
-    """`texte` où chaque chemin personnel devient `~`, chaque jeton local son rôle (`session-…`, `utilisateur`) et chaque
-    adresse privée `adresse-privee`, y compris sous un encodage `%XX` (même normalisation que la garde : `formes`). Dans
+    """`texte` où un dossier personnel devient `~` ou un gabarit pour un exemple, chaque jeton local son rôle
+    (`session-…`, `utilisateur`) et chaque adresse privée `adresse-privee`, y compris sous un encodage `%XX`. Dans
     une suite encodée, le motif est détecté sur la forme décodée et remplacé à son niveau d'encodage d'origine, le reste
-    de la suite intact (`_masquer_encode`) ; les remplacements ne portent ni guillemet ni barre oblique inverse : un texte
-    JSON reste du JSON valide. `adresses=False` : chemins et jetons seuls.
+    de la suite intact (`_masquer_encode`). `adresses=False` : chemins et jetons seuls.
     `servi` (fichier servi sous `docs/`, comme pour la garde) : chaque numéro de mission devient `mission interne`."""
     regex = re_jeton(utilisateurs)
 
@@ -466,12 +504,12 @@ def chaines_json(ligne: str) -> list[str]:
     return res
 
 
-def motifs_json(ligne: str, utilisateurs=None, *, servi: bool = False) -> list[str]:
+def motifs_json(ligne: str, utilisateurs=None, *, servi: bool = False, exemples: bool = False) -> list[str]:
     """Motifs d'une ligne d'un fichier JSON : ceux de la ligne telle quelle, puis ceux de chacune de ses chaînes décodées
     (`chaines_json`), sans doublon. Même lecture que le masquage (`masquer_json`, `masquer_valeur`)."""
-    trouves = motifs(ligne, utilisateurs, servi=servi)
+    trouves = motifs(ligne, utilisateurs, servi=servi, exemples=exemples)
     for chaine in chaines_json(ligne):
-        trouves += [m for m in motifs(chaine, utilisateurs, servi=servi) if m not in trouves]
+        trouves += [m for m in motifs(chaine, utilisateurs, servi=servi, exemples=exemples) if m not in trouves]
     return trouves
 
 

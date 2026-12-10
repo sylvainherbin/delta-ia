@@ -4,8 +4,9 @@
 Usage :
   masquer_identifiants.py --racine DOSSIER [--depot DEPOT] [--dry-run] [--json]
 
-Chaque fichier texte (UTF-8) du dossier, sous-dossiers compris, est relu : un chemin personnel devient `~`, un jeton formé
-sur l'utilisateur local (lu à l'exécution) devient son rôle (`<nom>-mint` → `session-mint`, `<nom>` → `utilisateur`). La
+Chaque fichier texte (UTF-8) du dossier, sous-dossiers compris, est relu : un chemin personnel devient `~` ou un gabarit
+pour un exemple, un jeton formé sur l'utilisateur local (lu à l'exécution) devient son rôle (`<nom>-mint` → `session-mint`,
+`<nom>` → `utilisateur`). La
 substitution se fait sur le texte, et pour un fichier JSON sur chacune de ses chaînes décodées : la mise en forme est
 conservée. Un fichier servi (`identifiants.servi_par` : chemin relatif à la racine du dépôt, `--depot`, qui commence par
 `docs/`) a aussi ses numéros de mission masqués (`mission interne`). Un fichier `.json`
@@ -99,9 +100,9 @@ def masquer_fichier(f: Path, utilisateurs, ecrire: bool, servi: bool = False) ->
 
 
 def compter(texte: str, utilisateurs, *, servi: bool = False, json_: bool = False) -> int:
-    """Lignes de `texte` qui portent au moins un motif de la règle (lecture de la garde : chaînes décodées d'un JSON)."""
+    """Lignes de `texte` à masquer, chemins d'exemple compris. Un JSON se lit aussi sur ses chaînes décodées."""
     lire = identifiants.motifs_json if json_ else identifiants.motifs
-    return sum(1 for ligne in identifiants.lignes(texte, json_) if lire(ligne, utilisateurs, servi=servi))
+    return sum(1 for ligne in identifiants.lignes(texte, json_) if lire(ligne, utilisateurs, servi=servi, exemples=True))
 
 
 def masquer_chemins(racine: Path, chemins, utilisateurs=None) -> tuple[list[str], list[str]]:

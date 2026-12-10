@@ -57,8 +57,8 @@ def reduire_noms_de_machine(valeur, nom: str | None):
 
 
 def reduire_chemins_personnels(valeur):
-    """`valeur` (texte, liste ou objet) où chaque dossier personnel est ramené à `~` (`/home/<nom>/x` → `~/x`), hors noms
-    d'exemple. Sert aux valeurs antérieures à la garde que l'on recopie (historique) : rien de neuf n'y entre ainsi."""
+    """`valeur` (texte, liste ou objet) où les dossiers personnels sont ramenés à `~` ou à un gabarit pour les exemples.
+    Sert aux valeurs antérieures à la garde que l'on recopie (historique) : rien de neuf n'y entre ainsi."""
     if isinstance(valeur, str):
         return identifiants.masquer_texte(valeur, (), adresses=False)  # règle identifiants-locaux, partie chemins seule
     if isinstance(valeur, list):
