@@ -5906,16 +5906,16 @@
    "categorie": "commandes",
    "nom": "/goal",
    "gabarit": "complet",
-   "description": "Définit un objectif persistant dans le fil actif, que Codex peut afficher, modifier, suspendre, reprendre ou effacer. L'objectif reste attaché au fil pendant la poursuite du travail.",
+   "description": "Définit un objectif persistant dans le chat actif, que Codex peut afficher, modifier, suspendre, reprendre ou effacer. L'objectif reste attaché à ce chat pendant la poursuite du travail.",
    "description_source": "Set, edit, pause, resume, view, or clear a task goal. — Give Codex a persistent target to track while a larger task runs.",
    "usage": "/goal",
    "usage_nature": "syntaxe",
-   "exemple": "/goal Finish the migration and keep tests green",
+   "exemple": "/goal",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Dans un audit trading-sim de phase 0, essayer `/goal` avec l'objectif de vérifier une clause gelée ; vérifier que le même objectif reste visible après plusieurs tours et aide à conserver le critère de sortie."
+    "verdict": "ignorer",
+    "pourquoi": "Le contexte d'équipe décrit des missions avec but et critères de réception, mais aucun besoin établi de suivi par `/goal` ni essai prioritaire de cette commande."
    },
    "sources": [
     {
@@ -5928,7 +5928,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5949,49 +5949,74 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La commande `/goal` permet de définir, modifier, suspendre, reprendre, afficher ou effacer un objectif de tâche.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la commande `/goal` disparaît de la documentation ou perd l'une de ces actions"
+      },
+      {
+       "affirmation": "`/goal` donne à Codex une cible persistante à suivre pendant le déroulement d'une tâche plus longue.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la documentation ne décrit plus l'objectif comme persistant pendant une tâche longue"
+      },
+      {
+       "affirmation": "Le projet trading-sim est en phase 0 et suit une spécification d'architecture versionnée et gelée (`TRADING-SIM-ARCHITECTURE-V1.0`, révisions r3 → r3.4.1).",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus trading-sim en phase 0 ou abandonne la spécification gelée"
+      },
+      {
+       "affirmation": "Le projet compte 17 rapports d'audit Codex dans `docs/audits/` ; une modification locale vers r3.5 reste non commitée car l'audit correspondant l'a rejetée.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus les audits Codex de trading-sim"
+      },
+      {
+       "affirmation": "Les difficultés visibles du projet incluent des cycles longs de vérification formelle et un coût élevé en jetons des audits contradictoires.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne signale plus de cycles longs de vérification sur trading-sim"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Dans un audit trading-sim de phase 0, essayer `/goal` avec l'objectif de vérifier une clause gelée ; vérifier que le même objectif reste visible après plusieurs tours et aide à conserver le critère de sortie."
+     },
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "dd5c555239c518cb8238a29694a565249da7569f",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "La phase 0 et les révisions gelées imposent des vérifications formalisées."
+    "config.claude-code.regles-globales": {
+     "sha1": "8addb18efe54c99ac4386d81e85e8e2c7f677b27",
+     "pourquoi": "Les missions définissent un but vérifiable et des critères de réception, sans usage déclaré de /goal."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "La commande `/goal` permet de définir, modifier, suspendre, reprendre, afficher ou effacer un objectif de tâche.",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la commande `/goal` disparaît de la documentation ou perd l'une de ces actions"
-    },
-    {
-     "affirmation": "`/goal` donne à Codex une cible persistante à suivre pendant le déroulement d'une tâche plus longue.",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la documentation ne décrit plus l'objectif comme persistant pendant une tâche longue"
-    },
-    {
-     "affirmation": "Le projet trading-sim est en phase 0 et suit une spécification d'architecture versionnée et gelée (`TRADING-SIM-ARCHITECTURE-V1.0`, révisions r3 → r3.4.1).",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus trading-sim en phase 0 ou abandonne la spécification gelée"
-    },
-    {
-     "affirmation": "Le projet compte 17 rapports d'audit Codex dans `docs/audits/` ; une modification locale vers r3.5 reste non commitée car l'audit correspondant l'a rejetée.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus les audits Codex de trading-sim"
-    },
-    {
-     "affirmation": "Les difficultés visibles du projet incluent des cycles longs de vérification formelle et un coût élevé en jetons des audits contradictoires.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne signale plus de cycles longs de vérification sur trading-sim"
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex CLI /goal",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-hooks",
@@ -6735,7 +6760,7 @@
    "categorie": "commandes",
    "nom": "/mcp",
    "gabarit": "complet",
-   "description": "Affiche les serveurs MCP et les outils accessibles à Codex dans la session. La variante `verbose` fournit des diagnostics détaillés sur les serveurs.",
+   "description": "Affiche les serveurs MCP et les outils accessibles à Codex dans la session. `/mcp verbose` ajoute des diagnostics détaillés sur les serveurs.",
    "description_source": "List configured Model Context Protocol (MCP) tools. — Check which external tools Codex can call during the session; add verbose for server details.",
    "usage": "/mcp",
    "usage_nature": "syntaxe",
@@ -6744,7 +6769,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Dans la session Codex d'audit trading-sim, lancer `/mcp` pour vérifier si le connecteur Delta-IA déclaré apparaît parmi les outils disponibles ; le résultat lèverait l'écart déjà relevé sur sa visibilité."
+    "pourquoi": "Dans une session Codex de delta-ia, lancer `/mcp` avant de consulter le connecteur de référence ; résultat attendu : identifier les outils effectivement accessibles dans cette session, sans supposer un défaut d'accès."
    },
    "sources": [
     {
@@ -6757,7 +6782,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6782,53 +6807,95 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La commande `/mcp` liste les outils Model Context Protocol (MCP) configurés et permet de vérifier quels outils externes Codex peut appeler pendant la session.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande `/mcp` change de rôle ou de syntaxe, ou disparaît de la liste des commandes slash intégrées."
+      },
+      {
+       "affirmation": "L'option `verbose` de `/mcp` ajoute des détails sur les serveurs MCP.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation ne mentionne plus l'option `verbose` pour `/mcp`."
+      },
+      {
+       "affirmation": "Le connecteur Delta-IA (compte OpenAI) est déclaré comme utilisé par Codex et par ChatGPT Work ; son usage par Codex est réglé par `~/.codex/AGENTS.md`.",
+       "source": "contexte:config.codex.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne déclare plus le connecteur Delta-IA comme disponible pour Codex."
+      },
+      {
+       "affirmation": "Codex a écrit « si Delta-IA devient accessible à Codex », ce qui suggère qu'il ne perçoit pas cet accès ; l'écart entre disponibilité déclarée et perception de Codex est à vérifier.",
+       "source": "contexte:config.codex.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md retire ce point à recouper ou indique que l'écart a été vérifié et levé."
+      },
+      {
+       "affirmation": "Le projet trading-sim compte 17 rapports d'audit Codex dans `docs/audits/`.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus le projet trading-sim ou ne mentionne plus d'audits réalisés par Codex."
+      }
+     ],
+     "raison": "Réévaluation selon le profil équipe actuel ; retrait des références à Trading-Sim et à un défaut d'accès non établi."
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Dans la session Codex d'audit trading-sim, lancer `/mcp` pour vérifier si le connecteur Delta-IA déclaré apparaît parmi les outils disponibles ; le résultat lèverait l'écart déjà relevé sur sa visibilité."
+     },
+     "raison": "Réévaluation selon le profil équipe actuel ; retrait des références à Trading-Sim et à un défaut d'accès non établi."
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "dd5c555239c518cb8238a29694a565249da7569f",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.codex.mcp": {
-     "sha1": "489642bb494856f784b36b93dd05732ae846b6d2",
-     "pourquoi": "Le connecteur Delta-IA est déclaré disponible, mais sa visibilité pour Codex reste à vérifier."
+     "sha1": "32a4a29bfe8ca1891e1aca20441225d684ba2d76",
+     "pourquoi": "Le connecteur fournit les fiches de référence et l'état des versions."
     },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Codex réalise des audits du dépôt trading-sim."
+    "projet.delta-ia": {
+     "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+     "pourquoi": "Delta-ia publie la référence commune des outils IA."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "La commande `/mcp` liste les outils Model Context Protocol (MCP) configurés et permet de vérifier quels outils externes Codex peut appeler pendant la session.",
+     "affirmation": "/mcp affiche les serveurs et outils MCP disponibles ; /mcp verbose ajoute des diagnostics serveur.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La commande `/mcp` change de rôle ou de syntaxe, ou disparaît de la liste des commandes slash intégrées."
+     "releve_le": "2026-12-10",
+     "caduc_si": "La commande ou son mode verbose disparaît ou change de fonction."
     },
     {
-     "affirmation": "L'option `verbose` de `/mcp` ajoute des détails sur les serveurs MCP.",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation ne mentionne plus l'option `verbose` pour `/mcp`."
-    },
-    {
-     "affirmation": "Le connecteur Delta-IA (compte OpenAI) est déclaré comme utilisé par Codex et par ChatGPT Work ; son usage par Codex est réglé par `~/.codex/AGENTS.md`.",
+     "affirmation": "Le connecteur de référence fournit les fiches et l'état des versions pour Codex.",
      "source": "contexte:config.codex.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne déclare plus le connecteur Delta-IA comme disponible pour Codex."
-    },
-    {
-     "affirmation": "Codex a écrit « si Delta-IA devient accessible à Codex », ce qui suggère qu'il ne perçoit pas cet accès ; l'écart entre disponibilité déclarée et perception de Codex est à vérifier.",
-     "source": "contexte:config.codex.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md retire ce point à recouper ou indique que l'écart a été vérifié et levé."
-    },
-    {
-     "affirmation": "Le projet trading-sim compte 17 rapports d'audit Codex dans `docs/audits/`.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus le projet trading-sim ou ne mentionne plus d'audits réalisés par Codex."
+     "releve_le": "2026-12-10",
+     "caduc_si": "Le contexte retire ce connecteur des pratiques Codex."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "Codex CLI /mcp",
+    "niveau": "agir",
+    "action": "Essayer /mcp dans une session delta-ia et vérifier la présence des outils du connecteur de référence.",
+    "commande": "/mcp",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-memories",
@@ -6836,7 +6903,7 @@
    "categorie": "commandes",
    "nom": "/memories",
    "gabarit": "complet",
-   "description": "`/memories` configure l'injection de mémoires existantes et la génération de nouvelles mémoires. Les réglages choisis s'appliquent aux sessions futures.",
+   "description": "Configure l'utilisation de mémoires existantes et la génération de nouvelles mémoires depuis la TUI. Les réglages choisis s'appliquent aux sessions futures.",
    "description_source": "Configure memory use and generation. — Turn memory injection or memory generation on or off without leaving the TUI.",
    "usage": "/memories",
    "usage_nature": "syntaxe",
@@ -6844,8 +6911,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Sur une copie de mission d'audit trading-sim, essaie `/memories` pour comparer les constats avec et sans injection de mémoire. Ce réglage persiste pour les sessions futures : relève l'état initial et restaure-le après cet essai."
+    "verdict": "ignorer",
+    "pourquoi": "Le contexte d'équipe ne décrit ni usage des mémoires Codex ni scénario d'essai établi ; `/memories` modifie en outre les réglages des sessions futures."
    },
    "sources": [
     {
@@ -6858,7 +6925,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6883,69 +6950,86 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La commande slash `/memories` configure l'usage et la génération de mémoires (« Configure memory use and generation »).",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande `/memories` disparaît de la liste des commandes slash intégrées ou change de rôle."
+      },
+      {
+       "affirmation": "`/memories` permet d'activer ou de désactiver l'injection de mémoire ou la génération de mémoire sans quitter la TUI.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation ne décrit plus l'activation ou la désactivation de l'injection ou de la génération de mémoire depuis la TUI."
+      },
+      {
+       "affirmation": "Le rôle déclaré de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus Codex comme servant surtout à auditer le travail de Claude."
+      },
+      {
+       "affirmation": "Depuis le 02/10, l'essentiel de l'activité Codex passe par la CLI sous tmux, avec quelques conversations nommées par rôle, dont l'audit.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md indique que Sylvain n'utilise plus la CLI Codex sous tmux ou n'a plus de conversation d'audit."
+      },
+      {
+       "affirmation": "Sur trading-sim, l'orchestration fait concevoir ChatGPT, exécuter Claude Code et auditer Codex ; les missions sont des fichiers .md horodatés, hachés en SHA-256.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus cette orchestration à trois IA ni les missions en fichiers .md sur trading-sim."
+      },
+      {
+       "affirmation": "Le dépôt trading-sim contient 17 rapports d'audit Codex dans `docs/audits/`.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus de rapports d'audit Codex dans `docs/audits/` de trading-sim."
+      },
+      {
+       "affirmation": "trading-sim est en VALIDATIONS_CHOISIES : un tour de revue par jalon, et Sylvain seul donne le go.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "trading-sim passe en FULL_AUTO ou CONTEXTE.md supprime la validation par jalon."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur une copie de mission d'audit trading-sim, essaie `/memories` pour comparer les constats avec et sans injection de mémoire. Ce réglage persiste pour les sessions futures : relève l'état initial et restaure-le après cet essai."
+     },
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Codex audite une architecture gelée et un registre de protocole dans un dépôt de simulation."
-    },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Trading-sim conserve des validations par jalon ; les autres projets sont autonomes et les audits coûtent des jetons."
-    },
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI npm sous tmux est utilisée avec remote control ; D70 utilise le binaire distinct de l'app."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI sert aux missions et relectures, sans usage déclaré des mémoires."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "La commande slash `/memories` configure l'usage et la génération de mémoires (« Configure memory use and generation »).",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La commande `/memories` disparaît de la liste des commandes slash intégrées ou change de rôle."
-    },
-    {
-     "affirmation": "`/memories` permet d'activer ou de désactiver l'injection de mémoire ou la génération de mémoire sans quitter la TUI.",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation ne décrit plus l'activation ou la désactivation de l'injection ou de la génération de mémoire depuis la TUI."
-    },
-    {
-     "affirmation": "Le rôle déclaré de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus Codex comme servant surtout à auditer le travail de Claude."
-    },
-    {
-     "affirmation": "Depuis le 02/10, l'essentiel de l'activité Codex passe par la CLI sous tmux, avec quelques conversations nommées par rôle, dont l'audit.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md indique que Sylvain n'utilise plus la CLI Codex sous tmux ou n'a plus de conversation d'audit."
-    },
-    {
-     "affirmation": "Sur trading-sim, l'orchestration fait concevoir ChatGPT, exécuter Claude Code et auditer Codex ; les missions sont des fichiers .md horodatés, hachés en SHA-256.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus cette orchestration à trois IA ni les missions en fichiers .md sur trading-sim."
-    },
-    {
-     "affirmation": "Le dépôt trading-sim contient 17 rapports d'audit Codex dans `docs/audits/`.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus de rapports d'audit Codex dans `docs/audits/` de trading-sim."
-    },
-    {
-     "affirmation": "trading-sim est en VALIDATIONS_CHOISIES : un tour de revue par jalon, et Sylvain seul donne le go.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "trading-sim passe en FULL_AUTO ou CONTEXTE.md supprime la validation par jalon."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex CLI /memories",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-mention",
@@ -6953,16 +7037,16 @@
    "categorie": "commandes",
    "nom": "/mention",
    "gabarit": "complet",
-   "description": "Joint un fichier ou un dossier précis au prochain message de la conversation. Codex peut alors inspecter explicitement ce contexte ciblé.",
+   "description": "Joint un fichier au chat en saisissant `/mention` suivi d'un chemin puis en sélectionnant le résultat proposé. Les tours suivants peuvent ainsi faire référence directement à ce fichier.",
    "description_source": "Attach a file to the chat. — Point Codex at specific files or folders you want it to inspect next.",
    "usage": "/mention",
    "usage_nature": "syntaxe",
-   "exemple": "/mention docs/audits",
+   "exemple": "/mention CONTEXTE.md",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Dans un audit trading-sim, essayer `/mention` sur le registre `protocol/ledger.jsonl` ; vérifier que Codex examine ce fichier précis avant de rendre un verdict sur le protocole."
+    "pourquoi": "Dans delta-ia, essayer `/mention CONTEXTE.md` avant de rédiger une recommandation pour l'équipe ; résultat attendu : le fichier de contexte est joint au chat et la recommandation renvoie à une pratique qu'il décrit."
    },
    "sources": [
     {
@@ -6975,7 +7059,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -7000,43 +7084,84 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La commande intégrée `/mention` attache un fichier à la conversation : elle sert à désigner à Codex des fichiers ou dossiers précis qu'il doit inspecter ensuite.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande `/mention` disparaît de la liste des slash commands intégrées ou ne permet plus de joindre un fichier ou un dossier."
+      },
+      {
+       "affirmation": "Le projet trading-sim s'appuie sur un registre de protocole scellé conservé dans `protocol/ledger.jsonl`.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus le projet trading-sim ou le registre de protocole n'est plus `protocol/ledger.jsonl`."
+      },
+      {
+       "affirmation": "Le projet trading-sim fait l'objet d'audits Codex : 17 rapports d'audit sont rangés dans `docs/audits/`, et un audit a rejeté la modification de spécification r3.5.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus d'audits Codex sur trading-sim."
+      },
+      {
+       "affirmation": "Les audits contradictoires de trading-sim coûtent cher en jetons, et les cycles de vérification y sont longs (difficulté déduite).",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne signale plus le coût en jetons ni la longueur des cycles de vérification des audits de trading-sim."
+      }
+     ],
+     "raison": "Le scénario Trading-Sim est remplacé par un essai dans delta-ia, projet du contexte actuel."
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Dans un audit trading-sim, essayer `/mention` sur le registre `protocol/ledger.jsonl` ; vérifier que Codex examine ce fichier précis avant de rendre un verdict sur le protocole."
+     },
+     "raison": "Le scénario Trading-Sim est remplacé par un essai dans delta-ia, projet du contexte actuel."
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "dd5c555239c518cb8238a29694a565249da7569f",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Le protocole du projet est conservé dans `protocol/ledger.jsonl`."
+    "projet.delta-ia": {
+     "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+     "pourquoi": "Delta-ia rapproche les nouveautés des pratiques de l'équipe dans la couche d'instance."
     }
    },
    "exemple_origine": "compose",
    "provenance": [
     {
-     "affirmation": "La commande intégrée `/mention` attache un fichier à la conversation : elle sert à désigner à Codex des fichiers ou dossiers précis qu'il doit inspecter ensuite.",
+     "affirmation": "/mention suivi d'un chemin permet de sélectionner un fichier et de l'ajouter au chat.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La commande `/mention` disparaît de la liste des slash commands intégrées ou ne permet plus de joindre un fichier ou un dossier."
+     "releve_le": "2026-12-10",
+     "caduc_si": "La commande change de syntaxe ou ne joint plus de fichier au chat."
     },
     {
-     "affirmation": "Le projet trading-sim s'appuie sur un registre de protocole scellé conservé dans `protocol/ledger.jsonl`.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus le projet trading-sim ou le registre de protocole n'est plus `protocol/ledger.jsonl`."
-    },
-    {
-     "affirmation": "Le projet trading-sim fait l'objet d'audits Codex : 17 rapports d'audit sont rangés dans `docs/audits/`, et un audit a rejeté la modification de spécification r3.5.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus d'audits Codex sur trading-sim."
-    },
-    {
-     "affirmation": "Les audits contradictoires de trading-sim coûtent cher en jetons, et les cycles de vérification y sont longs (difficulté déduite).",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne signale plus le coût en jetons ni la longueur des cycles de vérification des audits de trading-sim."
+     "affirmation": "Delta-ia rapproche les nouveautés des pratiques de l'équipe dans la couche propre à l'instance.",
+     "source": "contexte:projet.delta-ia",
+     "releve_le": "2026-12-10",
+     "caduc_si": "Delta-ia abandonne cette personnalisation pour l'équipe."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex"
+    ],
+    "outil": "Codex CLI /mention",
+    "niveau": "agir",
+    "action": "Dans delta-ia, joindre CONTEXTE.md avec /mention puis vérifier le rattachement de la recommandation à une pratique décrite.",
+    "commande": "/mention CONTEXTE.md",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-model",
@@ -7044,7 +7169,7 @@
    "categorie": "commandes",
    "nom": "/model",
    "gabarit": "complet",
-   "description": "`/model` ouvre le choix du modèle et de son effort parmi les options accessibles au compte. La documentation recommande GPT-6.2 Sol pour le code courant et `/status` confirme le choix.",
+   "description": "Ouvre le choix du modèle et de l'effort parmi les options accessibles au compte et à l'espace de travail. La forme directe `/model [model] [--reasoning=<level>] [--speed=<tier>]` règle la session courante et `/status` permet de vérifier le changement.",
    "description_source": "Choose the active model (and reasoning effort, when available). — Select GPT-6.2 Sol for everyday coding if your workspace has access.",
    "usage": "/model",
    "usage_nature": "syntaxe",
@@ -7052,8 +7177,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Dans une session CLI d’essai trading-sim, lance `/model`, choisis GPT-6.2 Sol puis `/status` ; résultat attendu : le modèle sélectionné est confirmé dans la conversation. Vérifie la portée du choix avant de le réutiliser : CONTEXTE relève un ancien changement de défaut global dans l’app, sans mécanisme confirmé ; mission-codex fixe ses propres paramètres."
+    "verdict": "utiliser",
+    "pourquoi": "Pour les rôles mission-codex et relecteur-codex, `/model` permet de sélectionner en session interactive le modèle et l'effort déclarés dans le tableau d'équipe, puis `/status` de vérifier le choix. Ce lien répond à la priorité sur les modèles et efforts ; il ne prouve aucun changement des paramètres d'une mission déjà lancée."
    },
    "sources": [
     {
@@ -7066,7 +7191,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-11-18",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -7195,55 +7320,95 @@
     {
      "date": "2026-11-18",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "/model choisit le modèle et l’effort ; /status confirme le modèle actif.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-11-18",
+       "caduc_si": "La documentation modifie les modèles, les commandes ou les conditions décrites."
+      },
+      {
+       "affirmation": "Codex CLI sous tmux sert aux audits du travail de Claude.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-11-18",
+       "caduc_si": "La section de contexte citée change."
+      },
+      {
+       "affirmation": "Les missions passent explicitement modèle et effort.",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-11-18",
+       "caduc_si": "La section de contexte citée change."
+      },
+      {
+       "affirmation": "La portée du choix de modèle dans l’app reste à confirmer.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-11-18",
+       "caduc_si": "Le contexte confirme ou infirme la portée du choix."
+      }
+     ],
+     "raison": "Le choix par rôle du contexte actuel remplace les anciennes hypothèses sur les réglages globaux de l'app."
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Dans une session CLI d’essai trading-sim, lance `/model`, choisis GPT-6.2 Sol puis `/status` ; résultat attendu : le modèle sélectionné est confirmé dans la conversation. Vérifie la portée du choix avant de le réutiliser : CONTEXTE relève un ancien changement de défaut global dans l’app, sans mécanisme confirmé ; mission-codex fixe ses propres paramètres."
+     },
+     "raison": "Le choix par rôle du contexte actuel remplace les anciennes hypothèses sur les réglages globaux de l'app."
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Codex CLI sous tmux sert aux audits du travail de Claude."
-    },
-    "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "Les missions passent explicitement modèle et effort."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Mission-codex et relecteur-codex ont un modèle et un effort déclarés par tâche."
     },
     "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Le changement de défaut global après un choix dans l’app reste à confirmer."
-    },
-    "projet.chatgpt-trading-sim": {
-     "sha1": "b2d088d49e79f8b0e71fd1a93af7ae9b9cb79d73",
-     "pourquoi": "Le scénario porte sur le flux d’audit trading-sim."
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Les modèles et efforts utiles à l'équipe sont une priorité de veille."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "/model choisit le modèle et l’effort ; /status confirme le modèle actif.",
+     "affirmation": "/model choisit le modèle et l'effort accessibles ; sa forme directe règle la session courante et /status vérifie le changement.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-11-18",
-     "caduc_si": "La documentation modifie les modèles, les commandes ou les conditions décrites."
+     "releve_le": "2026-12-10",
+     "caduc_si": "La documentation modifie la syntaxe, la portée ou la vérification du choix."
     },
     {
-     "affirmation": "Codex CLI sous tmux sert aux audits du travail de Claude.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-11-18",
-     "caduc_si": "La section de contexte citée change."
+     "affirmation": "Le tableau d'équipe déclare un modèle et un effort pour mission-codex en mission-code et relecteur-codex en relecture-diff.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-10",
+     "caduc_si": "Le tableau change ou retire ces pratiques par rôle."
     },
     {
-     "affirmation": "Les missions passent explicitement modèle et effort.",
-     "source": "contexte:methode.missions",
-     "releve_le": "2026-11-18",
-     "caduc_si": "La section de contexte citée change."
-    },
-    {
-     "affirmation": "La portée du choix de modèle dans l’app reste à confirmer.",
+     "affirmation": "Les modèles, efforts et limites utiles à l'équipe figurent parmi les priorités de veille.",
      "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-11-18",
-     "caduc_si": "Le contexte confirme ou infirme la portée du choix."
+     "releve_le": "2026-12-10",
+     "caduc_si": "Cette priorité disparaît du contexte."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "Codex CLI /model",
+    "niveau": "agir",
+    "action": "En session interactive, sélectionner le modèle et l'effort déclarés pour le rôle, puis vérifier le choix avec /status.",
+    "commande": "/model",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-new",
@@ -7251,7 +7416,7 @@
    "categorie": "commandes",
    "nom": "/new",
    "gabarit": "complet",
-   "description": "Démarre une nouvelle conversation dans la session CLI courante. Le contexte du fil est réinitialisé sans quitter le TUI ni changer de répertoire.",
+   "description": "Démarre un nouveau chat dans la même session CLI. Si Codex propose un choix de checkout, l'utilisateur peut choisir le répertoire courant ou un nouveau worktree ; la commande ne vide pas d'abord la vue du terminal.",
    "description_source": "Start a new chat inside the same CLI session. — Reset the chat context without leaving the CLI when you want a fresh prompt in the same repo.",
    "usage": "/new",
    "usage_nature": "syntaxe",
@@ -7260,7 +7425,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Pour un audit indépendant de la console de pilotage dans sa session Codex, essayer `/new` et vérifier que le contexte repart de zéro dans le même dépôt avant la nouvelle revue."
+    "pourquoi": "Pour une relecture indépendante de discipline, essayer `/new`, choisir le checkout de la révision livrée si le choix est proposé, puis fournir cette révision et les critères de revue ; résultat attendu : un chat neuf pour la relecture. Le nouveau chat ne garantit pas à lui seul l'indépendance du relecteur prévue par l'équipe."
    },
    "sources": [
     {
@@ -7273,7 +7438,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -7302,47 +7467,98 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La commande /new démarre un nouveau chat dans la même session CLI : elle réinitialise le contexte de conversation sans quitter la CLI, pour repartir d'un prompt neuf dans le même dépôt.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande /new disparaît de la liste des slash commands intégrées ou ne réinitialise plus le contexte dans la même session."
+      },
+      {
+       "affirmation": "Depuis le 02/10/2026, Sylvain utilise Codex surtout dans la CLI sous tmux, avec remote control depuis l'iPhone ; les sessions tournent comme services utilisateur codex-session@<nom>.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md n'indique plus que Codex est utilisé en CLI sous tmux."
+      },
+      {
+       "affirmation": "Le rôle déclaré de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs, par exemple la console de pilotage ; des conversations nommées par rôle existent, dont l'audit et la console.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus Codex comme outil d'audit de la console de pilotage."
+      },
+      {
+       "affirmation": "La console de pilotage carnet-console est une console web privée jointe depuis l'iPhone, projet OPÉRER FULL_AUTO, chef Delta, développée par Design.",
+       "source": "contexte:projet.delta-desktop",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus le projet carnet-console ou celui-ci n'est plus développé par Design."
+      }
+     ],
+     "raison": "Le scénario repose désormais sur la relecture de révision livrée, sans anciennes hypothèses sur tmux ou la console."
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Pour un audit indépendant de la console de pilotage dans sa session Codex, essayer `/new` et vérifier que le contexte repart de zéro dans le même dépôt avant la nouvelle revue."
+     },
+     "raison": "Le scénario repose désormais sur la relecture de révision livrée, sans anciennes hypothèses sur tmux ou la console."
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "348415614e356a98053a789013951fce3ceb4a3f",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Codex est utilisé dans la CLI sous tmux, avec pilotage depuis l’iPhone."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Un relecteur vérifie la révision livrée depuis la branche du développeur."
     },
-    "projet.delta-desktop": {
-     "sha1": "bcdecc74bfe1927a9a93fd72ed85838462d80929",
-     "pourquoi": "La console de pilotage est construite par Design et auditée avec Codex."
+    "env.multi-sessions": {
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Les relecteurs interviennent indépendamment de l'auteur."
+    },
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "Discipline porte le moteur de missions et les files de fusion."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "La commande /new démarre un nouveau chat dans la même session CLI : elle réinitialise le contexte de conversation sans quitter la CLI, pour repartir d'un prompt neuf dans le même dépôt.",
+     "affirmation": "/new démarre un chat neuf dans la même session CLI ; un choix entre répertoire courant et nouveau worktree peut être proposé.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La commande /new disparaît de la liste des slash commands intégrées ou ne réinitialise plus le contexte dans la même session."
+     "releve_le": "2026-12-10",
+     "caduc_si": "La commande ou le choix de checkout décrit change."
     },
     {
-     "affirmation": "Depuis le 02/10/2026, Sylvain utilise Codex surtout dans la CLI sous tmux, avec remote control depuis l'iPhone ; les sessions tournent comme services utilisateur codex-session@<nom>.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md n'indique plus que Codex est utilisé en CLI sous tmux."
+     "affirmation": "Le relecteur vérifie la révision livrée, puis le chef d'intégration traite la fusion.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-10",
+     "caduc_si": "Le circuit de livraison et de relecture change."
     },
     {
-     "affirmation": "Le rôle déclaré de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs, par exemple la console de pilotage ; des conversations nommées par rôle existent, dont l'audit et la console.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus Codex comme outil d'audit de la console de pilotage."
-    },
-    {
-     "affirmation": "La console de pilotage carnet-console est une console web privée jointe depuis l'iPhone, projet OPÉRER FULL_AUTO, chef Delta, développée par Design.",
-     "source": "contexte:projet.delta-desktop",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus le projet carnet-console ou celui-ci n'est plus développé par Design."
+     "affirmation": "Les relecteurs interviennent indépendamment de l'auteur.",
+     "source": "contexte:env.multi-sessions",
+     "releve_le": "2026-12-10",
+     "caduc_si": "Le contexte retire cette indépendance des rôles."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-codex"
+    ],
+    "outil": "Codex CLI /new",
+    "niveau": "agir",
+    "action": "Essayer un chat neuf de relecture de discipline, fournir la révision livrée et les critères, puis vérifier le contexte de départ.",
+    "commande": "/new",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-permissions",
@@ -7350,7 +7566,7 @@
    "categorie": "commandes",
    "nom": "/permissions",
    "gabarit": "complet",
-   "description": "`/permissions` change le préréglage d'autorisations de la session, par exemple `Auto` ou `Read Only`. Les actions suivantes respectent ce choix jusqu'à un nouveau changement.",
+   "description": "Ouvre le choix du préréglage d'autorisations, notamment `Auto` ou `Read Only`, selon la configuration. La forme directe permet de sélectionner un profil pour la session et, lorsque la configuration le permet, sa politique d'approbation et son relecteur.",
    "description_source": "Set what Codex can do without asking first. — Relax or tighten approval requirements mid-session, such as switching between Auto and Read Only.",
    "usage": "/permissions",
    "usage_nature": "syntaxe",
@@ -7358,8 +7574,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Dans une session CLI d'essai sur une copie de trading-sim, choisis `Read Only` avec `/permissions` et vérifie que la lecture est possible mais qu'une écriture est bloquée. Ce contrôle vise un audit borné ; relève puis restaure le mode initial en fin d'essai."
+    "verdict": "ignorer",
+    "pourquoi": "Le contexte actuel ne décrit ni défaut de permissions à corriger ni scénario d'essai de changement de profil pour l'équipe ; l'ancien scénario Trading-Sim ne justifie plus cette recommandation."
    },
    "sources": [
     {
@@ -7372,7 +7588,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -7401,63 +7617,80 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La commande `/permissions` règle ce que Codex peut faire sans demander d'abord.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la commande `/permissions` disparaît de la documentation ou change de rôle"
+      },
+      {
+       "affirmation": "`/permissions` permet d'assouplir ou de resserrer les exigences d'approbation en cours de session, par exemple en passant de `Auto` à `Read Only`.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la documentation ne cite plus les modes `Auto` et `Read Only` ou ne permet plus de changer en cours de session"
+      },
+      {
+       "affirmation": "Depuis le 02/10, l'essentiel de l'usage de Codex passe par la CLI sous tmux, avec quelques conversations nommées par rôle, dont l'audit.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus la CLI sous tmux comme usage principal de Codex"
+      },
+      {
+       "affirmation": "Le rôle déclaré de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne présente plus Codex comme auditeur"
+      },
+      {
+       "affirmation": "trading-sim est en VALIDATIONS_CHOISIES : un tour de revue par jalon, et Sylvain seul donne le go.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "trading-sim passe en FULL_AUTO ou CONTEXTE.md retire ce régime de validation"
+      },
+      {
+       "affirmation": "Dans trading-sim, Codex audite : 17 rapports d'audit Codex sont rangés dans `docs/audits/`, sur une spécification d'architecture gelée et un registre de protocole scellé.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus trading-sim ou ses audits Codex"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Dans une session CLI d'essai sur une copie de trading-sim, choisis `Read Only` avec `/permissions` et vérifie que la lecture est possible mais qu'une écriture est bloquée. Ce contrôle vise un audit borné ; relève puis restaure le mode initial en fin d'essai."
+     },
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Codex audite une architecture gelée et un registre de protocole dans un dépôt de simulation."
-    },
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI npm sous tmux est utilisée avec remote control ; D70 utilise le binaire distinct de l'app."
-    },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Trading-sim conserve des validations par jalon ; les autres projets sont autonomes et les audits coûtent des jetons."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI sert aux missions et relectures, sans besoin déclaré de changer les profils de permissions."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "La commande `/permissions` règle ce que Codex peut faire sans demander d'abord.",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la commande `/permissions` disparaît de la documentation ou change de rôle"
-    },
-    {
-     "affirmation": "`/permissions` permet d'assouplir ou de resserrer les exigences d'approbation en cours de session, par exemple en passant de `Auto` à `Read Only`.",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la documentation ne cite plus les modes `Auto` et `Read Only` ou ne permet plus de changer en cours de session"
-    },
-    {
-     "affirmation": "Depuis le 02/10, l'essentiel de l'usage de Codex passe par la CLI sous tmux, avec quelques conversations nommées par rôle, dont l'audit.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus la CLI sous tmux comme usage principal de Codex"
-    },
-    {
-     "affirmation": "Le rôle déclaré de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne présente plus Codex comme auditeur"
-    },
-    {
-     "affirmation": "trading-sim est en VALIDATIONS_CHOISIES : un tour de revue par jalon, et Sylvain seul donne le go.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "trading-sim passe en FULL_AUTO ou CONTEXTE.md retire ce régime de validation"
-    },
-    {
-     "affirmation": "Dans trading-sim, Codex audite : 17 rapports d'audit Codex sont rangés dans `docs/audits/`, sur une spécification d'architecture gelée et un registre de protocole scellé.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus trading-sim ou ses audits Codex"
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex CLI /permissions",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-personality",
@@ -7578,7 +7811,7 @@
    "categorie": "commandes",
    "nom": "/plan",
    "gabarit": "complet",
-   "description": "`/plan` place le chat actif en mode plan et accepte une demande inline facultative. La commande est temporairement indisponible lorsque Codex travaille déjà.",
+   "description": "Place le chat actif en mode plan et accepte une demande inline facultative. La commande est indisponible pendant le travail de Codex ; le choix de démarrer l'implémentation avec un contexte neuf transfère le plan complet vers un nouveau chat si ce transfert réussit.",
    "description_source": "Switch to plan mode and optionally send a prompt. — Ask Codex to propose an execution plan before implementation work starts.",
    "usage": "/plan",
    "usage_nature": "syntaxe",
@@ -7587,7 +7820,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Pour préparer un jalon d'audit trading-sim, essaie `/plan` avec les clauses gelées à examiner et vérifie que les contrôles et critères de fin sont explicites. Cela pourrait préparer la revue par jalon sans imposer une validation à chaque action."
+    "pourquoi": "Sur une mission discipline de fiabilité des files de fusion, essayer `/plan` avec le but vérifiable et les critères de réception ; résultat attendu : un plan dont les contrôles correspondent à ces critères avant l'implémentation. Si le choix de vider le contexte et d'implémenter est retenu, la documentation prévoit un nouveau chat avec le plan, ou conserve le chat courant si le transfert échoue."
    },
    "sources": [
     {
@@ -7600,7 +7833,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -7629,69 +7862,112 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/plan` fait passer en mode plan et permet d'envoyer facultativement une demande ; il sert à demander à Codex de proposer un plan d'exécution avant le début du travail d'implémentation.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la commande `/plan` change de comportement ou de syntaxe, ou disparaît de la liste des commandes slash intégrées"
+      },
+      {
+       "affirmation": "Le rôle déclaré de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus Codex comme outil d'audit du travail de Claude sur trading-sim"
+      },
+      {
+       "affirmation": "Depuis le 02/10, l'essentiel de l'activité Codex passe par la CLI sous tmux, avec quelques conversations nommées par rôle, dont l'audit.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md n'indique plus l'usage de la CLI sous tmux ni de conversation dédiée à l'audit"
+      },
+      {
+       "affirmation": "Trading-sim est en VALIDATIONS_CHOISIES : un tour de revue par jalon, Sylvain seul donne le go ; les autres projets sont en FULL_AUTO.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "trading-sim passe en FULL_AUTO ou abandonne la revue par jalon"
+      },
+      {
+       "affirmation": "Sur trading-sim, l'orchestration répartit les rôles : ChatGPT conçoit et arbitre, Claude Code exécute, Codex audite.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus Codex comme auditeur dans l'orchestration de trading-sim"
+      },
+      {
+       "affirmation": "Trading-sim s'appuie sur une spécification d'architecture versionnée et gelée (`TRADING-SIM-ARCHITECTURE-V1.0`), un registre de protocole scellé et des rapports d'audit Codex dans `docs/audits/`.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus de spécification gelée ni d'audits Codex pour trading-sim"
+      },
+      {
+       "affirmation": "Les difficultés visibles de trading-sim incluent des cycles longs de vérification formelle et un coût élevé en jetons des audits contradictoires.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus le coût des audits ni les cycles longs de vérification sur trading-sim"
+      }
+     ],
+     "raison": "La recommandation est rattachée aux missions et files de discipline, sans le régime de validation de Trading-Sim retiré du contexte."
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Pour préparer un jalon d'audit trading-sim, essaie `/plan` avec les clauses gelées à examiner et vérifie que les contrôles et critères de fin sont explicites. Cela pourrait préparer la revue par jalon sans imposer une validation à chaque action."
+     },
+     "raison": "La recommandation est rattachée aux missions et files de discipline, sans le régime de validation de Trading-Sim retiré du contexte."
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Codex audite une architecture gelée et un registre de protocole dans un dépôt de simulation."
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "La fiabilité des files de fusion concerne discipline."
     },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Trading-sim conserve des validations par jalon ; les autres projets sont autonomes et les audits coûtent des jetons."
-    },
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI npm sous tmux est utilisée avec remote control ; D70 utilise le binaire distinct de l'app."
+    "config.claude-code.regles-globales": {
+     "sha1": "8addb18efe54c99ac4386d81e85e8e2c7f677b27",
+     "pourquoi": "Une mission définit un but vérifiable et des critères de réception."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "`/plan` fait passer en mode plan et permet d'envoyer facultativement une demande ; il sert à demander à Codex de proposer un plan d'exécution avant le début du travail d'implémentation.",
+     "affirmation": "/plan active le mode plan avec une demande facultative ; la commande est temporairement indisponible pendant le travail.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la commande `/plan` change de comportement ou de syntaxe, ou disparaît de la liste des commandes slash intégrées"
+     "releve_le": "2026-12-10",
+     "caduc_si": "Le mode plan ou la disponibilité de la commande change."
     },
     {
-     "affirmation": "Le rôle déclaré de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus Codex comme outil d'audit du travail de Claude sur trading-sim"
+     "affirmation": "La fiabilité des files de fusion et des bancs concerne discipline.",
+     "source": "contexte:projet.discipline",
+     "releve_le": "2026-12-10",
+     "caduc_si": "Le périmètre ou les priorités de discipline changent."
     },
     {
-     "affirmation": "Depuis le 02/10, l'essentiel de l'activité Codex passe par la CLI sous tmux, avec quelques conversations nommées par rôle, dont l'audit.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md n'indique plus l'usage de la CLI sous tmux ni de conversation dédiée à l'audit"
-    },
-    {
-     "affirmation": "Trading-sim est en VALIDATIONS_CHOISIES : un tour de revue par jalon, Sylvain seul donne le go ; les autres projets sont en FULL_AUTO.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "trading-sim passe en FULL_AUTO ou abandonne la revue par jalon"
-    },
-    {
-     "affirmation": "Sur trading-sim, l'orchestration répartit les rôles : ChatGPT conçoit et arbitre, Claude Code exécute, Codex audite.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus Codex comme auditeur dans l'orchestration de trading-sim"
-    },
-    {
-     "affirmation": "Trading-sim s'appuie sur une spécification d'architecture versionnée et gelée (`TRADING-SIM-ARCHITECTURE-V1.0`), un registre de protocole scellé et des rapports d'audit Codex dans `docs/audits/`.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus de spécification gelée ni d'audits Codex pour trading-sim"
-    },
-    {
-     "affirmation": "Les difficultés visibles de trading-sim incluent des cycles longs de vérification formelle et un coût élevé en jetons des audits contradictoires.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus le coût des audits ni les cycles longs de vérification sur trading-sim"
+     "affirmation": "Les missions donnent un but vérifiable et des critères de réception.",
+     "source": "contexte:config.claude-code.regles-globales",
+     "releve_le": "2026-12-10",
+     "caduc_si": "La méthode de définition des missions change."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex"
+    ],
+    "outil": "Codex CLI /plan",
+    "niveau": "agir",
+    "action": "Essayer /plan pour une mission discipline de fiabilité des files et vérifier que le plan couvre les critères de réception fournis.",
+    "commande": "/plan",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-plugins",
@@ -7764,7 +8040,7 @@
    "categorie": "commandes",
    "nom": "/presets",
    "gabarit": "complet",
-   "description": "Enregistre et rappelle des consignes ou commandes slash par emplacements numérotés. Depuis le menu, n crée un texte et s reprend le modèle, les permissions, le titre ou la ligne d’état actuels.",
+   "description": "Enregistre des consignes ou commandes slash dans des emplacements numérotés et les rappelle par leur numéro. Dans le menu, `n` crée un texte et `s` reprend le modèle, les permissions, le titre du terminal ou la ligne d'état actuels.",
    "description_source": "Save and run prompts or slash commands. — Recall a command or prompt you use frequently.",
    "usage": "/presets",
    "usage_nature": "syntaxe",
@@ -7772,8 +8048,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Sur trading-sim, ouvrir `/presets`, utiliser n pour enregistrer une consigne de revue en lecture seule puis rappeler son numéro ; résultat attendu : réutiliser la consigne en vérifiant son contenu avant exécution."
+    "verdict": "ignorer",
+    "pourquoi": "Le contexte d'équipe ne décrit ni usage des presets ni consigne récurrente à mémoriser par ce mécanisme ; l'ancien essai Trading-Sim n'a plus de rattachement actuel."
    },
    "sources": [
     {
@@ -7783,21 +8059,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Codex est piloté sous tmux via remote control."
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Les rapports d’audit doivent rester vérifiables."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "Les missions et relectures Codex sont déclarées, sans pratique des presets."
     }
    },
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-11-03",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-11-03",
@@ -7806,24 +8078,49 @@
     {
      "date": "2026-11-03",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Enregistre et rappelle des consignes ou commandes slash par emplacements numérotés. Depuis le menu, n crée un texte et s reprend le modèle, les permissions, le titre ou la ligne d’état actuels.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-11-03",
+       "caduc_si": "La syntaxe ou le comportement documenté change ou disparaît."
+      },
+      {
+       "affirmation": "Codex sert aux audits, notamment de trading-sim, et fonctionne sous tmux avec remote control.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-11-03",
+       "caduc_si": "Cet usage de Codex cesse ou change."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur trading-sim, ouvrir `/presets`, utiliser n pour enregistrer une consigne de revue en lecture seule puis rappeler son numéro ; résultat attendu : réutiliser la consigne en vérifiant son contenu avant exécution."
+     },
+     "raison": "section:config.codex.interface"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "Enregistre et rappelle des consignes ou commandes slash par emplacements numérotés. Depuis le menu, n crée un texte et s reprend le modèle, les permissions, le titre ou la ligne d’état actuels.",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-11-03",
-     "caduc_si": "La syntaxe ou le comportement documenté change ou disparaît."
-    },
-    {
-     "affirmation": "Codex sert aux audits, notamment de trading-sim, et fonctionne sous tmux avec remote control.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-11-03",
-     "caduc_si": "Cet usage de Codex cesse ou change."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex CLI /presets",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-project",
@@ -7971,7 +8268,7 @@
    "categorie": "commandes",
    "nom": "/pwd",
    "gabarit": "complet",
-   "description": "Affiche le répertoire de travail de la session active. `/cwd` est un alias de `/pwd`.",
+   "description": "Affiche le répertoire de travail utilisé par la session active. `/cwd` est un alias de `/pwd`.",
    "description_source": "Show the working directory. — Check the directory the active session uses.",
    "usage": "/pwd , /cwd",
    "usage_nature": "syntaxe",
@@ -7979,8 +8276,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Avant un audit trading-sim sous tmux, essayer `/pwd` ; résultat attendu : le dossier affiché correspond au dépôt à auditer."
+    "verdict": "ignorer",
+    "pourquoi": "Le contexte décrit des livraisons depuis des worktrees, mais aucun usage de `/pwd` ni problème de répertoire à vérifier par un essai nommé ; l'ancien rattachement à Trading-Sim ne suffit plus."
    },
    "sources": [
     {
@@ -7990,17 +8287,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "CLI sous tmux et pilotage depuis l’iPhone."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Le développeur livre une branche depuis son worktree, sans usage de /pwd déclaré."
     }
    },
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-10-14",
@@ -8013,36 +8310,61 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La commande `/pwd` (alias `/cwd`) affiche le répertoire de travail utilisé par la session active.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande `/pwd` ou son alias `/cwd` change de comportement ou disparaît de la documentation des commandes slash."
+      },
+      {
+       "affirmation": "Depuis le 02/10/2026, Sylvain utilise Codex en CLI sous tmux, avec remote control depuis l'iPhone ; les sessions tournent comme services `codex-session@<nom>`.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus l'usage de la CLI Codex sous tmux."
+      },
+      {
+       "affirmation": "trading-sim fait partie des projets approuvés dans Codex, et Codex sert surtout à auditer ce que fait Claude, sur trading-sim et ailleurs.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne cite plus trading-sim parmi les projets approuvés ou ne décrit plus le rôle d'audit de Codex."
+      },
+      {
+       "affirmation": "Parmi les conversations CLI sous tmux nommées par rôle figure celle de l'audit.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus de conversation d'audit sous tmux."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Avant un audit trading-sim sous tmux, essayer `/pwd` ; résultat attendu : le dossier affiché correspond au dépôt à auditer."
+     },
+     "raison": "section:config.codex.interface"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "La commande `/pwd` (alias `/cwd`) affiche le répertoire de travail utilisé par la session active.",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La commande `/pwd` ou son alias `/cwd` change de comportement ou disparaît de la documentation des commandes slash."
-    },
-    {
-     "affirmation": "Depuis le 02/10/2026, Sylvain utilise Codex en CLI sous tmux, avec remote control depuis l'iPhone ; les sessions tournent comme services `codex-session@<nom>`.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus l'usage de la CLI Codex sous tmux."
-    },
-    {
-     "affirmation": "trading-sim fait partie des projets approuvés dans Codex, et Codex sert surtout à auditer ce que fait Claude, sur trading-sim et ailleurs.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne cite plus trading-sim parmi les projets approuvés ou ne décrit plus le rôle d'audit de Codex."
-    },
-    {
-     "affirmation": "Parmi les conversations CLI sous tmux nommées par rôle figure celle de l'audit.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus de conversation d'audit sous tmux."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex CLI /pwd",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-quit",
