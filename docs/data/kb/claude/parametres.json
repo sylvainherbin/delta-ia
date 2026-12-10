@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "parametres",
- "maj_le": "2026-12-09",
+ "maj_le": "2026-12-10",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -46,8 +46,8 @@
   "projet.veille-shopify",
   "usage.hors-machine"
  ],
- "total": 705,
- "commentees": 558,
+ "total": 709,
+ "commentees": 560,
  "entrees": [
   {
    "id": "claude-code-parametres-add-dir",
@@ -7837,6 +7837,54 @@
    "impact_equipe": null
   },
   {
+   "id": "claude-code-parametres-claude-code-custom-headers-helper-ttl-ms",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "CLAUDE_CODE_CUSTOM_HEADERS_HELPER_TTL_MS",
+   "gabarit": "court",
+   "description": "Variable d'environnement qui fixe en millisecondes l'intervalle de rafraîchissement des en-têtes produits par `customHeadersHelper` (300000 par défaut, soit cinq minutes ; Claude Code 2.1.341 ou ultérieure).",
+   "description_source": "Interval in milliseconds after which Claude Code refreshes the headers from customHeadersHelper. Defaults to 300000, or five minutes. Requires Claude Code v2.1.341 or later",
+   "usage": "CLAUDE_CODE_CUSTOM_HEADERS_HELPER_TTL_MS",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "Elle ne sert qu'avec `customHeadersHelper`, que CONTEXTE.md ne décrit pas comme utilisé."
+   },
+   "impact_equipe": null,
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/env-vars",
+     "libelle": "env-vars",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI, sans passerelle décrite."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-variables",
+   "groupe": "Variables",
+   "maj_le": "2026-12-10",
+   "historique": [
+    {
+     "date": "2026-12-10",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentée"
+    }
+   ]
+  },
+  {
    "id": "claude-code-parametres-claude-code-debug-log-level",
    "produit": "claude-code",
    "categorie": "parametres",
@@ -8143,6 +8191,54 @@
    "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
    "contexte_sections": null,
    "impact_equipe": null
+  },
+  {
+   "id": "claude-code-parametres-claude-code-disable-agent-progress-summaries",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES",
+   "gabarit": "court",
+   "description": "Variable d'environnement à `1` qui supprime les requêtes rédigeant les résumés de progression des sous-agents (`query_source` valant `agent_summary`) ; les sous-agents continuent de travailler (Claude Code 2.1.318 ou ultérieure).",
+   "description_source": "Set to 1 to stop the requests that write subagents' progress summaries, such as \"Running auth module tests\". Those requests have query_source set to agent_summary in the API request event. Subagents keep working without them. Overrides agentProgressSummaries: Agent SDK apps passing true get subagents' task_progress events without the summary field. Requires Claude Code v2.1.318 or later",
+   "usage": "CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "L'équipe emploie des sous-agents (explorateur, relecteur), mais CONTEXTE.md ne donne aucune mesure de la consommation de ces résumés qui justifierait de les couper."
+   },
+   "impact_equipe": null,
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/env-vars",
+     "libelle": "env-vars",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code.sous-agents": {
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "Explorateur et relecteur indépendant, seuls sous-agents décrits."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-variables",
+   "groupe": "Variables",
+   "maj_le": "2026-12-10",
+   "historique": [
+    {
+     "date": "2026-12-10",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentée"
+    }
+   ]
   },
   {
    "id": "claude-code-parametres-claude-code-disable-agent-view",
@@ -19711,6 +19807,54 @@
    "impact_equipe": null
   },
   {
+   "id": "claude-code-parametres-customheadershelper",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "customHeadersHelper",
+   "gabarit": "court",
+   "description": "Réglage qui désigne une commande dont la sortie JSON (valeurs textuelles) fournit des en-têtes HTTP ajoutés aux requêtes de modèle, pour une passerelle qui exige un jeton de courte durée (Claude Code 2.1.341 ou ultérieure).",
+   "description_source": "Run your own command to generate HTTP headers, for a gateway that requires a short-lived token in an extra header. The command must print a JSON object of string values, such as {\"X-Workspace-Token\": \"abc123\"}. Sessions that get their provider from Claude Desktop's configuration or the Enterprise Admin Console ignore this key. Requires Claude Code v2.1.341 or later.",
+   "usage": "{\n  \"customHeadersHelper\": \"/usr/local/bin/gateway-headers.sh\"\n}",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucune passerelle de modèles devant Claude Code ; la CLI est utilisée directement par l'équipe."
+   },
+   "impact_equipe": null,
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/settings-reference#customheadershelper",
+     "libelle": "settings-reference",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI, sans passerelle décrite."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-reglages",
+   "groupe": "Authentication and providers",
+   "maj_le": "2026-12-10",
+   "historique": [
+    {
+     "date": "2026-12-10",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentée"
+    }
+   ]
+  },
+  {
    "id": "claude-code-parametres-dangerously-load-development-channels",
    "produit": "claude-code",
    "categorie": "parametres",
@@ -20026,7 +20170,7 @@
    "nom": "deniedMcpServers",
    "gabarit": "court",
    "description": "Réglage qui bloque des serveurs MCP précis, par nom ou par URL, où qu'ils soient définis, plugins et connecteurs claude.ai récupérés par Claude Code compris.",
-   "description_source": "Block specific MCP servers. Claude Code refuses to load a matching server wherever it's defined, including plugin servers, servers passed with --mcp-config, servers from managed-mcp.json, servers from managedMcpServers, and the claude.ai connectors it fetches itself. In-process type: \"sdk\" servers are exempt; the app that started the session registers them.",
+   "description_source": "Block specific MCP servers. An entry in managed or user settings blocks a matching server wherever it's defined, other than in-process type: \"sdk\" servers. The entry can block servers from managed-mcp.json or managedMcpServers, and the claude.ai connectors Claude Code fetches itself.",
    "usage": "{\n  \"deniedMcpServers\": [\n    { \"serverName\": \"filesystem\" }\n  ]\n}",
    "usage_nature": "syntaxe",
    "exemple": "{\n  \"deniedMcpServers\": [\n    { \"serverName\": \"filesystem\" }\n  ]\n}",
@@ -20043,11 +20187,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "MCP",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -20072,6 +20216,55 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Block specific MCP servers. Claude Code refuses to load a matching server wherever it's defined, including plugin servers, servers passed with --mcp-config, servers from managed-mcp.json, servers from managedMcpServers, and the claude.ai connectors it fetches itself. In-process type: \"sdk\" servers are exempt; the app that started the session registers them.",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le réglage deniedMcpServers bloque des serveurs MCP précis, désignés par exemple par une entrée { \"serverName\": \"filesystem\" }.",
+       "source": "https://code.claude.com/docs/en/settings-reference#deniedmcpservers",
+       "releve_le": "2026-10-16",
+       "caduc_si": "le réglage deniedMcpServers change de syntaxe ou disparaît de la documentation"
+      },
+      {
+       "affirmation": "Claude Code refuse de charger un serveur correspondant où qu'il soit défini, y compris les serveurs de plugins, ceux passés avec --mcp-config et les connecteurs claude.ai qu'il récupère lui-même ; seuls les serveurs type \"sdk\" en processus sont exemptés.",
+       "source": "https://code.claude.com/docs/en/settings-reference#deniedmcpservers",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la documentation n'inclut plus les connecteurs claude.ai dans le périmètre de deniedMcpServers"
+      },
+      {
+       "affirmation": "Les connecteurs de compte claude.ai s'appliquent à tous les projets par défaut, sauf deny explicite dans le .claude/settings.json du projet concerné.",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus ce comportement des connecteurs de compte"
+      },
+      {
+       "affirmation": "trading-sim reçoit quand même les connecteurs de compte, Delta-IA compris, car son .claude/settings.json ne les liste pas dans son deny, contrairement à sa règle « aucun accès web en Lot 001 ».",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne signale plus cet écart sur trading-sim ou indique qu'il a été corrigé"
+      },
+      {
+       "affirmation": "session-mint ne touche pas au dépôt trading-sim, gouverné par Work ; Sylvain a transmis la question du deny à Work.",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus trading-sim comme gouverné par Work"
+      },
+      {
+       "affirmation": "La politique de capacités de trading-sim interdit WebFetch, WebSearch, le navigateur et tous les connecteurs claude.ai sur ce projet.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus cette politique de capacités pour trading-sim"
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
     }
    ],
    "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
@@ -20086,44 +20279,6 @@
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "Le réglage deniedMcpServers bloque des serveurs MCP précis, désignés par exemple par une entrée { \"serverName\": \"filesystem\" }.",
-     "source": "https://code.claude.com/docs/en/settings-reference#deniedmcpservers",
-     "releve_le": "2026-10-16",
-     "caduc_si": "le réglage deniedMcpServers change de syntaxe ou disparaît de la documentation"
-    },
-    {
-     "affirmation": "Claude Code refuse de charger un serveur correspondant où qu'il soit défini, y compris les serveurs de plugins, ceux passés avec --mcp-config et les connecteurs claude.ai qu'il récupère lui-même ; seuls les serveurs type \"sdk\" en processus sont exemptés.",
-     "source": "https://code.claude.com/docs/en/settings-reference#deniedmcpservers",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la documentation n'inclut plus les connecteurs claude.ai dans le périmètre de deniedMcpServers"
-    },
-    {
-     "affirmation": "Les connecteurs de compte claude.ai s'appliquent à tous les projets par défaut, sauf deny explicite dans le .claude/settings.json du projet concerné.",
-     "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus ce comportement des connecteurs de compte"
-    },
-    {
-     "affirmation": "trading-sim reçoit quand même les connecteurs de compte, Delta-IA compris, car son .claude/settings.json ne les liste pas dans son deny, contrairement à sa règle « aucun accès web en Lot 001 ».",
-     "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne signale plus cet écart sur trading-sim ou indique qu'il a été corrigé"
-    },
-    {
-     "affirmation": "session-mint ne touche pas au dépôt trading-sim, gouverné par Work ; Sylvain a transmis la question du deny à Work.",
-     "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus trading-sim comme gouverné par Work"
-    },
-    {
-     "affirmation": "La politique de capacités de trading-sim interdit WebFetch, WebSearch, le navigateur et tous les connecteurs claude.ai sur ce projet.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus cette politique de capacités pour trading-sim"
-    }
-   ],
    "impact_equipe": null
   },
   {
@@ -32289,7 +32444,7 @@
    "nom": "pluginTrustMessage",
    "gabarit": "court",
    "description": "Réglage d'un texte d'organisation ajouté à l'avertissement de confiance avant l'installation d'un plugin.",
-   "description_source": "Add your organization's own text to the plugin trust warning in the /plugin details pane, for example to confirm that plugins from your internal marketplace are vetted. Users who install from a git address see your text after the install succeeds.",
+   "description_source": "Add your organization's own text to the plugin trust warning in the /plugin details pane, for example to confirm that plugins from your internal marketplace are vetted. On v2.1.339 or later, users who type /plugin install with name@marketplace or a git address see your text after the install succeeds.",
    "usage": "{\n  \"pluginTrustMessage\": \"All plugins from our marketplace are approved by IT\"\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -32310,7 +32465,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Plugins and skills",
-   "maj_le": "2026-12-09",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -32322,6 +32477,10 @@
     },
     {
      "date": "2026-12-09",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-10",
      "changement": "description d'origine modifiée dans la documentation"
     }
    ],
@@ -33797,14 +33956,14 @@
    "gabarit": "court",
    "description": "Objet de réglages qui isole les commandes Bash du système de fichiers et du réseau, avec ses sous-objets `filesystem`, `network` et `credentials`.",
    "description_source": "Isolate the Bash commands Claude runs from your filesystem and network with sandboxing. Turn the sandbox on with enabled, then narrow or widen what sandboxed commands can touch with the filesystem, network, and credentials sub-objects. The sandbox runs on macOS, Linux, and WSL2.",
-   "usage": "{\n  \"sandbox\": {\n    \"enabled\": true,\n    \"autoAllowBashIfSandboxed\": true,\n    \"excludedCommands\": [\"docker *\"],\n    \"filesystem\": {\n      \"allowWrite\": [\"/tmp/build\", \"~/.kube\"],\n      \"denyRead\": [\"~/.aws/credentials\"]\n    },\n    \"network\": {\n      \"allowedDomains\": [\"github.com\", \"*.npmjs.org\"]\n    }\n…",
+   "usage": "{\n  \"sandbox\": {\n    \"enabled\": true,\n    \"autoAllowBashIfSandboxed\": true,\n    \"excludedCommands\": [\"docker *\"],\n    \"filesystem\": {\n      \"allowWrite\": [\"/tmp/build\", \"~/.kube\"],\n      \"denyRead\": [\"~/.pgpass\"]\n    },\n    \"network\": {\n      \"allowedDomains\": [\"github.com\", \"*.npmjs.org\"]\n    }\n…",
    "usage_nature": "syntaxe",
    "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucun bac à sable n'est décrit dans CONTEXTE.md, et le régime voulu (bypassPermissions, full auto) écarte les restrictions de fichiers et de réseau qu'il imposerait."
+    "pourquoi": "CONTEXTE.md ne décrit aucun bac à sable pour les sessions Claude Code de l'équipe."
    },
    "sources": [
     {
@@ -33817,7 +33976,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Sandbox settings",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -33834,13 +33993,21 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.mode-auto": {
-     "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
-     "pourquoi": "Sessions locales en bypassPermissions depuis le 06/10, sauf trading."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI, sans bac à sable décrit."
     }
    },
    "impact_equipe": null
@@ -34135,16 +34302,16 @@
    "categorie": "parametres",
    "nom": "sandbox.credentials",
    "gabarit": "court",
-   "description": "Réglage des fichiers et variables d'identifiants à protéger des commandes isolées, masqués ou cachés.",
-   "description_source": "Declare the credential files and environment variables to protect from sandboxed commands. Each entry names a file path or a variable name and a mode: deny hides the credential inside the sandbox, and mask shows sandboxed commands a placeholder while the sandbox proxy substitutes the real value on outbound requests. Claude Code protects only the entries you list; there is no built-in credential deny list.",
-   "usage": "{\n  \"sandbox\": {\n    \"credentials\": {\n      \"files\": [{ \"path\": \"~/.aws/credentials\", \"mode\": \"deny\" }],\n      \"envVars\": [{ \"name\": \"GITHUB_TOKEN\", \"mode\": \"deny\" }]\n    }\n  }\n}",
+   "description": "Réglage des fichiers et variables d'identifiants à protéger des commandes isolées, cachés (`deny`) ou remplacés par un témoin (`mask`).",
+   "description_source": "Declare the credential files and environment variables to protect from sandboxed commands. Each entry names a file path or a variable name and a mode. deny hides the credential inside the sandbox, and mask shows sandboxed commands a placeholder while the sandbox proxy substitutes the real value on outbound requests.",
+   "usage": "{\n  \"sandbox\": {\n    \"credentials\": {\n      \"files\": [{ \"path\": \"~/.pgpass\", \"mode\": \"deny\" }],\n      \"envVars\": [{ \"name\": \"GITHUB_TOKEN\", \"mode\": \"deny\" }]\n    }\n  }\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucun bac à sable n'est décrit dans CONTEXTE.md, et le régime voulu (bypassPermissions, full auto) écarte les restrictions de fichiers et de réseau qu'il imposerait."
+    "pourquoi": "CONTEXTE.md ne décrit aucun bac à sable pour les sessions Claude Code de l'équipe."
    },
    "sources": [
     {
@@ -34157,7 +34324,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Sandbox settings",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -34178,13 +34345,25 @@
     {
      "date": "2026-10-11",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.mode-auto": {
-     "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
-     "pourquoi": "Sessions locales en bypassPermissions depuis le 06/10, sauf trading."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI, sans bac à sable décrit."
     }
    },
    "impact_equipe": null
@@ -34327,16 +34506,16 @@
    "categorie": "parametres",
    "nom": "sandbox.credentials.files",
    "gabarit": "court",
-   "description": "Réglage qui protège des fichiers ou dossiers d'identifiants des commandes isolées : lecture bloquée (`deny`) ou copie témoin sous Linux (`mask`).",
+   "description": "Réglage qui protège des fichiers ou dossiers d'identifiants des commandes isolées : lecture bloquée (`deny`) ou copie témoin sous Linux et WSL2 (`mask`).",
    "description_source": "Protect credential files or directories from sandboxed commands. With \"mode\": \"deny\", Claude Code blocks reads of the path inside the sandbox, the same read block as sandbox.filesystem.denyRead. With \"mode\": \"mask\", sandboxed commands on Linux and WSL2 read a sentinel copy of the file, and the sandbox proxy substitutes the real value on outbound requests to that entry's injectHosts; on macOS the file is unreadable inside the sandbox instead. \"mode\": \"mask\" requires Claude Code v2.1.221 or later.",
-   "usage": "{\n  \"sandbox\": {\n    \"credentials\": {\n      \"files\": [\n        { \"path\": \"~/.aws/credentials\", \"mode\": \"deny\" },\n        { \"path\": \"~/.config/gh/hosts.yml\", \"mode\": \"mask\", \"injectHosts\": [\"api.github.com\"] }\n      ]\n    }\n  }\n}",
+   "usage": "{\n  \"sandbox\": {\n    \"credentials\": {\n      \"files\": [\n        { \"path\": \"~/.pgpass\", \"mode\": \"deny\" },\n        { \"path\": \"~/.config/gh/hosts.yml\", \"mode\": \"mask\", \"injectHosts\": [\"api.github.com\"] }\n      ]\n    }\n  }\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucun bac à sable n'est décrit dans CONTEXTE.md, et le régime voulu (bypassPermissions, full auto) écarte les restrictions de fichiers et de réseau qu'il imposerait."
+    "pourquoi": "CONTEXTE.md ne décrit aucun bac à sable pour les sessions Claude Code de l'équipe."
    },
    "sources": [
     {
@@ -34349,7 +34528,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Sandbox settings",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -34378,16 +34557,72 @@
     {
      "date": "2026-10-11",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.mode-auto": {
-     "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
-     "pourquoi": "Sessions locales en bypassPermissions depuis le 06/10, sauf trading."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI, sans bac à sable décrit."
     }
    },
    "impact_equipe": null
+  },
+  {
+   "id": "claude-code-parametres-sandbox-credentials-preset",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "sandbox.credentials.preset",
+   "gabarit": "court",
+   "description": "Réglage qui choisit si les commandes isolées par le bac à sable peuvent lire les emplacements d'identifiants usuels (`~/.ssh`, `~/.aws`) ; `\"none\"` lève le masquage par défaut introduit en 2.1.341.",
+   "description_source": "Choose whether sandboxed commands can read common credential locations, such as ~/.ssh and ~/.aws. Credentials hidden by default, on the sandboxing page, lists them. Requires Claude Code v2.1.341 or later.",
+   "usage": "{\n  \"sandbox\": {\n    \"credentials\": {\n      \"preset\": \"none\"\n    }\n  }\n}",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun bac à sable pour Claude Code, donc ce réglage n'agit sur aucune session de l'équipe."
+   },
+   "impact_equipe": null,
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/settings-reference#sandboxcredentialspreset",
+     "libelle": "settings-reference",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI, sans bac à sable décrit."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-reglages",
+   "groupe": "Sandbox settings",
+   "maj_le": "2026-12-10",
+   "historique": [
+    {
+     "date": "2026-12-10",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentée"
+    }
+   ]
   },
   {
    "id": "claude-code-parametres-sandbox-credentials-sigv4",
@@ -34734,16 +34969,16 @@
    "categorie": "parametres",
    "nom": "sandbox.filesystem",
    "gabarit": "court",
-   "description": "Réglage des chemins que les commandes isolées peuvent lire et écrire, au-delà du dossier de travail et du dossier temporaire, ou qui coupe la couche de fichiers du bac à sable.",
-   "description_source": "Control which paths sandboxed commands can read and write. By default they can write to the working directory, the per-user temp directory, and directories you add with --add-dir, /add-dir, or permissions.additionalDirectories, and can read the rest of the filesystem, including credential files. Widen or narrow that with the four path lists, or switch the filesystem layer off with disabled. See Filesystem isolation for the default boundaries.",
-   "usage": "{\n  \"sandbox\": {\n    \"filesystem\": {\n      \"allowWrite\": [\"/tmp/build\", \"~/.kube\"],\n      \"denyRead\": [\"~/.aws/credentials\"]\n    }\n  }\n}",
+   "description": "Réglage des chemins que les commandes isolées peuvent lire et écrire, au-delà du dossier de travail et du dossier temporaire.",
+   "description_source": "Control which paths sandboxed commands can read and write. By default they can write to the working directory, the per-user temp directory, and directories you add with --add-dir, /add-dir, or permissions.additionalDirectories. They can read most of the filesystem, including credential files that aren't hidden by default.",
+   "usage": "{\n  \"sandbox\": {\n    \"filesystem\": {\n      \"allowWrite\": [\"/tmp/build\", \"~/.kube\"],\n      \"denyRead\": [\"~/.pgpass\"]\n    }\n  }\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucun bac à sable n'est décrit dans CONTEXTE.md, et le régime voulu (bypassPermissions, full auto) écarte les restrictions de fichiers et de réseau qu'il imposerait."
+    "pourquoi": "CONTEXTE.md ne décrit aucun bac à sable pour les sessions Claude Code de l'équipe."
    },
    "sources": [
     {
@@ -34756,7 +34991,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Sandbox settings",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -34781,13 +35016,25 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.mode-auto": {
-     "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
-     "pourquoi": "Sessions locales en bypassPermissions depuis le 06/10, sauf trading."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI, sans bac à sable décrit."
     }
    },
    "impact_equipe": null
@@ -34799,7 +35046,7 @@
    "nom": "sandbox.filesystem.allowRead",
    "gabarit": "court",
    "description": "Réglage qui rouvre la lecture de chemins précis dans une zone bloquée par `denyRead`.",
-   "description_source": "Re-open reading for specific paths inside a region that denyRead blocks, to build workspace-only read access. An exact or wildcard denyRead entry stays blocked inside a broader allowRead, as the overlap table shows. When a wildcard denyRead entry such as ~//.env matches a directory, Claude Code blocks reads of its contents as well. Before v2.1.236 on macOS, Claude Code re-opened the paths a wildcard denyRead entry matched wherever a broader allowRead entry covered them, and left a matched directory's contents readable.",
+   "description_source": "Re-open reading for specific paths inside a region that denyRead blocks or that's hidden by default, for example to build workspace-only read access. An exact or wildcard denyRead entry stays blocked inside a broader allowRead, as the overlap table shows.",
    "usage": "{\n  \"sandbox\": {\n    \"filesystem\": {\n      \"denyRead\": [\"~/\"],\n      \"allowRead\": [\".\"]\n    }\n  }\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -34816,11 +35063,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Sandbox settings",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -34841,6 +35088,10 @@
     {
      "date": "2026-10-11",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
@@ -34922,16 +35173,16 @@
    "categorie": "parametres",
    "nom": "sandbox.filesystem.denyRead",
    "gabarit": "court",
-   "description": "Réglage de chemins dont la lecture est interdite aux commandes isolées.",
+   "description": "Réglage de chemins dont la lecture est interdite aux commandes isolées, par exemple des fichiers d'identifiants.",
    "description_source": "Block sandboxed commands from reading specific paths, such as credential files that the default read policy would otherwise expose. To protect a credential file and keep it usable through the sandbox proxy, see sandbox.credentials instead.",
-   "usage": "{\n  \"sandbox\": {\n    \"filesystem\": {\n      \"denyRead\": [\"~/.aws/credentials\"]\n    }\n  }\n}",
+   "usage": "{\n  \"sandbox\": {\n    \"filesystem\": {\n      \"denyRead\": [\"~/.pgpass\"]\n    }\n  }\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucun bac à sable n'est décrit dans CONTEXTE.md, et le régime voulu (bypassPermissions, full auto) écarte les restrictions de fichiers et de réseau qu'il imposerait."
+    "pourquoi": "CONTEXTE.md ne décrit aucun bac à sable pour les sessions Claude Code de l'équipe."
    },
    "sources": [
     {
@@ -34944,7 +35195,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Sandbox settings",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -34961,13 +35212,21 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.mode-auto": {
-     "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
-     "pourquoi": "Sessions locales en bypassPermissions depuis le 06/10, sauf trading."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI, sans bac à sable décrit."
     }
    },
    "impact_equipe": null
@@ -35446,16 +35705,16 @@
    "categorie": "parametres",
    "nom": "sandbox.network.allowUnixSockets",
    "gabarit": "court",
-   "description": "Réglage macOS qui liste les sockets Unix joignables depuis le bac à sable ; ignoré sous Linux, où `allowAllUnixSockets` le remplace.",
+   "description": "Réglage qui liste les sockets Unix joignables depuis le bac à sable sous macOS ; ignoré sous Linux et WSL2, où `allowAllUnixSockets` le remplace.",
    "description_source": "List the Unix socket paths sandboxed commands can connect to on macOS. Claude Code ignores this list on Linux and WSL2, where the seccomp filter can't inspect socket paths; use allowAllUnixSockets there instead.",
-   "usage": "{\n  \"sandbox\": {\n    \"network\": {\n      \"allowUnixSockets\": [\"~/.ssh/agent-socket\"]\n    }\n  }\n}",
+   "usage": "{\n  \"sandbox\": {\n    \"network\": {\n      \"allowUnixSockets\": [\"~/.ssh-agent.sock\"]\n    }\n  }\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
-   "disponibilite": "macOS",
+   "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "La documentation le dit ignoré sous Linux, où tournent tes machines (paquets Debian, services systemd)."
+    "pourquoi": "Réglage propre à macOS et à un bac à sable que CONTEXTE.md ne décrit pas pour l'équipe."
    },
    "sources": [
     {
@@ -35468,7 +35727,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Sandbox settings",
-   "maj_le": "2026-11-08",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -35485,13 +35744,21 @@
     {
      "date": "2026-11-08",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.machine": {
-     "sha1": "32d47308f4c332cc00a692719ee6cfb6cd844fc9",
-     "pourquoi": "Apps de bureau installées en paquets Debian : environnement Linux, pas macOS"
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI, sans bac à sable décrit."
     }
    },
    "impact_equipe": null

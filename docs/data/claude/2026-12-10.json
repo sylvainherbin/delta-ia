@@ -1,0 +1,399 @@
+{
+  "date": "2026-12-10",
+  "perimetre": "claude",
+  "agent": "claude-code",
+  "genere_le": "2026-12-10T03:04:00+00:00",
+  "contrat": "equipe-1",
+  "synthese": "Compte et quotas : aucune limite, offre ni tarif Claude nouveau ; la remise à zéro complète gratuite annoncée le 10/11 expire aujourd'hui, le 10/12 à 22 h UTC (23 h à Paris) : sur chaque compte où elle est encore listée, utilise-la avant (Settings > Usage). ChatGPT semaine à 97 % (`rapports/usage.json`, relevé du 10/12 à 02 h 59 UTC, remise à zéro le 10/12 à 07 h 27 UTC) : vérifie tes remises à zéro disponibles (Paramètres > Utilisation) avant d'économiser ; Claude semaine à 58 % et semaine Fable à 67 % (remise à zéro le 13/12 à 16 h 00 UTC), session 5 h non mesurée. Les pages d'aide Claude suivies changent : le lien du plan Ultra est corrigé et `claude login` / `claude logout` deviennent `claude auth login` / `claude auth logout`. Claude Code 2.1.341, installée et à jour, arrête `claude -p` avant de reprendre la session d'un autre compte (déploiement progressif) : `--allow-account-switch` ou `CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1` laisse continuer.",
+  "sources_en_echec": [],
+  "elements": [
+    {
+      "id": "claude-aide-claude-code-pro-max-article",
+      "ids_bruts": [
+        "claude-aide-claude-code-pro-max-article",
+        "claude-aide-limites-article",
+        "claude-aide-limites-bonnes-pratiques-article"
+      ],
+      "produit": "claude",
+      "titre": "Pages d'aide compte et limites : `claude login` et `claude logout` deviennent `claude auth login` et `claude auth logout`, lien du plan Ultra corrigé",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "revision": true,
+      "resume": "Page « Claude Code avec un plan Pro ou Max » : l'étape de déconnexion passe de `claude logout` à `claude auth logout` et celle de connexion de `claude login` à `claude auth login` (modifiée : « Run claude logout » → « Run claude auth logout » ; « Run claude login » → « Run claude auth login »). Pages « Comment fonctionnent les limites d'usage et de longueur » et « Limites d'usage : bonnes pratiques » : seul le lien du plan Ultra change (modifiée : article 17154008 → 17728952, « what-is-the-ultra-plan »). Aucune limite, aucun chiffre ni aucun tarif ne change dans ces trois pages ; elles ne disent pas si les anciennes formes `claude login` et `claude logout` sont retirées.",
+      "sources": [
+        {
+          "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan#use-claude-code-with-your-pro-max-or-ultra-plan",
+          "libelle": "Claude — Use Claude Code with your Pro, Max, or Ultra plan (centre d'aide)",
+          "officielle": true
+        },
+        {
+          "url": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work#how-do-usage-and-length-limits-work",
+          "libelle": "Claude — How do usage and length limits work? (centre d'aide)",
+          "officielle": true
+        },
+        {
+          "url": "https://support.claude.com/en/articles/9797557-usage-limit-best-practices#usage-limit-best-practices",
+          "libelle": "Claude — Usage limit best practices (centre d'aide)",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "moyen",
+      "pour_toi": "Les limites et les remises de chaque compte Claude servent à planifier le travail, et plusieurs comptes participent au développement : aucune limite ne change ici, mais la page de connexion d'un compte Pro, Max ou Ultra donne maintenant `claude auth login` et `claude auth logout`, qu'une procédure de changement de compte écrite avec l'ancienne forme ne reprendrait pas. Les fiches `claude-code-commandes-claude-auth-login` et `claude-code-commandes-claude-auth-logout` de la base donnent la syntaxe.",
+      "projets_concernes": [
+        "delta-ia",
+        "discipline"
+      ],
+      "action": {
+        "description": "Chercher les anciennes formes `claude login` et `claude logout` dans les scripts et la documentation de `delta-ia` et de `discipline`, et les remplacer par `claude auth login` et `claude auth logout` si la page d'aide s'applique à ton cas.",
+        "etapes": [
+          "Commande : `git grep -n -e 'claude login' -e 'claude logout' -- '*.sh' '*.py' '*.md'` ; essai : à la racine d'un worktree de `delta-ia`, puis de `discipline` ; résultat attendu : la liste des fichiers qui citent l'ancienne forme, ou aucune ligne.",
+          "Remplace chaque occurrence trouvée par `claude auth login` ou `claude auth logout` (syntaxe de la fiche de la base) ; ne déconnecte aucun compte pour tester. Pas de date d'échéance publiée : revérifier la page d'aide le 17/12/2026 si les anciennes formes y reviennent ou disparaissent du texte."
+        ],
+        "effort": "30min"
+      },
+      "kb_refs": [
+        "claude-code-commandes-claude-auth-login",
+        "claude-code-commandes-claude-auth-logout"
+      ],
+      "contexte_sections": {
+        "config.claude-code": {
+          "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+          "pourquoi": "Claude Code en CLI, plusieurs comptes Claude dont les limites servent à planifier."
+        }
+      },
+      "impact_equipe": {
+        "roles": [
+          "superviseur",
+          "chef-dev"
+        ],
+        "outil": "claude auth login et claude auth logout",
+        "niveau": "agir",
+        "action": "Chercher les anciennes formes `claude login` et `claude logout` dans les scripts et la documentation de l'équipe et les remplacer par les formes `claude auth`.",
+        "commande": "git grep -n -e 'claude login' -e 'claude logout' -- '*.sh' '*.py' '*.md'",
+        "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan#use-claude-code-with-your-pro-max-or-ultra-plan"
+      }
+    },
+    {
+      "id": "claude-code-2.1.341",
+      "ids_bruts": [
+        "claude-code-2.1.341"
+      ],
+      "produit": "claude-code",
+      "titre": "Claude Code 2.1.341 : `claude -p` s'arrête avant de reprendre la session d'un autre compte, commandes isolées sans accès aux identifiants par défaut, `customHeadersHelper`",
+      "version": "2.1.341",
+      "date_publication": "2026-12-09",
+      "type": "changement_rupture",
+      "resume": "Changements : `claude -p` s'arrête avant de continuer la session d'un autre compte ou d'une autre clé d'API (déploiement progressif), `--allow-account-switch` ou `CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1` le laisse continuer ; les commandes isolées par le bac à sable ne lisent plus par défaut les identifiants SSH et cloud enregistrés (`sandbox.filesystem.allowRead` en autorise un, `sandbox.credentials.preset` à `\"none\"` les autorise tous) ; le mode démo et les sessions d'arrière-plan demandent la confiance du dossier ; les repères de touches des dialogues passent en minuscules (`enter to confirm`), à vérifier dans les scripts qui lisent l'ancien texte. Ajout : `customHeadersHelper`, commande qui ajoute des en-têtes HTTP aux requêtes de modèle pour une passerelle à jeton de courte durée (rafraîchi toutes les 300000 ms par défaut, `CLAUDE_CODE_CUSTOM_HEADERS_HELPER_TTL_MS`). Correctifs : sessions qui démarraient en mode auto avec `\"defaultMode\": \"default\"` en tête des réglages, reconnexions demandées par des serveurs MCP distants utilisés par plusieurs sessions, compaction en échec avec de nombreuses images, tâches planifiées lancées dans plusieurs sessions, reprise de session de `claude -p` qui perdait des messages, mémoire qui grossissait d'un gigaoctet ou plus sur des éditions répétées de gros fichiers, `claude doctor` et `claude update` bloqués jusqu'à 10 minutes.",
+      "sources": [
+        {
+          "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21341",
+          "libelle": "Claude Code 2.1.341 — CHANGELOG.md",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "moyen",
+      "pour_toi": "La 2.1.341 est installée et à jour (`docs/data/versions.json`). Plusieurs comptes Claude participent au développement et la chaîne de nuit lance des passages Claude à 04 h 00 : un lanceur `claude -p` qui reprendrait une session ouverte sous un autre compte s'arrêterait désormais, ce que `git grep` tranche. Les correctifs de reprise de session de `claude -p`, de compaction et de reconnexion des serveurs MCP distants touchent les sessions des chefs, qui consultent un connecteur de référence distant. `customHeadersHelper` et `sandbox.credentials.preset` supposent une passerelle de modèles ou un bac à sable que CONTEXTE.md ne décrit pas : aucun effet connu.",
+      "projets_concernes": [
+        "discipline",
+        "delta-ia"
+      ],
+      "action": {
+        "description": "Repérer les lanceurs `claude -p` qui reprennent une session et décider, pour chacun, si la reprise d'un autre compte est voulue avant d'ajouter `--allow-account-switch`.",
+        "etapes": [
+          "Commande : `git grep -n -e '--resume' -e '--continue' -- '*.sh' '*.py'` ; essai : à la racine d'un worktree de `discipline`, puis de `delta-ia` (chaîne de nuit) ; résultat attendu : la liste des lanceurs qui reprennent une session ; pour chacun, une reprise sous un autre compte demande `--allow-account-switch` (ou `CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1`), sinon `claude -p` s'arrête.",
+          "Commande : `grep -rn 'enter to confirm\\|Enter to confirm' -- scripts` ; essai : à la racine de `delta-ia` ; résultat attendu : aucune ligne, ou les scripts qui lisent le texte des dialogues à passer en minuscules."
+        ],
+        "effort": "30min"
+      },
+      "kb_refs": [
+        "claude-code-commandes-claude-p-query",
+        "claude-code-parametres-customheadershelper",
+        "claude-code-parametres-claude-code-custom-headers-helper-ttl-ms",
+        "claude-code-parametres-sandbox-credentials-preset"
+      ],
+      "contexte_sections": {
+        "config.claude-code": {
+          "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+          "pourquoi": "Claude Code en CLI avec plusieurs comptes Claude."
+        },
+        "env.multi-sessions": {
+          "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+          "pourquoi": "Chefs qui coordonnent des sessions Claude, développeurs en session manuelle."
+        },
+        "methode.chaine-nuit": {
+          "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+          "pourquoi": "Passages Claude lancés par le minuteur à 04 h 00."
+        },
+        "projet.discipline": {
+          "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+          "pourquoi": "Moteur de missions dont les lanceurs sont à vérifier."
+        },
+        "projet.delta-ia": {
+          "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+          "pourquoi": "Dépôt de la veille, lancé par la chaîne de nuit."
+        }
+      },
+      "impact_equipe": {
+        "roles": [
+          "chef-dev",
+          "dev-claude",
+          "superviseur"
+        ],
+        "outil": "Claude Code 2.1.341",
+        "niveau": "agir",
+        "action": "Repérer les lanceurs `claude -p` qui reprennent une session et décider s'ils doivent passer `--allow-account-switch`.",
+        "commande": "git grep -n -e '--resume' -e '--continue' -- '*.sh' '*.py'",
+        "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21341"
+      }
+    },
+    {
+      "id": "x-2130803209757458886",
+      "ids_bruts": [
+        "x-2130803209757458886"
+      ],
+      "produit": "claude",
+      "titre": "@ClaudeDevs annonce un article sur le tri des PR qui exigent encore une relecture humaine",
+      "version": null,
+      "date_publication": "2026-12-09",
+      "type": "nouveaute",
+      "resume": "Anthropic dit avoir fusionné sept fois plus de changements entre juin et octobre dans Claude Code et ses apps, avec un taux d'annulation en baisse de deux tiers, et annonce un article sur la façon de décider quelles PR exigent encore une relecture humaine, testée contre un an d'incidents et d'annulations. Annoncé sur X, pas encore confirmé par la documentation ; l'article n'est pas dans les sources du jour.",
+      "sources": [
+        {
+          "url": "https://x.com/ClaudeDevs/status/2130803209757458886",
+          "libelle": "@ClaudeDevs — post du 09/12",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "faible",
+      "pour_toi": "Des relecteurs indépendants vérifient chaque révision livrée avant la fusion par le chef d'intégration : l'article annoncé pourrait nourrir les critères de relecture de `work-methods`, une fois son contenu lu.",
+      "projets_concernes": [
+        "work-methods"
+      ],
+      "action": {
+        "description": "Ouvrir l'article lié depuis le post et noter le critère de tri des PR avant de le comparer aux critères de relecture de `work-methods`.",
+        "etapes": [
+          "Ouvre https://x.com/ClaudeDevs/status/2130803209757458886 et suis le lien vers l'article ; résultat attendu : les critères qui décident d'une relecture humaine, à comparer à ceux du relecteur de `work-methods`."
+        ],
+        "effort": "30min"
+      },
+      "kb_refs": [],
+      "contexte_sections": {
+        "methode.missions": {
+          "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+          "pourquoi": "Relecteur sur la révision livrée avant la fusion."
+        },
+        "projet.work-methods": {
+          "sha1": "4d708de974efacea5400ce8285bff6a1f1cc9e05",
+          "pourquoi": "Dépôt des méthodes de travail et des critères de choix d'outil."
+        }
+      },
+      "impact_equipe": {
+        "roles": [
+          "chef-dev",
+          "chef-integration"
+        ],
+        "outil": "Critères de relecture humaine des PR",
+        "niveau": "surveiller",
+        "action": "Lire l'article annoncé et relever le critère de tri des PR.",
+        "commande": null,
+        "url": "https://x.com/ClaudeDevs/status/2130803209757458886"
+      }
+    },
+    {
+      "id": "claude-platform-notes-2026-12-09",
+      "ids_bruts": [
+        "claude-platform-notes-2026-12-09",
+        "https://claude.com/blog/async-tools",
+        "x-2130763921577726006",
+        "x-2130763924232679832",
+        "x-2130763926438822031",
+        "x-2130819221160431840",
+        "x-2130819224440553700"
+      ],
+      "produit": "claude",
+      "titre": "Claude Platform : async tools sur l'API Messages et Managed Agents, politiques de permission des outils personnalisés, API d'allowlist IP en bêta",
+      "version": null,
+      "date_publication": "2026-12-09",
+      "type": "nouveaute",
+      "resume": "Les async tools permettent de répondre tout de suite à un appel d'outil lent avec un `tool_result` de statut `\"running\"`, puis d'envoyer le résultat plus tard : l'API Messages (disponible, outil `wait` à déclarer) et Claude Managed Agents (bêta publique, `async_tools` à l'ouverture de la session) ; le blog les dit disponibles sur Opus 4.8 et les modèles plus récents. Claude Managed Agents reçoit aussi des politiques de permission pour les outils personnalisés (`auto` ou `always_ask`) : mettre à jour `ant` avant le prochain `ant apply`, car les réponses d'API montrent `always_allow` sur un outil sans politique. L'Admin API lit et remplace l'allowlist IP d'une organisation Console ou Enterprise (bêta), la Compliance API expose les connecteurs et les étiquettes Microsoft Purview, et un agent Managed Agents auto-hébergé peut être mis en pause.",
+      "sources": [
+        {
+          "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+          "libelle": "Claude Platform — notes de version",
+          "officielle": true
+        },
+        {
+          "url": "https://claude.com/resources/articles/async-tools",
+          "libelle": "Claude — Keep agents working while they wait for tools",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/ClaudeDevs/status/2130763921577726006",
+          "libelle": "@ClaudeDevs — post du 09/12",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "claude-apps-notes-2026-12-09",
+      "ids_bruts": [
+        "claude-apps-notes-2026-12-09",
+        "https://claude.com/blog/microsoft-purview-sensitivity-labels",
+        "https://claude.com/blog/explore-artifacts",
+        "x-2130738235211129256",
+        "x-2130738238063354047",
+        "x-2130738241930481735"
+      ],
+      "produit": "claude",
+      "titre": "Claude apps et Enterprise : page Explore pour les artefacts, étiquettes Microsoft Purview, Security Center disponible, clés de chiffrement client",
+      "version": null,
+      "date_publication": "2026-12-09",
+      "type": "nouveaute",
+      "resume": "Explore, page de partage d'artefacts, est en bêta sur le web et le bureau : activée par défaut sur Team, désactivée sur Enterprise jusqu'à ce qu'un propriétaire l'active, page publique indisponible dans l'UE et au Royaume-Uni. Claude Enterprise gère les étiquettes de sensibilité Microsoft Purview (blocage dans le connecteur Microsoft 365 et les modules Office, vérification de fichiers par crochets d'inférence en bêta), le Security Center est disponible pour tous les clients Enterprise, Unified Claude accepte les clés de chiffrement gérées par le client, et les outils d'écriture du connecteur Microsoft 365 s'activent progressivement avec « Always ask » à partir du 09/12. L'API d'allowlist IP est en bêta.",
+      "sources": [
+        {
+          "url": "https://claude.com/changelog?product=claude",
+          "libelle": "Claude — notes de version des apps",
+          "officielle": true
+        },
+        {
+          "url": "https://claude.com/resources/articles/microsoft-purview-sensitivity-labels",
+          "libelle": "Claude — Microsoft Purview sensitivity labels",
+          "officielle": true
+        },
+        {
+          "url": "https://claude.com/resources/articles/explore-artifacts",
+          "libelle": "Claude — Find and build on artifacts your coworkers share",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/claudeai/status/2130738235211129256",
+          "libelle": "@claudeai — post du 09/12",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "claude-apps-notes-2026-12-08",
+      "ids_bruts": [
+        "claude-apps-notes-2026-12-08"
+      ],
+      "produit": "claude",
+      "titre": "Claude apps : gestion centralisée disponible, Claude Tag dans Slack disponible, QuickBooks, politique d'usage étendue à la cryptanalyse",
+      "version": null,
+      "date_publication": "2026-12-08",
+      "type": "nouveaute",
+      "resume": "La gestion centralisée sort de bêta et accepte plus d'un fournisseur d'identité par entreprise ; Claude Tag dans Slack est disponible sur Team et Enterprise ; un plugin Intuit QuickBooks arrive dans Claude ; la politique d'usage et les garde-fous cyber s'étendent aux méthodes qui casseraient des chiffrements très répandus.",
+      "sources": [
+        {
+          "url": "https://claude.com/changelog?product=claude",
+          "libelle": "Claude — notes de version des apps",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "claude-platform-notes-2026-12-03",
+      "ids_bruts": [
+        "claude-platform-notes-2026-12-03"
+      ],
+      "produit": "claude",
+      "titre": "Claude Platform : fournisseur Terraform en bêta, liste des sessions distantes de la Compliance API filtrable par activité",
+      "version": null,
+      "date_publication": "2026-12-03",
+      "type": "nouveaute",
+      "resume": "Le fournisseur Terraform `anthropics/anthropic` est en bêta : il gère les ressources de la plateforme (espaces de travail, comptes de service) et de Claude Managed Agents. La liste des sessions distantes de la Compliance API peut ne renvoyer que celles qui ont eu une activité depuis une date, avec `order_by=updated_at` et `updated_at.gte` ou `updated_at.gt`.",
+      "sources": [
+        {
+          "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+          "libelle": "Claude Platform — notes de version",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "kb-claude-code-parametres-claude-code-disable-agent-progress-summaries",
+      "ids_bruts": [
+        "kb-claude-code-parametres-claude-code-disable-agent-progress-summaries"
+      ],
+      "produit": "claude-code",
+      "titre": "Base de référence : variable `CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES` ajoutée",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Fiche ajoutée à la catégorie paramètres : la variable d'environnement à `1` supprime les requêtes qui rédigent les résumés de progression des sous-agents (`query_source` valant `agent_summary`) ; les sous-agents continuent de travailler. Documentée pour Claude Code 2.1.318 ou ultérieure.",
+      "sources": [
+        {
+          "url": "https://code.claude.com/docs/en/env-vars",
+          "libelle": "Claude Code — variables d'environnement",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-code-parametres-claude-code-disable-agent-progress-summaries"
+      ],
+      "contexte_sections": {},
+      "impact_equipe": null
+    }
+  ],
+  "ecartes": [
+    {
+      "id": "x-2130790798488994004",
+      "raison": "post X sans rapport"
+    },
+    {
+      "id": "x-2130723893526552608",
+      "raison": "post X sans rapport"
+    },
+    {
+      "id": "x-2130723895657512983",
+      "raison": "post X sans rapport"
+    },
+    {
+      "id": "x-2130723897767272814",
+      "raison": "post X sans rapport"
+    }
+  ],
+  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e"
+}
