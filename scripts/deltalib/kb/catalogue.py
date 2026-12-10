@@ -528,7 +528,7 @@ def fusionner(existantes: dict[str, dict], extraites: list[EntreeExtraite], docs
             modif["reapparues"].append(ident)
         recommandait = recommande(e)  # D127 : seules les fiches qui recommandent gardent l'ancienne valeur et la raison
         usage_avant = e.get("usage")
-        if differe(usage_avant, x.usage):
+        if usage_avant != x.usage:
             _noter_source_modifiee(e, jour, "usage modifié dans la documentation", usage_avant, recommandait)
             e["usage"] = x.usage
             e["commentee"] = False
