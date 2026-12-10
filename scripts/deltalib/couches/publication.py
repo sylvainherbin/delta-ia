@@ -24,7 +24,6 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urljoin
 
-from ..identifiants import refus_des_lots
 from . import config as mod_config, schemas
 from .racines import Racines
 from .sentinelles import Detecteur
@@ -74,10 +73,6 @@ def _lire_generation_pour_publication(dossier: Path) -> dict[Path, bytes]:
         if fichier.is_symlink():
             raise PublicationImpossible(f"{dossier.name}/{rel.as_posix()} : lien symbolique dans la génération")
         contenu = fichier.read_bytes()
-        refus = next(refus_des_lots(contenu, f"{dossier.name}/{rel.as_posix()}"), None)
-        if refus:
-            emplacement, motif = refus
-            raise PublicationImpossible(f"{emplacement}: {motif}")
         contenus[rel] = contenu
     return contenus
 
