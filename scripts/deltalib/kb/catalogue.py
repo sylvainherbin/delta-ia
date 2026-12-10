@@ -535,7 +535,7 @@ def fusionner(existantes: dict[str, dict], extraites: list[EntreeExtraite], docs
             e["maj_le"] = jour
             modif["usage_modifie"].append(ident)
         description_avant = e.get("description_source")
-        if differe(description_avant, x.description_source):  # D48
+        if description_avant != x.description_source:  # D48
             _noter_source_modifiee(e, jour, "description d'origine modifiée dans la documentation", description_avant, recommandait)
             e["description_source"] = x.description_source
             e["commentee"] = False
