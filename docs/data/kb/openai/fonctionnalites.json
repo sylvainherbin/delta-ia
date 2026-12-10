@@ -1,7 +1,7 @@
 {
  "perimetre": "openai",
  "categorie": "fonctionnalites",
- "maj_le": "2026-12-08",
+ "maj_le": "2026-12-10",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -3192,16 +3192,16 @@
    "categorie": "fonctionnalites",
    "nom": "CLI customization",
    "gabarit": "complet",
-   "description": "La personnalisation de la CLI règle le thème de la TUI, la complétion du shell et l'éditeur des longs prompts. Le thème est enregistré dans config.toml ; le script de complétion doit être chargé par le shell.",
+   "description": "La personnalisation de la CLI règle le thème, la largeur du dialogue et de la saisie, la complétion du shell et l’éditeur externe des prompts. Dans ~/.codex/config.toml, [tui] suivi de max_conversation_width = 80 borne le dialogue à 80 colonnes ; sans cette clé, toute la largeur du terminal est utilisée.",
    "description_source": "The Codex CLI provides terminal-specific options for how interactive sessions look and how you enter commands and prompts.",
-   "usage": "codex completion zsh",
+   "usage": "[tui]\nmax_conversation_width = 80",
    "usage_nature": "syntaxe",
-   "exemple": "codex completion zsh",
+   "exemple": "[tui]\nmax_conversation_width = 80",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Codex est utilisé sous tmux, mais aucun besoin précis de thème, de complétion ou d'éditeur externe n'est décrit pour les audits."
+    "pourquoi": "L’équipe utilise Codex CLI pour les missions et les relectures, mais CONTEXTE.md ne décrit aucun besoin de personnaliser la largeur, le thème, la complétion ou l’éditeur des prompts."
    },
    "sources": [
     {
@@ -3214,7 +3214,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-13",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3239,17 +3239,35 @@
     {
      "date": "2026-10-13",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI sous tmux sert aux audits et aux missions non interactives."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "Les missions et les relectures utilisent Codex CLI ; aucun besoin de personnalisation de son affichage n’est déclaré."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "Codex CLI — personnalisation du terminal",
+    "niveau": "surveiller",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/cli-customization"
+   }
   },
   {
    "id": "codex-fonctionnalites-page-cloud",

@@ -1,0 +1,261 @@
+{
+  "date": "2026-12-10",
+  "perimetre": "openai",
+  "agent": "codex",
+  "genere_le": "2026-12-10T04:12:43+01:00",
+  "synthese": "Aucun nouveau changement de compte ou de quotas : les cartes cadeaux étaient déjà couvertes. La base précise tui.max_conversation_width et rejoint le retrait déjà annoncé de codex cloud et codex apply ; aucun changement de configuration n’est justifié par un besoin déclaré de l’équipe. Le rappel API à J−1 concerne six familles de modèles dont l’usage n’est pas déclaré dans le contexte ni dans les profils Codex relevés.",
+  "sources_en_echec": [],
+  "elements": [
+    {
+      "id": "kb-codex-parametres-tui-max-conversation-width",
+      "ids_bruts": [
+        "kb-codex-parametres-tui-max-conversation-width"
+      ],
+      "produit": "codex",
+      "titre": "Base Codex — paramètres : tui.max_conversation_width",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "La catégorie paramètres ajoute `tui.max_conversation_width` : entier de 20 à 65535 bornant la largeur du dialogue et de la saisie dans le terminal. Sans réglage, toute la largeur du terminal est utilisée ; en défilement brut, la sortie en ligne conserve le retour à la ligne du terminal. La fiche CLI customization donne l’extrait `[tui]` puis `max_conversation_width = 80` ; la fonction avait déjà été annoncée avec la version 0.175.0 le 9 décembre.",
+      "sources": [
+        {
+          "url": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+          "libelle": "config-reference",
+          "officielle": true
+        },
+        {
+          "url": "https://learn.chatgpt.com/docs/cli-customization",
+          "libelle": "CLI customization",
+          "officielle": true
+        },
+        {
+          "url": "https://github.com/openai/codex/releases/tag/rust-v0.175.0",
+          "libelle": "Codex CLI 0.175.0",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "faible",
+      "pour_toi": "Les relectures de branches livrées de delta-ia passent par Codex CLI. Cette nouvelle entrée de la base précise la largeur du dialogue et de la saisie dans l’interface terminal ; le besoin de modifier ce réglage pour l’équipe reste non établi.",
+      "projets_concernes": [],
+      "action": {
+        "description": "Essai documentaire du réglage sur le flux de relecture delta-ia, sans recommandation d’adoption : lancer `codex` avec l’extrait de configuration documenté ; résultat attendu : dialogue et saisie bornés à 80 colonnes dans un terminal plus large.",
+        "etapes": [
+          "Dans un environnement d’essai dédié à une relecture delta-ia, ajouter à ~/.codex/config.toml l’extrait `[tui]` puis `max_conversation_width = 80` ; si [tui] existe, ajouter seulement la seconde ligne. Ce réglage persiste dans ce fichier.",
+          "Depuis le dépôt delta-ia, ouvrir `codex` dans un terminal de plus de 80 colonnes ; résultat attendu : dialogue et saisie plafonnés à 80 colonnes, avec retour à la ligne à la largeur du terminal pour la sortie en défilement brut.",
+          "À la fin de l’essai, rétablir la valeur antérieure de cette seule clé dans l’environnement d’essai ; aucun gain de lisibilité n’est affirmé et aucun déploiement n’est proposé."
+        ],
+        "effort": "5min"
+      },
+      "kb_refs": [
+        "codex-parametres-tui-max-conversation-width",
+        "codex-fonctionnalites-page-cli-customization"
+      ],
+      "contexte_sections": {
+        "config.codex": {
+          "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+          "pourquoi": "La CLI sert aux missions et relectures ; le besoin de personnaliser sa largeur n’est pas déclaré."
+        },
+        "projet.delta-ia": {
+          "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+          "pourquoi": "Le dépôt fournit un scénario documentaire de relecture dans la CLI, sans besoin d’affichage affirmé."
+        },
+        "methode.missions": {
+          "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+          "pourquoi": "Les relectures portent sur une révision livrée ; l’essai concerne seulement sa présentation dans le terminal."
+        }
+      },
+      "impact_equipe": {
+        "roles": [
+          "mission-codex",
+          "relecteur-codex"
+        ],
+        "outil": "Codex CLI — tui.max_conversation_width",
+        "niveau": "surveiller",
+        "action": null,
+        "commande": null,
+        "url": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml"
+      }
+    },
+    {
+      "id": "kb-codex-commandes-codex-cloud",
+      "ids_bruts": [
+        "kb-codex-commandes-codex-cloud",
+        "kb-codex-commandes-codex-apply",
+        "kb-codex-parametres-codex-apply-task-id",
+        "kb-codex-parametres-codex-cloud-attempts",
+        "kb-codex-parametres-codex-cloud-cursor",
+        "kb-codex-parametres-codex-cloud-env",
+        "kb-codex-parametres-codex-cloud-json",
+        "kb-codex-parametres-codex-cloud-limit",
+        "kb-codex-parametres-codex-cloud-query"
+      ],
+      "produit": "codex",
+      "titre": "Base Codex : neuf fiches Cloud et apply retirées de la documentation",
+      "version": null,
+      "date_publication": null,
+      "type": "depreciation",
+      "resume": "La référence des commandes ne contient plus `codex cloud`, `codex apply`, `codex apply TASK_ID` ni les six entrées Cloud `--attempts`, `--cursor`, `--env`, `--json`, `--limit` et `QUERY` ; la base les conserve comme retirées. Cette synchronisation documentaire rejoint le retrait des commandes annoncé avec la version 0.175.0 et déjà couvert le 9 décembre ; elle n’établit pas une nouvelle date de retrait du produit Cloud. Aucun flux d’utilisation de ces deux anciennes commandes n’est déclaré pour l’équipe.",
+      "sources": [
+        {
+          "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview",
+          "libelle": "developer-commands",
+          "officielle": true
+        },
+        {
+          "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-apply",
+          "libelle": "developer-commands",
+          "officielle": true
+        },
+        {
+          "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-cloud",
+          "libelle": "developer-commands",
+          "officielle": true
+        },
+        {
+          "url": "https://github.com/openai/codex/releases/tag/rust-v0.175.0",
+          "libelle": "Codex CLI 0.175.0",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "codex-commandes-codex-apply",
+        "codex-commandes-codex-cloud",
+        "codex-parametres-codex-apply-task-id",
+        "codex-parametres-codex-cloud-attempts",
+        "codex-parametres-codex-cloud-cursor",
+        "codex-parametres-codex-cloud-env",
+        "codex-parametres-codex-cloud-json",
+        "codex-parametres-codex-cloud-limit",
+        "codex-parametres-codex-cloud-query"
+      ],
+      "contexte_sections": {
+        "config.codex": {
+          "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+          "pourquoi": "Les missions et relectures utilisent la CLI ; aucun usage de codex cloud ou codex apply n’est déclaré."
+        }
+      },
+      "impact_equipe": {
+        "roles": [],
+        "outil": "codex",
+        "niveau": "sans_objet",
+        "action": null,
+        "commande": null,
+        "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview"
+      }
+    },
+    {
+      "id": "echeance-openai-deprecations-gpt-5-2026-12-11-j1",
+      "ids_bruts": [
+        "echeance-openai-deprecations-gpt-5-2026-12-11-j1",
+        "echeance-openai-deprecations-gpt-5-mini-2026-12-11-j1",
+        "echeance-openai-deprecations-gpt-5-nano-2026-12-11-j1",
+        "echeance-openai-deprecations-gpt-5-pro-2026-12-11-j1",
+        "echeance-openai-deprecations-o3-2026-12-11-j1",
+        "echeance-openai-deprecations-o3-pro-2026-12-11-j1"
+      ],
+      "produit": "codex",
+      "titre": "API OpenAI : six familles de modèles retirées demain, le 11 décembre",
+      "version": null,
+      "date_publication": null,
+      "type": "depreciation",
+      "resume": "Il reste un jour avant le retrait, le 11 décembre 2026, de gpt-5/gpt-5-2025-08-07 et o3/o3-2025-04-16 (remplacement recommandé : gpt-6.2-sol), gpt-5-mini/gpt-5-mini-2025-08-07 (gpt-6.1-terra), et gpt-5-nano/gpt-5-nano-2025-08-07 (gpt-6-luna). Pour gpt-5-pro/gpt-5-pro-2025-10-06 et o3-pro/o3-pro-2025-06-10, le remplacement publié est « gpt-6.2-sol (reasoning.mode: pro) in the Responses API » ; les versions affinées suivent le calendrier du modèle de base. Ce rappel J−1 est distinct du signalement J−14 du 5 décembre ; aucun de ces modèles n’est déclaré dans les usages CLI de l’équipe.",
+      "sources": [
+        {
+          "url": "https://developers.openai.com/api/docs/deprecations#upcoming-deprecations",
+          "libelle": "Dépréciations OpenAI — rappel J−1",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {
+        "methode.modeles-equipe": {
+          "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+          "pourquoi": "Les missions et relectures Codex déclarées emploient GPT-6.2 Sol, pas les six familles API retirées."
+        }
+      },
+      "impact_equipe": {
+        "roles": [],
+        "outil": "codex",
+        "niveau": "sans_objet",
+        "action": null,
+        "commande": null,
+        "url": "https://developers.openai.com/api/docs/deprecations#upcoming-deprecations"
+      }
+    }
+  ],
+  "ecartes": [
+    {
+      "id": "x-2130822681620893944",
+      "raison": "post X sans rapport avec les projets ou outils déclarés de l’équipe ; aucune information de compte ou de quotas"
+    },
+    {
+      "id": "x-2130773891585122470",
+      "raison": "post X sans rapport avec les projets ou outils déclarés de l’équipe ; aucune information de compte ou de quotas"
+    },
+    {
+      "id": "x-2130773889240440918",
+      "raison": "post X sans rapport avec les projets ou outils déclarés de l’équipe ; aucune information de compte ou de quotas"
+    },
+    {
+      "id": "x-2130769873542205743",
+      "raison": "post X sans rapport avec les projets ou outils déclarés de l’équipe ; aucune information de compte ou de quotas"
+    },
+    {
+      "id": "x-2130719641378984201",
+      "raison": "post X sans rapport avec les projets ou outils déclarés de l’équipe ; aucune information de compte ou de quotas"
+    },
+    {
+      "id": "x-2130698940093956400",
+      "raison": "post X sans rapport avec les projets ou outils déclarés de l’équipe ; aucune information de compte ou de quotas"
+    },
+    {
+      "id": "x-2130698938101682525",
+      "raison": "post X sans rapport avec les projets ou outils déclarés de l’équipe ; aucune information de compte ou de quotas"
+    },
+    {
+      "id": "x-2130698936377823380",
+      "raison": "post X sans rapport avec les projets ou outils déclarés de l’équipe ; aucune information de compte ou de quotas"
+    },
+    {
+      "id": "x-2130698934578463156",
+      "raison": "post X sans rapport avec les projets ou outils déclarés de l’équipe ; aucune information de compte ou de quotas"
+    },
+    {
+      "id": "x-2130698932653363576",
+      "raison": "post X sans rapport avec les projets ou outils déclarés de l’équipe ; aucune information de compte ou de quotas"
+    },
+    {
+      "id": "releasebot-88051",
+      "raison": "déjà couvert le 2026-12-06 (releasebot-87145) : édition visuelle des plugins sans conversation"
+    },
+    {
+      "id": "releasebot-88049",
+      "raison": "application sectorielle Salesforce : ventes, marketing et devis, sans lien avec les projets de développement suivis (D24)"
+    },
+    {
+      "id": "releasebot-88048",
+      "raison": "déjà couvert le 2026-12-05 (releasebot-86159) : achat de cartes cadeaux ChatGPT aux États-Unis et solde pour abonnements et crédits"
+    },
+    {
+      "id": "releasebot-88047",
+      "raison": "application sectorielle santé et entraînement, sans lien avec les projets de développement suivis (D24)"
+    },
+    {
+      "id": "releasebot-82181",
+      "raison": "navigation mobile déjà couverte le 2026-12-05 (x-2128136991359504664) ; autres précisions propres à l’application sectorielle santé (D24)"
+    }
+  ],
+  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+  "contrat": "equipe-1"
+}
