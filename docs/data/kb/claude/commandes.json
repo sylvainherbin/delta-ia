@@ -568,16 +568,16 @@
    "categorie": "commandes",
    "nom": "/artifacts",
    "gabarit": "complet",
-   "description": "Liste les artefacts que tu possèdes ou qui te sont partagés, ceux de la session en tête ; sur un artefact, Entrée l'attache à la session (ou l'ouvre s'il l'est déjà), `o` l'ouvre dans le navigateur, `c` copie son lien et `d` le supprime définitivement après confirmation. La liste vient du compte claude.ai, donc elle reste accessible dans une nouvelle session ou après `/clear`.",
+   "description": "Liste les artefacts que tu possèdes ou qui te sont partagés, ceux de la session en tête ; sur un artefact, Entrée l'attache à la session (ou l'ouvre s'il l'est déjà), `o` l'ouvre dans le navigateur, `c` copie son lien et `d` le supprime définitivement après confirmation, lien coupé pour tout le monde. La liste vient du compte claude.ai : la commande marche dans une nouvelle session et après `/clear`.",
    "description_source": "List the artifacts you own or that are shared with you, then attach one to the session, open it in your browser, or copy its link. Available where artifacts are",
    "usage": "/artifacts",
    "usage_nature": "syntaxe",
    "exemple": "/artifacts",
-   "disponibilite": "Pro, Max, Team ou Enterprise ; CLI Claude Code et app de bureau Claude",
+   "disponibilite": "Pro, Max, Ultra, Team, Enterprise",
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Dans la session Design, après un `/clear`, `/artifacts` puis Entrée sur la maquette de la console la rattacherait à la session, pour que Claude republie la même URL au lieu de créer un nouvel artefact. Attention : `d` supprime l'artefact pour tout le monde, sans retour."
+    "pourquoi": "Dans un essai de Claude Design sur delta-desktop (prototype d'une interaction de Lanternes comme critère visible), `/artifacts` puis Entrée sur le canevas, depuis une nouvelle session ou après `/clear`, le rattacherait à la session pour que Claude republie la même URL au lieu d'en créer une autre. Attention : `d` supprime l'artefact pour tous, sans retour."
    },
    "sources": [
     {
@@ -590,7 +590,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-29",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -729,63 +729,114 @@
     {
      "date": "2026-10-29",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/artifacts` liste les artefacts possédés ou partagés ; Entrée attache l'artefact à la session ou l'ouvre, `o` l'ouvre, `c` copie le lien, `d` le supprime définitivement après confirmation.",
+       "source": "https://code.claude.com/docs/en/artifacts",
+       "releve_le": "2026-10-29",
+       "caduc_si": "La documentation change les touches de `/artifacts` ou retire la commande."
+      },
+      {
+       "affirmation": "Pour mettre à jour un artefact depuis une autre session, on donne son URL à Claude ou on l'attache avec `/artifacts` ; sinon une nouvelle session crée un nouvel artefact.",
+       "source": "https://code.claude.com/docs/en/artifacts",
+       "releve_le": "2026-10-29",
+       "caduc_si": "La documentation change la façon de mettre à jour un artefact depuis une autre session."
+      },
+      {
+       "affirmation": "Les artefacts exigent un forfait Pro, Max, Team ou Enterprise et une session liée à un compte claude.ai ; une session servie par `claude remote-control` peut publier si l'utilisateur l'a lancée lui-même ; ils sont désactivés par défaut avec `-p`.",
+       "source": "https://code.claude.com/docs/en/artifacts",
+       "releve_le": "2026-10-29",
+       "caduc_si": "Les conditions de disponibilité des artefacts changent."
+      },
+      {
+       "affirmation": "Design (Claude Design dans Claude Desktop, et session Design sous tmux) construit les interfaces du bureau Delta et de la console.",
+       "source": "contexte:methode.juger-design",
+       "releve_le": "2026-10-29",
+       "caduc_si": "La session Design disparaît ou ne construit plus d'interfaces avec Claude Design."
+      },
+      {
+       "affirmation": "Sylvain utilise Claude Design intensivement, notamment pour la Console de pilotage, et veut en découvrir toutes les possibilités.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-29",
+       "caduc_si": "CONTEXTE.md ne décrit plus cet usage de Claude Design."
+      },
+      {
+       "affirmation": "Les sessions Claude Code durables exécutent `claude --resume <id> --remote-control <nom>`.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-29",
+       "caduc_si": "Les sessions durables ne sont plus lancées avec Remote Control."
+      }
+     ],
+     "raison": "section:methode.juger-design"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Dans la session Design, après un `/clear`, `/artifacts` puis Entrée sur la maquette de la console la rattacherait à la session, pour que Claude republie la même URL au lieu de créer un nouvel artefact. Attention : `d` supprime l'artefact pour tout le monde, sans retour."
+     },
+     "raison": "section:methode.juger-design"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "methode.juger-design": {
-     "sha1": "a29bfdc69df21b83f21baf17bf47637eb2ce50bd",
-     "pourquoi": "La session Design, sous tmux, construit les interfaces du bureau Delta et de la console avec Claude Design."
+     "sha1": "adb514acbb67917045bb3ba63e4ddf050035a1d6",
+     "pourquoi": "Les équipes Design définissent les effets attendus du Bureau et de l'Univers 3D avant la réception visuelle."
     },
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Claude Design utilisé intensivement pour la Console de pilotage ; Sylvain veut en découvrir toutes les possibilités."
-    },
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions lancées par Sylvain avec `--remote-control`, condition pour publier des artefacts depuis Remote Control."
+    "projet.delta-desktop": {
+     "sha1": "8f504cb798db7c8cdd5d126fc2cdd0f429d20969",
+     "pourquoi": "Lanternes et Univers 3D ; une nouveauté de rendu s'évalue sur un critère visible."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "`/artifacts` liste les artefacts possédés ou partagés ; Entrée attache l'artefact à la session ou l'ouvre, `o` l'ouvre, `c` copie le lien, `d` le supprime définitivement après confirmation.",
+     "affirmation": "`/artifacts` liste les artefacts possédés ou partagés, ceux de la session en tête ; Entrée attache l'artefact ou l'ouvre s'il est déjà attaché, `o` l'ouvre, `c` copie le lien, `d` le supprime définitivement après confirmation et son lien cesse de marcher pour tous.",
      "source": "https://code.claude.com/docs/en/artifacts",
-     "releve_le": "2026-10-29",
+     "releve_le": "2026-12-10",
      "caduc_si": "La documentation change les touches de `/artifacts` ou retire la commande."
     },
     {
-     "affirmation": "Pour mettre à jour un artefact depuis une autre session, on donne son URL à Claude ou on l'attache avec `/artifacts` ; sinon une nouvelle session crée un nouvel artefact.",
+     "affirmation": "Pour mettre à jour un artefact depuis une autre session, on donne son URL à Claude ou on l'attache avec `/artifacts` ; la liste vient du compte claude.ai et reste accessible après `/clear`.",
      "source": "https://code.claude.com/docs/en/artifacts",
-     "releve_le": "2026-10-29",
+     "releve_le": "2026-12-10",
      "caduc_si": "La documentation change la façon de mettre à jour un artefact depuis une autre session."
     },
     {
-     "affirmation": "Les artefacts exigent un forfait Pro, Max, Team ou Enterprise et une session liée à un compte claude.ai ; une session servie par `claude remote-control` peut publier si l'utilisateur l'a lancée lui-même ; ils sont désactivés par défaut avec `-p`.",
+     "affirmation": "Les artefacts sont disponibles sur les forfaits Pro, Max, Ultra, Team et Enterprise, dans une session connectée par `/login`.",
      "source": "https://code.claude.com/docs/en/artifacts",
-     "releve_le": "2026-10-29",
+     "releve_le": "2026-12-10",
      "caduc_si": "Les conditions de disponibilité des artefacts changent."
     },
     {
-     "affirmation": "Design (Claude Design dans Claude Desktop, et session Design sous tmux) construit les interfaces du bureau Delta et de la console.",
+     "affirmation": "Les équipes Design définissent les effets attendus dans le Bureau et l'Univers 3D avant la réception visuelle.",
      "source": "contexte:methode.juger-design",
-     "releve_le": "2026-10-29",
-     "caduc_si": "La session Design disparaît ou ne construit plus d'interfaces avec Claude Design."
-    },
-    {
-     "affirmation": "Sylvain utilise Claude Design intensivement, notamment pour la Console de pilotage, et veut en découvrir toutes les possibilités.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-29",
-     "caduc_si": "CONTEXTE.md ne décrit plus cet usage de Claude Design."
-    },
-    {
-     "affirmation": "Les sessions Claude Code durables exécutent `claude --resume <id> --remote-control <nom>`.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-29",
-     "caduc_si": "Les sessions durables ne sont plus lancées avec Remote Control."
+     "releve_le": "2026-12-10",
+     "caduc_si": "CONTEXTE.md ne confie plus aux équipes Design la définition des effets attendus."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "design-desktop-univers",
+     "design-univers-3d",
+     "chef-desktop"
+    ],
+    "outil": "Claude Code /artifacts",
+    "niveau": "surveiller",
+    "action": "Pendant un essai de Claude Design sur delta-desktop, rattacher le canevas existant par /artifacts avant de demander une mise à jour, et vérifier que l'URL reste la même.",
+    "commande": "/artifacts",
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-auto-mode-setup",
@@ -882,7 +933,7 @@
    "categorie": "commandes",
    "nom": "/autocompact",
    "gabarit": "complet",
-   "description": "Règle la fenêtre d'auto-compaction : le remplissage du contexte à partir duquel Claude Code compacte automatiquement. Accepte une taille comme `500k` (de 100K à 1M jetons) ou `auto` pour revenir à la valeur adaptée au modèle ; depuis la v2.1.288, la valeur est enregistrée dans les réglages utilisateur pour le modèle courant et appliquée à la session courante. Sans argument, ouvre un dialogue qui affiche la fenêtre actuelle.",
+   "description": "Règle la fenêtre d'auto-compaction, c'est-à-dire le remplissage du contexte à partir duquel Claude Code compacte la conversation : une taille de 100K jetons ou plus (`200000`, `500k`, `1M`), plafonnée à la fenêtre du modèle, ou `auto` pour revenir à la fenêtre adaptée au modèle. La valeur est enregistrée dans les réglages utilisateur sous le modèle courant (`modelSettings`) et appliquée à la session ; sans argument, un dialogue affiche la fenêtre actuelle. Demande la v2.1.221 ou plus.",
    "description_source": "Set the auto-compact window: how full the context window gets before Claude Code compacts automatically. Pass a size such as 500k, or auto to return to the window tuned for your model. Claude Code saves the value to user settings and applies it to the current session. See Set the auto-compact window for accepted values and what overrides it. Without an argument, opens a dialog that shows the current window. Requires Claude Code v2.1.221 or later",
    "usage": "/autocompact [auto|<tokens>]",
    "usage_nature": "syntaxe",
@@ -891,7 +942,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Sur une session durable reprise par `claude --resume`, `/autocompact 200k` une semaine réduirait le contexte renvoyé à chaque tour (compare la consommation hebdomadaire de `rapports/usage.json`). Effet de bord : la valeur vaut pour toutes les sessions de ce modèle ; `claude --autocompact 200k` ne vaut que pour un lancement."
+    "pourquoi": "Les limites des comptes Claude servent à planifier le travail : lancer une mission de code longue du développeur Claude (Opus 5.5, effort high) avec `claude --autocompact 200k` dirait si une compaction plus précoce réduit la part de la limite de 5 h consommée sans perdre le fil de la mission. Effet de bord : `/autocompact 200k` vaut pour toutes les sessions suivantes de ce modèle ; `--autocompact` ne vaut que pour ce lancement."
    },
    "sources": [
     {
@@ -904,7 +955,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-26",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1000,47 +1051,105 @@
     {
      "date": "2026-10-26",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/autocompact` règle la fenêtre d'auto-compaction ; il accepte une taille comme 500k, ou auto pour revenir à la fenêtre adaptée au modèle, et sans argument ouvre un dialogue qui affiche la fenêtre actuelle (v2.1.221 ou plus).",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-26",
+       "caduc_si": "La commande `/autocompact` change de syntaxe ou disparaît de la documentation."
+      },
+      {
+       "affirmation": "`/autocompact` enregistre la valeur sous le modèle courant (`modelSettings`) des réglages utilisateur ; `--autocompact` au lancement la remplace pour ce seul lancement sans la modifier ; tailles de 100K à 1M jetons, par exemple 200000.",
+       "source": "https://code.claude.com/docs/en/model-config",
+       "releve_le": "2026-10-26",
+       "caduc_si": "La documentation change la portée de l'enregistrement, retire l'option `--autocompact` ou modifie la plage acceptée."
+      },
+      {
+       "affirmation": "Chaque session Claude Code durable est un service systemd utilisateur qui exécute `claude --resume <id> --remote-control <nom>` dans une session tmux dédiée.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-26",
+       "caduc_si": "CONTEXTE.md ne décrit plus les sessions durables reprises par `claude --resume`."
+      },
+      {
+       "affirmation": "Piste 11 : la consommation Fable/Opus approche les plafonds hebdomadaires ; le choix du modèle et de l'effort par session pourrait étaler la charge.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-26",
+       "caduc_si": "CONTEXTE.md ne signale plus que la consommation approche les plafonds hebdomadaires."
+      }
+     ],
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur une session durable reprise par `claude --resume`, `/autocompact 200k` une semaine réduirait le contexte renvoyé à chaque tour (compare la consommation hebdomadaire de `rapports/usage.json`). Effet de bord : la valeur vaut pour toutes les sessions de ce modèle ; `claude --autocompact 200k` ne vaut que pour un lancement."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables reprises par `claude --resume <id>` sous tmux, donc longues."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Plusieurs comptes Claude ; leurs limites et remises servent à planifier le travail."
+    },
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "dev-claude, mission-code : claude-opus-5-5, effort high."
     },
     "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 11 : la consommation approche les plafonds hebdomadaires ; étaler la charge."
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Priorité : modèles, efforts et limites utiles à l'équipe."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "`/autocompact` règle la fenêtre d'auto-compaction ; il accepte une taille comme 500k, ou auto pour revenir à la fenêtre adaptée au modèle, et sans argument ouvre un dialogue qui affiche la fenêtre actuelle (v2.1.221 ou plus).",
+     "affirmation": "`/autocompact` règle la fenêtre d'auto-compaction ; il accepte une taille comme 500k, ou auto pour revenir à la fenêtre adaptée au modèle ; sans argument, il ouvre un dialogue qui affiche la fenêtre actuelle (v2.1.221 ou plus).",
      "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-26",
+     "releve_le": "2026-12-10",
      "caduc_si": "La commande `/autocompact` change de syntaxe ou disparaît de la documentation."
     },
     {
-     "affirmation": "`/autocompact` enregistre la valeur sous le modèle courant (`modelSettings`) des réglages utilisateur ; `--autocompact` au lancement la remplace pour ce seul lancement sans la modifier ; tailles de 100K à 1M jetons, par exemple 200000.",
+     "affirmation": "`/autocompact` enregistre la valeur sous le modèle courant dans `modelSettings` des réglages utilisateur ; `claude --autocompact 500k` la remplace pour un seul lancement sans modifier le réglage enregistré ; tailles de 100K jetons ou plus, plafonnées à la fenêtre du modèle.",
      "source": "https://code.claude.com/docs/en/model-config",
-     "releve_le": "2026-10-26",
-     "caduc_si": "La documentation change la portée de l'enregistrement, retire l'option `--autocompact` ou modifie la plage acceptée."
+     "releve_le": "2026-12-10",
+     "caduc_si": "La documentation change la portée de l'enregistrement, retire l'option `--autocompact` ou modifie les valeurs acceptées."
     },
     {
-     "affirmation": "Chaque session Claude Code durable est un service systemd utilisateur qui exécute `claude --resume <id> --remote-control <nom>` dans une session tmux dédiée.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-26",
-     "caduc_si": "CONTEXTE.md ne décrit plus les sessions durables reprises par `claude --resume`."
+     "affirmation": "Plusieurs comptes Claude participent au développement ; leurs limites et remises servent à planifier le travail.",
+     "source": "contexte:config.claude-code",
+     "releve_le": "2026-12-10",
+     "caduc_si": "CONTEXTE.md ne dit plus que les limites des comptes servent à planifier le travail."
     },
     {
-     "affirmation": "Piste 11 : la consommation Fable/Opus approche les plafonds hebdomadaires ; le choix du modèle et de l'effort par session pourrait étaler la charge.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-26",
-     "caduc_si": "CONTEXTE.md ne signale plus que la consommation approche les plafonds hebdomadaires."
+     "affirmation": "Pour une mission de code, le développeur Claude emploie claude-opus-5-5 avec l'effort high.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-10",
+     "caduc_si": "Le couple modèle et effort de dev-claude pour mission-code change dans CONTEXTE.md."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude",
+     "chef-dev"
+    ],
+    "outil": "Claude Code /autocompact",
+    "niveau": "surveiller",
+    "action": "Lancer une mission de code avec claude --autocompact 200k et comparer la part de la limite de 5 h consommée avec une mission de taille comparable.",
+    "commande": "/autocompact [auto|<tokens>]",
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-autofix-pr",
@@ -1182,16 +1291,16 @@
    "categorie": "commandes",
    "nom": "/branch",
    "gabarit": "complet",
-   "description": "Crée une branche de la conversation à ce point et bascule dedans, pour essayer une autre direction sans perdre l'original, qu'on retrouve avec `/resume`. `/fork` lance plutôt une copie en arrière-plan, `/subtask` confie une tâche annexe à un subagent.",
+   "description": "Crée une branche de la conversation à ce point et bascule dedans, pour essayer une autre direction sans perdre l'original, qu'on retrouve avec `/resume`. `/fork` lance plutôt une copie en session d'arrière-plan, `/subtask` confie une tâche annexe à un subagent qui rend compte dans la conversation.",
    "description_source": "Create a branch of the current conversation at this point, so you can try a different direction without losing the conversation as it stands. Switches you into the branch and preserves the original, which you can return to with /resume. To run a copy as a separate background session instead of switching into it, use /fork; to hand a side task to a subagent that reports back into this conversation, use /subtask",
    "usage": "/branch [name]",
    "usage_nature": "syntaxe",
-   "exemple": "/branch essai-autre-approche",
+   "exemple": "/branch",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Sur une mission trading-sim, `/branch variante` avant d'essayer un autre paramétrage de campagne, puis `/resume` pour revenir à l'original si l'audit Codex la rejette ; les worktrees séparent déjà le code, `/branch` séparerait la conversation."
+    "verdict": "ignorer",
+    "pourquoi": "Chaque mission a déjà sa branche git et son worktree ; CONTEXTE.md ne décrit aucun besoin de garder deux fils de conversation dans une même mission."
    },
    "sources": [
     {
@@ -1204,7 +1313,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1241,65 +1350,86 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/branch [name]` crée une branche de la conversation courante à ce point, pour essayer une autre direction sans perdre la conversation telle qu'elle est, et bascule l'utilisateur dans cette branche.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande /branch change de syntaxe ou de comportement, ou disparaît de la documentation des commandes."
+      },
+      {
+       "affirmation": "`/branch` préserve la conversation d'origine, à laquelle on revient avec `/resume`.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation ne mentionne plus /resume comme moyen de revenir à la conversation d'origine après /branch."
+      },
+      {
+       "affirmation": "Pour lancer une copie comme session séparée en arrière-plan sans y basculer, la documentation renvoie à `/fork` ; pour confier une tâche annexe à un subagent qui rend compte dans la conversation, à `/subtask`.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation retire /fork ou /subtask, ou cesse de les présenter comme alternatives à /branch."
+      },
+      {
+       "affirmation": "Sur trading-sim, la spécification est versionnée et gelée, et 17 rapports d'audit Codex sont rangés dans `docs/audits/`.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus trading-sim ou n'y mentionne plus les audits Codex de la spécification."
+      },
+      {
+       "affirmation": "Sur trading-sim, une modification locale de la spécification (passage à r3.5) reste non commitée, car l'audit correspondant l'a rejetée ; plusieurs révisions ont été gelées puis rejetées.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus de révisions rejetées par l'audit sur trading-sim."
+      },
+      {
+       "affirmation": "Les difficultés visibles de trading-sim comprennent une machine lente pour les campagnes exhaustives.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus de campagnes sur trading-sim."
+      },
+      {
+       "affirmation": "La méthode prévoit une branche et un worktree git par mission, sous `~/projets/.worktrees/<projet>/<mission>`, l'arbre principal restant sur `main`.",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md abandonne la règle d'une branche et d'un worktree git par mission."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur une mission trading-sim, `/branch variante` avant d'essayer un autre paramétrage de campagne, puis `/resume` pour revenir à l'original si l'audit Codex la rejette ; les worktrees séparent déjà le code, `/branch` séparerait la conversation."
+     },
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Révisions de spécification gelées puis rejetées par l'audit ; cycles longs de vérification."
-    },
     "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "Une branche et un worktree git par mission."
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Un développeur livre une branche depuis son worktree ; aucun besoin de branche de conversation décrit."
     }
    },
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "`/branch [name]` crée une branche de la conversation courante à ce point, pour essayer une autre direction sans perdre la conversation telle qu'elle est, et bascule l'utilisateur dans cette branche.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La commande /branch change de syntaxe ou de comportement, ou disparaît de la documentation des commandes."
-    },
-    {
-     "affirmation": "`/branch` préserve la conversation d'origine, à laquelle on revient avec `/resume`.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation ne mentionne plus /resume comme moyen de revenir à la conversation d'origine après /branch."
-    },
-    {
-     "affirmation": "Pour lancer une copie comme session séparée en arrière-plan sans y basculer, la documentation renvoie à `/fork` ; pour confier une tâche annexe à un subagent qui rend compte dans la conversation, à `/subtask`.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation retire /fork ou /subtask, ou cesse de les présenter comme alternatives à /branch."
-    },
-    {
-     "affirmation": "Sur trading-sim, la spécification est versionnée et gelée, et 17 rapports d'audit Codex sont rangés dans `docs/audits/`.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus trading-sim ou n'y mentionne plus les audits Codex de la spécification."
-    },
-    {
-     "affirmation": "Sur trading-sim, une modification locale de la spécification (passage à r3.5) reste non commitée, car l'audit correspondant l'a rejetée ; plusieurs révisions ont été gelées puis rejetées.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus de révisions rejetées par l'audit sur trading-sim."
-    },
-    {
-     "affirmation": "Les difficultés visibles de trading-sim comprennent une machine lente pour les campagnes exhaustives.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus de campagnes sur trading-sim."
-    },
-    {
-     "affirmation": "La méthode prévoit une branche et un worktree git par mission, sous `~/projets/.worktrees/<projet>/<mission>`, l'arbre principal restant sur `main`.",
-     "source": "contexte:methode.missions",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md abandonne la règle d'une branche et d'un worktree git par mission."
-    }
-   ],
-   "impact_equipe": null
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /branch",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-btw",
@@ -1656,8 +1786,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "L'extension Chrome est souvent déconnectée : la prochaine fois, taper `/chrome` dans la session concernée pour lire son état et la reconnecter avant de relancer la tâche navigateur, hors trading-sim qui interdit le navigateur."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md décrit un usage de Claude Code en CLI et ne cite ni navigateur ni Claude in Chrome dans le travail de l'équipe."
    },
    "sources": [
     {
@@ -1670,7 +1800,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1699,47 +1829,68 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La commande `/chrome` de Claude Code sert à configurer les réglages de Claude in Chrome (« Configure Claude in Chrome settings »).",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande `/chrome` disparaît de la documentation ou ne configure plus Claude in Chrome."
+      },
+      {
+       "affirmation": "La commande s'invoque sans argument, par la syntaxe `/chrome`.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La syntaxe de `/chrome` change ou exige des arguments selon la documentation."
+      },
+      {
+       "affirmation": "Parmi les frictions récurrentes observées chez Sylvain figure une extension Chrome souvent déconnectée.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus la déconnexion fréquente de l'extension Chrome parmi les frictions récurrentes."
+      },
+      {
+       "affirmation": "Sur trading-sim, `.claude/settings.json` interdit WebFetch, WebSearch, le navigateur et tous les connecteurs claude.ai.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La politique de capacités de trading-sim cesse d'interdire le navigateur dans CONTEXTE.md."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "L'extension Chrome est souvent déconnectée : la prochaine fois, taper `/chrome` dans la session concernée pour lire son état et la reconnecter avant de relancer la tâche navigateur, hors trading-sim qui interdit le navigateur."
+     },
+     "raison": "section:methode.travail"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "65440212fc6dc3bf6123c3e801ff142d6bdff5f7",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Extension Chrome souvent déconnectée parmi les frictions récurrentes."
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "`.claude/settings.json` interdit le navigateur sur ce projet."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "L'équipe utilise Claude Code en CLI ; aucun usage de Claude in Chrome décrit."
     }
    },
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "La commande `/chrome` de Claude Code sert à configurer les réglages de Claude in Chrome (« Configure Claude in Chrome settings »).",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La commande `/chrome` disparaît de la documentation ou ne configure plus Claude in Chrome."
-    },
-    {
-     "affirmation": "La commande s'invoque sans argument, par la syntaxe `/chrome`.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La syntaxe de `/chrome` change ou exige des arguments selon la documentation."
-    },
-    {
-     "affirmation": "Parmi les frictions récurrentes observées chez Sylvain figure une extension Chrome souvent déconnectée.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus la déconnexion fréquente de l'extension Chrome parmi les frictions récurrentes."
-    },
-    {
-     "affirmation": "Sur trading-sim, `.claude/settings.json` interdit WebFetch, WebSearch, le navigateur et tous les connecteurs claude.ai.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La politique de capacités de trading-sim cesse d'interdire le navigateur dans CONTEXTE.md."
-    }
-   ],
-   "impact_equipe": null
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /chrome",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-claude",
@@ -2719,7 +2870,7 @@
    "categorie": "commandes",
    "nom": "claude doctor",
    "gabarit": "complet",
-   "description": "Affiche, sans lancer de session et en lecture seule, un diagnostic de l'installation et des réglages : santé de l'installation, erreurs de validation des fichiers de réglages, éligibilité à Remote Control. `/doctor` fait la vérification en session et peut appliquer des correctifs.",
+   "description": "Affiche depuis le terminal, sans lancer de session et en lecture seule, un diagnostic de l'installation et des réglages : santé de l'installation, erreurs de validation des fichiers de réglages, éligibilité à Remote Control. `/doctor` fait la vérification en session et peut aussi appliquer des correctifs.",
    "description_source": "Print read-only installation and settings diagnostics from the terminal without starting a session, including install health, settings-file validation errors, and Remote Control eligibility. For the in-session setup checkup that can also apply fixes, run /doctor — claude doctor",
    "usage": "claude doctor",
    "usage_nature": "syntaxe",
@@ -2728,7 +2879,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Après le prochain `claude update`, lancer `claude doctor` depuis session-mint : il dirait d'un coup si l'installation native est saine, si un fichier de réglages est invalide et si Remote Control reste éligible pour tes services `claude-session@<nom>`, sans ouvrir de session."
+    "pourquoi": "Les sessions vérifient les capacités dans l'outil installé : après une mise à jour de Claude Code, `claude doctor` lancé avant la mission suivante dirait, sans ouvrir de session, si l'installation est saine et si un fichier de réglages a une erreur de validation ; attendu : aucune erreur avant de lancer la mission."
    },
    "sources": [
     {
@@ -2741,7 +2892,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI commands",
-   "maj_le": "2026-10-26",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2815,57 +2966,95 @@
     {
      "date": "2026-10-26",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`claude doctor` affiche depuis le terminal, sans démarrer de session et en lecture seule, un diagnostic de l'installation et des réglages : santé de l'installation, erreurs de validation des fichiers de réglages et éligibilité à Remote Control.",
+       "source": "https://code.claude.com/docs/en/cli-reference",
+       "releve_le": "2026-10-26",
+       "caduc_si": "La commande `claude doctor` disparaît de la documentation ou ne couvre plus ces diagnostics."
+      },
+      {
+       "affirmation": "Pour un diagnostic d'installation en lecture seule sans démarrer de session, la page des skills renvoie à `claude doctor` ; `/doctor` fait la vérification en session et demande confirmation avant de corriger.",
+       "source": "https://code.claude.com/docs/en/skills",
+       "releve_le": "2026-10-26",
+       "caduc_si": "La documentation ne distingue plus `claude doctor` et `/doctor`."
+      },
+      {
+       "affirmation": "Claude Code est mis à jour par `claude update` depuis la mise à jour native du 22/09, bien que `autoUpdates: false` figure dans `~/.claude.json` ; le mécanisme exact est inconnu.",
+       "source": "contexte:config.claude-code.interface",
+       "releve_le": "2026-10-26",
+       "caduc_si": "CONTEXTE.md ne décrit plus les mises à jour par `claude update`."
+      },
+      {
+       "affirmation": "Chaque session Claude Code durable est un service systemd utilisateur `claude-session@<nom>` qui exécute `claude --resume <id> --remote-control <nom>`, pilotée depuis l'iPhone.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-26",
+       "caduc_si": "CONTEXTE.md ne décrit plus les services `claude-session@<nom>` ou leur pilotage par Remote Control."
+      },
+      {
+       "affirmation": "session-mint est le gestionnaire de la machine : il exécute les briefs validés par Sylvain (installations, services, réglages).",
+       "source": "contexte:methode.organisation",
+       "releve_le": "2026-10-26",
+       "caduc_si": "CONTEXTE.md ne confie plus la gestion de la machine à session-mint."
+      }
+     ],
+     "raison": "section:config.claude-code.interface"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Après le prochain `claude update`, lancer `claude doctor` depuis session-mint : il dirait d'un coup si l'installation native est saine, si un fichier de réglages est invalide et si Remote Control reste éligible pour tes services `claude-session@<nom>`, sans ouvrir de session."
+     },
+     "raison": "section:config.claude-code.interface"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.interface": {
-     "sha1": "585bf9bde6f77d1a08b743563de158ea53fe1360",
-     "pourquoi": "Installation mise à jour par `claude update` ; mécanisme exact des mises à jour inconnu."
+    "config.claude-code.mcp": {
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Les sessions vérifient les capacités dans l'outil installé."
     },
-    "methode.organisation": {
-     "sha1": "8eb4434e11ddfe2da3d10243b0daeecc3c704d90",
-     "pourquoi": "session-mint gère la machine (installations, services, réglages)."
-    },
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Services `claude-session@<nom>` lancés avec `--remote-control <nom>`."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "L'équipe utilise Claude Code en CLI."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "`claude doctor` affiche depuis le terminal, sans démarrer de session et en lecture seule, un diagnostic de l'installation et des réglages : santé de l'installation, erreurs de validation des fichiers de réglages et éligibilité à Remote Control.",
+     "affirmation": "`claude doctor` affiche depuis le terminal, sans démarrer de session et en lecture seule, un diagnostic : santé de l'installation, erreurs de validation des fichiers de réglages, éligibilité à Remote Control ; `/doctor` vérifie en session et peut corriger.",
      "source": "https://code.claude.com/docs/en/cli-reference",
-     "releve_le": "2026-10-26",
+     "releve_le": "2026-12-10",
      "caduc_si": "La commande `claude doctor` disparaît de la documentation ou ne couvre plus ces diagnostics."
     },
     {
-     "affirmation": "Pour un diagnostic d'installation en lecture seule sans démarrer de session, la page des skills renvoie à `claude doctor` ; `/doctor` fait la vérification en session et demande confirmation avant de corriger.",
-     "source": "https://code.claude.com/docs/en/skills",
-     "releve_le": "2026-10-26",
-     "caduc_si": "La documentation ne distingue plus `claude doctor` et `/doctor`."
-    },
-    {
-     "affirmation": "Claude Code est mis à jour par `claude update` depuis la mise à jour native du 22/09, bien que `autoUpdates: false` figure dans `~/.claude.json` ; le mécanisme exact est inconnu.",
-     "source": "contexte:config.claude-code.interface",
-     "releve_le": "2026-10-26",
-     "caduc_si": "CONTEXTE.md ne décrit plus les mises à jour par `claude update`."
-    },
-    {
-     "affirmation": "Chaque session Claude Code durable est un service systemd utilisateur `claude-session@<nom>` qui exécute `claude --resume <id> --remote-control <nom>`, pilotée depuis l'iPhone.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-26",
-     "caduc_si": "CONTEXTE.md ne décrit plus les services `claude-session@<nom>` ou leur pilotage par Remote Control."
-    },
-    {
-     "affirmation": "session-mint est le gestionnaire de la machine : il exécute les briefs validés par Sylvain (installations, services, réglages).",
-     "source": "contexte:methode.organisation",
-     "releve_le": "2026-10-26",
-     "caduc_si": "CONTEXTE.md ne confie plus la gestion de la machine à session-mint."
+     "affirmation": "En dehors des passages de veille, les sessions vérifient les capacités dans l'outil installé.",
+     "source": "contexte:config.claude-code.mcp",
+     "releve_le": "2026-12-10",
+     "caduc_si": "CONTEXTE.md ne décrit plus la vérification des capacités dans l'outil installé."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude",
+     "chef-dev"
+    ],
+    "outil": "claude doctor",
+    "niveau": "surveiller",
+    "action": "Après une mise à jour de Claude Code, lancer claude doctor avant la mission suivante et traiter toute erreur de validation des réglages.",
+    "commande": "claude doctor",
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-commandes-claude-import-source",
@@ -4336,12 +4525,12 @@
    "description_source": "Set the prompt bar color for the current session. Available colors: red, blue, green, yellow, purple, orange, pink, cyan. Use default to reset, or run with no argument to pick a random color. When Remote Control is connected, the color syncs to claude.ai/code. Also available in non-interactive mode (-p)",
    "usage": "/color [color|default]",
    "usage_nature": "syntaxe",
-   "exemple": "/color purple",
+   "exemple": "/color",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Donner une couleur par rôle (`/color purple` sur un chef, `/color cyan` sur Dev-delta) puis vérifier depuis l'iPhone que claude.ai/code les distingue d'un coup d'œil, grâce à la synchronisation Remote Control."
+    "verdict": "ignorer",
+    "pourquoi": "Les chefs coordonnent plusieurs sessions, mais CONTEXTE.md ne décrit ni Remote Control ni difficulté à distinguer les sessions."
    },
    "sources": [
     {
@@ -4354,7 +4543,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-26",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4422,41 +4611,62 @@
     {
      "date": "2026-10-26",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/color [color|default]` règle la couleur de la barre de prompt de la session ; avec Remote Control connecté, la couleur se synchronise sur claude.ai/code.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-26",
+       "caduc_si": "La synchronisation Remote Control disparaît ou la commande change de syntaxe."
+      },
+      {
+       "affirmation": "Un chef par projet et des devs (Dev-delta, Dev-discipline, Dev-core) tournent en sessions distinctes.",
+       "source": "contexte:methode.organisation",
+       "releve_le": "2026-10-26",
+       "caduc_si": "L'organisation par chefs et devs change."
+      },
+      {
+       "affirmation": "Les sessions durables sont pilotées depuis l'iPhone par Remote Control.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-26",
+       "caduc_si": "Les sessions ne sont plus pilotées par Remote Control."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Donner une couleur par rôle (`/color purple` sur un chef, `/color cyan` sur Dev-delta) puis vérifier depuis l'iPhone que claude.ai/code les distingue d'un coup d'œil, grâce à la synchronisation Remote Control."
+     },
+     "raison": "section:methode.organisation"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "methode.organisation": {
-     "sha1": "8eb4434e11ddfe2da3d10243b0daeecc3c704d90",
-     "pourquoi": "Un chef par projet, des devs (Dev-delta, Dev-discipline, Dev-core), une session Design."
-    },
     "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables pilotées depuis l'iPhone par Remote Control."
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Sessions Claude et Codex coordonnées par les chefs ; aucun besoin de les distinguer décrit."
     }
    },
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "`/color [color|default]` règle la couleur de la barre de prompt de la session ; avec Remote Control connecté, la couleur se synchronise sur claude.ai/code.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-26",
-     "caduc_si": "La synchronisation Remote Control disparaît ou la commande change de syntaxe."
-    },
-    {
-     "affirmation": "Un chef par projet et des devs (Dev-delta, Dev-discipline, Dev-core) tournent en sessions distinctes.",
-     "source": "contexte:methode.organisation",
-     "releve_le": "2026-10-26",
-     "caduc_si": "L'organisation par chefs et devs change."
-    },
-    {
-     "affirmation": "Les sessions durables sont pilotées depuis l'iPhone par Remote Control.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-26",
-     "caduc_si": "Les sessions ne sont plus pilotées par Remote Control."
-    }
-   ],
-   "impact_equipe": null
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /color",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-compact",
@@ -4741,12 +4951,12 @@
    "description_source": "Visualize current context usage as a colored grid. Shows optimization suggestions for context-heavy tools, memory bloat, and capacity warnings. When the conversation exceeds the context window, the output includes a warning showing how far over the limit you are and which command frees space. In fullscreen mode, /context collapses the per-item breakdown to keep the grid visible. Pass all to expand it",
    "usage": "/context [all]",
    "usage_nature": "syntaxe",
-   "exemple": "/context all",
+   "exemple": "/context",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Tes sessions chargent beaucoup de mémoires automatiques (environ 70 dans `~/projets`). Les connecteurs de compte claude.ai s'appliquent aussi à trading-sim. Lance `/context all` dans une session de `~/projets` et dans celle de trading-sim : tu verras ce que mémoires et connecteurs prennent au contexte, alors que les limites d'usage et le coût en jetons sont des frictions récurrentes.\n\n(Les apostrophes droites du texte sont conservées.)"
+    "pourquoi": "Les sessions consultent le connecteur de référence avant un choix de commande ou de modèle : `/context` dans une session de mission de code, connecteur chargé, montrerait la part que prennent ses outils et les mémoires, avec les suggestions d'allègement. Attendu : une mesure à rapprocher des limites des comptes, qui servent à planifier le travail."
    },
    "sources": [
     {
@@ -4759,7 +4969,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4795,51 +5005,95 @@
      "changement": "description corrigée",
      "avant": "Affiche l'occupation du contexte sous forme de grille colorée, avec des suggestions pour les outils gourmands, les fichiers de mémoire trop lourds et les dépassements. `all` détaille chaque élément.",
      "raison": "recommentaire D128 : L'ancien pourquoi citait des faits non fondés (23 mémoires, session session-trading) : le verdict tester est maintenu, mais il s'appuie désormais sur les sections citées (environ 7"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "/context affiche l'usage du contexte en grille colorée, avec des suggestions pour les outils gourmands, les mémoires trop lourdes et les avertissements de capacité ; `all` déplie le détail par élément en plein écran.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation des commandes retire /context ou change son affichage ou l'argument all."
+      },
+      {
+       "affirmation": "Environ 70 mémoires automatiques dans le dossier ~/projets et 7 dans ~ au 04/10 ; mémoire décrite comme très utilisée.",
+       "source": "contexte:config.claude-code.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Un relevé ultérieur montre une forte réduction des mémoires automatiques."
+      },
+      {
+       "affirmation": "Les connecteurs de compte claude.ai s'appliquent à tous les projets par défaut ; trading-sim les reçoit car son .claude/settings.json ne les liste pas en deny.",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le deny des connecteurs est ajouté dans le settings.json de trading-sim ou les connecteurs de compte sont retirés."
+      },
+      {
+       "affirmation": "Parmi les frictions récurrentes : limites d'usage (hebdomadaire et Fable) et coût en jetons des prompts d'audit très longs.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md retire ces frictions de la liste des frictions récurrentes."
+      }
+     ],
+     "raison": "section:config.claude-code.interface"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Tes sessions chargent beaucoup de mémoires automatiques (environ 70 dans `~/projets`). Les connecteurs de compte claude.ai s'appliquent aussi à trading-sim. Lance `/context all` dans une session de `~/projets` et dans celle de trading-sim : tu verras ce que mémoires et connecteurs prennent au contexte, alors que les limites d'usage et le coût en jetons sont des frictions récurrentes.\n\n(Les apostrophes droites du texte sont conservées.)"
+     },
+     "raison": "section:config.claude-code.interface"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.interface": {
-     "sha1": "585bf9bde6f77d1a08b743563de158ea53fe1360",
-     "pourquoi": "Mémoire automatique très utilisée (environ 70 mémoires dans ~/projets, 7 dans ~) : c'est ce que /context signale comme surcharge."
-    },
     "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "Les connecteurs de compte claude.ai s'appliquent à tous les projets, trading-sim compris, faute de deny : leur poids en contexte est à mesurer."
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Les sessions consultent le connecteur de référence avant un choix de commande, d'outil ou de modèle."
     },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Les limites d'usage et le coût en jetons figurent parmi les frictions récurrentes observées."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Les limites des comptes Claude servent à planifier le travail."
     }
    },
-   "exemple_origine": "compose",
+   "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "/context affiche l'usage du contexte en grille colorée, avec des suggestions pour les outils gourmands, les mémoires trop lourdes et les avertissements de capacité ; `all` déplie le détail par élément en plein écran.",
+     "affirmation": "`/context` affiche l'usage du contexte en grille colorée, avec des suggestions pour les outils gourmands en contexte, les mémoires trop lourdes et les avertissements de capacité ; `all` déplie le détail par élément en plein écran.",
      "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
+     "releve_le": "2026-12-10",
      "caduc_si": "La documentation des commandes retire /context ou change son affichage ou l'argument all."
     },
     {
-     "affirmation": "Environ 70 mémoires automatiques dans le dossier ~/projets et 7 dans ~ au 04/10 ; mémoire décrite comme très utilisée.",
-     "source": "contexte:config.claude-code.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Un relevé ultérieur montre une forte réduction des mémoires automatiques."
-    },
-    {
-     "affirmation": "Les connecteurs de compte claude.ai s'appliquent à tous les projets par défaut ; trading-sim les reçoit car son .claude/settings.json ne les liste pas en deny.",
+     "affirmation": "En dehors des passages de veille, les sessions consultent le connecteur de référence avant un choix de commande, d'outil, de modèle ou d'effort.",
      "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le deny des connecteurs est ajouté dans le settings.json de trading-sim ou les connecteurs de compte sont retirés."
+     "releve_le": "2026-12-10",
+     "caduc_si": "CONTEXTE.md ne décrit plus la consultation du connecteur de référence par les sessions."
     },
     {
-     "affirmation": "Parmi les frictions récurrentes : limites d'usage (hebdomadaire et Fable) et coût en jetons des prompts d'audit très longs.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md retire ces frictions de la liste des frictions récurrentes."
+     "affirmation": "Plusieurs comptes Claude participent au développement ; leurs limites et remises servent à planifier le travail.",
+     "source": "contexte:config.claude-code",
+     "releve_le": "2026-12-10",
+     "caduc_si": "CONTEXTE.md ne dit plus que les limites des comptes servent à planifier le travail."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude",
+     "chef-dev"
+    ],
+    "outil": "Claude Code /context",
+    "niveau": "surveiller",
+    "action": "Lancer /context dans une session de mission de code avec le connecteur de référence chargé et relever la part de ses outils dans le contexte.",
+    "commande": "/context [all]",
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-copy",
@@ -5034,7 +5288,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Tu construis la Console (`carnet-console`, React avec Vite) avec Claude Design et veux en découvrir toutes les possibilités : la prochaine fois qu'une session Claude Code demande `/design consent`, tape-le toi-même ; résultat attendu : Claude ne devrait plus le redemander, et `/design revoke` retire l'accès si tu veux revenir en arrière."
+    "pourquoi": "Prérequis d'un essai de Claude Design sur delta-desktop (prototype d'une interaction de Lanternes comme critère visible avant réception) : quand Claude demande `/design consent`, la session Design le tape elle-même ; `/design revoke` retire l'accès si l'essai n'est pas retenu."
    },
    "sources": [
     {
@@ -5044,21 +5298,21 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Claude Design : usage intensif, souhait de découvrir toutes ses possibilités, `/design` à recommander."
+    "methode.juger-design": {
+     "sha1": "adb514acbb67917045bb3ba63e4ddf050035a1d6",
+     "pourquoi": "Les équipes Design définissent les effets attendus du Bureau et de l'Univers 3D avant la réception visuelle."
     },
     "projet.delta-desktop": {
-     "sha1": "bcdecc74bfe1927a9a93fd72ed85838462d80929",
-     "pourquoi": "La Console de pilotage (`carnet-console`, React avec Vite) est construite avec Claude Design."
+     "sha1": "8f504cb798db7c8cdd5d126fc2cdd0f429d20969",
+     "pourquoi": "Lanternes et Univers 3D ; une nouveauté de rendu s'évalue sur un critère visible."
     }
    },
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-21",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-10-21",
@@ -5067,6 +5321,44 @@
     {
      "date": "2026-10-21",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/design consent` donne à Claude l'accès à Claude Design et `/design revoke` le retire ; quand une réponse de Claude demande `/design consent`, il faut le taper soi-même à l'invite de Claude Code.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-21",
+       "caduc_si": "La commande `/design consent` change de syntaxe ou disparaît de la documentation des commandes."
+      },
+      {
+       "affirmation": "Sylvain utilise Claude Design intensivement et veut en découvrir toutes les possibilités ; `/design` n'est plus à ignorer mais à recommander.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-21",
+       "caduc_si": "CONTEXTE.md ne décrit plus l'usage de Claude Design ou Sylvain déclare l'abandonner."
+      },
+      {
+       "affirmation": "La Console de pilotage `carnet-console` est en React avec Vite et construite par la session Design (Claude Design).",
+       "source": "contexte:projet.delta-desktop",
+       "releve_le": "2026-10-21",
+       "caduc_si": "CONTEXTE.md ne décrit plus la Console comme construite avec Claude Design."
+      }
+     ],
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Tu construis la Console (`carnet-console`, React avec Vite) avec Claude Design et veux en découvrir toutes les possibilités : la prochaine fois qu'une session Claude Code demande `/design consent`, tape-le toi-même ; résultat attendu : Claude ne devrait plus le redemander, et `/design revoke` retire l'accès si tu veux revenir en arrière."
+     },
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
@@ -5074,23 +5366,33 @@
     {
      "affirmation": "`/design consent` donne à Claude l'accès à Claude Design et `/design revoke` le retire ; quand une réponse de Claude demande `/design consent`, il faut le taper soi-même à l'invite de Claude Code.",
      "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-21",
+     "releve_le": "2026-12-10",
      "caduc_si": "La commande `/design consent` change de syntaxe ou disparaît de la documentation des commandes."
     },
     {
-     "affirmation": "Sylvain utilise Claude Design intensivement et veut en découvrir toutes les possibilités ; `/design` n'est plus à ignorer mais à recommander.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-21",
-     "caduc_si": "CONTEXTE.md ne décrit plus l'usage de Claude Design ou Sylvain déclare l'abandonner."
+     "affirmation": "Les équipes Design définissent les effets attendus dans le Bureau et l'Univers 3D avant la réception visuelle.",
+     "source": "contexte:methode.juger-design",
+     "releve_le": "2026-12-10",
+     "caduc_si": "CONTEXTE.md ne confie plus aux équipes Design la définition des effets attendus."
     },
     {
-     "affirmation": "La Console de pilotage `carnet-console` est en React avec Vite et construite par la session Design (Claude Design).",
+     "affirmation": "Une nouveauté de rendu ou d'interaction du Bureau s'évalue à partir d'un critère visible et d'une preuve au banc.",
      "source": "contexte:projet.delta-desktop",
-     "releve_le": "2026-10-21",
-     "caduc_si": "CONTEXTE.md ne décrit plus la Console comme construite avec Claude Design."
+     "releve_le": "2026-12-10",
+     "caduc_si": "CONTEXTE.md change la façon d'évaluer une nouveauté de rendu du Bureau."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "design-desktop-univers",
+     "design-univers-3d"
+    ],
+    "outil": "Claude Code /design consent",
+    "niveau": "surveiller",
+    "action": "Pendant un essai de Claude Design sur delta-desktop, taper /design consent quand Claude le demande, puis /design revoke si l'essai n'est pas retenu.",
+    "commande": "/design consent",
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-design-login",
@@ -5098,7 +5400,7 @@
    "categorie": "commandes",
    "nom": "/design-login",
    "gabarit": "complet",
-   "description": "Autorise, avec ton compte claude.ai, l'accès aux design systems dont `/design-sync` a besoin ; la documentation dit de la relancer chaque fois que `/design-sync` ou `/design consent` le demandent. Cette connexion vise le site autonome claude.ai/design, qui ferme au plus tard le 14 décembre 2026 ; la documentation renvoie à l'article du support « Move from standalone Claude Design to Claude ».",
+   "description": "Autorise, avec ton compte claude.ai, l'accès aux design systems dont `/design-sync` a besoin ; à relancer chaque fois que `/design-sync` ou `/design consent` le demandent. Cette connexion vise le site autonome claude.ai/design, qui ferme au plus tard le 14 décembre 2026 ; la documentation renvoie à l'article « Move from standalone Claude Design to Claude ».",
    "description_source": "Authorize design-system access for /design-sync with your claude.ai account. Sign in with /design-login whenever /design-sync or /design consent tells you to. This sign-in is for the standalone Claude Design site at claude.ai/design, which closes by December 14, 2026; see Move from standalone Claude Design to Claude",
    "usage": "/design-login",
    "usage_nature": "syntaxe",
@@ -5106,8 +5408,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Prérequis de `/design-sync` pour le design system React de la Console (`carnet-console`) : lance `/design-login` dans une session sur ce dépôt, puis `/design-sync` ; attendu : plus de demande de connexion (geste de compte, à toi). Limite : elle vise le site autonome claude.ai/design, qui ferme au plus tard le 14/12/2026 ; lis l'article de migration avant cette date."
+    "verdict": "ignorer",
+    "pourquoi": "Connexion au site autonome claude.ai/design, qui ferme au plus tard le 14/12/2026, et CONTEXTE.md ne décrit aucun usage de ce site ; un essai de Claude Design passerait par `/design-sync`, qui publie un artefact sur claude.ai."
    },
    "sources": [
     {
@@ -5120,7 +5422,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-30",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5288,48 +5590,69 @@
     {
      "date": "2026-11-30",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "/design-login autorise l'accès aux design systems pour /design-sync avec le compte claude.ai, et se relance quand /design-sync ou /design consent le demandent.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-11-30",
+       "caduc_si": "la commande change de rôle ou disparaît de la page des commandes de Claude Code"
+      },
+      {
+       "affirmation": "Cette connexion vise le site autonome claude.ai/design, qui ferme au plus tard le 14 décembre 2026 ; la page renvoie à l'article « Move from standalone Claude Design to Claude ».",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-11-30",
+       "caduc_si": "la date de fermeture change ou la documentation retire la mention du site autonome",
+       "revoir_le": "2026-12-14"
+      },
+      {
+       "affirmation": "Sylvain utilise Claude Design intensivement et la Console de pilotage est en React, ce qui rend /design-sync pertinent.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-11-30",
+       "caduc_si": "Sylvain cesse d'utiliser Claude Design ou la Console quitte React"
+      },
+      {
+       "affirmation": "Les gestes de compte, de paiement et d'identifiants (autorisation OAuth comprise) restent à Sylvain.",
+       "source": "contexte:config.claude-code.mode-auto",
+       "releve_le": "2026-11-30",
+       "caduc_si": "Sylvain délègue les autorisations de compte à une session"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Prérequis de `/design-sync` pour le design system React de la Console (`carnet-console`) : lance `/design-login` dans une session sur ce dépôt, puis `/design-sync` ; attendu : plus de demande de connexion (geste de compte, à toi). Limite : elle vise le site autonome claude.ai/design, qui ferme au plus tard le 14/12/2026 ; lis l'article de migration avant cette date."
+     },
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Claude Design utilisé intensivement, Console en React ; /design-login à recommander et expliquer (consigne du 29/09)."
-    },
-    "config.claude-code.mode-auto": {
-     "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
-     "pourquoi": "Les gestes de compte et d'identifiants restent à Sylvain."
+    "methode.juger-design": {
+     "sha1": "adb514acbb67917045bb3ba63e4ddf050035a1d6",
+     "pourquoi": "Les équipes Design préparent les critères visuels ; aucun usage du site claude.ai/design décrit."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "/design-login autorise l'accès aux design systems pour /design-sync avec le compte claude.ai, et se relance quand /design-sync ou /design consent le demandent.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-11-30",
-     "caduc_si": "la commande change de rôle ou disparaît de la page des commandes de Claude Code"
-    },
-    {
-     "affirmation": "Cette connexion vise le site autonome claude.ai/design, qui ferme au plus tard le 14 décembre 2026 ; la page renvoie à l'article « Move from standalone Claude Design to Claude ».",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-11-30",
-     "caduc_si": "la date de fermeture change ou la documentation retire la mention du site autonome",
-     "revoir_le": "2026-12-14"
-    },
-    {
-     "affirmation": "Sylvain utilise Claude Design intensivement et la Console de pilotage est en React, ce qui rend /design-sync pertinent.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-11-30",
-     "caduc_si": "Sylvain cesse d'utiliser Claude Design ou la Console quitte React"
-    },
-    {
-     "affirmation": "Les gestes de compte, de paiement et d'identifiants (autorisation OAuth comprise) restent à Sylvain.",
-     "source": "contexte:config.claude-code.mode-auto",
-     "releve_le": "2026-11-30",
-     "caduc_si": "Sylvain délègue les autorisations de compte à une session"
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /design-login",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-desktop",
@@ -5411,7 +5734,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Avant un commit sur trading-sim, où les commits sont rares et formels (passés par une PR), `/diff` relit dans la session ce que Claude a modifié ; résultat attendu : la liste des fichiers touchés avant le `git commit`."
+    "pourquoi": "Un développeur Claude livre une branche depuis son worktree et le relecteur vérifie cette révision : avant la livraison, `/diff` dans la session de mission relirait les changements faits par Claude ; attendu : aucun fichier hors du but de la mission dans la branche remise au banc."
    },
    "sources": [
     {
@@ -5424,7 +5747,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5449,53 +5772,94 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La commande /diff permet de relire les changements de l'arbre de travail, y compris les modifications faites par Claude jusque-là.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la commande /diff disparaît de la documentation ou ne montre plus les modifications faites par Claude"
+      },
+      {
+       "affirmation": "Sur trading-sim, les commits sont rares et formels (préfixes docs:, fix:, audit:, decision:) et passent par une PR.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus des commits rares et formels passés par une PR sur trading-sim"
+      },
+      {
+       "affirmation": "Sur trading-sim, Claude Code exécute les missions, tandis que ChatGPT conçoit et arbitre et que Codex audite.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus Claude Code comme exécutant sur trading-sim"
+      },
+      {
+       "affirmation": "Le dépôt trading-sim compte 20 commits en 60 jours, par salves, et une modification locale de la spécification (passage à r3.5) reste non commitée car l'audit correspondant l'a rejetée.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus ce projet ou cet état du dépôt"
+      },
+      {
+       "affirmation": "trading-sim est en régime VALIDATIONS_CHOISIES : un tour de revue par jalon, et Sylvain seul donne le go.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "trading-sim passe en FULL_AUTO ou CONTEXTE.md ne mentionne plus ce régime de validation"
+      }
+     ],
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Avant un commit sur trading-sim, où les commits sont rares et formels (passés par une PR), `/diff` relit dans la session ce que Claude a modifié ; résultat attendu : la liste des fichiers touchés avant le `git commit`."
+     },
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "commits rares et formels par PR : relire le diff avant"
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Le développeur livre une branche depuis son worktree ; le relecteur vérifie la révision livrée."
     },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "commits formels sur trading-sim, petits et fréquents sur carnet"
+    "config.claude-code.regles-globales": {
+     "sha1": "8addb18efe54c99ac4386d81e85e8e2c7f677b27",
+     "pourquoi": "Une mission donne un but vérifiable et les critères de réception."
     }
    },
-   "exemple_origine": "compose",
+   "exemple_origine": "source",
    "provenance": [
     {
      "affirmation": "La commande /diff permet de relire les changements de l'arbre de travail, y compris les modifications faites par Claude jusque-là.",
      "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la commande /diff disparaît de la documentation ou ne montre plus les modifications faites par Claude"
+     "releve_le": "2026-12-10",
+     "caduc_si": "La commande /diff disparaît de la documentation ou ne montre plus les modifications faites par Claude."
     },
     {
-     "affirmation": "Sur trading-sim, les commits sont rares et formels (préfixes docs:, fix:, audit:, decision:) et passent par une PR.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus des commits rares et formels passés par une PR sur trading-sim"
-    },
-    {
-     "affirmation": "Sur trading-sim, Claude Code exécute les missions, tandis que ChatGPT conçoit et arbitre et que Codex audite.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus Claude Code comme exécutant sur trading-sim"
-    },
-    {
-     "affirmation": "Le dépôt trading-sim compte 20 commits en 60 jours, par salves, et une modification locale de la spécification (passage à r3.5) reste non commitée car l'audit correspondant l'a rejetée.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus ce projet ou cet état du dépôt"
-    },
-    {
-     "affirmation": "trading-sim est en régime VALIDATIONS_CHOISIES : un tour de revue par jalon, et Sylvain seul donne le go.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "trading-sim passe en FULL_AUTO ou CONTEXTE.md ne mentionne plus ce régime de validation"
+     "affirmation": "Un développeur livre une branche depuis son worktree ; le banc fournit la preuve sur la révision livrée et le relecteur vérifie cette révision.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-10",
+     "caduc_si": "CONTEXTE.md ne décrit plus la livraison en branche depuis un worktree."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "Claude Code /diff",
+    "niveau": "surveiller",
+    "action": "Avant de livrer la branche d'une mission, lancer /diff et vérifier que seuls les fichiers du but de la mission ont changé.",
+    "commande": "/diff",
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-effort",
