@@ -8,6 +8,7 @@ import { developperModeles } from "../../docs/assets/kb-modeles.mjs";
 const app = fs.readFileSync(new URL("../../docs/assets/app.js", import.meta.url), "utf8");
 const doc = JSON.parse(fs.readFileSync(new URL("../../docs/data/kb/modeles.json", import.meta.url), "utf8"));
 const docMixte = JSON.parse(fs.readFileSync(new URL("../../kb-modeles/catalogue.json", import.meta.url), "utf8"));
+const modelesPropres = new Set(Object.keys(docMixte.modeles).filter((cle) => docMixte.modeles[cle].portee === "propre"));
 // L3 : génération commune publiée (docs/commun/v1/<génération>/kb/modeles.json), même lecteur
 const generation = JSON.parse(fs.readFileSync(new URL("../../docs/commun/v1/index.json", import.meta.url), "utf8")).generation;
 const docCommun = JSON.parse(fs.readFileSync(new URL(`../../docs/commun/v1/${generation}/kb/modeles.json`, import.meta.url), "utf8"));
@@ -78,7 +79,13 @@ test("site : classement mixte, filtre produit et catégorie portent sur les fich
   for (const e of mixte) e._texte = api.sansAccents(`${e.nom} ${e.description} ${e.usage}`);
   api.etat.kb.entrees = mixte;
   api.kbFiltre.produit = "codex";
-  assert.deepEqual(new Set(api.filtrerKb().map(e => e.modele)), new Set(["gpt-6.1-sol", "gpt-6-luna", "gpt-6-astra", "gemini-4-argon", "gemini-3.8-flash", "antigravity-claude-sonnet-5-5", "antigravity-claude-opus-5-5", "gpt-oss-120b", "Qwen3.5-4B", "Qwen3.5-9B", "gpt-oss-20b", "Qwen3-Embedding-0.6B"]));
+  assert.deepEqual(new Set(api.filtrerKb().map(e => e.modele)), new Set(["gpt-6.1-sol", "gpt-6-luna", "gpt-6-astra", "gemini-4-argon", "gemini-3.8-flash", "antigravity-claude-sonnet-5-5", "antigravity-claude-opus-5-5", "gpt-oss-120b"]));
+  assert.equal(modelesPropres.size, 4);
+  for (const modele of modelesPropres) {
+    api.kbFiltre.q = modele.toLowerCase();
+    assert.ok(!api.filtrerKb().some(e => e.modele === modele), modele);
+  }
+  api.kbFiltre.q = "";
   api.kbFiltre.produit = "claude-code";
   assert.ok(api.filtrerKb().some(e => e.id === "doc"));
   assert.ok(api.filtrerKb().some(e => e.modele === "claude-sonnet-5-5"));
@@ -124,7 +131,8 @@ test("L3 : aucun constat interne ni recommandation OPÉRER, ancien JSON mixte co
   assert.ok(docMixte.entrees.some((e) => e.recommandation_operer));
   for (const [source, brut] of [["ancien", docMixte], ["public", doc], ["commun", docCommun]]) {
     const es = developperModeles(brut);
-    assert.equal(es.length, docCommun.entrees.length, source);
+    const attendu = source === "ancien" ? docMixte.entrees : docMixte.entrees.filter(e => !modelesPropres.has(e.modele));
+    assert.deepEqual(es.map(e => e.id).sort(), attendu.map(e => e.id).sort(), source);
     assert.deepEqual(developperMcp(brut), es, source);
     for (const e of es) {
       for (const k of ["constats_internes", "recommandation_operer", "recommandation", "sources_internes"]) assert.ok(!(k in e), `${source} ${e.id} : ${k}`);
