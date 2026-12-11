@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "parametres",
- "maj_le": "2026-12-10",
+ "maj_le": "2026-12-11",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -46,8 +46,8 @@
   "projet.veille-shopify",
   "usage.hors-machine"
  ],
- "total": 709,
- "commentees": 560,
+ "total": 710,
+ "commentees": 556,
  "entrees": [
   {
    "id": "claude-code-parametres-add-dir",
@@ -7184,7 +7184,7 @@
    "nom": "CLAUDE_CODE_AUTO_MODE_SERVER",
    "gabarit": "court",
    "description": "Variable qui décide si Claude Code demande au serveur de juger les actions du mode auto ; `0` revient aux requêtes du classificateur propre à Claude Code (2.1.271 et plus, 2.1.281 et plus sur une connexion directe à l'API).",
-   "description_source": "Controls whether Claude Code asks the server to review auto mode actions. Set to 0 to stop asking the server. On a direct connection to the Anthropic API, requires v2.1.281 or later. The linked section lists which sessions ask the server when the variable is unset, and from which version. Requires Claude Code v2.1.271 or later",
+   "description_source": "Controls whether Claude Code asks the server to review auto mode actions. Set to 0 to stop asking the server. On a direct connection to the Anthropic API, requires v2.1.281 or later. The linked section lists which sessions ask the server when the variable is unset, and from which version. Requires Claude Code v2.1.271 or later. If your self-hosted runners run PR Steward, see what PR Steward needs from them",
    "usage": "CLAUDE_CODE_AUTO_MODE_SERVER",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -7205,7 +7205,7 @@
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-12-08",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-09-23",
@@ -7229,6 +7229,10 @@
     },
     {
      "date": "2026-12-08",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-11",
      "changement": "description d'origine modifiée dans la documentation"
     }
    ],
@@ -13878,7 +13882,7 @@
    "nom": "CLAUDE_CODE_NEW_INIT",
    "gabarit": "court",
    "description": "Variable qui fait de `/init` un parcours interactif demandant quels fichiers générer (CLAUDE.md, skills, hooks).",
-   "description_source": "Set to 1 to make /init run an interactive setup flow. The flow asks which files to generate, including CLAUDE.md, skills, and hooks, before exploring the codebase and writing them. Without this variable, /init generates a CLAUDE.md automatically without prompting",
+   "description_source": "Set to 1 to make /init run an interactive setup flow. The flow asks which files to generate, including CLAUDE.md, skills, and hooks, before exploring the codebase and writing them",
    "usage": "CLAUDE_CODE_NEW_INIT",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -13895,11 +13899,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-09-23",
@@ -13908,6 +13912,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
@@ -16115,7 +16123,7 @@
    "nom": "CLAUDE_CODE_SIMPLE",
    "gabarit": "court",
    "description": "Variable qui, à 1, lance Claude Code avec un prompt système minimal et seulement Bash, la lecture et l'édition de fichiers, sans hooks, skills, mémoire automatique ni CLAUDE.md, et sans lire les jetons OAuth (équivalent de `--bare`).",
-   "description_source": "Set to 1 to run with a minimal system prompt and the Bash, file read, and file edit tools. MCP tools from --mcp-config are still available. OAuth tokens and keychain credentials aren't read, so for the Anthropic API, set ANTHROPIC_API_KEY or an apiKeyHelper in --settings. Equivalent to passing --bare",
+   "description_source": "Set to 1 to run with a minimal system prompt and the Bash, file read, and file edit tools. MCP tools from --mcp-config are still available. For the Anthropic API, set ANTHROPIC_API_KEY in the environment or supply an apiKeyHelper in --settings. Equivalent to passing --bare",
    "usage": "CLAUDE_CODE_SIMPLE",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -16136,7 +16144,7 @@
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-11-18",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-09-23",
@@ -16164,6 +16172,10 @@
     },
     {
      "date": "2026-11-18",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-11",
      "changement": "description d'origine modifiée dans la documentation"
     }
    ],
@@ -20170,7 +20182,7 @@
    "nom": "deniedMcpServers",
    "gabarit": "court",
    "description": "Réglage qui bloque des serveurs MCP précis, par nom ou par URL, où qu'ils soient définis, plugins et connecteurs claude.ai récupérés par Claude Code compris.",
-   "description_source": "Block specific MCP servers. An entry in managed or user settings blocks a matching server wherever it's defined, other than in-process type: \"sdk\" servers. The entry can block servers from managed-mcp.json or managedMcpServers, and the claude.ai connectors Claude Code fetches itself.",
+   "description_source": "Block specific MCP servers. An entry in managed or user settings blocks a matching server that Claude Code loads itself. The entry can block servers from managed-mcp.json or managedMcpServers, and the claude.ai connectors Claude Code fetches itself.",
    "usage": "{\n  \"deniedMcpServers\": [\n    { \"serverName\": \"filesystem\" }\n  ]\n}",
    "usage_nature": "syntaxe",
    "exemple": "{\n  \"deniedMcpServers\": [\n    { \"serverName\": \"filesystem\" }\n  ]\n}",
@@ -20191,7 +20203,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "MCP",
-   "maj_le": "2026-12-10",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-09-23",
@@ -20265,6 +20277,10 @@
       }
      ],
      "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
@@ -26066,6 +26082,56 @@
    "impact_equipe": null
   },
   {
+   "id": "claude-code-parametres-hook-interrupt",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "Hook Interrupt",
+   "gabarit": "court",
+   "description": "Événement de hook exécuté quand une interruption, par exemple Esc, met fin au tour de Claude dans la conversation principale ; il sert à journaliser un tour interrompu ou à nettoyer après lui.",
+   "description_source": "Runs when an interrupt ends Claude's turn in the main conversation, such as when you press Esc. Use it to log an interrupted turn or clean up after one. Apart from terminalSequence, Claude Code ignores the hook's output and exit code.",
+   "usage": "{\n  \"hooks\": {\n    \"Interrupt\": [\n      {\n        \"matcher\": \"user\",\n        \"hooks\": [\n          { \"type\": \"command\", \"command\": \"jq -c '{source, reason}' >> ~/claude-interrupts.log\" }\n        ]\n      }\n    ]\n  }\n}",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun hook de Claude Code ni besoin de tracer les interruptions de tour."
+   },
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Hook Interrupt de Claude Code",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/hooks#interrupt"
+   },
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/hooks#interrupt",
+     "libelle": "hooks",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
+   "retiree": false,
+   "origine": "cc-hooks",
+   "groupe": "Hook events",
+   "maj_le": "2026-12-11",
+   "historique": [
+    {
+     "date": "2026-12-11",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "commentée"
+    }
+   ]
+  },
+  {
    "id": "claude-code-parametres-hook-messagedisplay",
    "produit": "claude-code",
    "categorie": "parametres",
@@ -27182,7 +27248,7 @@
    "nom": "Hook Stop",
    "gabarit": "court",
    "description": "Événement de hook déclenché quand l'agent principal a fini de répondre, sauf interruption ; `StopFailure` couvre les erreurs d'API.",
-   "description_source": "Runs when the main Claude Code agent has finished responding. Does not run if the stoppage occurred due to a user interrupt. API errors fire StopFailure instead.",
+   "description_source": "Runs when the main Claude Code agent has finished responding. Does not run if the stoppage occurred due to a user interrupt. For that case, use Interrupt. API errors fire StopFailure instead of Stop.",
    "usage": "{\n  \"session_id\": \"abc123\",\n  \"transcript_path\": \"~/.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl\",\n  \"cwd\": \"<dossier-personnel>\",\n  \"permission_mode\": \"default\",\n  \"hook_event_name\": \"Stop\",\n  \"stop_hook_active\": true,\n  \"last_assistant_message\": \"I've completed the refactoring. Here's a summary...\",\n  \"background_tasks\": [\n    {\n      \"id\": \"task-001\",\n      \"type\": \"shell\",\n…",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -27199,11 +27265,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-hooks",
    "groupe": "Hook events",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-09-23",
@@ -27216,6 +27282,10 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
@@ -29444,7 +29514,7 @@
    "nom": "maxEffortLevel",
    "gabarit": "court",
    "description": "Réglage qui plafonne le niveau d'effort d'une session, quelle que soit sa source (`/effort`, `--effort`, sélecteur `/model`, skill, sous-agent ou défaut du modèle).",
-   "description_source": "Cap the effort level a session can use, leaving lower levels available. Any higher level runs at the cap instead, including one from /effort, the /model picker, --effort, CLAUDE_CODE_EFFORT_LEVEL, a skill's or subagent's effort frontmatter, or the model's own default. Claude Code applies the cap itself before each request, so it holds on every provider, including Amazon Bedrock, Google Cloud's Agent Platform, and Microsoft Foundry. Requires Claude Code v2.1.267 or later.",
+   "description_source": "Cap the effort level a session can use, leaving lower levels available. Requires Claude Code v2.1.267 or later.",
    "usage": "{\n  \"maxEffortLevel\": \"medium\",\n  \"modelSettings\": {\n    \"claude-sonnet-4-6\": {\n      \"maxEffortLevel\": \"max\"\n    }\n  }\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -29461,11 +29531,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Model and responses",
-   "maj_le": "2026-11-07",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-09-23",
@@ -29486,6 +29556,10 @@
     {
      "date": "2026-11-07",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
@@ -35770,7 +35844,7 @@
    "nom": "sandbox.network.deniedDomains",
    "gabarit": "court",
    "description": "Réglage des domaines bloqués pour le trafic sortant des commandes isolées, prioritaire sur `allowedDomains`.",
-   "description_source": "Block domains for outbound traffic from sandboxed commands, using the same wildcard, port, and IPv6 syntax as allowedDomains. A denied domain stays blocked even when an allowedDomains entry matches it too.",
+   "description_source": "Block domains for outbound traffic from sandboxed commands, using the same wildcard, port, and IPv6 syntax as allowedDomains. A denied domain stays blocked even when an allowedDomains entry matches it too. A domain entry without a wildcard blocks only the exact host it names, so bitbucket.org doesn't block ssh.bitbucket.org, Bitbucket Cloud's SSH host. To block both and every other subdomain, list bitbucket.org and *.bitbucket.org.",
    "usage": "{\n  \"sandbox\": {\n    \"network\": {\n      \"deniedDomains\": [\"sensitive.cloud.example.com\"]\n    }\n  }\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -35787,11 +35861,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Sandbox settings",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-09-23",
@@ -35808,6 +35882,10 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
@@ -38968,7 +39046,7 @@
    "nom": "useAutoModeDuringPlan",
    "gabarit": "court",
    "description": "Réglage qui fait examiner ou non par le classificateur du mode auto les commandes shell en mode plan ; à `false`, chaque commande hors lecture seule demande une permission.",
-   "description_source": "Choose whether Claude Code uses the auto mode classifier to review shell commands in plan mode. With the default true, the classifier reviews each command during planning when auto mode is available and you see no prompt, except for critical-path removals. Set false to get a permission prompt for every command outside the built-in read-only set. Appears in /config as Use auto mode during plan.",
+   "description_source": "Choose whether Claude Code uses the auto mode classifier to review shell commands in plan mode. Appears in /config as Use auto mode during plan.",
    "usage": "{\n  \"useAutoModeDuringPlan\": false\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -38985,11 +39063,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Permission settings",
-   "maj_le": "2026-09-27",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-09-23",
@@ -39006,6 +39084,10 @@
     {
      "date": "2026-09-27",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "101f739b47a70776e63f9431134f59b06f64a451",

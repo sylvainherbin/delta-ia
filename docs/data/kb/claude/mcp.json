@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "mcp",
- "maj_le": "2026-12-07",
+ "maj_le": "2026-12-11",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -46,8 +46,8 @@
   "projet.veille-shopify",
   "usage.hors-machine"
  ],
- "total": 60,
- "commentees": 60,
+ "total": 61,
+ "commentees": 57,
  "entrees": [
   {
    "id": "claude-code-mcp-add-a-connector-from-your-terminal",
@@ -355,7 +355,7 @@
    "nom": "Automatic backgrounding of long tool calls",
    "gabarit": "complet",
    "description": "Un appel d'outil MCP de la conversation principale encore en cours après deux minutes passe en tâche d'arrière-plan au lieu de bloquer la session ; Claude reçoit l'identifiant de la tâche et continue, le résultat arrive en notification. `/tasks` liste ces tâches et permet de les arrêter, sans garantie que le serveur s'arrête ; elles ne survivent pas à la sortie de la session. `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` change le seuil (`0` coupe le mécanisme) ; les appels des sous-agents et du mode non interactif ne passent pas en arrière-plan.",
-   "description_source": "If a background call's detail view in /tasks says the call keeps running after you exit, see MCP tasks that run on the server.",
+   "description_source": "An MCP tool call in the main conversation that runs past two minutes moves to a background task. Claude keeps working and gets the result when the call ends. In Code Mode, a call from code waits up to ten minutes before it becomes a background task, so that the code can get the result.",
    "usage": "/tasks",
    "usage_nature": "syntaxe",
    "exemple": "/tasks",
@@ -372,11 +372,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Installing MCP servers",
-   "maj_le": "2026-12-09",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-09-23",
@@ -409,6 +409,10 @@
     {
      "date": "2026-12-09",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
@@ -419,14 +423,7 @@
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": {
-    "roles": [],
-    "outil": "/tasks",
-    "niveau": "sans_objet",
-    "action": null,
-    "commande": null,
-    "url": "https://code.claude.com/docs/en/mcp#automatic-backgrounding-of-long-tool-calls"
-   }
+   "impact_equipe": null
   },
   {
    "id": "claude-code-mcp-automatic-reconnection",
@@ -500,6 +497,61 @@
    },
    "exemple_origine": "source",
    "impact_equipe": null
+  },
+  {
+   "id": "claude-code-mcp-choose-between-plugin-skills-and-mcp-skills",
+   "produit": "claude-code",
+   "categorie": "mcp",
+   "nom": "Choose between plugin skills and MCP skills",
+   "gabarit": "complet",
+   "description": "Critère de choix pour qui publie à la fois un plugin et un serveur MCP : le skill identique pour tous les utilisateurs va dans le plugin, celui dont le contenu dépend du compte (organisation, rôle, réglages) se sert depuis le serveur. Recevoir un skill de plugin suppose que l'utilisateur ait aussi le plugin.",
+   "description_source": "If you publish both a plugin and an MCP server, put a skill in the plugin when the skill is the same for every user. Serve a skill from the server when the skill's content depends on the user's account with your service, such as the account's organization, role, or settings. To get a plugin skill, users who connect to your server need the plugin too.",
+   "usage": "skills/",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md décrit un connecteur de référence consulté par les sessions, mais aucun skill servi par lui ni plugin publié par l'équipe."
+   },
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Skills servis par un serveur MCP",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/mcp#choose-between-plugin-skills-and-mcp-skills"
+   },
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/mcp#choose-between-plugin-skills-and-mcp-skills",
+     "libelle": "mcp",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code.mcp": {
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Le connecteur de référence est consulté par les sessions ; aucun skill servi par lui n'y est décrit."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-mcp",
+   "groupe": "Use skills from MCP servers",
+   "maj_le": "2026-12-11",
+   "historique": [
+    {
+     "date": "2026-12-11",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "commentée"
+    }
+   ]
   },
   {
    "id": "claude-code-mcp-configure-tool-search",
@@ -718,7 +770,7 @@
    "nom": "Disable claude.ai connectors",
    "gabarit": "complet",
    "description": "Le réglage `disableClaudeAiConnectors: true` coupe les connecteurs claude.ai que Claude Code récupère lui-même, dans n'importe quelle portée de réglages ; il n'agit pas sur les connecteurs livrés par un hôte cloud ou par l'app de bureau. `ENABLE_CLAUDEAI_MCP_SERVERS=false` produit le même effet pour la session de shell courante, et `deniedMcpServers` bloque un connecteur précis par nom ou par URL.",
-   "description_source": "Claude Code applies disableClaudeAiConnectors only to the connectors it fetches itself, not to the connectors a cloud host or the desktop app delivers. To turn off the connectors it fetches, set the setting to true in any settings scope:",
+   "description_source": "To turn off the claude.ai connectors that Claude Code fetches itself, set the disableClaudeAiConnectors setting to true in any settings scope:",
    "usage": "{\n  \"disableClaudeAiConnectors\": true\n}",
    "usage_nature": "syntaxe",
    "exemple": "ENABLE_CLAUDEAI_MCP_SERVERS=false claude",
@@ -735,11 +787,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Use MCP servers from claude.ai",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-09-23",
@@ -760,6 +812,55 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Claude Code applies disableClaudeAiConnectors only to the connectors it fetches itself, not to the connectors a cloud host or the desktop app delivers. To turn off the connectors it fetches, set the setting to true in any settings scope:",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le réglage `disableClaudeAiConnectors` mis à `true` désactive les connecteurs claude.ai que Claude Code récupère lui-même, et il peut être posé dans n'importe quelle portée de réglages.",
+       "source": "https://code.claude.com/docs/en/mcp#disable-claudeai-connectors",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le réglage `disableClaudeAiConnectors` change de nom ou de portée, ou disparaît de la documentation."
+      },
+      {
+       "affirmation": "`disableClaudeAiConnectors` ne s'applique pas aux connecteurs livrés par un hôte cloud ou par l'app de bureau.",
+       "source": "https://code.claude.com/docs/en/mcp#disable-claudeai-connectors",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation étend le réglage aux connecteurs fournis par un hôte cloud ou par l'app de bureau."
+      },
+      {
+       "affirmation": "trading-sim reçoit quand même les connecteurs de compte claude.ai, Delta-IA compris, car son `.claude/settings.json` ne les liste pas dans son `deny`, ce qui est contraire à sa règle « aucun accès web en Lot 001 ».",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne signale plus l'écart trading-sim, par exemple parce que le `deny` a été ajouté."
+      },
+      {
+       "affirmation": "Sylvain a transmis la question du `deny` des connecteurs de trading-sim à Work.",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md indique que Work a tranché la question ou qu'elle ne lui est plus confiée."
+      },
+      {
+       "affirmation": "`claude mcp list` du 12/10/2026 montre le connecteur `claude.ai Vercel` connecté, après sa fermeture par Sylvain le 24/09 puis une nouvelle autorisation.",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md indique que le connecteur claude.ai Vercel est de nouveau fermé."
+      },
+      {
+       "affirmation": "La politique de capacités de trading-sim prévoit d'interdire WebFetch, WebSearch, le navigateur et tous les connecteurs claude.ai (Gmail, Drive, Notion…) sur ce projet.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus cette politique de capacités pour trading-sim."
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
     }
    ],
    "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
@@ -774,44 +875,6 @@
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "Le réglage `disableClaudeAiConnectors` mis à `true` désactive les connecteurs claude.ai que Claude Code récupère lui-même, et il peut être posé dans n'importe quelle portée de réglages.",
-     "source": "https://code.claude.com/docs/en/mcp#disable-claudeai-connectors",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le réglage `disableClaudeAiConnectors` change de nom ou de portée, ou disparaît de la documentation."
-    },
-    {
-     "affirmation": "`disableClaudeAiConnectors` ne s'applique pas aux connecteurs livrés par un hôte cloud ou par l'app de bureau.",
-     "source": "https://code.claude.com/docs/en/mcp#disable-claudeai-connectors",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation étend le réglage aux connecteurs fournis par un hôte cloud ou par l'app de bureau."
-    },
-    {
-     "affirmation": "trading-sim reçoit quand même les connecteurs de compte claude.ai, Delta-IA compris, car son `.claude/settings.json` ne les liste pas dans son `deny`, ce qui est contraire à sa règle « aucun accès web en Lot 001 ».",
-     "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne signale plus l'écart trading-sim, par exemple parce que le `deny` a été ajouté."
-    },
-    {
-     "affirmation": "Sylvain a transmis la question du `deny` des connecteurs de trading-sim à Work.",
-     "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md indique que Work a tranché la question ou qu'elle ne lui est plus confiée."
-    },
-    {
-     "affirmation": "`claude mcp list` du 12/10/2026 montre le connecteur `claude.ai Vercel` connecté, après sa fermeture par Sylvain le 24/09 puis une nouvelle autorisation.",
-     "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md indique que le connecteur claude.ai Vercel est de nouveau fermé."
-    },
-    {
-     "affirmation": "La politique de capacités de trading-sim prévoit d'interdire WebFetch, WebSearch, le navigateur et tous les connecteurs claude.ai (Gmail, Drive, Notion…) sur ce projet.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus cette politique de capacités pour trading-sim."
-    }
-   ],
    "impact_equipe": null
   },
   {
@@ -1250,7 +1313,7 @@
    "nom": "How connectors reach Claude Code",
    "gabarit": "complet",
    "description": "Les connecteurs claude.ai arrivent différemment selon le lieu de la session : récupérés par Claude Code lui-même dans le terminal, transmis par l'hôte dans les sessions cloud, injectés par l'app de bureau dans ses sessions locales et SSH. `disableClaudeAiConnectors`, `ENABLE_CLAUDEAI_MCP_SERVERS` et `allowAllClaudeAiMcps` n'agissent que sur le premier cas ; dans l'app de bureau, seul le débranchement sur claude.ai/customize/connectors écarte un connecteur.",
-   "description_source": "Which settings govern a claude.ai connector depends on where your session runs, because only some sessions fetch connectors from claude.ai themselves. Each row below names how connectors arrive in one kind of session and what controls them there. The desktop app's WSL sessions have no row because connectors are still rolling out to them.",
+   "description_source": "This table shows how claude.ai connectors reach each kind of session and which settings control them there. The desktop app's WSL sessions have no row because connectors are still rolling out to them.",
    "usage": "managed-mcp.json",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -1267,11 +1330,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Use MCP servers from claude.ai",
-   "maj_le": "2026-11-07",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1300,6 +1363,10 @@
     {
      "date": "2026-11-07",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
@@ -3018,7 +3085,7 @@
    "nom": "Time limits on MCP tool calls",
    "gabarit": "complet",
    "description": "Borner la durée d'un appel d'outil MCP : champ `timeout` (millisecondes) dans l'entrée du serveur, ou variable `MCP_TOOL_TIMEOUT` pour tous les serveurs. Un appel sans réponse ni progression s'interrompt aussi après 5 minutes (HTTP, SSE) ou 30 minutes (stdio).",
-   "description_source": "To limit how long an MCP tool call can run:",
+   "description_source": "To limit how long an MCP tool call can run, set a value in milliseconds:",
    "usage": "timeout",
    "usage_nature": "syntaxe",
    "exemple": "\"timeout\": 600000",
@@ -3035,7 +3102,7 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
    "contexte_sections": {
     "config.claude-code.mcp": {
@@ -3046,7 +3113,7 @@
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Installing MCP servers",
-   "maj_le": "2026-10-24",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-10-24",
@@ -3059,6 +3126,10 @@
     {
      "date": "2026-10-24",
      "changement": "exemple ajouté"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "exemple_origine": "source",
