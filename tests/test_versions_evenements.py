@@ -107,6 +107,40 @@ def test_modeles_champ_version_si_present(tmp_path, monkeypatch):
     verifier_evenement(evenements[0], "modele", "modele-a", "1", "2")
 
 
+def test_t_journal_propre_enregistre_ajout_et_changement_de_version(tmp_path, monkeypatch):
+    doc = {"schema_version": 2, "modeles": {"modele-a": {"portee": "propre", "version": "1"}}}
+    monkeypatch.setattr(fm, "construire_modeles", lambda _: doc)
+    fm.ecrire_modeles(tmp_path)
+    assert lire_evenements(tmp_path) == [], "T-JOURNAL-PROPRE aucun historique au premier relevé"
+
+    doc["modeles"]["modele-a"]["version"] = "2"
+    doc["modeles"]["modele-b"] = {"portee": "propre"}
+    fm.ecrire_modeles(tmp_path)
+
+    evenements = lire_evenements(tmp_path)
+    assert [(e["modele"], e["avant"], e["apres"]) for e in evenements] == [
+        ("modele-a", "1", "2"), ("modele-b", None, "modele-b"),
+    ], "T-JOURNAL-PROPRE ajout et changement de version"
+    verifier_evenement(evenements[0], "modele", "modele-a", "1", "2")
+    verifier_evenement(evenements[1], "modele", "modele-b", None, "modele-b")
+    assert json.loads(fm.chemin_kb_modeles(tmp_path).read_text(encoding="utf-8"))["modeles"] == {}
+
+
+def test_modeles_premier_releve_local_reprend_ancienne_vue_publique(tmp_path, monkeypatch):
+    public = fm.chemin_kb_modeles(tmp_path)
+    public.parent.mkdir(parents=True)
+    public.write_text(json.dumps({"schema_version": 2, "modeles": {"modele-a": {"version": "1"}}}),
+                      encoding="utf-8")
+    doc = {"schema_version": 2, "modeles": {"modele-a": {"version": "2"}}}
+    monkeypatch.setattr(fm, "construire_modeles", lambda _: doc)
+
+    fm.ecrire_modeles(tmp_path)
+
+    evenements = lire_evenements(tmp_path)
+    assert len(evenements) == 1, "migration du journal depuis l’ancienne vue publique"
+    verifier_evenement(evenements[0], "modele", "modele-a", "1", "2")
+
+
 @pytest.mark.parametrize("producteur", ["outils", "modeles"])
 def test_journal_en_echec_ne_bloque_pas(tmp_path, monkeypatch, capsys, producteur):
     chemin_journal(tmp_path).mkdir(parents=True)

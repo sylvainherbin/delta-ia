@@ -66,7 +66,8 @@ def test_t_source_ne_projette_que_les_couples_communs(catalogue_exemple):
     assert cibles <= _ids(complet), "T-SOURCE catalogue complet"
 
 
-def test_t_garde_gen_refuse_une_fiche_propre_dans_une_generation_valide(tmp_path, catalogue_exemple, capsys):
+def test_t_garde_gen_refuse_une_fiche_propre_dans_une_generation_valide(tmp_path, catalogue_exemple, capsys, monkeypatch):
+    monkeypatch.setattr("deltalib.couches.sentinelles.termes_instance", lambda _: [])
     depot, _, _, ancien, _ = catalogue_exemple
     documents = {CHEMIN_MODELES: ancien}
     manifest = manifeste(documents, {})
@@ -88,6 +89,20 @@ def test_t_garde_public_nomme_la_fiche_et_le_fichier(catalogue_exemple):
     valider.verifier_modeles(depot, rapport)
     assert f"docs/data/{CHEMIN_MODELES}: modele-propre: {cible}" in rapport.erreurs, "T-GARDE-PUBLIC"
     assert f"docs/index-exemple.json: modele-propre: {cible}" in rapport.erreurs, "T-GARDE-PUBLIC index dérivé"
+
+
+def test_t_garde_jsonl_detecte_une_reference_propre_apres_un_separateur_unicode(catalogue_exemple):
+    depot, _, _, _, complet = catalogue_exemple
+    cible = next(e["id"] for e in complet["entrees"] if e["modele"] == EXEMPLE)
+    chemin = depot / "docs" / "index-exemple.jsonl"
+    premiere = json.dumps({"description": "Première partie\u2028seconde partie"}, ensure_ascii=False)
+    seconde = json.dumps({"references": [cible]})
+    chemin.write_text(f"{premiere}\n{seconde}\n", encoding="utf-8")
+
+    rapport = valider.Rapport()
+    valider.verifier_modeles(depot, rapport)
+
+    assert rapport.erreurs == [f"docs/index-exemple.jsonl: modele-propre: {cible}"], "T-GARDE-JSONL référence propre"
 
 
 def test_t_arbre_t_compte_sur_toutes_les_donnees_servies():

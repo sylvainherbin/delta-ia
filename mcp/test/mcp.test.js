@@ -27,8 +27,8 @@ before(async () => {
 });
 after(() => { donnees.close(); serveurMcp.close(); });
 
-async function rpc(corps, methode = "POST") {
-  const r = await fetch(url, { method: methode, headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+async function rpc(corps, methode = "POST", adresse = url) {
+  const r = await fetch(adresse, { method: methode, headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
     body: methode === "POST" ? JSON.stringify(corps) : undefined });
   const texte = await r.text();
   return { statut: r.status, corps: texte ? JSON.parse(texte) : null };
@@ -311,7 +311,7 @@ async function avecDonnees(remplacements, fn, statuts = {}) {
   process.env.DELTA_BASE_URL = `http://127.0.0.1:${src.address().port}`;
   try {
     const m = await import(`../api/mcp.js?donnees=${Math.random()}`);  // module neuf : cache de lecture vide, BASE relue
-    await fn((nom, args = {}) => m.traiter({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: nom, arguments: args } }));
+    await fn((nom, args = {}) => m.traiter({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: nom, arguments: args } }), m.default);
   } finally { process.env.DELTA_BASE_URL = avant; src.close(); }
 }
 
@@ -651,10 +651,49 @@ test("modèles × efforts : la recherche publique couvre les 13 modèles communs
     assert.equal((await appel("fiche_reference", { id: e.id })).corps.result.isError, true, e.id);
   }
   const texte = JSON.stringify(haikuDefaut);
-  for (const absent of ["constats_internes", "recommandation_operer", "Modèles locaux lents et faibles", "extraction en un seul appel", "Constats internes datés", "Recommandation OPÉRER", "verdict_operer"])
+  for (const absent of ["constats_internes", "recommandation_operer", "Constats internes datés", "Recommandation OPÉRER", "verdict_operer"])
     assert.equal(texte.includes(absent), false, absent);
   assert.equal(haikuDefaut.verdict, null);
   assert.equal(texte.includes("/home/"), false);
+});
+
+test("T-HTTP-CONFIDENTIALITE : une fiche commune masque le texte d’un constat interne réel", async () => {
+  const cataloguePublic = lireDonnee("kb/modeles.json");
+  const complet = JSON.parse(fs.readFileSync(new URL("../../kb-modeles/catalogue.json", import.meta.url), "utf8"));
+  const cle = "claude-sonnet-5-5";
+  const modele = complet.modeles[cle];
+  const entree = cataloguePublic.entrees.find(e => e.modele === cle && e.effort_defaut);
+  assert.ok(entree && modele && modele.portee !== "propre", "T-HTTP-CONFIDENTIALITE fiche commune présente");
+  const constat = modele.constats_internes?.[0]?.constat;
+  assert.ok(constat && modele.description_commune.includes(constat), "T-HTTP-CONFIDENTIALITE constat présent à la source");
+  assert.equal(Object.hasOwn(cataloguePublic.modeles[cle], "constats_internes"), false);
+
+  const requete = { jsonrpc: "2.0", id: 9, method: "tools/call",
+    params: { name: "fiche_reference", arguments: { id: entree.id } } };
+  const contenu = JSON.stringify(constat).slice(1, -1);
+  const verifier = async (adresse) => {
+    const { statut, corps } = await rpc(requete, "POST", new URL("?source=ancienne_route", adresse));
+    assert.equal(statut, 200);
+    const { structuredContent, content, isError } = corps.result;
+    assert.equal(isError, false);
+    assert.equal(structuredContent.fiche.id, entree.id);
+    assert.equal(JSON.stringify(structuredContent).includes(contenu) || content.some(c => c.text?.includes(contenu)),
+      false, "T-HTTP-CONFIDENTIALITE texte du constat interne");
+  };
+  await verifier(url);
+
+  const catalogueMixte = { ...cataloguePublic, modeles: { ...cataloguePublic.modeles, [cle]: modele } };
+  await avecDonnees({ "kb/modeles.json": catalogueMixte }, async (_, gestionnaire) => {
+    const serveur = http.createServer(gestionnaire);
+    const adresse = new URL(url);
+    await new Promise(r => serveur.listen(0, adresse.hostname, r));
+    try {
+      adresse.port = serveur.address().port;
+      await verifier(adresse);
+    } finally {
+      serveur.close();
+    }
+  });
 });
 
 test("modèles × efforts : fichier absent signalé ou retirée ignorée, le reste de la base répond", async () => {

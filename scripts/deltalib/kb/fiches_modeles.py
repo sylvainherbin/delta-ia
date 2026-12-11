@@ -735,17 +735,20 @@ def ecrire_modeles(racine: Path) -> dict:
     """Écrit le catalogue local complet et sa vue publique (chaque fichier atomiquement)."""
     doc = construire_modeles(racine)
     public = publication_modeles(doc)
-    precedent = lire_precedent(chemin_kb_modeles(racine))
+    local = racine / CATALOGUE_LOCAL
+    chemin_public = chemin_kb_modeles(racine)
+    # Une installation ancienne peut n’avoir que la vue publique.
+    precedent = lire_precedent(local if local.exists() else chemin_public)
     changements = []
     if isinstance(precedent, dict) and isinstance(precedent.get("modeles"), dict):
         anciens = precedent["modeles"]
-        for ident, modele in public["modeles"].items():
+        for ident, modele in doc["modeles"].items():
             if ident not in anciens:
                 changements.append({"modele": ident, "avant": None, "apres": modele.get("version") or ident})
             elif (anciens[ident].get("version") is not None and modele.get("version") is not None
                   and anciens[ident]["version"] != modele["version"]):
                 changements.append({"modele": ident, "avant": anciens[ident]["version"], "apres": modele["version"]})
-    _ecrire_json_atomique(racine, racine / CATALOGUE_LOCAL, doc)
-    _ecrire_json_atomique(racine, chemin_kb_modeles(racine), public)
+    _ecrire_json_atomique(racine, local, doc)
+    _ecrire_json_atomique(racine, chemin_public, public)
     ajouter_evenements(racine, changements)
     return doc
