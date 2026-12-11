@@ -20,6 +20,8 @@ Le MCP garde son lecteur dans `mcp/lib/modeles.js`, dans sa racine de déploieme
 les deux sorties sur le catalogue public.
 
 La même commande écrit aussi `kb-modeles/catalogue.json`, catalogue complet hors de `docs/`.
+Une famille déclarée avec `portee: propre` fournit ses fiches au catalogue du magasin personnel lors de l'import.
+Les sorties publiques excluent ces modèles, leurs couples et les forfaits associés exclusivement à ces modèles.
 L'import local en deux couches le préfère au JSON public pour conserver les observations
 et recommandations dans le magasin personnel, avec les mêmes identités et historiques.
 Le validateur contrôle les deux sorties contre les YAML. La vue publique retire

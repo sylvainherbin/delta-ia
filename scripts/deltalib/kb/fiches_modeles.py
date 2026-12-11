@@ -9,6 +9,7 @@ et les constats internes datés. Aucun passage automatique ne réécrit ces fich
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
@@ -42,6 +43,76 @@ def chemin_kb_modeles(racine: Path) -> Path:
     return racine / "docs" / "data" / "kb" / "modeles.json"
 
 
+def est_propre(source: dict) -> bool:
+    """Portée de la famille, reportée sur le modèle dans le catalogue complet."""
+    return source.get("portee") == "propre"
+
+
+@dataclass(frozen=True)
+class PorteeModeles:
+    modeles: frozenset[str] = frozenset()
+    couples: frozenset[str] = frozenset()
+    forfaits: frozenset[str] = frozenset()
+
+    def fuites(self, doc) -> list[str]:
+        """Identifiants déclarés propres dans une fiche ou dans un index qui la référence."""
+        if not self.modeles:
+            return []
+        references = self.couples | self.forfaits | {
+            f"kb:delta:modeles:{i}" for i in self.modeles | self.couples
+        }
+        trouves = set()
+
+        def visiter(valeur):
+            if isinstance(valeur, dict):
+                trouves.update(valeur.keys() & references)
+                if isinstance(valeur.get("modele"), str) and valeur["modele"] in self.modeles:
+                    trouves.add(valeur.get("id") if isinstance(valeur.get("id"), str) else valeur["modele"])
+                if isinstance(valeur.get("modeles"), dict):
+                    trouves.update(valeur["modeles"].keys() & self.modeles)
+                for enfant in valeur.values():
+                    visiter(enfant)
+            elif isinstance(valeur, list):
+                for enfant in valeur:
+                    visiter(enfant)
+            elif isinstance(valeur, str) and valeur in references:
+                trouves.add(valeur)
+
+        visiter(doc)
+        return [f"modele-propre: {ident}" for ident in sorted(trouves)]
+
+
+def portee_modeles(doc: dict) -> PorteeModeles:
+    modeles = doc.get("modeles", {})
+    propres = frozenset(cle for cle, modele in modeles.items() if est_propre(modele))
+    if not propres:
+        return PorteeModeles()
+    couples = frozenset(e["id"] for e in doc.get("entrees", []) if e["modele"] in propres)
+
+    def forfaits(cles):
+        return {f["id"] for cle in cles for f in modeles[cle].get("forfaits_applicables", [])}
+
+    return PorteeModeles(propres, couples, frozenset(forfaits(propres) - forfaits(modeles.keys() - propres)))
+
+
+def portee_du_depot(racine: Path) -> PorteeModeles:
+    if not (racine / DOSSIER_SOURCE).is_dir():
+        return PorteeModeles()
+    return portee_modeles(construire_modeles(racine))
+
+
+def selectionner_modeles(doc: dict, portee: PorteeModeles, *, propres: bool = False) -> dict:
+    """Sélection d'un catalogue v2 et recalcul des agrégats issus des fiches."""
+    if not portee.modeles and not propres:
+        return doc
+    modeles = {k: m for k, m in doc.get("modeles", {}).items() if (k in portee.modeles) == propres}
+    couples = [e for e in doc.get("entrees", []) if e["modele"] in modeles]
+    date_releve = max((m["date_releve"] for m in modeles.values() if m.get("date_releve")), default=None)
+    forfaits = {k: f for k, f in doc.get("forfaits", {}).items() if (k in portee.forfaits) == propres}
+    return {**doc, "modeles": modeles, "entrees": couples, "forfaits": forfaits,
+            "total_modeles": len(modeles), "total": len(couples), "date_releve": date_releve, "maj_le": date_releve}
+
+
 def publication_modeles(doc: dict) -> dict:
     """Vue publique v2, sans les observations locales ni leurs copies Markdown.
 
@@ -59,7 +130,7 @@ def publication_modeles(doc: dict) -> dict:
             return re.sub(r"\n{3,}", "\n\n", valeur).strip()
         return valeur
 
-    return filtrer(doc)
+    return filtrer(selectionner_modeles(doc, portee_modeles(doc)))
 
 
 def _verifier_date_iso(valeur: object, contexte: str) -> str:
@@ -344,6 +415,8 @@ def _valider_constats(items: object, contexte: str) -> list[dict]:
 def lire_famille(chemin: Path, forfaits: dict[str, dict]) -> list[dict]:
     doc = _charger_yaml(chemin)
     ctx_f = chemin.name
+    if doc.get("portee", "commun") not in ("commun", "propre"):
+        raise FicheModeleInvalide(f"{ctx_f} : portée commun ou propre attendue")
     date_releve = _verifier_date_iso(doc.get("date_releve"), f"{ctx_f}:date_releve")
     famille = str(doc.get("famille") or "").strip()
     if famille not in FAMILLES or famille != chemin.stem:
@@ -549,6 +622,7 @@ def lire_famille(chemin: Path, forfaits: dict[str, dict]) -> list[dict]:
                 "verifie_le": date_releve,
                 "maj_le": date_releve,
                 "famille": famille,
+                **({"portee": "propre"} if est_propre(doc) else {}),
                 "fournisseur": fournisseur,
                 "executant": executant,
                 "executants_operer": list(executants_operer),
@@ -660,17 +734,18 @@ def _ecrire_json_atomique(racine: Path, chemin: Path, doc: dict) -> None:
 def ecrire_modeles(racine: Path) -> dict:
     """Écrit le catalogue local complet et sa vue publique (chaque fichier atomiquement)."""
     doc = construire_modeles(racine)
+    public = publication_modeles(doc)
     precedent = lire_precedent(chemin_kb_modeles(racine))
     changements = []
     if isinstance(precedent, dict) and isinstance(precedent.get("modeles"), dict):
         anciens = precedent["modeles"]
-        for ident, modele in doc["modeles"].items():
+        for ident, modele in public["modeles"].items():
             if ident not in anciens:
                 changements.append({"modele": ident, "avant": None, "apres": modele.get("version") or ident})
             elif (anciens[ident].get("version") is not None and modele.get("version") is not None
                   and anciens[ident]["version"] != modele["version"]):
                 changements.append({"modele": ident, "avant": anciens[ident]["version"], "apres": modele["version"]})
     _ecrire_json_atomique(racine, racine / CATALOGUE_LOCAL, doc)
-    _ecrire_json_atomique(racine, chemin_kb_modeles(racine), publication_modeles(doc))
+    _ecrire_json_atomique(racine, chemin_kb_modeles(racine), public)
     ajouter_evenements(racine, changements)
     return doc

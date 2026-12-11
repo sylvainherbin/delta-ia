@@ -16,6 +16,7 @@ import json
 from datetime import datetime, timezone
 
 from . import schemas
+from .catalogue_modeles import CHEMIN_MODELES, lire_modeles
 from .publication import chemin_synchro, fraicheur
 from .racines import Racines
 from .sentinelles import Detecteur
@@ -35,11 +36,11 @@ class Lecteur:
         self.noms: dict[str, list[str]] = {}
         self.objets: dict[str, dict] | None = None
         self.personnel_statut = "desactive" if not personnel else "absent"
-        self._charger_commun(detecteur or Detecteur())
+        self._charger_commun(detecteur or Detecteur(), personnel)
         if personnel:
             self._charger_personnel()
 
-    def _charger_commun(self, detecteur: Detecteur) -> None:
+    def _charger_commun(self, detecteur: Detecteur, personnel: bool) -> None:
         try:
             actif = json.loads(self.racines.commun_actif.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -66,6 +67,8 @@ class Lecteur:
         self.manifest = json.loads((dossier / "manifest.json").read_text(encoding="utf-8"))
         for f in self.manifest["fichiers"]:
             doc = json.loads((dossier / f["chemin"]).read_text(encoding="utf-8"))
+            if f["chemin"] == CHEMIN_MODELES:
+                _, doc = lire_modeles(self.racines, dossier=dossier, document=doc, personnel=personnel)
             if doc["famille"] == "noms":
                 self.noms = doc["noms"]
             for fiche in doc.get("entrees", []):

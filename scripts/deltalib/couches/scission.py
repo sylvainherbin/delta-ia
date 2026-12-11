@@ -17,6 +17,7 @@ from pathlib import Path
 
 import yaml
 
+from ..kb.fiches_modeles import est_propre
 from .fichiers import refuser_liens
 
 # Chemins normalisés : `[]` membre de liste, `*` clé variable. Une clé sans descendant listé est atomique.
@@ -159,7 +160,7 @@ def scinder_sources(depot: Path) -> tuple[dict, dict]:
         rel = chemin.relative_to(depot).as_posix()
         refuser_liens(depot, chemin)
         doc = lire_modele(chemin)
-        pub, priv = ({}, doc) if chemin.name == "forfaits.yaml" else scinder(doc, PUBLIC_MODELES)
+        pub, priv = ({}, doc) if chemin.name == "forfaits.yaml" or est_propre(doc) else scinder(doc, PUBLIC_MODELES)
         publique[rel], privee[rel] = pub, priv
     for chemin in sorted((depot / "kb-methodes").glob("*.md")):
         rel = chemin.relative_to(depot).as_posix()

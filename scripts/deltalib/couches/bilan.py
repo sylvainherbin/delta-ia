@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Callable
 
 from . import schemas
+from .catalogue_modeles import lire_modeles
 from .racines import Racines
 from .stockage import empreinte, ecrire, verrou
 
@@ -112,17 +113,7 @@ def essai_compact(e: dict) -> dict:
             "fige_le": e.get("fige_le"), "issue": clos.get("issue"), "clos_le": clos.get("ts"), "lecon": clos.get("lecon")}
 
 
-# --- rattachement d'un groupe à un couple commun ---
-
-def modeles_communs(racines: Racines) -> tuple[str | None, dict]:
-    """(génération, document `kb/modeles.json`) de la génération commune active ; (None, {}) sans génération."""
-    try:
-        actif = json.loads(racines.commun_actif.read_text(encoding="utf-8"))
-        doc = json.loads((racines.commun / actif["generation"] / "kb" / "modeles.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError, KeyError, TypeError):
-        return None, {}
-    return actif["generation"], doc
-
+# --- rattachement d'un groupe à un couple du catalogue local ---
 
 def rattacher(groupe: dict, doc: dict) -> tuple[dict | None, str | None]:
     """(fiche couple, None) ou (None, motif) ; aucune association par ressemblance de nom."""
@@ -153,7 +144,7 @@ def groupe_projete(g: dict) -> dict:
 
 
 def projeter(instantane: dict, generation: str | None, doc_modeles: dict) -> dict:
-    """Projection déterministe de l'instantané sur les couples communs (même entrée, mêmes octets)."""
+    """Projection déterministe de l'instantané sur les couples du catalogue local."""
     objets: dict[str, dict] = {}
     non_rattaches = []
     for g in instantane["bilan"]["groupes"]:
@@ -198,7 +189,7 @@ def _ecrire_bilan(racines: Racines, inst: dict, res: dict) -> None:
 
 
 def _projeter_et_resumer(racines: Racines, inst: dict, res: dict) -> None:
-    generation, doc_modeles = modeles_communs(racines)
+    generation, doc_modeles = lire_modeles(racines)
     projection = projeter(inst, generation, doc_modeles)
     res["couples"] = "modifie" if ecrire(chemins(racines)["couples"], projection) else "inchange"
     res.update(empreinte=inst["sha256"], filtres=inst["filtres"], jusqu_au=inst["jusqu_au"], lu_le=inst["lu_le"],
