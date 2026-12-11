@@ -1141,15 +1141,19 @@ def verifier_absence_modeles_propres(racine: Path, portee, r: Rapport) -> None:
     for chemin in sorted(docs.rglob("*")):
         if chemin.suffix not in (".json", ".jsonl") or chemin.is_relative_to(racine / ROUTE_COMMUNE):
             continue
+        ou = chemin.relative_to(racine).as_posix()
         try:
-            texte = chemin.read_text(encoding="utf-8")
-            documents = [json.loads(ligne) for ligne in texte.splitlines() if ligne.strip()] \
-                if chemin.suffix == ".jsonl" else [json.loads(texte)]
+            texte = chemin.read_bytes().decode("utf-8")
+            if chemin.suffix == ".jsonl":
+                documents = [json.loads(ligne) for ligne in identifiants.lignes(texte, json_=True) if ligne.strip()]
+            else:
+                documents = [json.loads(texte)]
         except (OSError, ValueError):
-            continue  # la garde des fichiers publiés signale les données illisibles
+            r.erreur(ou, "JSON illisible pour le contrôle des modèles propres")
+            continue
         for doc in documents:
             for motif in portee.fuites(doc):
-                r.erreur(chemin.relative_to(racine).as_posix(), motif)
+                r.erreur(ou, motif)
 
 
 def verifier_modeles(racine: Path, r: Rapport) -> None:
