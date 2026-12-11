@@ -459,7 +459,7 @@ def projeter(entrees: list[Entree], detecteur: Detecteur,
                 p._controler_ids(famille, rel, complet)
                 prive = _projection_modeles_propres(complet, p.portee_modeles)
                 p.modeles_propres = _catalogue_projete(prive)
-                docs = [selectionner_modeles(complet, p.portee_modeles)]
+                docs = [complet]
         par_famille.setdefault(famille, []).append((rel, docs))
     for rel, docs in par_famille.get("kb_catalogue", []):
         for x in docs[0].get("entrees", []) if isinstance(docs[0], dict) else []:
