@@ -8555,7 +8555,7 @@
    "categorie": "commandes",
    "nom": "/recap",
    "gabarit": "complet",
-   "description": "Produit un résumé de la conversation courante au repos. Il reste disponible quand `tui.auto_recap` vaut false et ne compacte pas le contexte.",
+   "description": "Produit un résumé du fil courant lorsque Codex est au repos, même si `tui.auto_recap` est désactivé. La commande permet de retrouver le fil sans compacter le contexte.",
    "description_source": "Generate a summary of the current conversation. — Catch up on the chat without compacting its context.",
    "usage": "/recap",
    "usage_nature": "syntaxe",
@@ -8564,7 +8564,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "À la reprise d’un audit trading-sim sous tmux, essayer `/recap` ; résultat attendu : un résumé du fil sans compactage de son contexte."
+    "pourquoi": "Sur une relecture de discipline, essayer `/recap` après une interruption ; vérifier que le résumé retrouve la révision examinée et les critères de réception sans compacter le contexte."
    },
    "sources": [
     {
@@ -8574,17 +8574,21 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "CLI sous tmux et pilotage depuis l’iPhone."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "La relecture porte sur une révision livrée et sur les preuves de réception."
+    },
+    "methode.organisation": {
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "Le relecteur Codex intervient indépendamment de l’auteur."
     }
    },
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-10-14",
@@ -8597,42 +8601,89 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La commande `/recap` génère un résumé de la conversation courante (« Generate a summary of the current conversation »).",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande `/recap` disparaît de la liste des built-in slash commands ou ne produit plus de résumé de la conversation."
+      },
+      {
+       "affirmation": "`/recap` permet de rattraper le fil de la conversation sans compacter son contexte (« Catch up on the chat without compacting its context »).",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation indique que `/recap` compacte le contexte ou retire cette mention."
+      },
+      {
+       "affirmation": "Depuis le 02/10/2026, l'interface Codex de Sylvain est la CLI sous tmux, avec remote control depuis l'iPhone.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus la CLI sous tmux comme interface Codex de Sylvain."
+      },
+      {
+       "affirmation": "Depuis le 02/10, l'essentiel de l'activité Codex passe par la CLI sous tmux, avec quelques conversations nommées par rôle, dont l'audit et la console.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus de conversation d'audit sous tmux ou l'activité ne passe plus par la CLI sous tmux."
+      },
+      {
+       "affirmation": "Codex sert surtout à auditer ce que fait Claude, sur trading-sim et ailleurs ; trading-sim fait partie des projets approuvés.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus le rôle d'audit de Codex sur trading-sim ou retire trading-sim des projets approuvés."
+      }
+     ],
+     "raison": "Réévaluation selon le contexte de l’équipe : les anciennes sections personnelles citées sont modifiées ou dépréciées."
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "À la reprise d’un audit trading-sim sous tmux, essayer `/recap` ; résultat attendu : un résumé du fil sans compactage de son contexte."
+     },
+     "raison": "Réévaluation selon le contexte de l’équipe : les anciennes sections personnelles citées sont modifiées ou dépréciées."
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "La commande `/recap` génère un résumé de la conversation courante (« Generate a summary of the current conversation »).",
+     "affirmation": "Au repos, /recap résume la conversation sans compactage, même lorsque tui.auto_recap vaut false.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La commande `/recap` disparaît de la liste des built-in slash commands ou ne produit plus de résumé de la conversation."
+     "releve_le": "2026-12-11",
+     "caduc_si": "La documentation modifie ou retire le comportement décrit."
     },
     {
-     "affirmation": "`/recap` permet de rattraper le fil de la conversation sans compacter son contexte (« Catch up on the chat without compacting its context »).",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation indique que `/recap` compacte le contexte ou retire cette mention."
+     "affirmation": "La relecture porte sur une révision livrée et sur les preuves de réception.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-11",
+     "caduc_si": "La section de CONTEXTE.md ne décrit plus cette pratique ou cet objectif."
     },
     {
-     "affirmation": "Depuis le 02/10/2026, l'interface Codex de Sylvain est la CLI sous tmux, avec remote control depuis l'iPhone.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus la CLI sous tmux comme interface Codex de Sylvain."
-    },
-    {
-     "affirmation": "Depuis le 02/10, l'essentiel de l'activité Codex passe par la CLI sous tmux, avec quelques conversations nommées par rôle, dont l'audit et la console.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus de conversation d'audit sous tmux ou l'activité ne passe plus par la CLI sous tmux."
-    },
-    {
-     "affirmation": "Codex sert surtout à auditer ce que fait Claude, sur trading-sim et ailleurs ; trading-sim fait partie des projets approuvés.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus le rôle d'audit de Codex sur trading-sim ou retire trading-sim des projets approuvés."
+     "affirmation": "Le relecteur Codex intervient indépendamment de l’auteur.",
+     "source": "contexte:methode.organisation",
+     "releve_le": "2026-12-11",
+     "caduc_si": "La section de CONTEXTE.md ne décrit plus cette pratique ou cet objectif."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-codex"
+    ],
+    "outil": "Codex CLI",
+    "niveau": "agir",
+    "action": "Sur une relecture de discipline interrompue, produire le résumé et vérifier la révision et les critères retrouvés.",
+    "commande": "/recap",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-rename",
@@ -8709,7 +8760,7 @@
    "categorie": "commandes",
    "nom": "/resume",
    "gabarit": "complet",
-   "description": "`/resume` ouvre le sélecteur des sessions sauvegardées. Le chat choisi recharge son transcript en conservant l'historique d'origine.",
+   "description": "Ouvre le sélecteur des conversations sauvegardées et recharge le transcript choisi avec son historique. Les portées Cwd, Repo lorsqu’elle est disponible et All permettent de chercher le fil à reprendre.",
    "description_source": "Resume a saved chat from your session list. — Continue work from a previous CLI session without starting over.",
    "usage": "/resume",
    "usage_nature": "syntaxe",
@@ -8718,7 +8769,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Dans la CLI sous tmux, essaie `/resume` pour retrouver un audit trading-sim sauvegardé et vérifie que le fil sélectionné contient les preuves attendues. Compare ce sélecteur à `codex resume <id>`, déjà décrit dans ton fonctionnement."
+    "pourquoi": "Pour reprendre une mission discipline dans son worktree, essayer `/resume`, sélectionner le fil correspondant à la révision livrée et vérifier que l’historique des critères et preuves est conservé."
    },
    "sources": [
     {
@@ -8731,7 +8782,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-09-23",
@@ -8780,53 +8831,101 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La commande `/resume` reprend un chat sauvegardé depuis la liste des sessions, pour continuer le travail d'une session CLI précédente sans repartir de zéro.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande `/resume` change de comportement ou disparaît de la liste des commandes slash de la documentation CLI."
+      },
+      {
+       "affirmation": "Depuis le 02/10/2026, l'essentiel de l'activité Codex de Sylvain passe par la CLI sous tmux, avec quelques conversations nommées par rôle, dont l'audit et la console.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus l'usage de la CLI sous tmux ni des conversations nommées par rôle, dont l'audit."
+      },
+      {
+       "affirmation": "La CLI du PATH et l'app de bureau partagent le même `$CODEX_HOME` (`~/.codex`), si bien que les données de sessions restent cohérentes entre les deux binaires.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md indique que la CLI et l'app de bureau n'utilisent plus le même `$CODEX_HOME`."
+      },
+      {
+       "affirmation": "Le rôle déclaré de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne présente plus l'audit du travail de Claude comme rôle principal de Codex."
+      },
+      {
+       "affirmation": "Le projet trading-sim conserve 17 rapports d'audit Codex dans `docs/audits/` ; une révision r3.5 de la spécification reste non commitée parce que l'audit correspondant l'a rejetée.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus le projet trading-sim ni ses audits Codex dans `docs/audits/`."
+      }
+     ],
+     "raison": "Réévaluation selon le contexte de l’équipe : les anciennes sections personnelles citées sont modifiées ou dépréciées."
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Dans la CLI sous tmux, essaie `/resume` pour retrouver un audit trading-sim sauvegardé et vérifie que le fil sélectionné contient les preuves attendues. Compare ce sélecteur à `codex resume <id>`, déjà décrit dans ton fonctionnement."
+     },
+     "raison": "Réévaluation selon le contexte de l’équipe : les anciennes sections personnelles citées sont modifiées ou dépréciées."
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI npm sous tmux est utilisée avec remote control ; D70 utilise le binaire distinct de l'app."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Chaque mission livre une branche depuis un worktree et des preuves sur la révision."
     },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Codex audite une architecture gelée et un registre de protocole dans un dépôt de simulation."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI Codex sert aux missions de développement et aux relectures."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "La commande `/resume` reprend un chat sauvegardé depuis la liste des sessions, pour continuer le travail d'une session CLI précédente sans repartir de zéro.",
+     "affirmation": "/resume ouvre une liste de sessions et recharge le transcript sélectionné en conservant son historique.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La commande `/resume` change de comportement ou disparaît de la liste des commandes slash de la documentation CLI."
+     "releve_le": "2026-12-11",
+     "caduc_si": "La documentation modifie ou retire le comportement décrit."
     },
     {
-     "affirmation": "Depuis le 02/10/2026, l'essentiel de l'activité Codex de Sylvain passe par la CLI sous tmux, avec quelques conversations nommées par rôle, dont l'audit et la console.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus l'usage de la CLI sous tmux ni des conversations nommées par rôle, dont l'audit."
+     "affirmation": "Chaque mission livre une branche depuis un worktree et des preuves sur la révision.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-11",
+     "caduc_si": "La section de CONTEXTE.md ne décrit plus cette pratique ou cet objectif."
     },
     {
-     "affirmation": "La CLI du PATH et l'app de bureau partagent le même `$CODEX_HOME` (`~/.codex`), si bien que les données de sessions restent cohérentes entre les deux binaires.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md indique que la CLI et l'app de bureau n'utilisent plus le même `$CODEX_HOME`."
-    },
-    {
-     "affirmation": "Le rôle déclaré de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne présente plus l'audit du travail de Claude comme rôle principal de Codex."
-    },
-    {
-     "affirmation": "Le projet trading-sim conserve 17 rapports d'audit Codex dans `docs/audits/` ; une révision r3.5 de la spécification reste non commitée parce que l'audit correspondant l'a rejetée.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus le projet trading-sim ni ses audits Codex dans `docs/audits/`."
+     "affirmation": "La CLI Codex sert aux missions de développement et aux relectures.",
+     "source": "contexte:config.codex",
+     "releve_le": "2026-12-11",
+     "caduc_si": "La section de CONTEXTE.md ne décrit plus cette pratique ou cet objectif."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "Codex CLI",
+    "niveau": "agir",
+    "action": "Dans le worktree d’une mission discipline, sélectionner le fil sauvegardé et vérifier son historique avant de reprendre.",
+    "commande": "/resume",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-review",
@@ -9056,7 +9155,7 @@
    "categorie": "commandes",
    "nom": "/side",
    "gabarit": "complet",
-   "description": "Ouvre un échange annexe au transcript séparé, avec /btw comme alias, pendant que le fil principal continue. Temporaire par défaut, il peut être conservé et rouvert dans une session locale plein écran avec features.tui_workspace et un historique enregistré ; indisponible dans une autre annexe ou en mode review.",
+   "description": "Ouvre une conversation annexe au transcript séparé, également accessible par `/btw`, pendant que le fil principal continue. Temporaire par défaut, elle peut être conservée avec `features.tui_workspace` et un historique enregistré ; elle est indisponible dans une annexe ou en mode review.",
    "description_source": "Open a side chat. — Ask a focused follow-up without disrupting the main chat’s transcript.",
    "usage": "/side , /btw",
    "usage_nature": "syntaxe",
@@ -9064,8 +9163,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Pendant un audit trading-sim hors mode review, essaie `/side` pour une explication du format du verdict : résultat attendu, échange dans un fil séparé et état du fil principal visible. Avec features.tui_workspace et un historique enregistré, les annexes sauvegardées se rouvrent après redémarrage."
+    "verdict": "ignorer",
+    "pourquoi": "Le contexte d’équipe ne décrit aucun besoin d’échanges annexes distinct des fils de mission et de relecture ; aucun essai prioritaire concret n’est établi."
    },
    "sources": [
     {
@@ -9078,7 +9177,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-11-17",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-09-23",
@@ -9162,41 +9261,62 @@
     {
      "date": "2026-11-17",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La section /side décrit un transcript séparé, des annexes temporaires par défaut et leur réouverture avec features.tui_workspace et un historique enregistré.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-11-17",
+       "caduc_si": "La documentation modifie la fonction, la syntaxe ou les conditions de disponibilité."
+      },
+      {
+       "affirmation": "Les audits Codex passent principalement par la CLI sous tmux.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-11-17",
+       "caduc_si": "La section de CONTEXTE.md ne décrit plus cet usage."
+      },
+      {
+       "affirmation": "Les verdicts des audits utilisent des blocs CLÉ = VALEUR.",
+       "source": "contexte:projet.chatgpt-trading-sim",
+       "releve_le": "2026-11-17",
+       "caduc_si": "La section de CONTEXTE.md ne décrit plus cet usage."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Pendant un audit trading-sim hors mode review, essaie `/side` pour une explication du format du verdict : résultat attendu, échange dans un fil séparé et état du fil principal visible. Avec features.tui_workspace et un historique enregistré, les annexes sauvegardées se rouvrent après redémarrage."
+     },
+     "raison": "Réévaluation selon le contexte de l’équipe : les anciennes sections personnelles citées sont modifiées ou dépréciées."
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Les audits Codex passent principalement par la CLI sous tmux."
-    },
-    "projet.chatgpt-trading-sim": {
-     "sha1": "b2d088d49e79f8b0e71fd1a93af7ae9b9cb79d73",
-     "pourquoi": "Les verdicts des audits utilisent des blocs CLÉ = VALEUR."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Le contexte décrit les fils de mission et leur réception, sans besoin d’une conversation annexe."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "La section /side décrit un transcript séparé, des annexes temporaires par défaut et leur réouverture avec features.tui_workspace et un historique enregistré.",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-11-17",
-     "caduc_si": "La documentation modifie la fonction, la syntaxe ou les conditions de disponibilité."
-    },
-    {
-     "affirmation": "Les audits Codex passent principalement par la CLI sous tmux.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-11-17",
-     "caduc_si": "La section de CONTEXTE.md ne décrit plus cet usage."
-    },
-    {
-     "affirmation": "Les verdicts des audits utilisent des blocs CLÉ = VALEUR.",
-     "source": "contexte:projet.chatgpt-trading-sim",
-     "releve_le": "2026-11-17",
-     "caduc_si": "La section de CONTEXTE.md ne décrit plus cet usage."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex CLI",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-skills",
@@ -9446,7 +9566,7 @@
    "categorie": "commandes",
    "nom": "/statusline",
    "gabarit": "complet",
-   "description": "`/statusline` permet de choisir et d'ordonner les informations du pied de la TUI, notamment modèle, contexte, limites et branche Git. Le choix est enregistré dans `tui.status_line` de `config.toml`.",
+   "description": "Choisit et ordonne les champs du pied de la TUI, dont modèle, effort, contexte, limites et branche Git. Le sélecteur persiste le choix dans `tui.status_line` de `config.toml` ; des arguments de champs permettent un affichage limité à la session.",
    "description_source": "Configure TUI status-line fields interactively. — Pick and reorder footer items (model/context/limits/git/tokens/session) and persist in config.toml.",
    "usage": "/statusline",
    "usage_nature": "syntaxe",
@@ -9454,8 +9574,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Dans une session tmux d'audit trading-sim, essaie `/statusline` avec modèle, contexte, limites et branche Git pour contrôler leur visibilité depuis l'iPhone. Le choix persiste dans `config.toml` : relève puis restaure la disposition initiale après l'essai."
+    "verdict": "ignorer",
+    "pourquoi": "Aucun besoin de modifier le pied de la TUI n’est déclaré pour l’équipe. Avant de modifier cet affichage des limites, le responsable du compte doit vérifier les champs souhaités et la persistance du sélecteur ; la forme avec arguments décrite par la page reste limitée à la session."
    },
    "sources": [
     {
@@ -9468,7 +9588,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-09-23",
@@ -9497,69 +9617,86 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La commande `/statusline` configure de façon interactive les champs de la status line de la TUI.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande `/statusline` disparaît de la liste des commandes slash intégrées ou change de rôle."
+      },
+      {
+       "affirmation": "`/statusline` permet de choisir et de réordonner les éléments du pied de page (model, context, limits, git, tokens, session). Le choix est enregistré dans `config.toml`.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation retire ces éléments de la liste ou n'indique plus d'enregistrement dans `config.toml`."
+      },
+      {
+       "affirmation": "Depuis le 02/10/2026, l'interface Codex est la CLI sous tmux, avec remote control depuis l'iPhone.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus l'usage de la CLI sous tmux avec remote control depuis l'iPhone."
+      },
+      {
+       "affirmation": "Depuis le 02/10, l'essentiel de l'activité Codex passe par la CLI sous tmux. Elle comprend quelques conversations nommées par rôle, dont l'audit.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus de conversation d'audit dans la CLI sous tmux."
+      },
+      {
+       "affirmation": "Codex sert surtout à auditer ce que fait Claude, notamment sur trading-sim.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus Codex comme auditeur du travail de Claude sur trading-sim."
+      },
+      {
+       "affirmation": "L'iPhone est l'interface principale de pilotage à distance de Sylvain (Remote Control, notifications push).",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne présente plus l'iPhone comme interface principale de pilotage."
+      },
+      {
+       "affirmation": "Le dépôt trading-sim contient 17 rapports d'audit Codex dans `docs/audits/`.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus le projet trading-sim ni ses audits Codex."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Dans une session tmux d'audit trading-sim, essaie `/statusline` avec modèle, contexte, limites et branche Git pour contrôler leur visibilité depuis l'iPhone. Le choix persiste dans `config.toml` : relève puis restaure la disposition initiale après l'essai."
+     },
+     "raison": "Réévaluation selon le contexte de l’équipe : les anciennes sections personnelles citées sont modifiées ou dépréciées."
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI npm sous tmux est utilisée avec remote control ; D70 utilise le binaire distinct de l'app."
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Codex audite une architecture gelée et un registre de protocole dans un dépôt de simulation."
-    },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Trading-sim conserve des validations par jalon ; les autres projets sont autonomes et les audits coûtent des jetons."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "Le contexte décrit l’usage de la CLI et la capacité du compte, sans disposition de pied de TUI demandée."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "La commande `/statusline` configure de façon interactive les champs de la status line de la TUI.",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La commande `/statusline` disparaît de la liste des commandes slash intégrées ou change de rôle."
-    },
-    {
-     "affirmation": "`/statusline` permet de choisir et de réordonner les éléments du pied de page (model, context, limits, git, tokens, session). Le choix est enregistré dans `config.toml`.",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation retire ces éléments de la liste ou n'indique plus d'enregistrement dans `config.toml`."
-    },
-    {
-     "affirmation": "Depuis le 02/10/2026, l'interface Codex est la CLI sous tmux, avec remote control depuis l'iPhone.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus l'usage de la CLI sous tmux avec remote control depuis l'iPhone."
-    },
-    {
-     "affirmation": "Depuis le 02/10, l'essentiel de l'activité Codex passe par la CLI sous tmux. Elle comprend quelques conversations nommées par rôle, dont l'audit.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus de conversation d'audit dans la CLI sous tmux."
-    },
-    {
-     "affirmation": "Codex sert surtout à auditer ce que fait Claude, notamment sur trading-sim.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus Codex comme auditeur du travail de Claude sur trading-sim."
-    },
-    {
-     "affirmation": "L'iPhone est l'interface principale de pilotage à distance de Sylvain (Remote Control, notifications push).",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne présente plus l'iPhone comme interface principale de pilotage."
-    },
-    {
-     "affirmation": "Le dépôt trading-sim contient 17 rapports d'audit Codex dans `docs/audits/`.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus le projet trading-sim ni ses audits Codex."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex CLI",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-stop",
@@ -9781,7 +9918,7 @@
    "categorie": "commandes",
    "nom": "/tui",
    "gabarit": "complet",
-   "description": "Choisit le mode terminal utilisé au prochain lancement : historique de défilement ou transcript plein écran. Le choix est enregistré et nécessite un redémarrage ; une option de lancement peut encore le remplacer.",
+   "description": "Choisit entre historique de défilement et transcript plein écran pour le prochain lancement de Codex. Le mode est enregistré et nécessite un redémarrage ; les options de lancement peuvent encore le remplacer.",
    "description_source": "Choose the terminal mode for the next launch. — Switch between terminal scrollback and a fullscreen transcript.",
    "usage": "/tui",
    "usage_nature": "syntaxe",
@@ -9789,8 +9926,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Dans la CLI sous tmux, essayer `/tui` et choisir le mode de défilement ; résultat attendu : ce mode enregistré s’applique au prochain lancement de Codex."
+    "verdict": "ignorer",
+    "pourquoi": "Le contexte d’équipe ne décrit pas de problème de mode terminal ni de besoin de changer ce choix enregistré pour les prochains lancements."
    },
    "sources": [
     {
@@ -9800,17 +9937,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "CLI sous tmux et pilotage depuis l’iPhone."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI est déclarée, sans préférence de mode terminal ni problème de défilement."
     }
    },
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-10-14",
@@ -9823,36 +9960,61 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La commande `/tui` choisit le mode terminal pour le prochain lancement (« Choose the terminal mode for the next launch »).",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la commande `/tui` disparaît de la documentation ou ne s'applique plus au prochain lancement"
+      },
+      {
+       "affirmation": "`/tui` permet de basculer entre l'historique de défilement du terminal (terminal scrollback) et un transcript plein écran (fullscreen transcript).",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la documentation ne propose plus le choix entre scrollback et transcript plein écran"
+      },
+      {
+       "affirmation": "Depuis le 02/10/2026, l'interface Codex de Sylvain est la CLI sous tmux, avec remote control depuis l'iPhone.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus l'usage de la CLI Codex sous tmux"
+      },
+      {
+       "affirmation": "Les sessions Codex tournent comme services utilisateur `codex-session@<nom>` (tmux `-L codex-<nom>`), avec démarrage automatique éprouvé sur redémarrage, et sont donc relancées.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus les services `codex-session@<nom>` sous tmux"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Dans la CLI sous tmux, essayer `/tui` et choisir le mode de défilement ; résultat attendu : ce mode enregistré s’applique au prochain lancement de Codex."
+     },
+     "raison": "Réévaluation selon le contexte de l’équipe : les anciennes sections personnelles citées sont modifiées ou dépréciées."
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "La commande `/tui` choisit le mode terminal pour le prochain lancement (« Choose the terminal mode for the next launch »).",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la commande `/tui` disparaît de la documentation ou ne s'applique plus au prochain lancement"
-    },
-    {
-     "affirmation": "`/tui` permet de basculer entre l'historique de défilement du terminal (terminal scrollback) et un transcript plein écran (fullscreen transcript).",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la documentation ne propose plus le choix entre scrollback et transcript plein écran"
-    },
-    {
-     "affirmation": "Depuis le 02/10/2026, l'interface Codex de Sylvain est la CLI sous tmux, avec remote control depuis l'iPhone.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus l'usage de la CLI Codex sous tmux"
-    },
-    {
-     "affirmation": "Les sessions Codex tournent comme services utilisateur `codex-session@<nom>` (tmux `-L codex-<nom>`), avec démarrage automatique éprouvé sur redémarrage, et sont donc relancées.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus les services `codex-session@<nom>` sous tmux"
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex CLI",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-usage",
@@ -10145,7 +10307,7 @@
    "categorie": "commandes",
    "nom": "/warnings",
    "gabarit": "complet",
-   "description": "Affiche les avertissements conservés et leurs détails de diagnostic. Il permet de relire les messages apparus pendant la session.",
+   "description": "Affiche les avertissements conservés pendant la session ainsi que leurs détails de diagnostic. La commande permet de retrouver un message précédemment affiché.",
    "description_source": "View retained warnings and diagnostics. — Revisit warnings that appeared during the session.",
    "usage": "/warnings",
    "usage_nature": "syntaxe",
@@ -10154,7 +10316,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Dans la CLI sous tmux après un diagnostic de connexion, essayer `/warnings` ; résultat attendu : les avertissements retenus peuvent être relus."
+    "pourquoi": "Lors d’un avertissement dans une mission discipline, essayer `/warnings` et vérifier que le diagnostic d’origine est retrouvé avec ses détails pour étayer la recherche de cause."
    },
    "sources": [
     {
@@ -10164,17 +10326,21 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "CLI sous tmux et pilotage depuis l’iPhone."
+    "methode.travail": {
+     "sha1": "d7ae52a8fbc2956e4c6a09e49ca30dbe889af42a",
+     "pourquoi": "Une correction traite une cause établie par une mesure ou une ligne de code."
+    },
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "La fiabilité des files et des preuves de mission est une priorité de discipline."
     }
    },
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-10-14",
@@ -10187,36 +10353,84 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La commande `/warnings` affiche les avertissements et diagnostics conservés (« View retained warnings and diagnostics »).",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la commande `/warnings` disparaît de la liste des commandes slash intégrées ou change de fonction"
+      },
+      {
+       "affirmation": "`/warnings` sert à revoir les avertissements apparus pendant la session (« Revisit warnings that appeared during the session »).",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la documentation ne décrit plus `/warnings` comme permettant de relire les avertissements de la session"
+      },
+      {
+       "affirmation": "Depuis le 02/10/2026, l'interface Codex de Sylvain est la CLI sous tmux avec remote control depuis l'iPhone, et l'essentiel de l'activité passe par cette CLI.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus la CLI sous tmux comme interface principale de Codex"
+      },
+      {
+       "affirmation": "Lors de l'essai du 02/10/2026, la liaison du daemon `codex remote-control start` a été refusée en boucle par une erreur 409 « Remote app server already online » tant que l'app de bureau était ouverte.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus l'essai remote-control et son erreur 409 de connexion"
+      }
+     ],
+     "raison": "Réévaluation selon le contexte de l’équipe : les anciennes sections personnelles citées sont modifiées ou dépréciées."
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Dans la CLI sous tmux après un diagnostic de connexion, essayer `/warnings` ; résultat attendu : les avertissements retenus peuvent être relus."
+     },
+     "raison": "Réévaluation selon le contexte de l’équipe : les anciennes sections personnelles citées sont modifiées ou dépréciées."
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "La commande `/warnings` affiche les avertissements et diagnostics conservés (« View retained warnings and diagnostics »).",
+     "affirmation": "/warnings affiche les avertissements conservés et leurs détails de diagnostic.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la commande `/warnings` disparaît de la liste des commandes slash intégrées ou change de fonction"
+     "releve_le": "2026-12-11",
+     "caduc_si": "La documentation modifie ou retire le comportement décrit."
     },
     {
-     "affirmation": "`/warnings` sert à revoir les avertissements apparus pendant la session (« Revisit warnings that appeared during the session »).",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la documentation ne décrit plus `/warnings` comme permettant de relire les avertissements de la session"
+     "affirmation": "Une correction traite une cause établie par une mesure ou une ligne de code.",
+     "source": "contexte:methode.travail",
+     "releve_le": "2026-12-11",
+     "caduc_si": "La section de CONTEXTE.md ne décrit plus cette pratique ou cet objectif."
     },
     {
-     "affirmation": "Depuis le 02/10/2026, l'interface Codex de Sylvain est la CLI sous tmux avec remote control depuis l'iPhone, et l'essentiel de l'activité passe par cette CLI.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus la CLI sous tmux comme interface principale de Codex"
-    },
-    {
-     "affirmation": "Lors de l'essai du 02/10/2026, la liaison du daemon `codex remote-control start` a été refusée en boucle par une erreur 409 « Remote app server already online » tant que l'app de bureau était ouverte.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus l'essai remote-control et son erreur 409 de connexion"
+     "affirmation": "La fiabilité des files et des preuves de mission est une priorité de discipline.",
+     "source": "contexte:projet.discipline",
+     "releve_le": "2026-12-11",
+     "caduc_si": "La section de CONTEXTE.md ne décrit plus cette pratique ou cet objectif."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "Codex CLI",
+    "niveau": "agir",
+    "action": "Après un avertissement dans une mission discipline, retrouver son diagnostic et le joindre aux faits de la recherche de cause.",
+    "commande": "/warnings",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-worktree",

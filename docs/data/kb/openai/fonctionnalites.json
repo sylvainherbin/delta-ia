@@ -2612,7 +2612,7 @@
    "categorie": "fonctionnalites",
    "nom": "Agent approvals & security",
    "gabarit": "complet",
-   "description": "Le sandbox fixe les limites techniques des fichiers et du réseau, tandis que la politique d'approbation règle les demandes avant certaines actions. La documentation distingue ces mécanismes et donne une configuration interactive en lecture seule.",
+   "description": "Distingue le sandbox, qui limite les accès techniques, de la politique d’approbation, qui définit les demandes de permission. La page donne un profil interactif en lecture seule et précise que `on-request` peut permettre les commandes autorisées et le réseau lorsque celui-ci est activé.",
    "description_source": "Codex helps protect your code and data and reduces the risk of misuse.",
    "usage": "sandbox_mode = \"read-only\"\napproval_policy = \"on-request\"",
    "usage_nature": "syntaxe",
@@ -2620,8 +2620,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Sur une copie de trading-sim, essaie `codex --sandbox read-only --ask-for-approval never` pour vérifier qu'un audit lit les fichiers mais ne peut pas écrire. Cela bornerait cette exécution d'essai sans confondre les validations de jalon avec des approbations de chaque commande."
+    "verdict": "utiliser",
+    "pourquoi": "Pour les relectures indépendantes de discipline, utiliser le profil documenté en lecture seule quand la mission consiste à examiner la révision livrée ; contrôler séparément les accès réseau permis. Ces réglages ne remplacent ni les critères de réception ni le contrôle des preuves."
    },
    "sources": [
     {
@@ -2634,7 +2634,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2659,63 +2659,106 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La documentation Agent approvals & security donne une configuration avec sandbox_mode = \"read-only\" et approval_policy = \"on-request\".",
+       "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La page ne présente plus les clés sandbox_mode et approval_policy ou ne propose plus la valeur \"read-only\" pour le sandbox."
+      },
+      {
+       "affirmation": "La documentation présente ces mécanismes comme une aide de Codex pour protéger le code et les données et réduire le risque de mauvais usage.",
+       "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La page ne décrit plus le sandbox et les approbations comme des mécanismes de protection du code et des données."
+      },
+      {
+       "affirmation": "Le rôle déclaré de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs ; trading-sim figure parmi les projets approuvés dans Codex.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne donne plus l'audit comme rôle principal de Codex ou retire trading-sim des projets approuvés."
+      },
+      {
+       "affirmation": "Sur trading-sim, l'orchestration est à trois IA : ChatGPT conçoit et arbitre, Claude Code exécute, Codex audite.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus cette orchestration à trois IA sur trading-sim."
+      },
+      {
+       "affirmation": "trading-sim est le seul projet hors FULL_AUTO : il est en VALIDATIONS_CHOISIES, avec un tour de revue par jalon et Sylvain seul donnant le go.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "trading-sim passe en FULL_AUTO ou le régime de validation par jalon change."
+      },
+      {
+       "affirmation": "trading-sim a une spécification d'architecture versionnée et gelée, un registre de protocole scellé (protocol/ledger.jsonl) et 17 rapports d'audit Codex dans docs/audits/.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus ces audits Codex ni la spécification gelée de trading-sim."
+      }
+     ],
+     "raison": "Réévaluation selon le contexte de l’équipe : les anciennes sections personnelles citées sont modifiées ou dépréciées."
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur une copie de trading-sim, essaie `codex --sandbox read-only --ask-for-approval never` pour vérifier qu'un audit lit les fichiers mais ne peut pas écrire. Cela bornerait cette exécution d'essai sans confondre les validations de jalon avec des approbations de chaque commande."
+     },
+     "raison": "Réévaluation selon le contexte de l’équipe : les anciennes sections personnelles citées sont modifiées ou dépréciées."
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Codex audite une architecture gelée et un registre de protocole dans un dépôt de simulation."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "La relecture vérifie la révision livrée et les preuves du banc."
     },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Trading-sim conserve des validations par jalon ; les autres projets sont autonomes et les audits coûtent des jetons."
-    },
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI sous tmux est utilisée avec contrôle mobile ; D70 utilise le binaire distinct de l’app."
+    "methode.organisation": {
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "Le relecteur Codex intervient indépendamment de l’auteur."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "La documentation Agent approvals & security donne une configuration avec sandbox_mode = \"read-only\" et approval_policy = \"on-request\".",
+     "affirmation": "Le sandbox limite les accès techniques ; la page documente codex --sandbox read-only --ask-for-approval on-request pour un usage interactif en lecture seule.",
      "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La page ne présente plus les clés sandbox_mode et approval_policy ou ne propose plus la valeur \"read-only\" pour le sandbox."
+     "releve_le": "2026-12-11",
+     "caduc_si": "La documentation modifie ou retire le comportement décrit."
     },
     {
-     "affirmation": "La documentation présente ces mécanismes comme une aide de Codex pour protéger le code et les données et réduire le risque de mauvais usage.",
-     "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La page ne décrit plus le sandbox et les approbations comme des mécanismes de protection du code et des données."
+     "affirmation": "La relecture vérifie la révision livrée et les preuves du banc.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-11",
+     "caduc_si": "La section de CONTEXTE.md ne décrit plus cette pratique ou cet objectif."
     },
     {
-     "affirmation": "Le rôle déclaré de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs ; trading-sim figure parmi les projets approuvés dans Codex.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne donne plus l'audit comme rôle principal de Codex ou retire trading-sim des projets approuvés."
-    },
-    {
-     "affirmation": "Sur trading-sim, l'orchestration est à trois IA : ChatGPT conçoit et arbitre, Claude Code exécute, Codex audite.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus cette orchestration à trois IA sur trading-sim."
-    },
-    {
-     "affirmation": "trading-sim est le seul projet hors FULL_AUTO : il est en VALIDATIONS_CHOISIES, avec un tour de revue par jalon et Sylvain seul donnant le go.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "trading-sim passe en FULL_AUTO ou le régime de validation par jalon change."
-    },
-    {
-     "affirmation": "trading-sim a une spécification d'architecture versionnée et gelée, un registre de protocole scellé (protocol/ledger.jsonl) et 17 rapports d'audit Codex dans docs/audits/.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus ces audits Codex ni la spécification gelée de trading-sim."
+     "affirmation": "Le relecteur Codex intervient indépendamment de l’auteur.",
+     "source": "contexte:methode.organisation",
+     "releve_le": "2026-12-11",
+     "caduc_si": "La section de CONTEXTE.md ne décrit plus cette pratique ou cet objectif."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-codex"
+    ],
+    "outil": "Codex",
+    "niveau": "agir",
+    "action": "Pour une relecture indépendante de discipline en CLI, lancer le profil interactif documenté en lecture seule et contrôler les accès réseau autorisés.",
+    "commande": "codex --sandbox read-only --ask-for-approval on-request",
+    "url": "https://learn.chatgpt.com/docs/agent-approvals-security"
+   }
   },
   {
    "id": "codex-fonctionnalites-page-agent-configuration-agents-md",
@@ -3081,7 +3124,7 @@
    "categorie": "fonctionnalites",
    "nom": "Subagents",
    "gabarit": "complet",
-   "description": "ChatGPT Work et Codex peuvent déléguer des tâches indépendantes à des sous-agents puis rassembler leurs résultats. Dans les clients locaux, la délégation suit une demande explicite ou des instructions applicables ; chaque sous-agent effectue son propre travail et consomme des jetons supplémentaires.",
+   "description": "Délègue des tâches indépendantes à des agents spécialisés, puis rassemble leurs résultats dans le fil principal. Dans les clients locaux, une demande explicite ou des instructions applicables déclenchent la délégation ; le travail propre à chaque agent consomme des jetons supplémentaires.",
    "description_source": "ChatGPT Work and Codex can run subagent workflows by spawning specialized agents in parallel and then collecting their results in one response. This can be particularly helpful for complex tasks that are highly parallel, such as codebase exploration or implementing a multi-step feature plan.",
    "usage": "Review this branch with parallel subagents. Spawn one subagent for security risks, one for test gaps, and one for maintainability. Wait for all three, then summarize the findings by category with file references.",
    "usage_nature": "syntaxe",
@@ -3090,7 +3133,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Sur un audit limité de trading-sim, demande explicitement deux sous-agents, l'un sur les risques de sûreté et l'autre sur les lacunes des tests, puis compare leurs constats au fil unique. Mesure aussi les jetons supplémentaires avant de retenir ce mode pour les audits réguliers."
+    "pourquoi": "Sur un diff borné de discipline, demander explicitement un sous-agent sur les risques de sûreté et un autre sur les lacunes des tests, puis comparer leurs constats avec une relecture unique sur la même révision. Mesurer aussi les jetons consommés avant d’adopter ce mode de relecture."
    },
    "sources": [
     {
@@ -3103,7 +3146,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3128,63 +3171,106 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "ChatGPT Work et Codex peuvent exécuter des workflows de subagents : ils lancent des agents spécialisés en parallèle puis rassemblent leurs résultats en une seule réponse.",
+       "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation ne décrit plus les subagents dans Codex ou retire le lancement en parallèle avec collecte des résultats."
+      },
+      {
+       "affirmation": "L'exemple de la documentation demande explicitement de lancer un subagent pour les security risks, un pour les test gaps et un pour la maintainability, puis de résumer les constats par catégorie avec références de fichiers.",
+       "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents",
+       "releve_le": "2026-10-16",
+       "caduc_si": "L'exemple de prompt de revue avec subagents parallèles est retiré ou modifié dans la documentation."
+      },
+      {
+       "affirmation": "Le rôle déclaré de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne présente plus Codex comme outil d'audit du travail de Claude sur trading-sim."
+      },
+      {
+       "affirmation": "Sur trading-sim, l'orchestration répartit les rôles : ChatGPT conçoit et arbitre, Claude Code exécute, Codex audite ; le coût en jetons des prompts d'audit très longs est une friction récurrente.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus cette orchestration ou ne mentionne plus le coût en jetons des audits comme friction."
+      },
+      {
+       "affirmation": "Les tests de trading-sim sont réels (unittest, tests de causalité et de nullité).",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus de tests unittest réels sur trading-sim."
+      },
+      {
+       "affirmation": "trading-sim compte 17 rapports d'audit Codex dans docs/audits/ et présente un coût élevé en jetons des audits contradictoires.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus ces audits Codex ni leur coût en jetons pour trading-sim."
+      }
+     ],
+     "raison": "Réévaluation selon le contexte de l’équipe : les anciennes sections personnelles citées sont modifiées ou dépréciées."
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur un audit limité de trading-sim, demande explicitement deux sous-agents, l'un sur les risques de sûreté et l'autre sur les lacunes des tests, puis compare leurs constats au fil unique. Mesure aussi les jetons supplémentaires avant de retenir ce mode pour les audits réguliers."
+     },
+     "raison": "Réévaluation selon le contexte de l’équipe : les anciennes sections personnelles citées sont modifiées ou dépréciées."
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Codex audite une architecture gelée et un registre de protocole dans un dépôt de simulation."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Le relecteur vérifie la révision livrée au regard de critères identifiés."
     },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Trading-sim conserve des validations par jalon ; les autres projets sont autonomes et les audits coûtent des jetons."
-    },
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI sous tmux est utilisée avec contrôle mobile ; D70 utilise le binaire distinct de l’app."
+    "methode.organisation": {
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "Les relecteurs indépendants rendent leurs constats sur le travail des développeurs."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "ChatGPT Work et Codex peuvent exécuter des workflows de subagents : ils lancent des agents spécialisés en parallèle puis rassemblent leurs résultats en une seule réponse.",
+     "affirmation": "Les sous-agents traitent des travaux indépendants en parallèle ; les clients locaux suivent une demande ou des instructions applicables et cette délégation consomme davantage de jetons.",
      "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation ne décrit plus les subagents dans Codex ou retire le lancement en parallèle avec collecte des résultats."
+     "releve_le": "2026-12-11",
+     "caduc_si": "La documentation modifie ou retire le comportement décrit."
     },
     {
-     "affirmation": "L'exemple de la documentation demande explicitement de lancer un subagent pour les security risks, un pour les test gaps et un pour la maintainability, puis de résumer les constats par catégorie avec références de fichiers.",
-     "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents",
-     "releve_le": "2026-10-16",
-     "caduc_si": "L'exemple de prompt de revue avec subagents parallèles est retiré ou modifié dans la documentation."
+     "affirmation": "Le relecteur vérifie la révision livrée au regard de critères identifiés.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-11",
+     "caduc_si": "La section de CONTEXTE.md ne décrit plus cette pratique ou cet objectif."
     },
     {
-     "affirmation": "Le rôle déclaré de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne présente plus Codex comme outil d'audit du travail de Claude sur trading-sim."
-    },
-    {
-     "affirmation": "Sur trading-sim, l'orchestration répartit les rôles : ChatGPT conçoit et arbitre, Claude Code exécute, Codex audite ; le coût en jetons des prompts d'audit très longs est une friction récurrente.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus cette orchestration ou ne mentionne plus le coût en jetons des audits comme friction."
-    },
-    {
-     "affirmation": "Les tests de trading-sim sont réels (unittest, tests de causalité et de nullité).",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus de tests unittest réels sur trading-sim."
-    },
-    {
-     "affirmation": "trading-sim compte 17 rapports d'audit Codex dans docs/audits/ et présente un coût élevé en jetons des audits contradictoires.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus ces audits Codex ni leur coût en jetons pour trading-sim."
+     "affirmation": "Les relecteurs indépendants rendent leurs constats sur le travail des développeurs.",
+     "source": "contexte:methode.organisation",
+     "releve_le": "2026-12-11",
+     "caduc_si": "La section de CONTEXTE.md ne décrit plus cette pratique ou cet objectif."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-codex"
+    ],
+    "outil": "Codex",
+    "niveau": "agir",
+    "action": "Comparer sur le même diff de discipline une relecture unique et deux sous-agents explicitement demandés, avec constats par fichier et coût en jetons.",
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/agent-configuration/subagents"
+   }
   },
   {
    "id": "codex-fonctionnalites-page-cli-customization",
@@ -4247,7 +4333,7 @@
    "categorie": "fonctionnalites",
    "nom": "Worktrees",
    "gabarit": "complet",
-   "description": "Les worktrees donnent aux conversations Codex des copies de travail distinctes d’un dépôt Git. Le mobile pilote le travail sur l’ordinateur connecté ; Handoff déplace la conversation et le code entre Local et Worktree.",
+   "description": "Isole les conversations Codex dans des copies de travail distinctes d’un dépôt Git, sur l’ordinateur ou l’environnement distant qui porte le projet. Le mode Worktree crée initialement un HEAD détaché ; Handoff déplace la conversation et le code entre le worktree et le checkout Local.",
    "description_source": "Worktrees let Codex run multiple independent chats in the same project without interfering with each other. The repository, worktree, and commands remain on the computer or remote development environment that contains the project. You can work directly in the ChatGPT desktop app, or use Codex in the ChatGPT mobile app to start, guide, approve, and review worktree chats on a connected computer.",
    "usage": "# .worktreeinclude\n.env\n.env.local\nconfig/secrets.json",
    "usage_nature": "syntaxe",
@@ -4256,7 +4342,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Pour discipline, où une branche et un worktree par mission sont déjà utilisés, essayer une conversation de lecture en mode Worktree depuis l'iPhone si ce sélecteur est disponible. Vérifier que le diff concerne la copie sur l'ordinateur et que le checkout principal reste intact ; Handoff déplacerait aussi le code, donc rester dans le worktree pour cet essai."
+    "pourquoi": "Pour une mission discipline, essayer le mode Worktree dans un client qui le propose, créer une branche avec Create branch here et vérifier qu’elle porte seule le diff avant la preuve au banc. Handoff déplace aussi le code entre copies : conserver le travail dans le worktree pour cet essai."
    },
    "sources": [
     {
@@ -4269,7 +4355,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4302,59 +4388,96 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Les worktrees permettent à Codex de mener plusieurs conversations indépendantes dans le même projet sans qu'elles interfèrent entre elles.",
+       "source": "https://learn.chatgpt.com/docs/environments/git-worktrees",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation ne présente plus les worktrees comme des conversations indépendantes dans un même projet, ou la page disparaît."
+      },
+      {
+       "affirmation": "Le dépôt, le worktree et les commandes restent sur l'ordinateur ou l'environnement de développement distant qui contient le projet.",
+       "source": "https://learn.chatgpt.com/docs/environments/git-worktrees",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation indique que le worktree ou les commandes s'exécutent ailleurs que sur la machine qui contient le projet."
+      },
+      {
+       "affirmation": "Codex dans l'app mobile ChatGPT permet de démarrer, guider, approuver et relire des conversations worktree sur un ordinateur connecté.",
+       "source": "https://learn.chatgpt.com/docs/environments/git-worktrees",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation retire le pilotage des conversations worktree depuis l'app mobile ChatGPT."
+      },
+      {
+       "affirmation": "Dans discipline, chaque mission a sa branche et son worktree (~/projets/discipline-<nom> pour les anciens, ~/projets/.worktrees/discipline/<mission> pour les nouveaux).",
+       "source": "contexte:projet.discipline",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus une branche et un worktree par mission pour discipline, ou ne décrit plus ce projet."
+      },
+      {
+       "affirmation": "Avec le remote control connecté, Sylvain écrit depuis l'app ChatGPT sur iPhone dans les conversations Codex de la machine, dont celle d'une session CLI sous tmux.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus l'usage du remote control depuis l'iPhone, ou Sylvain abandonne ce pilotage mobile."
+      },
+      {
+       "affirmation": "Un seul appareil tient une conversation Codex à la fois.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus cette limite ou constate qu'une conversation peut être tenue par plusieurs appareils simultanément."
+      }
+     ],
+     "raison": "Réévaluation selon le contexte de l’équipe : les anciennes sections personnelles citées sont modifiées ou dépréciées."
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Pour discipline, où une branche et un worktree par mission sont déjà utilisés, essayer une conversation de lecture en mode Worktree depuis l'iPhone si ce sélecteur est disponible. Vérifier que le diff concerne la copie sur l'ordinateur et que le checkout principal reste intact ; Handoff déplacerait aussi le code, donc rester dans le worktree pour cet essai."
+     },
+     "raison": "Réévaluation selon le contexte de l’équipe : les anciennes sections personnelles citées sont modifiées ou dépréciées."
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.discipline": {
-     "sha1": "94f7999d4a666931335a8f8526affbd6ca45ac97",
-     "pourquoi": "Discipline utilise une branche et un worktree par mission."
-    },
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI sous tmux est utilisée avec contrôle mobile ; D70 utilise le binaire distinct de l’app."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Le développeur livre une branche depuis son worktree et le banc prouve la révision livrée."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "Les worktrees permettent à Codex de mener plusieurs conversations indépendantes dans le même projet sans qu'elles interfèrent entre elles.",
+     "affirmation": "Worktree utilise un dépôt Git, crée par défaut un HEAD détaché et permet Create branch here ; Handoff déplace le chat et le code entre copies.",
      "source": "https://learn.chatgpt.com/docs/environments/git-worktrees",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation ne présente plus les worktrees comme des conversations indépendantes dans un même projet, ou la page disparaît."
+     "releve_le": "2026-12-11",
+     "caduc_si": "La documentation modifie ou retire le comportement décrit."
     },
     {
-     "affirmation": "Le dépôt, le worktree et les commandes restent sur l'ordinateur ou l'environnement de développement distant qui contient le projet.",
-     "source": "https://learn.chatgpt.com/docs/environments/git-worktrees",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation indique que le worktree ou les commandes s'exécutent ailleurs que sur la machine qui contient le projet."
-    },
-    {
-     "affirmation": "Codex dans l'app mobile ChatGPT permet de démarrer, guider, approuver et relire des conversations worktree sur un ordinateur connecté.",
-     "source": "https://learn.chatgpt.com/docs/environments/git-worktrees",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation retire le pilotage des conversations worktree depuis l'app mobile ChatGPT."
-    },
-    {
-     "affirmation": "Dans discipline, chaque mission a sa branche et son worktree (~/projets/discipline-<nom> pour les anciens, ~/projets/.worktrees/discipline/<mission> pour les nouveaux).",
-     "source": "contexte:projet.discipline",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus une branche et un worktree par mission pour discipline, ou ne décrit plus ce projet."
-    },
-    {
-     "affirmation": "Avec le remote control connecté, Sylvain écrit depuis l'app ChatGPT sur iPhone dans les conversations Codex de la machine, dont celle d'une session CLI sous tmux.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus l'usage du remote control depuis l'iPhone, ou Sylvain abandonne ce pilotage mobile."
-    },
-    {
-     "affirmation": "Un seul appareil tient une conversation Codex à la fois.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus cette limite ou constate qu'une conversation peut être tenue par plusieurs appareils simultanément."
+     "affirmation": "Le développeur livre une branche depuis son worktree et le banc prouve la révision livrée.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-11",
+     "caduc_si": "La section de CONTEXTE.md ne décrit plus cette pratique ou cet objectif."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex"
+    ],
+    "outil": "Codex",
+    "niveau": "agir",
+    "action": "Dans un client proposant Worktree, préparer une mission discipline, créer sa branche et vérifier le diff isolé avant la livraison au banc.",
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/environments/git-worktrees"
+   }
   },
   {
    "id": "codex-fonctionnalites-page-environments-local-environment",
@@ -4716,7 +4839,7 @@
    "categorie": "fonctionnalites",
    "nom": "Long-running work",
    "gabarit": "complet",
-   "description": "Un travail long se définit par un résultat, des contraintes et des critères de fin vérifiables, dans le même chat. Dans la CLI interactive, `/goal` permet d'attacher un objectif au fil puis de suivre et piloter sa progression.",
+   "description": "Définit un travail long par un résultat, des contraintes et des critères de fin vérifiables, en conservant le travail lié dans un même fil. Dans la CLI interactive, `/goal` démarre un objectif dont le texte sert aussi de critère d’achèvement.",
    "description_source": "For work that may take many steps, give ChatGPT a clear outcome, constraints, and definition of done. Keep related work in the same chat so ChatGPT can use the same context to choose the next step and decide when the work is complete.",
    "usage": "Migrate this codebase from JavaScript to TypeScript. Preserve existing behavior,\ncompile in strict mode without explicit `any` types, and make the full test suite pass.",
    "usage_nature": "syntaxe",
@@ -4724,8 +4847,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Pour une mission d'audit trading-sim limitée à un jalon, essaie `/goal` avec les contrôles exigés et le chemin des preuves ; vérifie que la complétude annoncée correspond aux critères. L'objectif pourrait assurer la continuité du travail sans donner le go du jalon réservé à Sylvain."
+    "verdict": "utiliser",
+    "pourquoi": "Pour les missions discipline, formuler dès le départ le résultat attendu, les contraintes et la preuve sur la révision livrée, conformément à la méthode d’équipe. La complétude annoncée dans le fil doit rester vérifiable par le banc et la relecture indépendante."
    },
    "sources": [
     {
@@ -4738,7 +4861,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4763,69 +4886,113 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Pour un travail qui peut demander de nombreuses étapes, la documentation recommande de donner un résultat clair, des contraintes et une définition de fin (definition of done).",
+       "source": "https://learn.chatgpt.com/docs/long-running-work",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La page ne recommande plus de fixer résultat, contraintes et définition de fin, ou disparaît de la documentation."
+      },
+      {
+       "affirmation": "La documentation conseille de garder le travail lié dans le même chat, pour que le même contexte serve à choisir l'étape suivante et à décider quand le travail est terminé.",
+       "source": "https://learn.chatgpt.com/docs/long-running-work",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation ne conseille plus de garder le travail lié dans un même chat."
+      },
+      {
+       "affirmation": "trading-sim est en régime VALIDATIONS_CHOISIES : un tour de revue par jalon, et Sylvain seul donne le go.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md passe trading-sim en FULL_AUTO ou retire la validation par jalon réservée à Sylvain."
+      },
+      {
+       "affirmation": "Sur trading-sim, l'orchestration répartit les rôles : ChatGPT conçoit et arbitre, Claude Code exécute, Codex audite ; les missions sont des fichiers .md horodatés et hachés en SHA-256.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus Codex comme auditeur dans l'orchestration de trading-sim."
+      },
+      {
+       "affirmation": "Le rôle de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md attribue à Codex un autre rôle principal que l'audit."
+      },
+      {
+       "affirmation": "Depuis le 02/10, l'essentiel de l'usage de Codex passe par la CLI sous tmux, avec quelques conversations nommées par rôle, dont l'audit.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Sylvain abandonne la CLI sous tmux ou ne tient plus de conversation d'audit dédiée."
+      },
+      {
+       "affirmation": "trading-sim compte 17 rapports d'audit Codex dans docs/audits/ et des tests unittest ; la phase 0 est en cours.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus les audits Codex de trading-sim ou le projet est abandonné."
+      }
+     ],
+     "raison": "Réévaluation selon le contexte de l’équipe : les anciennes sections personnelles citées sont modifiées ou dépréciées."
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Pour une mission d'audit trading-sim limitée à un jalon, essaie `/goal` avec les contrôles exigés et le chemin des preuves ; vérifie que la complétude annoncée correspond aux critères. L'objectif pourrait assurer la continuité du travail sans donner le go du jalon réservé à Sylvain."
+     },
+     "raison": "Réévaluation selon le contexte de l’équipe : les anciennes sections personnelles citées sont modifiées ou dépréciées."
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Codex audite une architecture gelée et un registre de protocole dans un dépôt de simulation."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Le banc fournit la preuve et le relecteur vérifie les critères sur la révision livrée."
     },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Trading-sim conserve des validations par jalon ; les autres projets sont autonomes et les audits coûtent des jetons."
-    },
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI sous tmux est utilisée avec contrôle mobile ; D70 utilise le binaire distinct de l’app."
+    "config.claude-code.regles-globales": {
+     "sha1": "8addb18efe54c99ac4386d81e85e8e2c7f677b27",
+     "pourquoi": "Une mission donne un but vérifiable et les critères de réception ; les faits ont une source identifiable."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "Pour un travail qui peut demander de nombreuses étapes, la documentation recommande de donner un résultat clair, des contraintes et une définition de fin (definition of done).",
+     "affirmation": "La page recommande un résultat clair, des contraintes et une définition de fin ; le travail lié reste dans le même fil.",
      "source": "https://learn.chatgpt.com/docs/long-running-work",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La page ne recommande plus de fixer résultat, contraintes et définition de fin, ou disparaît de la documentation."
+     "releve_le": "2026-12-11",
+     "caduc_si": "La documentation modifie ou retire le comportement décrit."
     },
     {
-     "affirmation": "La documentation conseille de garder le travail lié dans le même chat, pour que le même contexte serve à choisir l'étape suivante et à décider quand le travail est terminé.",
-     "source": "https://learn.chatgpt.com/docs/long-running-work",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation ne conseille plus de garder le travail lié dans un même chat."
+     "affirmation": "Le banc fournit la preuve et le relecteur vérifie les critères sur la révision livrée.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-11",
+     "caduc_si": "La section de CONTEXTE.md ne décrit plus cette pratique ou cet objectif."
     },
     {
-     "affirmation": "trading-sim est en régime VALIDATIONS_CHOISIES : un tour de revue par jalon, et Sylvain seul donne le go.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md passe trading-sim en FULL_AUTO ou retire la validation par jalon réservée à Sylvain."
-    },
-    {
-     "affirmation": "Sur trading-sim, l'orchestration répartit les rôles : ChatGPT conçoit et arbitre, Claude Code exécute, Codex audite ; les missions sont des fichiers .md horodatés et hachés en SHA-256.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus Codex comme auditeur dans l'orchestration de trading-sim."
-    },
-    {
-     "affirmation": "Le rôle de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md attribue à Codex un autre rôle principal que l'audit."
-    },
-    {
-     "affirmation": "Depuis le 02/10, l'essentiel de l'usage de Codex passe par la CLI sous tmux, avec quelques conversations nommées par rôle, dont l'audit.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Sylvain abandonne la CLI sous tmux ou ne tient plus de conversation d'audit dédiée."
-    },
-    {
-     "affirmation": "trading-sim compte 17 rapports d'audit Codex dans docs/audits/ et des tests unittest ; la phase 0 est en cours.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus les audits Codex de trading-sim ou le projet est abandonné."
+     "affirmation": "Une mission donne un but vérifiable et les critères de réception ; les faits ont une source identifiable.",
+     "source": "contexte:config.claude-code.regles-globales",
+     "releve_le": "2026-12-11",
+     "caduc_si": "La section de CONTEXTE.md ne décrit plus cette pratique ou cet objectif."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "Codex",
+    "niveau": "agir",
+    "action": "Formuler la mission discipline avec résultat, contraintes et preuves attendues, puis comparer le résultat aux critères sur la révision livrée.",
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/long-running-work"
+   }
   },
   {
    "id": "codex-fonctionnalites-page-mcp-server",
