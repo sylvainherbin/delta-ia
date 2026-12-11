@@ -1740,6 +1740,7 @@ def valider(perimetre: str, racine: Path, jour: date | None, brut: Path | None, 
         verifier_etat(racine, r)  # D65
         verifier_semaine(racine, r)  # D98
         verifier_recherche(racine, r)  # D114
+        verifier_modeles(racine, r)  # données servies également contrôlées par Pages, sans --kb
     connus = ids_kb(racine, perimetre)
     if connus is not None:
         for d, q in quotidiens.items():
