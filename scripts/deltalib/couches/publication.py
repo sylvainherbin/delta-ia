@@ -25,6 +25,7 @@ from pathlib import Path
 from urllib.parse import urljoin
 
 from ..identifiants import refus_des_lots
+from ..kb.fiches_modeles import PorteeModeles
 from . import config as mod_config, schemas
 from .racines import Racines
 from .sentinelles import Detecteur
@@ -82,7 +83,8 @@ def _lire_generation_pour_publication(dossier: Path) -> dict[Path, bytes]:
     return contenus
 
 
-def publier(racines: Racines, route: Path, maintenant: datetime | None = None, cycle_attendu_h: int = 24) -> dict:
+def publier(racines: Racines, route: Path, maintenant: datetime | None = None, cycle_attendu_h: int = 24,
+            *, portee: PorteeModeles = PorteeModeles()) -> dict:
     """Copie la génération active de l'instance productrice dans `route` et réécrit `index.json`. Garde la génération
     publiée précédente (retour), retire les plus anciennes. Rend {generation, precedente, nouvelle}."""
     actif = _lire_json(racines.commun_actif)
@@ -91,7 +93,7 @@ def publier(racines: Racines, route: Path, maintenant: datetime | None = None, c
     generation = actif["generation"]
     source = racines.commun / generation
     contenus = _lire_generation_pour_publication(source)
-    erreurs = schemas.valider_generation(source, Detecteur())
+    erreurs = schemas.valider_generation(source, Detecteur(), portee)
     if erreurs:
         raise PublicationImpossible(f"génération {generation} invalide : {erreurs[0]}")
     route.mkdir(parents=True, exist_ok=True)
@@ -108,7 +110,7 @@ def publier(racines: Racines, route: Path, maintenant: datetime | None = None, c
         chantier.rename(cible)
     else:
         _lire_generation_pour_publication(cible)
-    erreurs = schemas.valider_generation(cible, Detecteur())
+    erreurs = schemas.valider_generation(cible, Detecteur(), portee)
     if erreurs:
         raise PublicationImpossible(f"copie publiée de {generation} invalide : {erreurs[0]}")
     manifest_sha = sha256_fichier(cible / "manifest.json")
@@ -130,7 +132,7 @@ def publier(racines: Racines, route: Path, maintenant: datetime | None = None, c
     return {"generation": generation, "precedente": precedente["generation"] if precedente else None, "nouvelle": nouvelle}
 
 
-def valider_route(route: Path) -> list[str]:
+def valider_route(route: Path, portee: PorteeModeles = PorteeModeles()) -> list[str]:
     """Route publiée : index valide, génération servie et précédente valides et aux empreintes annoncées, rien d'autre."""
     doc = _lire_json(route / INDEX)
     if doc is None:
@@ -143,7 +145,7 @@ def valider_route(route: Path) -> list[str]:
         attendues[doc["precedente"]["generation"]] = doc["precedente"]["manifest_sha256"]
     for generation, sha in attendues.items():
         dossier = route / generation
-        erreurs += [f"{generation}/{e}" for e in schemas.valider_generation(dossier, Detecteur())]
+        erreurs += [f"{generation}/{e}" for e in schemas.valider_generation(dossier, Detecteur(), portee)]
         if (dossier / "manifest.json").is_file() and sha256_fichier(dossier / "manifest.json") != sha:
             erreurs.append(f"{generation}: manifeste différent de l'index")
     for p in route.iterdir():

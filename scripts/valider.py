@@ -1134,6 +1134,24 @@ def verifier_methodes(racine: Path, r: Rapport) -> None:
         r.erreur(ou, f"différent de ce que tirent les fichiers {m.DOSSIER_SOURCE}/*.md : lancer `catalogue.py methodes`")
 
 
+def verifier_absence_modeles_propres(racine: Path, portee, r: Rapport) -> None:
+    if not portee.modeles:
+        return
+    docs = racine / "docs"
+    for chemin in sorted(docs.rglob("*")):
+        if chemin.suffix not in (".json", ".jsonl") or chemin.is_relative_to(racine / ROUTE_COMMUNE):
+            continue
+        try:
+            texte = chemin.read_text(encoding="utf-8")
+            documents = [json.loads(ligne) for ligne in texte.splitlines() if ligne.strip()] \
+                if chemin.suffix == ".jsonl" else [json.loads(texte)]
+        except (OSError, ValueError):
+            continue  # la garde des fichiers publiés signale les données illisibles
+        for doc in documents:
+            for motif in portee.fuites(doc):
+                r.erreur(chemin.relative_to(racine).as_posix(), motif)
+
+
 def verifier_modeles(racine: Path, r: Rapport) -> None:
     """Fiches de modèles et d'efforts (kb-modeles/*.yaml → docs/data/kb/modeles.json)."""
     from deltalib.kb import fiches_modeles as fm
@@ -1174,6 +1192,7 @@ def verifier_modeles(racine: Path, r: Rapport) -> None:
     except fm.FicheModeleInvalide as err:
         r.erreur("kb-modeles", str(err))
         return
+    verifier_absence_modeles_propres(racine, fm.portee_modeles(attendu), r)
     if identifiants.masquer_valeur(fm.publication_modeles(attendu), servi=identifiants.servi_par(chemin_kb, racine)) != doc:
         r.erreur(ou, f"différent de ce que tirent les fichiers {fm.DOSSIER_SOURCE}/*.yaml : lancer `catalogue.py modeles`")
     local = racine / fm.CATALOGUE_LOCAL
@@ -1767,13 +1786,18 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
     if args.publication is not None:
         from deltalib.couches.publication import valider_route
+        from deltalib.kb.fiches_modeles import portee_du_depot
         # Garde globale (comme `valider`) puis garde de la route, AVANT tout succès : une route bien formée ne prouve rien
         # sur les identifiants qu'elle porte, et c'est ce contrôle qui conditionne le déploiement de Pages.
         garde = Rapport()
         verifier_organisation_privee(args.racine, garde)
         verifier_chemins_personnels(args.racine, garde, route=args.publication)
         verifier_route_publiee(args.publication, args.racine, garde)
-        erreurs = list(dict.fromkeys(garde.erreurs)) + valider_route(args.publication)
+        try:
+            erreurs_route = valider_route(args.publication, portee_du_depot(args.racine))
+        except (OSError, ValueError) as err:
+            erreurs_route = [f"kb-modeles : {err}"]
+        erreurs = list(dict.fromkeys(garde.erreurs)) + erreurs_route
         if not erreurs:
             print(f"valider.py : route commune {args.publication} valide")
             return 0
@@ -1784,7 +1808,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.commun is not None:
         from deltalib.couches.schemas import valider_generation
         from deltalib.couches.sentinelles import Detecteur, termes_instance
-        erreurs = valider_generation(args.commun, Detecteur(termes_instance(args.racine)))
+        from deltalib.kb.fiches_modeles import portee_du_depot
+        try:
+            erreurs = valider_generation(args.commun, Detecteur(termes_instance(args.racine)), portee_du_depot(args.racine))
+        except (OSError, ValueError) as err:
+            erreurs = [f"kb-modeles : {err}"]
         if not erreurs:
             print(f"valider.py : génération commune {args.commun.name} valide")
             return 0

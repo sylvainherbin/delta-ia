@@ -7,7 +7,8 @@ Usage :
   couches.py (--instance <profil.json> | --historique) fiche <identité | id | nom> [--public] [--langue en|fr]
   couches.py (--instance <profil.json> | --historique) chercher <texte> [--limite N] [--public]
   couches.py (--instance <profil.json> | --historique) verifier [--depot <dépôt>]
-  couches.py (--instance <profil.json> | --historique) publier --route <docs/commun/v1>
+  couches.py (--instance <profil.json> | --historique) publier --route <docs/commun/v1> [--depot <dépôt>]
+  couches.py --instance <profil.json> amorcer-modeles --racine <dépôt>
   couches.py (--instance <profil.json> | --historique) synchroniser [--url <route publiée>]
   couches.py surveiller (--route <dossier> | --url <route publiée>)
   couches.py (--instance <profil.json> | --historique) racines
@@ -52,10 +53,11 @@ from deltalib.couches import racines as mod_racines  # noqa: E402
 from deltalib.couches import schemas  # noqa: E402
 from deltalib.couches.controle import fidelite  # noqa: E402
 from deltalib.couches.lecteur import Lecteur  # noqa: E402
-from deltalib.couches.projection import ImportImpossible, importer  # noqa: E402
+from deltalib.couches.projection import ImportImpossible, amorcer_modeles_propres, importer  # noqa: E402
 from deltalib.couches.sentinelles import Detecteur  # noqa: E402
 from deltalib.couches.stockage import MagasinOccupe  # noqa: E402
 from deltalib.couches.traduction import CacheInvalide, RedacteurClaude  # noqa: E402
+from deltalib.kb.fiches_modeles import portee_du_depot  # noqa: E402
 
 RACINE = Path(__file__).resolve().parent.parent
 
@@ -126,6 +128,9 @@ def main(argv: list[str] | None = None) -> int:
     ve.add_argument("--depot", type=Path, help="contrôle aussi la fidélité de l'import à ce dépôt")
     pu = sous.add_parser("publier", help="copie la génération active dans la route versionnée et réécrit son index")
     pu.add_argument("--route", type=Path, required=True)
+    pu.add_argument("--depot", type=Path, default=RACINE, help="dépôt qui déclare la portée des modèles")
+    am = sous.add_parser("amorcer-modeles", help="installe les fiches propres dans le magasin de l'instance désignée")
+    am.add_argument("--racine", type=Path, required=True, help="dépôt des fiches de modèles")
     sy = sous.add_parser("synchroniser", help="met le miroir commun à jour depuis la route publiée")
     sy.add_argument("--url", help="route publiée (défaut : reference_base_url)")
     sous.add_parser("racines", help="racines résolues et emplacements du composant delta-ia")
@@ -143,6 +148,8 @@ def main(argv: list[str] | None = None) -> int:
     cible.add_argument("--route", type=Path)
     cible.add_argument("--url")
     args = p.parse_args(argv)
+    if args.commande == "amorcer-modeles" and args.instance is None:
+        p.error("amorcer-modeles exige --instance <profil.json>")
     if args.commande == "surveiller":
         if args.route is not None:
             try:
@@ -174,6 +181,17 @@ def main(argv: list[str] | None = None) -> int:
         _sortir({"origine": racines.origine, "profil": str(racines.profil) if racines.profil else None,
                  **{k: str(getattr(racines, k)) for k in (
                      "configuration", "etat", "cache", "runtime", "config", "personnel", "commun", "commun_actif", "verrous")}})
+        return 0
+    if args.commande == "amorcer-modeles":
+        try:
+            modifie = amorcer_modeles_propres(args.racine, racines)
+        except MagasinOccupe as e:
+            print(f"couches.py : {e}", file=sys.stderr)
+            return 75
+        except (OSError, ValueError, ImportImpossible) as e:
+            print(f"couches.py : amorçage refusé : {e}", file=sys.stderr)
+            return 1
+        _sortir({"modeles_propres": "modifie" if modifie else "inchange"})
         return 0
     if args.commande == "personnel":
         if args.operation == "bilan":
@@ -210,8 +228,9 @@ def main(argv: list[str] | None = None) -> int:
             print("couches.py : publication réservée à une instance productrice (mode producteur)", file=sys.stderr)
             return 1
         try:
-            _sortir(publication.publier(racines, args.route, cycle_attendu_h=conf["production"]["cycle_attendu_h"]))
-        except publication.PublicationImpossible as e:
+            _sortir(publication.publier(racines, args.route, cycle_attendu_h=conf["production"]["cycle_attendu_h"],
+                                        portee=portee_du_depot(args.depot)))
+        except (OSError, ValueError, publication.PublicationImpossible) as e:
             print(f"couches.py : {e}", file=sys.stderr)
             return 1
         return 0

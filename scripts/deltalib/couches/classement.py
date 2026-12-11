@@ -125,7 +125,7 @@ _TABLE = {
              "forfaits.*.source_tarif.extrait forfaits.*.source_tarif.url forfaits.*.sources forfaits.*.sources[].date "
              "forfaits.*.sources[].libelle forfaits.*.sources[].officielle forfaits.*.sources[].url modeles modeles.* "
              "modeles.*.commentee modeles.*.disponibilite modeles.*.executants_operer modeles.*.fichier_source "
-             "modeles.*.forfait modeles.*.forfait.fenetre_5h modeles.*.forfait.fenetre_semaine modeles.*.forfait.groupe_quota "
+             "modeles.*.portee modeles.*.forfait modeles.*.forfait.fenetre_5h modeles.*.forfait.fenetre_semaine modeles.*.forfait.groupe_quota "
              "modeles.*.forfait.id modeles.*.forfait.jauges_operer modeles.*.forfait.nom modeles.*.forfait.plafonds_et_regles "
              "modeles.*.forfaits_applicables modeles.*.forfaits_applicables[].abonnement_mensuel_usd "
              "modeles.*.forfaits_applicables[].credits_api_mensuels_inclus_usd modeles.*.forfaits_applicables[].fournisseur "

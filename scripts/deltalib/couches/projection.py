@@ -29,6 +29,7 @@ import yaml
 
 from . import classement as cl
 from . import schemas
+from .catalogue_modeles import CHEMIN_MODELES, FICHIER_PROPRE, ecrire_modeles_propres
 from .fichiers import refuser_liens
 from .extraction import Extraction, extraire_tous_systemes, systemes_de
 from .generateur import ecrire_entree, generer
@@ -36,7 +37,7 @@ from .racines import Racines
 from .scission import scinder_sources, textes_prives
 from .sentinelles import Detecteur, termes_instance
 from .stockage import dossier_prive, ecrire, serialiser, sha256_fichier, verrou
-from ..kb.fiches_modeles import CATALOGUE_LOCAL
+from ..kb.fiches_modeles import CATALOGUE_LOCAL, PorteeModeles, portee_modeles, selectionner_modeles
 
 # Journaux privés du dépôt producteur lus par l'import (D119, rejugements), et profil dont seule l'empreinte est gardée.
 ESSAIS, REJUGEMENTS, PROFIL = "kb-essais.yaml", "kb-rejugements.yaml", "profil.yaml"
@@ -77,6 +78,7 @@ class Resultat:
     textes: dict | None = None
     # Génération validée et relevés de l'import, en mémoire, pour `alimenter_equipe` ; jamais écrits tels quels.
     miroir: tuple | None = field(default=None, repr=False, compare=False)
+    portee_modeles: PorteeModeles = field(default_factory=PorteeModeles)
 
 
 def slug_outil(outil) -> str | None:
@@ -121,6 +123,8 @@ class Projection:
         self.refus: list[dict] = []
         self.ids_kb: dict[str, str] = {}  # id de fiche → identité `kb:<perimetre>:<id>`
         self.ajoutees: dict[str, list[str]] = {}  # périmètre → ids ajoutés par l'extraction sans filtre de système
+        self.modeles_propres: dict | None = None
+        self.portee_modeles = PorteeModeles()
 
     def _identite(self, famille: str, rel: str, doc, reel: list) -> tuple[str, list] | None:
         parties = rel.split("/")
@@ -210,6 +214,42 @@ def _garder(racine: dict, cles: tuple) -> dict:
     return {k: racine[k] for k in cles if k in racine}
 
 
+def _catalogue_projete(p: Projection) -> dict:
+    couples, modeles = [], {}
+    for ident, contenu in p.fiches(CHEMIN_MODELES):
+        if ident.startswith("kb:delta:forfaits:"):
+            continue
+        if "id" in contenu:
+            couples.append(_fiche(ident, contenu))
+        else:
+            modeles[schemas.id_brut(ident)] = _fiche(ident, contenu)
+    collisions = {f["identite"] for f in couples} & {f["identite"] for f in modeles.values()}
+    if collisions:
+        raise ImportImpossible(f"collision d'identité entre couples et modèles : {sorted(collisions)[:3]}")
+    r = p.racines[CHEMIN_MODELES]
+    return _doc("modeles", **_garder(r, ("categorie", "date_releve", "maj_le", "origine")),
+                **({"version_source": r["schema_version"]} if "schema_version" in r else {}),
+                total=len(couples), total_modeles=len(modeles), entrees=couples, modeles=modeles)
+
+
+def _projection_modeles_propres(doc: dict, portee: PorteeModeles) -> Projection:
+    prive = Projection(Detecteur())
+    prive.ajouter(CHEMIN_MODELES, "modeles", selectionner_modeles(doc, portee, propres=True))
+    return prive
+
+
+def amorcer_modeles_propres(depot: Path, racines: Racines) -> bool:
+    """Amorçage idempotent depuis le catalogue complet, dans le seul magasin explicitement désigné."""
+    depot = depot.resolve()
+    _hors_du_depot(depot, racines)
+    chemin = depot / CATALOGUE_LOCAL
+    refuser_liens(depot, chemin)
+    doc = json.loads(chemin.read_text(encoding="utf-8"))
+    catalogue = _catalogue_projete(_projection_modeles_propres(doc, portee_modeles(doc)))
+    with verrou(racines.verrous, "couches-import"):
+        return ecrire_modeles_propres(racines, catalogue)
+
+
 def _base_commune(p: Projection, familles: dict[str, list[str]], extraction: Extraction | None) -> tuple[dict, dict]:
     """Fiches C de la base par fichier, complétées par l'extraction sans filtre de système : fiches absentes de la base de
     l'instance ajoutées, fiche « retirée » que la documentation lue en entier décrit encore remise en service, et
@@ -260,23 +300,8 @@ def construire_commun(p: Projection, familles: dict[str, list[str]], extraction:
         fiches = [_fiche(i, c) for i, c in p.fiches("kb/methodes.json")]
         communs["kb/methodes.json"] = _doc("methodes", **_garder(p.racines["kb/methodes.json"], ("categorie", "maj_le", "origine")),
                                            total=len(fiches), entrees=fiches)
-    if "kb/modeles.json" in familles.get("modeles", []):
-        couples, modeles = [], {}
-        for ident, contenu in p.fiches("kb/modeles.json"):
-            if ident.startswith("kb:delta:forfaits:"):
-                continue  # forfaits : S entier en L1
-            if "id" in contenu:
-                couples.append(_fiche(ident, contenu))
-            else:
-                modeles[ident[len("kb:delta:modeles:"):]] = _fiche(ident, contenu)
-        collisions = {f["identite"] for f in couples} & {f["identite"] for f in modeles.values()}
-        if collisions:
-            raise ImportImpossible(f"collision d'identité entre couples et modèles : {sorted(collisions)[:3]}")
-        r = p.racines["kb/modeles.json"]
-        communs["kb/modeles.json"] = _doc(
-            "modeles", **_garder(r, ("categorie", "date_releve", "maj_le", "origine")),
-            **({"version_source": r["schema_version"]} if "schema_version" in r else {}),
-            total=len(couples), total_modeles=len(modeles), entrees=couples, modeles=modeles)
+    if CHEMIN_MODELES in familles.get("modeles", []):
+        communs[CHEMIN_MODELES] = _catalogue_projete(p)
     quotidiens = familles.get("quotidien", [])
     for perimetre in sorted({rel.split("/")[0] for rel in quotidiens}):
         publications: dict[str, list] = {}
@@ -330,6 +355,8 @@ def nouvel_objet(ident: str, fiche: dict | None) -> dict:
 def construire_personnel(p: Projection, communs: dict, reevaluations: list[tuple[str, list]],
                          journaux: dict[str, bytes]) -> tuple[dict, dict]:
     index = _index_commun(communs)
+    if p.modeles_propres is not None:
+        index.update(_index_commun({CHEMIN_MODELES: p.modeles_propres}))
     overlay: dict[str, dict] = {}
     attente: dict[str, list] = {}
 
@@ -413,6 +440,7 @@ def projeter(entrees: list[Entree], detecteur: Detecteur,
     # Le catalogue complet ne se publie plus sous docs/. Même identité logique pour
     # conserver les historiques et les lecteurs locaux ; ancien dépôt : repli public.
     local_modeles = next((e for e in entrees if e.rel == CATALOGUE_LOCAL), None)
+    prive = None
     for e in entrees:
         if not e.rel.startswith("docs/data/"):
             continue
@@ -422,8 +450,17 @@ def projeter(entrees: list[Entree], detecteur: Detecteur,
             if not rel.endswith(".gitkeep"):
                 inconnus.append(rel)
             continue
-        source = local_modeles if rel == "kb/modeles.json" and local_modeles else e
-        par_famille.setdefault(famille, []).append((rel, _documents(source)))
+        source = local_modeles if rel == CHEMIN_MODELES and local_modeles else e
+        docs = _documents(source)
+        if rel == CHEMIN_MODELES:
+            complet = docs[0]
+            p.portee_modeles = portee_modeles(complet)
+            if p.portee_modeles.modeles:
+                p._controler_ids(famille, rel, complet)
+                prive = _projection_modeles_propres(complet, p.portee_modeles)
+                p.modeles_propres = _catalogue_projete(prive)
+                docs = [selectionner_modeles(complet, p.portee_modeles)]
+        par_famille.setdefault(famille, []).append((rel, docs))
     for rel, docs in par_famille.get("kb_catalogue", []):
         for x in docs[0].get("entrees", []) if isinstance(docs[0], dict) else []:
             if not isinstance(x, dict) or not x.get("id"):
@@ -436,6 +473,9 @@ def projeter(entrees: list[Entree], detecteur: Detecteur,
             p.ajouter(rel, famille, docs[0])
     familles = {f: [rel for rel, _ in lst] for f, lst in par_famille.items()}
     communs = construire_commun(p, familles, extraction)
+    if prive is not None:
+        p.unites[CHEMIN_MODELES].update(prive.unites[CHEMIN_MODELES])
+        p.refus.extend(prive.refus)
     journaux = {e.rel: e.octets for e in entrees if e.rel in (ESSAIS, REJUGEMENTS)}
     overlay, attente = construire_personnel(p, communs, par_famille.get("reevaluations", []), journaux)
     return communs, overlay, attente, p, inconnus
@@ -483,14 +523,15 @@ def alimenter_equipe(depot: Path, racines: Racines, res: Resultat, equipe: Racin
     if not debut_equipe or any(getattr(equipe, k).resolve() == getattr(racines, k).resolve()
                                for k in ("etat", "cache", "runtime")):
         raise ImportImpossible("raccord équipe : date et magasins distincts requis")
-    communs, manifest, detecteur, overlay = res.miroir
+    communs, manifest, detecteur, overlay, modeles_propres = res.miroir
     with verrou(equipe.verrous, "couches-import"):
-        miroir = _ecrire_generation(equipe, communs, manifest, detecteur, [])
+        miroir = _ecrire_generation(equipe, communs, manifest, detecteur, [], res.portee_modeles)
         suivi = _suivi_equipe(overlay, res.generation, debut_equipe)
         if schemas.valider_personnel(suivi, "overlay", "suivi équipe"):
             raise ImportImpossible("relevés de l’équipe invalides")
         dossier_suivi = dossier_prive(dossier_prive(equipe.personnel) / "equipe")
         ecrire(dossier_suivi / f"{res.generation}.json", suivi)
+        _ranger_modeles_propres(equipe, modeles_propres)
         _activer(equipe, res.generation, miroir, [])
         for ancien in dossier_suivi.glob("g-*.json"):
             if schemas.RE_GENERATION.fullmatch(ancien.stem) and not (equipe.commun / ancien.stem).is_dir():
@@ -581,11 +622,13 @@ def _importer(depot: Path, racines: Racines, detecteur: Detecteur, extraction: E
     if _empreintes(depot, avant) != avant:
         raise ImportImpossible("entrées modifiées pendant la lecture : import abandonné, rien n'est écrit")
     changements: list[str] = []
-    dossier = _ecrire_generation(racines, communs, manifest, detecteur, changements)
+    dossier = _ecrire_generation(racines, communs, manifest, detecteur, changements, p.portee_modeles)
     dossier_prive(racines.personnel)
     for nom, doc in prives.items():
         if ecrire(racines.personnel / nom, doc):
             changements.append(f"personnel/{nom}")
+    if _ranger_modeles_propres(racines, p.modeles_propres):
+        changements.append(f"personnel/{FICHIER_PROPRE}")
     if ecrire(racines.production / "sources-publiques.json", {"schema": schemas.COMMUN, "schema_version": schemas.VERSION,
                                                                "vue": "sources", "fichiers": publique}):
         changements.append("production/sources-publiques.json")
@@ -594,7 +637,18 @@ def _importer(depot: Path, racines: Racines, detecteur: Detecteur, extraction: E
         raise ImportImpossible("entrées modifiées pendant l'import : relancer l'import")
     return Resultat(generation, dossier, comptes, refus, changements, gen.bilan.resume() if gen.bilan.appels else None,
                     {"textes": gen.textes, "traduits_fr": gen.traduits, "cache_modifie": gen.cache_modifie,
-                     "lectures_generateur": len(gen.lus)}, (communs, manifest, detecteur, overlay))
+                     "lectures_generateur": len(gen.lus)}, (communs, manifest, detecteur, overlay, p.modeles_propres),
+                    p.portee_modeles)
+
+
+def _ranger_modeles_propres(racines: Racines, catalogue: dict | None) -> bool:
+    if catalogue is not None:
+        return ecrire_modeles_propres(racines, catalogue)
+    chemin = racines.personnel / FICHIER_PROPRE
+    if chemin.exists():
+        chemin.unlink()
+        return True
+    return False
 
 
 def champs_suivi_equipe(ident: str) -> tuple:
@@ -641,12 +695,12 @@ def _suivi_equipe(overlay: dict, generation: str, debut: str) -> dict:
 
 
 def _ecrire_generation(racines: Racines, communs: dict, manifest: dict, detecteur: Detecteur,
-                       changements: list[str]) -> Path:
+                       changements: list[str], portee: PorteeModeles) -> Path:
     """Construction dans `.tmp-<generation>/<generation>`, validation complète, puis renommage atomique du dossier."""
     generation = manifest["generation"]
     base = dossier_prive(racines.commun)
     cible = base / generation
-    if cible.is_dir() and not schemas.valider_generation(cible, detecteur):
+    if cible.is_dir() and not schemas.valider_generation(cible, detecteur, portee):
         return cible  # déjà construite et valide : relance sans écriture
     chantier = base / f".tmp-{generation}"
     if chantier.exists():
@@ -655,7 +709,7 @@ def _ecrire_generation(racines: Racines, communs: dict, manifest: dict, detecteu
     for rel, doc in communs.items():
         ecrire(neuf / rel, doc)
     ecrire(neuf / "manifest.json", manifest)
-    erreurs = schemas.valider_generation(neuf, detecteur)
+    erreurs = schemas.valider_generation(neuf, detecteur, portee)
     if erreurs:
         shutil.rmtree(chantier)
         raise ImportImpossible(f"génération commune refusée : {erreurs[:5]}")

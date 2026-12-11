@@ -9,7 +9,7 @@ l'instance, chacun avec sa source :
 - les réglages courants d'OPÉRER : table `operer.reglage_missions` (modèle et effort par nature et taille) de la politique
   de l'instance, résolue comme OPÉRER (`OPERER_POLICY_FILE`, puis `OPERER_CONFIG_DIR/politique.json`, puis la
   configuration de l'instance K1, puis, sur l'installation historique, `config/instance-policy.json` du dépôt de la
-  commande `operer`). Chaque case est rattachée au couple commun par la règle du bilan (`bilan.rattacher`) : une case sans
+  commande `operer`). Chaque case est rattachée au couple du catalogue local par la règle du bilan (`bilan.rattacher`) : une case sans
   fiche reste non rattachée, avec son motif ;
 - les versions installées, déjà dans le magasin (objets `version:*`).
 
@@ -27,7 +27,8 @@ from pathlib import Path
 from uuid import UUID
 
 from . import schemas
-from .bilan import modeles_communs, rattacher
+from .bilan import rattacher
+from .catalogue_modeles import lire_modeles
 from .racines import Racines
 from .stockage import empreinte
 
@@ -108,7 +109,7 @@ def chemin_politique(racines: Racines, env: dict | None = None, explicite: Path 
 
 
 def lire_reglages(racines: Racines, chemin: Path | None, origine: str | None) -> dict:
-    """Cases de la table `operer.reglage_missions`, rattachées aux couples communs ; `absent` sans politique ni table."""
+    """Cases de la table `operer.reglage_missions` rattachées aux couples du catalogue local."""
     if chemin is None:
         return {"statut": "absent", "motif": "politique_non_designee", "origine": None, "cases": []}
     try:
@@ -121,7 +122,7 @@ def lire_reglages(racines: Racines, chemin: Path | None, origine: str | None) ->
     table = ((politique.get("operer") or {}).get("reglage_missions") if isinstance(politique, dict) else None) or {}
     if not isinstance(table, dict) or not table:
         return {"statut": "absent", "motif": "aucune_table", "origine": origine, "cases": []}
-    generation, doc = modeles_communs(racines)
+    generation, doc = lire_modeles(racines)
     cases = []
     for famille, f in sorted(table.items()):
         for nature, tailles in sorted(((f or {}).get("table") or {}).items()):
