@@ -607,7 +607,7 @@ test("fiche_reference HTTP : sources_internes absentes de la réponse publique",
   assert.equal(r.corps.result.content.some((c) => c.text?.includes('"sources_internes"')), false);
 });
 
-test("modèles × efforts : chercher_reference et fiche_reference couvrent les 17 modèles et résolvent les alias", async () => {
+test("modèles × efforts : la recherche publique couvre les 13 modèles communs et résout les alias", async () => {
   const enum_ = OUTILS.chercher_reference.inputSchema.properties.categorie.enum;
   assert.ok(enum_.includes("modeles"));
   const trouve = async (args) => (await appel("chercher_reference", args)).corps.result.structuredContent;
@@ -615,7 +615,7 @@ test("modèles × efforts : chercher_reference et fiche_reference couvrent les 1
     ["claude-haiku-5-5", "modele-claude-haiku-5-5-medium"],
     ["gpt-6.1-sol", "modele-gpt-6-1-sol-low"],
     ["gemini-4-argon", "modele-gemini-4-argon-high"],
-    ["Qwen3.5-4B", "modele-qwen3-5-4b-sans-reflexion"],
+    ["gpt-oss-120b", lireDonnee("kb/modeles.json").entrees.find(e => e.modele === "gpt-oss-120b" && e.effort_defaut).id],
   ]) {
     const r = await trouve({ requete, categorie: "modeles" });
     assert.ok(r.total >= 1, requete);
@@ -639,14 +639,21 @@ test("modèles × efforts : chercher_reference et fiche_reference couvrent les 1
 
   // La génération filtre les observations avant même le passage par le lecteur MCP public.
   const brut = lireDonnee("kb/modeles.json");
-  assert.equal(Object.hasOwn(brut.modeles["Qwen3.5-4B"], "constats_internes"), false);
+  assert.equal(Object.keys(brut.modeles).length, 13);
+  assert.equal(Object.hasOwn(brut.modeles["claude-haiku-5-5"], "constats_internes"), false);
   assert.equal(brut.entrees.some((e) => Object.hasOwn(e, "recommandation_operer")), false);
-  const qwenLocal = (await appel("fiche_reference", { id: "Qwen3.5-4B" })).corps.result.structuredContent.fiche;
-  assert.equal(qwenLocal.id, "modele-qwen3-5-4b-sans-reflexion");
-  const texte = JSON.stringify(qwenLocal);
+  const complet = JSON.parse(fs.readFileSync(new URL("../../kb-modeles/catalogue.json", import.meta.url), "utf8"));
+  const propres = complet.entrees.filter(e => complet.modeles[e.modele].portee === "propre");
+  assert.equal(propres.length, 8);
+  for (const e of propres) {
+    const recherche = await trouve({ requete: e.id, categorie: "modeles" });
+    assert.ok(!recherche.resultats.some(f => f.id === e.id), e.id);
+    assert.equal((await appel("fiche_reference", { id: e.id })).corps.result.isError, true, e.id);
+  }
+  const texte = JSON.stringify(haikuDefaut);
   for (const absent of ["constats_internes", "recommandation_operer", "Modèles locaux lents et faibles", "extraction en un seul appel", "Constats internes datés", "Recommandation OPÉRER", "verdict_operer"])
     assert.equal(texte.includes(absent), false, absent);
-  assert.equal(qwenLocal.verdict, null);
+  assert.equal(haikuDefaut.verdict, null);
   assert.equal(texte.includes("/home/"), false);
 });
 

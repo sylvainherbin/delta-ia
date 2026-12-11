@@ -105,6 +105,52 @@ const ctxLocal = (i, langue = "en") => stdio.contexteLocal({ instance: i.profil,
 const appeler = async (nom, args, ctx, mesure = {}) => (await mcp.traiter({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: nom, arguments: args } }, mesure, ctx)).result;
 const donnees = async (nom, args, ctx) => { const r = await appeler(nom, args, ctx); assert.equal(r.isError, false, r.content[0].text); return r.structuredContent; };
 
+test("MCP et Bureau : un client sans magasin ne trouve aucun des huit couples propres demandés", async () => {
+  const complet = JSON.parse(fs.readFileSync(path.resolve(ICI, "../../kb-modeles/catalogue.json"), "utf8"));
+  const propres = complet.entrees.filter(e => complet.modeles[e.modele].portee === "propre");
+  assert.equal(propres.length, 8);
+  assert.equal(fs.existsSync(path.join(vide.etat, "personnel")), false);
+  const ctx = ctxLocal(vide);
+  for (const e of propres) {
+    const r = await donnees("chercher_reference", { requete: e.id, categorie: "modeles" }, ctx);
+    assert.ok(!(r.categories_non_lues ?? []).some(c => c.categorie === "modeles"));
+    assert.ok(r.resultats.every(f => !propres.some(p => p.id === f.id)), e.id);
+    const b = await bureau.executer(["--instance", vide.profil, "chercher", e.id]);
+    assert.equal(b.code, 0);
+    assert.ok(b.sortie.resultats.every(f => !propres.some(p => p.id === f.id)), e.id);
+  }
+  const commun = await donnees("fiche_reference", { id: COUPLE.split(":").at(-1) }, ctx);
+  assert.equal(commun.fiche.identite, COUPLE);
+  const b = await bureau.executer(["--instance", vide.profil, "fiche", commun.fiche.id]);
+  assert.equal(b.sortie.fiche.identite, COUPLE);
+});
+
+test("MCP et Bureau : un catalogue privé ajoute son couple sans doubler une identité commune", async () => {
+  const i = instance({ personnel: false });
+  try {
+    const ctx = ctxLocal(i);
+    const commun = lireGen("kb/modeles.json");
+    const existant = commun.entrees.find(e => e.identite === COUPLE);
+    const source = commun.modeles[existant.modele];
+    const modele = "modele-exemple";
+    const couple = { ...existant, id: "modele-exemple-high", modele, nom: "Modèle exemple",
+      identite: "kb:delta:modeles:modele-exemple-high" };
+    const args = { requete: couple.id, forme: "consultation" };
+    const avant = await donnees("chercher_reference", args, ctx);
+    assert.ok(avant.resultats.every(e => e.id !== couple.id));
+    ecrire(path.join(i.etat, "personnel/modeles-propres.json"), {
+      schema: "delta.personnel", schema_version: 1, vue: "modeles_propres",
+      catalogue: { entrees: [couple, existant], modeles: {
+        [modele]: { ...source, modele, nom_modele: "Modèle exemple" }, [existant.modele]: source } }
+    });
+    const r = await donnees("chercher_reference", args, ctx);
+    assert.equal(r.resultats[0].identite, couple.identite);
+    assert.equal(ctx.local.lireModeles().entrees.filter(e => e.identite === COUPLE).length, 1);
+    const b = await bureau.executer(["--instance", i.profil, "fiche", couple.id]);
+    assert.equal(b.sortie.fiche.identite, couple.identite);
+  } finally { fs.rmSync(i.home, { recursive: true, force: true }); }
+});
+
 test("une requête retrouve la syntaxe commune et l'avis personnel, étiquetés et datés séparément", async () => {
   const ctx = ctxLocal(inst);
   const r = await donnees("chercher_reference", { requete: "/add-dir", limite: 1 }, ctx);
