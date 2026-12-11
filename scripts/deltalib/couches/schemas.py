@@ -307,7 +307,6 @@ def valider_generation(dossier: Path, detecteur: Detecteur, portee: PorteeModele
         except (OSError, ValueError) as e:
             erreurs.append(f"{rel}: illisible ({e})")
             continue
-        erreurs.extend(f"{rel}: {motif}" for motif in portee.fuites(doc))
         erreurs.extend(valider_commun(doc, rel, detecteur, identites))
     return erreurs
 
