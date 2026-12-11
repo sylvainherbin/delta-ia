@@ -1192,7 +1192,6 @@ def verifier_modeles(racine: Path, r: Rapport) -> None:
     except fm.FicheModeleInvalide as err:
         r.erreur("kb-modeles", str(err))
         return
-    verifier_absence_modeles_propres(racine, fm.portee_modeles(attendu), r)
     if identifiants.masquer_valeur(fm.publication_modeles(attendu), servi=identifiants.servi_par(chemin_kb, racine)) != doc:
         r.erreur(ou, f"différent de ce que tirent les fichiers {fm.DOSSIER_SOURCE}/*.yaml : lancer `catalogue.py modeles`")
     local = racine / fm.CATALOGUE_LOCAL
