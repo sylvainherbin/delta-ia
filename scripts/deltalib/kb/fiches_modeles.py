@@ -738,11 +738,11 @@ def ecrire_modeles(racine: Path) -> dict:
     local = racine / CATALOGUE_LOCAL
     chemin_public = chemin_kb_modeles(racine)
     # Une installation ancienne peut n’avoir que la vue publique.
-    precedent = lire_precedent(local if local.exists() else chemin_public)
+    precedent = lire_precedent(chemin_public)
     changements = []
     if isinstance(precedent, dict) and isinstance(precedent.get("modeles"), dict):
         anciens = precedent["modeles"]
-        for ident, modele in doc["modeles"].items():
+        for ident, modele in public["modeles"].items():
             if ident not in anciens:
                 changements.append({"modele": ident, "avant": None, "apres": modele.get("version") or ident})
             elif (anciens[ident].get("version") is not None and modele.get("version") is not None
