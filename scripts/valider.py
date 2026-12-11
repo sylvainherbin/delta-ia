@@ -1145,7 +1145,7 @@ def verifier_absence_modeles_propres(racine: Path, portee, r: Rapport) -> None:
         try:
             texte = chemin.read_bytes().decode("utf-8")
             if chemin.suffix == ".jsonl":
-                documents = [json.loads(ligne) for ligne in identifiants.lignes(texte, json_=True) if ligne.strip()]
+                documents = [json.loads(ligne) for ligne in texte.splitlines() if ligne.strip()]
             else:
                 documents = [json.loads(texte)]
         except (OSError, ValueError):
