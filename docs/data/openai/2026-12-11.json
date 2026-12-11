@@ -1,0 +1,180 @@
+{
+  "date": "2026-12-11",
+  "perimetre": "openai",
+  "agent": "codex",
+  "genere_le": "2026-12-11T04:14:32+01:00",
+  "synthese": "Codex CLI 0.177.0 corrige la remise des consignes après compaction et les protections à la reprise, et ajoute des commandes Vim ; la CLI installée reste relevée en 0.175.0. Aucun nouveau changement de compte ou de quotas n’est détecté ; le rappel de fine-tuning reprend l’échéance déjà couverte le 5 décembre. L’incident ChatGPT web et Codex Web est résolu, et l’adresse e-mail des dots ne correspond à aucun flux déclaré de l’équipe.",
+  "sources_en_echec": [],
+  "elements": [
+    {
+      "id": "rust-v0.177.0",
+      "ids_bruts": [
+        "rust-v0.177.0"
+      ],
+      "produit": "codex",
+      "titre": "Codex CLI 0.177.0 : consignes après compaction, reprise protégée et commandes Vim",
+      "version": "0.177.0",
+      "date_publication": "2026-12-11",
+      "type": "amelioration",
+      "resume": "La version ajoute les comptes `3w` et `2dd` et les touches `P`, `X`, `S` au mode Vim ; elle conserve les sorties actives et l’état de l’éditeur lors des changements de conversations, de dialogues latéraux ou de tâches Command Center. Elle étend `/plugins` et les mentions aux plugins ChatGPT installés dans Cloud, ajoute les cartes de suivi des automatisations dans Dot et l’export OpenTelemetry par la passerelle administrée. Les correctifs transmettent les consignes en attente à la première requête après compaction automatique, préservent les mentions de plugins et les protections des métadonnées du workspace à la reprise, empêchent l’inclusion d’arguments contrôlés par les hooks dans les métadonnées du modèle et portent à cinq minutes le chargement des instructions de projet.",
+      "sources": [
+        {
+          "url": "https://github.com/openai/codex/releases/tag/rust-v0.177.0",
+          "libelle": "codex-cli-releases",
+          "officielle": true
+        },
+        {
+          "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands",
+          "libelle": "Commandes CLI relues dans la base du passage",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "moyen",
+      "pour_toi": "L’équipe utilise Codex CLI pour les missions et les relectures : les consignes transmises après compaction et les protections conservées à la reprise concernent directement ce flux. La conservation des sorties actives et du brouillon facilite le suivi de plusieurs conversations dans le terminal ; les comptes et touches Vim offrent un essai d’édition sur une consigne delta-ia, sans usage Vim actuel déclaré. Le relevé du 11/12 à 04:00 Paris donne la CLI 0.175.0, antérieure à cette publication ; aucun usage de Cloud, des cartes Dot ou d’une passerelle OpenTelemetry administrée n’est établi dans le contexte.",
+      "projets_concernes": [
+        "delta-ia"
+      ],
+      "action": {
+        "description": "Sur une installation d’essai 0.177.0, lancer `/vim` dans une session terminal delta-ia, puis essayer `3w`, `2dd`, `P`, `X` et `S` sur un brouillon non envoyé ; résultat attendu : les déplacements et éditions Vim tiennent compte du nombre et des nouvelles touches.",
+        "etapes": [
+          "Reprendre la syntaxe `/vim` de la référence et saisir un brouillon de plusieurs lignes pour une consigne delta-ia ; conserver cet essai dans la zone de saisie sans envoyer de tâche.",
+          "Après qualification de la version, observer sur le flux normal de missions qu’une consigne envoyée pendant la compaction atteint la requête suivante et que la reprise conserve les protections du workspace ; aucun défaut local correspondant n’est établi à ce stade."
+        ],
+        "effort": "30min"
+      },
+      "kb_refs": [
+        "codex-commandes-vim",
+        "codex-commandes-plugins",
+        "codex-fonctionnalites-page-codex-cli"
+      ],
+      "contexte_sections": {
+        "config.codex": {
+          "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+          "pourquoi": "Codex CLI sert aux missions de développement et aux relectures."
+        },
+        "methode.missions": {
+          "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+          "pourquoi": "La conservation des consignes et les protections à la reprise concernent le flux de missions."
+        },
+        "projet.delta-ia": {
+          "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+          "pourquoi": "Un brouillon de consigne delta-ia fournit un essai borné des nouvelles commandes Vim."
+        }
+      },
+      "impact_equipe": {
+        "roles": [
+          "mission-codex",
+          "relecteur-codex",
+          "chef-dev"
+        ],
+        "outil": "Codex CLI",
+        "niveau": "agir",
+        "action": "Sur une installation d’essai 0.177.0, lancer `/vim` dans une session terminal delta-ia, puis essayer `3w`, `2dd`, `P`, `X` et `S` sur un brouillon non envoyé ; résultat attendu : les déplacements et éditions Vim tiennent compte du nombre et des nouvelles touches.",
+        "commande": "/vim",
+        "url": "https://github.com/openai/codex/releases/tag/rust-v0.177.0"
+      }
+    },
+    {
+      "id": "openai-status-01M9FMQASSJSZ0Q3SJ4NW2ZMPN",
+      "ids_bruts": [
+        "openai-status-01M9FMQASSJSZ0Q3SJ4NW2ZMPN"
+      ],
+      "produit": "codex",
+      "titre": "ChatGPT web et Codex Web : incident du 10 décembre résolu",
+      "version": null,
+      "date_publication": "2026-12-10",
+      "type": "correction",
+      "resume": "OpenAI déclare résolu un incident mineur sur ChatGPT web et Codex Web le 10 décembre, ouvert à 09:32:04 UTC et clos dans le relevé à 10:40:41 UTC (10:32:04 à 11:40:41 Paris). Le chargement des conversations, Dots, Projects, GPTs, Pages et Sites, les téléchargements et le démarrage de Work ont notamment été affectés ; la cause racine n’est pas publiée dans les mises à jour collectées.",
+      "sources": [
+        {
+          "url": "https://status.openai.com/incidents/01M9FMQASSJSZ0Q3SJ4NW2ZMPN",
+          "libelle": "openai-status",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": {
+        "roles": [],
+        "outil": "ChatGPT web et Codex Web",
+        "niveau": "sans_objet",
+        "action": null,
+        "commande": null,
+        "url": "https://status.openai.com/incidents/01M9FMQASSJSZ0Q3SJ4NW2ZMPN"
+      }
+    },
+    {
+      "id": "releasebot-88606",
+      "ids_bruts": [
+        "releasebot-88606"
+      ],
+      "produit": "chatgpt",
+      "titre": "ChatGPT : une adresse e-mail pour transmettre des tâches à un dot",
+      "version": null,
+      "date_publication": "2026-12-08",
+      "type": "nouveaute",
+      "resume": "Le relais des notes ChatGPT du 8 décembre indique qu’un dot peut recevoir une adresse e-mail pour lui transmettre des tâches et pièces jointes et recevoir des nouvelles, sans connecter une boîte de réception. Le déploiement est mondial pour Pro et Business ; les administrateurs Enterprise peuvent activer la fonction en préversion. Le relais est une source tierce ; aucun flux de ce type n’est déclaré pour l’équipe.",
+      "sources": [
+        {
+          "url": "https://releasebot.io/updates/openai/chatgpt",
+          "libelle": "releasebot-chatgpt",
+          "officielle": false
+        },
+        {
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+          "libelle": "URL officielle fournie par le relais, non relue directement",
+          "officielle": false
+        }
+      ],
+      "certitude": "rapporte",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": {
+        "roles": [],
+        "outil": "ChatGPT dot",
+        "niveau": "sans_objet",
+        "action": null,
+        "commande": null,
+        "url": "https://releasebot.io/updates/openai/chatgpt"
+      }
+    }
+  ],
+  "ecartes": [
+    {
+      "id": "echeance-openai-deprecations-self-serve-fine-tuning-api-and-dashboard-2026-12-15-j14",
+      "raison": "déjà couvert le 2026-12-05 (echeance-openai-deprecations-self-serve-fine-tuning-job-creation-2026-12-15-j14) : même date du 15 décembre et même palier J−14, sous un nouveau libellé API and dashboard."
+    },
+    {
+      "id": "openai-deprecations-2026-12-15-self-serve-fine-tuning-api-and-dashboard",
+      "raison": "déjà couvert le 2026-12-05 (echeance-openai-deprecations-self-serve-fine-tuning-job-creation-2026-12-15-j14) : même échéance de fine-tuning, renommée dans le tableau ; aucune nouvelle date de retrait."
+    },
+    {
+      "id": "x-2131129311134650805",
+      "raison": "post X sans rapport : démonstration sectorielle de recherche en biologie, sans changement documenté des outils de l’équipe."
+    },
+    {
+      "id": "x-2131102053875544569",
+      "raison": "post X sans rapport : présentation promotionnelle de Dot sans fonction ni condition d’usage nouvelle."
+    },
+    {
+      "id": "releasebot-88607",
+      "raison": "Application sectorielle de santé aux États-Unis, hors du périmètre des outils et pratiques de développement de l’équipe (D24)."
+    },
+    {
+      "id": "releasebot-88605",
+      "raison": "Plugin sectoriel pour agents immobiliers, hors du périmètre des outils et pratiques de développement de l’équipe (D24)."
+    }
+  ],
+  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+  "contrat": "equipe-1"
+}
