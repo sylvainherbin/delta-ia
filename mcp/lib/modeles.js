@@ -9,7 +9,7 @@ const LIGNE_OPERER = /(^|\n)- \*\*Recommandation OPÉRER[^\n]*/g;
 
 export function sansPrive(texte) {
   if (typeof texte !== "string") return texte ?? null;
-  return texte.replace(SECTION_CONSTATS, "").replace(LIGNE_OPERER, "").replace(/\n{3,}/g, "\n\n").trim();
+  return texte.replace(SECTION_CONSTATS, "$1$2").replace(LIGNE_OPERER, "").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 const estCommun = (doc) => doc && doc.schema === "delta.commun" && doc.schema_version === 1;
