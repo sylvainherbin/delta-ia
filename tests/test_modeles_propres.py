@@ -144,8 +144,7 @@ def test_t_arbre_t_compte_sur_toutes_les_donnees_servies(tmp_path):
     complet = fm.construire_modeles(RACINE)
     portee = fm.portee_modeles(complet)
     assert len(portee.couples) == 8, "T-ARBRE déclaration des huit couples"
-    route = tmp_path / "route"
-    publier_candidate(route)
+    route = RACINE / "docs/commun/v1"
     index = _lire(route / "index.json")
     public = _lire(fm.chemin_kb_modeles(RACINE))
     commun = _lire(route / index["generation"] / CHEMIN_MODELES)
