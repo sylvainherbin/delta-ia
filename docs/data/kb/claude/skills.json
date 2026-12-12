@@ -47,7 +47,7 @@
   "usage.hors-machine"
  ],
  "total": 30,
- "commentees": 29,
+ "commentees": 30,
  "entrees": [
   {
    "id": "claude-code-skills-artifact-capabilities",
@@ -561,16 +561,16 @@
    "categorie": "skills",
    "nom": "/code-review",
    "gabarit": "complet",
-   "description": "Skill de relecture du diff courant, ou d'une PR, d'une branche ou d'un chemin, à la recherche de bugs de correction ; selon le modèle et l'effort, il signale aussi des nettoyages. `--fix` applique les constats dans l'arbre de travail, `--comment` les publie sur la PR ou la merge request GitLab, `--max-findings n|all|default` change le nombre de constats rapportés (choix conservé jusqu'à `default`), `ultra` lance une relecture approfondie dans le cloud. Alias : `/review`.",
+   "description": "Skill de relecture du diff courant, ou d'un numéro de PR, d'une branche ou d'un chemin passé en argument, à la recherche de bugs de correction, avec un niveau d'effort de `low` à `max`. `--fix` fait appliquer les constats par Claude, `--comment` les publie sur la PR GitHub ou la merge request GitLab, `--max-findings n|all|default` règle le nombre de constats et `ultra` lance une relecture approfondie dans le cloud. Alias : `/review`.",
    "description_source": "Skill. Review the current diff, or a PR number, branch, or path you pass, for correctness bugs. Pass --fix to have Claude apply the findings, --comment to post them on the GitHub PR or GitLab merge request, or ultra to run a deep cloud review. See Review locally with /code-review for the effort levels, the --post flag, version requirements, targeting, and how it relates to /simplify. Alias: /review",
    "usage": "/code-review [low|medium|high|xhigh|max|ultra] [--fix] [--comment] [--max-findings n|all|default] [pr#|branch|path]",
    "usage_nature": "syntaxe",
-   "exemple": "/code-review high ~/projets/trading-sim",
+   "exemple": "/code-review high 1234",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Une relecture Claude d'une PR trading-sim avant l'audit Codex compléterait l'audit croisé sans le remplacer ; sans argument, le skill ne fait que signaler, alors que `--fix` modifie directement l'arbre de travail."
+    "pourquoi": "Essai pour le relecteur-sonnet (claude-sonnet-5-5, effort high) : passer `/code-review high` sur une branche livrée de discipline et comparer ses constats à ceux de sa relecture du diff borné, sans `--fix`, qui ferait modifier l'arbre par Claude au lieu de seulement relire."
    },
    "sources": [
     {
@@ -579,7 +579,7 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
@@ -639,17 +639,68 @@
       }
      ],
      "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Projet prioritaire, audits Codex et coût élevé des audits contradictoires."
+    "config.claude-code.sous-agents": {
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "Le relecteur indépendant vérifie un diff borné selon les critères de l'équipe."
+    },
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Le développeur livre une branche, le relecteur vérifie la révision livrée."
+    },
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Couple du relecteur-sonnet pour la relecture de diff : claude-sonnet-5-5, effort high."
+    },
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "Dépôt d'OPÉRER et des files de fusion, première priorité de fiabilité."
     }
    },
-   "exemple_origine": "compose",
-   "impact_equipe": null
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [
+     "relecteur-sonnet"
+    ],
+    "outil": "Claude Code /code-review",
+    "niveau": "surveiller",
+    "action": "Sur une branche livrée de discipline, lancer /code-review high sans --fix et comparer ses constats à ceux de la relecture du diff borné.",
+    "commande": "/code-review [low|medium|high|xhigh|max|ultra] [--fix] [--comment] [--max-findings n|all|default] [pr#|branch|path]",
+    "url": "https://code.claude.com/docs/en/commands"
+   },
+   "provenance": [
+    {
+     "affirmation": "`/code-review` relit le diff courant, ou un numéro de PR, une branche ou un chemin passé en argument, pour les bugs de correction ; `--fix` fait appliquer les constats par Claude ; `ultra` lance une relecture dans le cloud ; alias `/review`.",
+     "source": "https://code.claude.com/docs/en/commands",
+     "releve_le": "2026-12-12",
+     "caduc_si": "Le skill change de syntaxe, de cible ou du rôle de `--fix`, ou disparaît de la documentation des commandes."
+    },
+    {
+     "affirmation": "Le relecteur indépendant vérifie un diff borné sur la révision et selon les critères indiqués par l'équipe.",
+     "source": "contexte:config.claude-code.sous-agents",
+     "releve_le": "2026-12-12",
+     "caduc_si": "CONTEXTE.md ne décrit plus de relecteur indépendant sur un diff borné."
+    },
+    {
+     "affirmation": "Le relecteur-sonnet relit les diffs avec claude-sonnet-5-5, effort high.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-12",
+     "caduc_si": "Le couple modèle et effort du relecteur-sonnet change dans CONTEXTE.md."
+    },
+    {
+     "affirmation": "Un développeur livre une branche depuis son worktree et le relecteur vérifie la révision livrée.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-12",
+     "caduc_si": "Les livraisons cessent de passer par une branche relue."
+    }
+   ]
   },
   {
    "id": "claude-code-skills-dataviz",
