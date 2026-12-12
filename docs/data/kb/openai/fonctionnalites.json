@@ -6316,7 +6316,7 @@
    "categorie": "fonctionnalites",
    "nom": "Sandbox",
    "gabarit": "complet",
-   "description": "Le sandbox borne les accès aux fichiers et au réseau des commandes de Codex dans les clients locaux. Sur Linux, la documentation décrit `bubblewrap` et les contraintes de création des espaces de noms utilisateur, distinctes de la politique d'approbation.",
+   "description": "Le sandbox borne les accès aux fichiers et au réseau des commandes locales de Codex. Sur Linux, la documentation décrit bubblewrap et les prérequis des espaces de noms utilisateur ; la politique d’approbation constitue un contrôle distinct.",
    "description_source": "The sandbox is the boundary that lets the agent act autonomously without giving it unrestricted access to your machine. When a local chat runs commands in the ChatGPT desktop app, Codex CLI, or IDE extension, those commands run inside a constrained environment instead of running with full access by default.",
    "usage": "sudo apt install bubblewrap",
    "usage_nature": "syntaxe",
@@ -6325,7 +6325,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Pour un audit d'essai sur une copie de trading-sim, lance `codex --sandbox read-only --ask-for-approval never` puis vérifie qu'une écriture est bloquée tandis que la lecture reste possible. Ce test mesurerait la limite technique ; le contexte ne constate aucun besoin actuel d'installer ou de reconfigurer `bubblewrap`."
+    "pourquoi": "Sur une copie de delta-ia, le relecteur Codex pourrait lancer `codex --sandbox read-only --ask-for-approval never` et demander une lecture puis une écriture témoin : la lecture doit réussir et l’écriture être refusée sans question."
    },
    "sources": [
     {
@@ -6338,7 +6338,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-12",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6363,69 +6363,112 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le sandbox est la limite qui permet à l'agent d'agir en autonomie sans accès illimité à la machine : les commandes lancées par Codex CLI, l'app de bureau ou l'extension IDE s'exécutent dans un environnement contraint plutôt qu'avec un accès complet par défaut.",
+       "source": "https://learn.chatgpt.com/docs/sandboxing",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la documentation ne décrit plus le sandbox comme appliqué par défaut aux commandes locales de Codex CLI"
+      },
+      {
+       "affirmation": "La documentation du sandbox donne la commande `sudo apt install bubblewrap` pour l'installation sur Linux.",
+       "source": "https://learn.chatgpt.com/docs/sandboxing",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la commande d'installation de bubblewrap change ou disparaît de la documentation du sandbox"
+      },
+      {
+       "affirmation": "Depuis le 02/10/2026, Sylvain utilise Codex surtout via la CLI autonome (`codex` du PATH) sous tmux, avec remote control depuis l'iPhone.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus la CLI sous tmux comme interface principale de Codex"
+      },
+      {
+       "affirmation": "Le rôle déclaré de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs ; trading-sim figure parmi les projets approuvés de Codex.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne donne plus à Codex un rôle d'audit ou retire trading-sim des projets approuvés"
+      },
+      {
+       "affirmation": "`mission-codex` lance `codex exec -C <worktree> -s danger-full-access` pour les missions de développement, hors trading-sim.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus ce lancement de `mission-codex` ni son mode de sandbox"
+      },
+      {
+       "affirmation": "Sur trading-sim, l'orchestration à trois IA fait concevoir ChatGPT, exécuter Claude Code et auditer Codex ; le projet reste en VALIDATIONS_CHOISIES, Sylvain seul donnant le go.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md change l'orchestration de trading-sim ou son régime de validation"
+      },
+      {
+       "affirmation": "Le dépôt trading-sim contient 17 rapports d'audit Codex dans `docs/audits/` et un registre de protocole scellé `protocol/ledger.jsonl`.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus ces audits Codex ou ce registre dans trading-sim"
+      }
+     ],
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Pour un audit d'essai sur une copie de trading-sim, lance `codex --sandbox read-only --ask-for-approval never` puis vérifie qu'une écriture est bloquée tandis que la lecture reste possible. Ce test mesurerait la limite technique ; le contexte ne constate aucun besoin actuel d'installer ou de reconfigurer `bubblewrap`."
+     },
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Codex audite une architecture gelée et un registre de protocole dans un dépôt de simulation."
+    "projet.delta-ia": {
+     "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+     "pourquoi": "Delta-ia publie une référence commune et des recommandations propres à l’équipe."
     },
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI sous tmux est utilisée avec contrôle mobile ; D70 utilise le binaire distinct de l’app."
-    },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Trading-sim conserve des validations par jalon ; les autres projets sont autonomes et les audits coûtent des jetons."
+    "methode.organisation": {
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "Les relecteurs Codex vérifient indépendamment les constats de l’auteur."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "Le sandbox est la limite qui permet à l'agent d'agir en autonomie sans accès illimité à la machine : les commandes lancées par Codex CLI, l'app de bureau ou l'extension IDE s'exécutent dans un environnement contraint plutôt qu'avec un accès complet par défaut.",
+     "affirmation": "Le sandbox limite les accès des commandes locales aux fichiers et au réseau ; les approbations sont un contrôle distinct.",
      "source": "https://learn.chatgpt.com/docs/sandboxing",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la documentation ne décrit plus le sandbox comme appliqué par défaut aux commandes locales de Codex CLI"
+     "releve_le": "2026-12-12",
+     "caduc_si": "La syntaxe ou le comportement documenté change ou disparaît."
     },
     {
-     "affirmation": "La documentation du sandbox donne la commande `sudo apt install bubblewrap` pour l'installation sur Linux.",
-     "source": "https://learn.chatgpt.com/docs/sandboxing",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la commande d'installation de bubblewrap change ou disparaît de la documentation du sandbox"
+     "affirmation": "Delta-ia publie une référence commune et des recommandations propres à l’équipe.",
+     "source": "contexte:projet.delta-ia",
+     "releve_le": "2026-12-12",
+     "caduc_si": "Cette pratique ou cet objectif est retiré ou modifié dans CONTEXTE.md."
     },
     {
-     "affirmation": "Depuis le 02/10/2026, Sylvain utilise Codex surtout via la CLI autonome (`codex` du PATH) sous tmux, avec remote control depuis l'iPhone.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus la CLI sous tmux comme interface principale de Codex"
-    },
-    {
-     "affirmation": "Le rôle déclaré de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs ; trading-sim figure parmi les projets approuvés de Codex.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne donne plus à Codex un rôle d'audit ou retire trading-sim des projets approuvés"
-    },
-    {
-     "affirmation": "`mission-codex` lance `codex exec -C <worktree> -s danger-full-access` pour les missions de développement, hors trading-sim.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus ce lancement de `mission-codex` ni son mode de sandbox"
-    },
-    {
-     "affirmation": "Sur trading-sim, l'orchestration à trois IA fait concevoir ChatGPT, exécuter Claude Code et auditer Codex ; le projet reste en VALIDATIONS_CHOISIES, Sylvain seul donnant le go.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md change l'orchestration de trading-sim ou son régime de validation"
-    },
-    {
-     "affirmation": "Le dépôt trading-sim contient 17 rapports d'audit Codex dans `docs/audits/` et un registre de protocole scellé `protocol/ledger.jsonl`.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus ces audits Codex ou ce registre dans trading-sim"
+     "affirmation": "Les relecteurs Codex vérifient indépendamment les constats de l’auteur.",
+     "source": "contexte:methode.organisation",
+     "releve_le": "2026-12-12",
+     "caduc_si": "Cette pratique ou cet objectif est retiré ou modifié dans CONTEXTE.md."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-codex"
+    ],
+    "outil": "Codex CLI",
+    "niveau": "agir",
+    "action": "Sur une copie de delta-ia, le relecteur Codex pourrait lancer `codex --sandbox read-only --ask-for-approval never` et demander une lecture puis une écriture témoin : la lecture doit réussir et l’écriture être refusée sans question.",
+    "commande": "codex --sandbox read-only --ask-for-approval never",
+    "url": "https://learn.chatgpt.com/docs/sandboxing"
+   }
   },
   {
    "id": "codex-fonctionnalites-page-sandboxing-auto-review",
@@ -6602,7 +6645,7 @@
    "categorie": "fonctionnalites",
    "nom": "Review GitHub pull requests with Codex",
    "gabarit": "complet",
-   "description": "La revue GitHub par Codex examine le diff d'une PR et publie un commentaire de revue. Une revue de sécurité plus approfondie est indiquée en preview.",
+   "description": "La revue Codex sur GitHub examine le diff d’une pull request et publie une revue suivant les consignes applicables du dépôt. Le dépôt doit être connecté à Codex ; la documentation indique que les commentaires GitHub ciblent les problèmes P0 et P1.",
    "description_source": "Use Codex code review to get another high-signal review pass on GitHub pull requests. Codex reviews the pull request diff, follows your repository guidance, and posts a standard GitHub code review focused on serious issues. Security Review, available in research preview, provides a more in-depth review of potential security issues in a pull request.",
    "usage": "## Code Review Rules\n\n### Experiment cohorts\n\n- Do not filter treatment comparisons on post-exposure behavior, including conversion or retention.\n  Safe path: build cohorts from assignment or exposure; report conversion as an outcome.",
    "usage_nature": "syntaxe",
@@ -6611,7 +6654,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Sur une PR de trading-sim, vérifier si le dépôt est connecté à Codex cloud puis demander `@codex review` ; constater qu'une revue GitHub apparaît sans modifier le diff."
+    "pourquoi": "Sur une PR de discipline dont le dépôt est connecté à Codex, le chef d’intégration pourrait demander `@codex review` puis vérifier la publication d’une revue du diff ; comparer ses constats à la relecture indépendante prévue par l’équipe."
    },
    "sources": [
     {
@@ -6624,7 +6667,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-12",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6649,55 +6692,107 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Codex code review examine le diff d'une pull request GitHub, suit les consignes du dépôt et publie une revue de code GitHub standard centrée sur les problèmes sérieux.",
+       "source": "https://learn.chatgpt.com/docs/third-party/github",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation ne décrit plus la revue de pull requests GitHub par Codex ou ne mentionne plus la publication d'une revue GitHub standard."
+      },
+      {
+       "affirmation": "Security Review, disponible en research preview, fournit une revue plus approfondie des problèmes de sécurité potentiels d'une pull request.",
+       "source": "https://learn.chatgpt.com/docs/third-party/github",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Security Review quitte la research preview ou disparaît de la documentation."
+      },
+      {
+       "affirmation": "La documentation montre des consignes de revue rédigées dans une section « Code Review Rules », par exemple ne pas filtrer les comparaisons de traitement sur un comportement post-exposition.",
+       "source": "https://learn.chatgpt.com/docs/third-party/github",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation ne présente plus d'exemple de section « Code Review Rules » pour guider la revue."
+      },
+      {
+       "affirmation": "trading-sim est un dépôt privé, avec 20 commits en 60 jours ; la phase 0 est en cours.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus trading-sim comme dépôt privé actif ou ne mentionne plus cet état."
+      },
+      {
+       "affirmation": "trading-sim compte 17 rapports d'audit Codex dans docs/audits/ ; les audits contradictoires y ont un coût élevé en jetons.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus les audits Codex de trading-sim ni leur coût."
+      },
+      {
+       "affirmation": "Dans trading-sim, une modification locale de la spécification (passage à r3.5) reste non commitée, car l'audit correspondant l'a rejetée.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus cette modification non commitée ou le rejet de l'audit correspondant."
+      }
+     ],
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur une PR de trading-sim, vérifier si le dépôt est connecté à Codex cloud puis demander `@codex review` ; constater qu'une revue GitHub apparaît sans modifier le diff."
+     },
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Le travail passe par PR et une revue Codex serait vérifiable sur une PR précise."
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "Discipline porte le moteur de missions et les files de fusion."
+    },
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "La livraison passe par une branche, un banc et une relecture indépendante avant intégration."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "Codex code review examine le diff d'une pull request GitHub, suit les consignes du dépôt et publie une revue de code GitHub standard centrée sur les problèmes sérieux.",
+     "affirmation": "Sur un dépôt connecté, une mention @codex review dans une PR déclenche une revue du diff ; GitHub affiche les constats P0 et P1.",
      "source": "https://learn.chatgpt.com/docs/third-party/github",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation ne décrit plus la revue de pull requests GitHub par Codex ou ne mentionne plus la publication d'une revue GitHub standard."
+     "releve_le": "2026-12-12",
+     "caduc_si": "La syntaxe ou le comportement documenté change ou disparaît."
     },
     {
-     "affirmation": "Security Review, disponible en research preview, fournit une revue plus approfondie des problèmes de sécurité potentiels d'une pull request.",
-     "source": "https://learn.chatgpt.com/docs/third-party/github",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Security Review quitte la research preview ou disparaît de la documentation."
+     "affirmation": "Discipline porte le moteur de missions et les files de fusion.",
+     "source": "contexte:projet.discipline",
+     "releve_le": "2026-12-12",
+     "caduc_si": "Cette pratique ou cet objectif est retiré ou modifié dans CONTEXTE.md."
     },
     {
-     "affirmation": "La documentation montre des consignes de revue rédigées dans une section « Code Review Rules », par exemple ne pas filtrer les comparaisons de traitement sur un comportement post-exposition.",
-     "source": "https://learn.chatgpt.com/docs/third-party/github",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation ne présente plus d'exemple de section « Code Review Rules » pour guider la revue."
-    },
-    {
-     "affirmation": "trading-sim est un dépôt privé, avec 20 commits en 60 jours ; la phase 0 est en cours.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus trading-sim comme dépôt privé actif ou ne mentionne plus cet état."
-    },
-    {
-     "affirmation": "trading-sim compte 17 rapports d'audit Codex dans docs/audits/ ; les audits contradictoires y ont un coût élevé en jetons.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus les audits Codex de trading-sim ni leur coût."
-    },
-    {
-     "affirmation": "Dans trading-sim, une modification locale de la spécification (passage à r3.5) reste non commitée, car l'audit correspondant l'a rejetée.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus cette modification non commitée ou le rejet de l'audit correspondant."
+     "affirmation": "La livraison passe par une branche, un banc et une relecture indépendante avant intégration.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-12",
+     "caduc_si": "Cette pratique ou cet objectif est retiré ou modifié dans CONTEXTE.md."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "chef-integration",
+     "relecteur-codex"
+    ],
+    "outil": "Codex code review",
+    "niveau": "agir",
+    "action": "Sur une PR de discipline dont le dépôt est connecté à Codex, le chef d’intégration pourrait demander `@codex review` puis vérifier la publication d’une revue du diff ; comparer ses constats à la relecture indépendante prévue par l’équipe.",
+    "commande": "@codex review",
+    "url": "https://learn.chatgpt.com/docs/third-party/github"
+   }
   }
  ]
 }
