@@ -49,8 +49,6 @@ def lire_modeles(racines: Racines, *, dossier=None, document=None, personnel: bo
                 for e in catalogue["entrees"]):
         return dossier.name, document
     couples = {e["identite"]: e for e in document.get("entrees", [])}
-    for e in catalogue["entrees"]:
-        couples.setdefault(e["identite"], e)
     modeles = {**catalogue["modeles"], **document.get("modeles", {})}
     return dossier.name, {**document, "entrees": list(couples.values()), "modeles": modeles,
                           "total": len(couples), "total_modeles": len(modeles)}
