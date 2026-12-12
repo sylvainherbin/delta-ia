@@ -1,7 +1,7 @@
 {
  "perimetre": "openai",
  "categorie": "parametres",
- "maj_le": "2026-12-10",
+ "maj_le": "2026-12-12",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -18504,16 +18504,16 @@
    "categorie": "parametres",
    "nom": "model",
    "gabarit": "court",
-   "description": "La clé `model`, de type string dans config.toml, choisit le modèle à utiliser, sous réserve de sa disponibilité pour le compte ou workspace.",
-   "description_source": "Type : string. Model to use (e.g., gpt-6.1-sol).",
+   "description": "La clé `model`, de type string dans config.toml, choisit le modèle à utiliser ; la référence donne désormais `gpt-6.2-sol` comme exemple.",
+   "description_source": "Type : string. Model to use (for example, gpt-6.2-sol).",
    "usage": "model",
    "usage_nature": "syntaxe",
-   "exemple": "model = \"gpt-6.1-sol\"",
+   "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Dans work-methods, documenter puis essayer `model = \"gpt-6.2-sol\"` pour une session mission-codex sans surcharge de lancement et vérifier que le modèle affiché correspond au tableau des rôles avant d’adopter ce défaut."
+    "pourquoi": "Dans work-methods, essayer `model = \"gpt-6.2-sol\"` pour une session mission-codex sans surcharge de lancement ; résultat attendu : le modèle affiché correspond au choix déclaré pour ce rôle. Ce défaut persistant concerne les lancements qui ne choisissent pas un autre modèle."
    },
    "sources": [
     {
@@ -18526,7 +18526,7 @@
    "retiree": false,
    "origine": "oa-config",
    "groupe": "config.toml",
-   "maj_le": "2026-12-07",
+   "maj_le": "2026-12-12",
    "historique": [
     {
      "date": "2026-09-23",
@@ -18614,51 +18614,79 @@
     {
      "date": "2026-12-07",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Type : string. Model to use (e.g., gpt-6.1-sol).",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La clé model de config.toml est une chaîne choisissant un modèle disponible pour le compte ou workspace.",
+       "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+       "releve_le": "2026-12-07",
+       "caduc_si": "La clé ou les conditions de sélection du modèle changent."
+      },
+      {
+       "affirmation": "L’équipe déclare gpt-6.2-sol pour mission-codex et relecteur-codex.",
+       "source": "contexte:methode.modeles-equipe",
+       "releve_le": "2026-12-07",
+       "caduc_si": "Le tableau de choix des modèles change."
+      },
+      {
+       "affirmation": "work-methods décrit les méthodes de travail avec les assistants et les critères de choix d’outil.",
+       "source": "contexte:projet.work-methods",
+       "releve_le": "2026-12-07",
+       "caduc_si": "Ce dépôt ne porte plus ces méthodes."
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentée"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "projet.work-methods": {
      "sha1": "4d708de974efacea5400ce8285bff6a1f1cc9e05",
-     "pourquoi": "Le dépôt décrit les méthodes de travail et les critères de choix d’outil."
+     "pourquoi": "Le dépôt décrit les méthodes de travail avec les assistants."
     },
     "methode.modeles-equipe": {
      "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
-     "pourquoi": "Le modèle déclaré pour les missions et relectures Codex est gpt-6.2-sol."
+     "pourquoi": "GPT-6.2 Sol est le modèle déclaré pour les missions et relectures Codex."
     }
    },
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "La clé model de config.toml est une chaîne choisissant un modèle disponible pour le compte ou workspace.",
-     "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
-     "releve_le": "2026-12-07",
-     "caduc_si": "La clé ou les conditions de sélection du modèle changent."
-    },
-    {
-     "affirmation": "L’équipe déclare gpt-6.2-sol pour mission-codex et relecteur-codex.",
-     "source": "contexte:methode.modeles-equipe",
-     "releve_le": "2026-12-07",
-     "caduc_si": "Le tableau de choix des modèles change."
-    },
-    {
-     "affirmation": "work-methods décrit les méthodes de travail avec les assistants et les critères de choix d’outil.",
-     "source": "contexte:projet.work-methods",
-     "releve_le": "2026-12-07",
-     "caduc_si": "Ce dépôt ne porte plus ces méthodes."
-    }
-   ],
    "impact_equipe": {
     "roles": [
      "mission-codex",
      "relecteur-codex"
     ],
-    "outil": "Clé model de config.toml",
+    "outil": "Modèle Codex",
     "niveau": "agir",
-    "action": "Dans l’essai documenté par work-methods, définir model pour le rôle Codex puis vérifier le modèle effectif d’une nouvelle session sans surcharge.",
+    "action": "Essayer le défaut gpt-6.2-sol dans une session mission-codex et consigner le résultat dans work-methods.",
     "commande": null,
     "url": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml"
-   }
+   },
+   "provenance": [
+    {
+     "affirmation": "La clé model est une chaîne et la référence cite gpt-6.2-sol.",
+     "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+     "releve_le": "2026-12-12",
+     "caduc_si": "La clé ou son exemple documenté change."
+    },
+    {
+     "affirmation": "Le tableau déclare GPT-6.2 Sol pour les missions et relectures Codex.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-12",
+     "caduc_si": "Le modèle déclaré pour ces rôles change."
+    }
+   ]
   },
   {
    "id": "codex-parametres-model-auto-compact-token-limit",

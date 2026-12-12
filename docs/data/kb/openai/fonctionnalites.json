@@ -1,7 +1,7 @@
 {
  "perimetre": "openai",
  "categorie": "fonctionnalites",
- "maj_le": "2026-12-10",
+ "maj_le": "2026-12-12",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -4839,8 +4839,8 @@
    "categorie": "fonctionnalites",
    "nom": "Long-running work",
    "gabarit": "complet",
-   "description": "Définit un travail long par un résultat, des contraintes et des critères de fin vérifiables, en conservant le travail lié dans un même fil. Dans la CLI interactive, `/goal` démarre un objectif dont le texte sert aussi de critère d’achèvement.",
-   "description_source": "For work that may take many steps, give ChatGPT a clear outcome, constraints, and definition of done. Keep related work in the same chat so ChatGPT can use the same context to choose the next step and decide when the work is complete.",
+   "description": "Persistent mode permet à Codex de poursuivre des itérations sans nouveau message et peut consommer sensiblement plus de jetons ; le guide détaille son activation pour GPT-6.3 Astra dans l’application de bureau. La section CLI documente `/goal` pour démarrer Goal mode, avec un résultat, des contraintes et des critères de fin explicites dans le même fil.",
+   "description_source": "Persistent mode lets Codex keep working toward your goal over time. When Codex sees an opportunity to improve its work, it can continue iterating without waiting for another prompt.",
    "usage": "Migrate this codebase from JavaScript to TypeScript. Preserve existing behavior,\ncompile in strict mode without explicit `any` types, and make the full test suite pass.",
    "usage_nature": "syntaxe",
    "exemple": "Migrate this codebase from JavaScript to TypeScript. Preserve existing behavior,\ncompile in strict mode without explicit `any` types, and make the full test suite pass.",
@@ -4848,7 +4848,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Pour les missions discipline, formuler dès le départ le résultat attendu, les contraintes et la preuve sur la révision livrée, conformément à la méthode d’équipe. La complétude annoncée dans le fil doit rester vérifiable par le banc et la relecture indépendante."
+    "pourquoi": "Pour une mission discipline dans Codex CLI, démarrer `/goal` avec résultat, contraintes et preuve attendue sur la révision livrée ; résultat attendu : un livrable contrôlable par le banc et le relecteur. L’activation de Persistent mode décrite pour le bureau n’établit pas son activation en CLI ; revérifier ce périmètre le 13/12/2026, aucune échéance publiée."
    },
    "sources": [
     {
@@ -4861,7 +4861,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-12-11",
+   "maj_le": "2026-12-12",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4948,51 +4948,87 @@
     {
      "date": "2026-12-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "For work that may take many steps, give ChatGPT a clear outcome, constraints, and definition of done. Keep related work in the same chat so ChatGPT can use the same context to choose the next step and decide when the work is complete.",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La page recommande un résultat clair, des contraintes et une définition de fin ; le travail lié reste dans le même fil.",
+       "source": "https://learn.chatgpt.com/docs/long-running-work",
+       "releve_le": "2026-12-11",
+       "caduc_si": "La documentation modifie ou retire le comportement décrit."
+      },
+      {
+       "affirmation": "Le banc fournit la preuve et le relecteur vérifie les critères sur la révision livrée.",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-12-11",
+       "caduc_si": "La section de CONTEXTE.md ne décrit plus cette pratique ou cet objectif."
+      },
+      {
+       "affirmation": "Une mission donne un but vérifiable et les critères de réception ; les faits ont une source identifiable.",
+       "source": "contexte:config.claude-code.regles-globales",
+       "releve_le": "2026-12-11",
+       "caduc_si": "La section de CONTEXTE.md ne décrit plus cette pratique ou cet objectif."
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentée"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "methode.missions": {
      "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
-     "pourquoi": "Le banc fournit la preuve et le relecteur vérifie les critères sur la révision livrée."
+     "pourquoi": "Les missions livrent une branche avec preuve au banc et relecture indépendante."
     },
-    "config.claude-code.regles-globales": {
-     "sha1": "8addb18efe54c99ac4386d81e85e8e2c7f677b27",
-     "pourquoi": "Une mission donne un but vérifiable et les critères de réception ; les faits ont une source identifiable."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "L’équipe utilise Codex CLI pour les missions de développement et les relectures."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "La page recommande un résultat clair, des contraintes et une définition de fin ; le travail lié reste dans le même fil.",
-     "source": "https://learn.chatgpt.com/docs/long-running-work",
-     "releve_le": "2026-12-11",
-     "caduc_si": "La documentation modifie ou retire le comportement décrit."
-    },
-    {
-     "affirmation": "Le banc fournit la preuve et le relecteur vérifie les critères sur la révision livrée.",
-     "source": "contexte:methode.missions",
-     "releve_le": "2026-12-11",
-     "caduc_si": "La section de CONTEXTE.md ne décrit plus cette pratique ou cet objectif."
-    },
-    {
-     "affirmation": "Une mission donne un but vérifiable et les critères de réception ; les faits ont une source identifiable.",
-     "source": "contexte:config.claude-code.regles-globales",
-     "releve_le": "2026-12-11",
-     "caduc_si": "La section de CONTEXTE.md ne décrit plus cette pratique ou cet objectif."
-    }
-   ],
    "impact_equipe": {
     "roles": [
      "mission-codex",
+     "chef-banc",
      "relecteur-codex"
     ],
-    "outil": "Codex",
+    "outil": "Goal mode dans Codex CLI",
     "niveau": "agir",
-    "action": "Formuler la mission discipline avec résultat, contraintes et preuves attendues, puis comparer le résultat aux critères sur la révision livrée.",
-    "commande": null,
+    "action": "Démarrer un objectif discipline avec critères vérifiables au banc.",
+    "commande": "/goal",
     "url": "https://learn.chatgpt.com/docs/long-running-work"
-   }
+   },
+   "provenance": [
+    {
+     "affirmation": "La section CLI indique /goal pour démarrer Goal mode et demande un résultat, des contraintes et une définition de fin.",
+     "source": "https://learn.chatgpt.com/docs/long-running-work",
+     "releve_le": "2026-12-12",
+     "caduc_si": "La section CLI change de commande ou de démarche."
+    },
+    {
+     "affirmation": "Persistent mode peut utiliser davantage de jetons et son activation est décrite pour le bureau avec GPT-6.3 Astra.",
+     "source": "https://learn.chatgpt.com/docs/long-running-work",
+     "releve_le": "2026-12-12",
+     "caduc_si": "La consommation ou le périmètre d’activation documenté change."
+    },
+    {
+     "affirmation": "Les missions de l’équipe doivent fournir preuve au banc et relecture sur la révision livrée.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-12",
+     "caduc_si": "La méthode de réception change."
+    }
+   ]
   },
   {
    "id": "codex-fonctionnalites-page-mcp-server",
@@ -5061,8 +5097,8 @@
    "categorie": "fonctionnalites",
    "nom": "Model selection",
    "gabarit": "complet",
-   "description": "Le guide présente des couples modèle et effort comme points de départ pour différents types de tâches. Il recommande de comparer les mêmes entrées et de retenir les réglages qui satisfont le niveau de qualité attendu.",
-   "description_source": "Availability, tools, reasoning settings, and usage limits differ by product and model version. Check the models available in ChatGPT or the API model catalog.",
+   "description": "Le guide distingue GPT-6.3 Astra pour le code, le design et la recherche, GPT-6.2 Sol pour le travail courant, GPT-6.1 Terra pour le raisonnement visuel et GPT-6 Luna pour les tâches bornées. Ses couples modèle et effort sont des points de départ ; disponibilité et réglages dépendent du produit et de la version.",
+   "description_source": "- GPT-6.3 Astra (Coding, design, and research). Extend an existing app, turn a sketch into a 3D model, or test a study’s assumptions with code. - GPT-6.2 Sol (Efficient everyday work). Write and test code, draft clear documents, and complete multistep workflows across apps. - GPT-6.1 Terra (Visual reasoning and computer use). Navigate desktop apps, write concise summaries, and fix narrowly scoped bugs. - GPT-6 Luna (Frequent, bounded tasks). Edit existing files, extract fields, and triage routine requests.",
    "usage": "1. **GPT-6 Luna · Low**",
    "usage_nature": "etapes",
    "exemple": null,
@@ -5070,7 +5106,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Dans work-methods, préparer un essai du même diff delta-ia avec deux efforts du modèle de relecteur-codex, selon les mêmes critères ; résultat attendu : comparer défauts confirmés et temps de vérification avant toute révision du couple déclaré. Le responsable du compte doit vérifier l’accès et les limites du modèle avant cet essai ; aucune échéance n’est publiée."
+    "pourquoi": "Dans work-methods, comparer sur le même diff delta-ia GPT-6.2 Sol et GPT-6.3 Astra, accessible par `codex -m gpt-6.3-astra` lorsqu’il apparaît dans `/model` ; résultat attendu : consigner défauts confirmés et durée selon les mêmes critères. Les estimations de l’éditeur ne remplacent pas la preuve au banc ni le couple déclaré par rôle."
    },
    "sources": [
     {
@@ -5083,7 +5119,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-12-06",
+   "maj_le": "2026-12-12",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5171,50 +5207,89 @@
     {
      "date": "2026-12-06",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Availability, tools, reasoning settings, and usage limits differ by product and model version. Check the models available in ChatGPT or the API model catalog.",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le guide recommande des comparaisons à entrées identiques et précise que disponibilité et limites varient selon le produit et le modèle.",
+       "source": "https://learn.chatgpt.com/docs/model-selection",
+       "releve_le": "2026-12-06",
+       "caduc_si": "La documentation modifie ou retire le comportement décrit."
+      },
+      {
+       "affirmation": "Work-methods décrit les méthodes de travail et les critères de choix d’outil.",
+       "source": "contexte:projet.work-methods",
+       "releve_le": "2026-12-06",
+       "caduc_si": "La pratique décrite dans cette section de contexte change."
+      },
+      {
+       "affirmation": "Le couple de relecteur-codex est déclaré ; son intérêt se juge selon la tâche.",
+       "source": "contexte:methode.modeles-equipe",
+       "releve_le": "2026-12-06",
+       "caduc_si": "La pratique décrite dans cette section de contexte change."
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentée"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "projet.work-methods": {
      "sha1": "4d708de974efacea5400ce8285bff6a1f1cc9e05",
-     "pourquoi": "Work-methods décrit les méthodes de travail et les critères de choix d’outil."
+     "pourquoi": "Le dépôt documente les critères de choix des assistants."
     },
     "methode.modeles-equipe": {
      "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
-     "pourquoi": "Le couple de relecteur-codex est déclaré ; son intérêt se juge selon la tâche."
+     "pourquoi": "Les missions et relectures Codex déclarent GPT-6.2 Sol avec effort high."
+    },
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "La réception repose sur les preuves au banc et une relecture indépendante."
     }
+   },
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "Choix modèle et effort",
+    "niveau": "agir",
+    "action": "Comparer les deux modèles sur un même diff delta-ia et consigner les constats dans work-methods.",
+    "commande": "codex -m gpt-6.3-astra",
+    "url": "https://learn.chatgpt.com/docs/model-selection"
    },
    "provenance": [
     {
-     "affirmation": "Le guide recommande des comparaisons à entrées identiques et précise que disponibilité et limites varient selon le produit et le modèle.",
+     "affirmation": "Le guide présente Astra pour les projets complexes et Sol comme point de départ courant.",
      "source": "https://learn.chatgpt.com/docs/model-selection",
-     "releve_le": "2026-12-06",
-     "caduc_si": "La documentation modifie ou retire le comportement décrit."
+     "releve_le": "2026-12-12",
+     "caduc_si": "Les recommandations par modèle sont modifiées."
     },
     {
-     "affirmation": "Work-methods décrit les méthodes de travail et les critères de choix d’outil.",
-     "source": "contexte:projet.work-methods",
-     "releve_le": "2026-12-06",
-     "caduc_si": "La pratique décrite dans cette section de contexte change."
+     "affirmation": "La page Models documente codex -m gpt-6.3-astra si Astra apparaît dans le sélecteur.",
+     "source": "https://learn.chatgpt.com/docs/models",
+     "releve_le": "2026-12-12",
+     "caduc_si": "Cette commande ou la disponibilité CLI change."
     },
     {
-     "affirmation": "Le couple de relecteur-codex est déclaré ; son intérêt se juge selon la tâche.",
+     "affirmation": "Les missions et relectures Codex déclarent GPT-6.2 Sol avec effort high.",
      "source": "contexte:methode.modeles-equipe",
-     "releve_le": "2026-12-06",
-     "caduc_si": "La pratique décrite dans cette section de contexte change."
+     "releve_le": "2026-12-12",
+     "caduc_si": "Le tableau des modèles et efforts change."
     }
-   ],
-   "impact_equipe": {
-    "roles": [
-     "relecteur-codex",
-     "chef-dev"
-    ],
-    "outil": "Model selection",
-    "niveau": "agir",
-    "action": "Préparer dans work-methods une comparaison de deux efforts sur le même diff delta-ia et les mêmes critères ; vérifier l’accès au modèle avant l’essai.",
-    "commande": null,
-    "url": "https://learn.chatgpt.com/docs/model-selection"
-   }
+   ]
   },
   {
    "id": "codex-fonctionnalites-page-models",
