@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "fonctionnalites",
- "maj_le": "2026-12-11",
+ "maj_le": "2026-12-12",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -5551,23 +5551,23 @@
    "id": "claude-code-fonctionnalites-page-sandboxing",
    "produit": "claude-code",
    "categorie": "fonctionnalites",
-   "nom": "Configure the sandboxed Bash tool",
+   "nom": "Bash sandboxing overview",
    "gabarit": "complet",
-   "description": "Le bac à sable Bash est une limite appliquée par le système autour des commandes shell de Claude (Bash, Monitor et leurs sous-processus) : écriture limitée au dossier de travail et au dossier temporaire, réseau coupé sauf domaines autorisés. Read, Edit, Write, WebFetch, les hooks et les serveurs MCP restent hors du bac à sable ; `/sandbox` ouvre le panneau de réglage. Sous Linux, il faut `bubblewrap` et `socat`, et sans eux les commandes tournent sans bac à sable, sauf si `sandbox.failIfUnavailable` vaut `true`.",
-   "description_source": "Restrict the files and network hosts Claude Code's shell commands can reach with the built-in sandbox. Turn it on, set the boundary, and fix what it breaks.",
-   "usage": "/sandbox",
-   "usage_nature": "syntaxe",
-   "exemple": "claude --settings '{\"sandbox\": {\"enabled\": true, \"allowUnsandboxedCommands\": false}}'",
+   "description": "Le bac à sable Bash est une limite appliquée par le système autour des commandes shell de Claude : écriture limitée au dossier de travail, réseau coupé sauf domaines autorisés ; Read, Edit, Write, WebFetch, les hooks et les serveurs MCP restent hors du bac à sable. `/sandbox` ouvre le panneau de réglage ; sous Linux il faut `bubblewrap` et `socat`.",
+   "description_source": "Understand what Bash sandboxing is, which commands it limits, how it works with permissions, and whether it fits your work.",
+   "usage": "1. **Permissions decide whether the command runs.** Claude Code checks your [permission rules](https://code.claude.com/docs/en/permissions.md) and your [permission mode](https://code.claude.com/docs/en/permission-modes.md). In the Manual permission mode, Claude Code can ask you to approve the command. In [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode), Claude Code can approve commands without asking you.\n2. **Sandboxing limits the command while it runs.** By default, the operating system allows or blocks the command's file writes. A blocked write fails with an error. Claude Code also checks the websites and servers the command connects to.",
+   "usage_nature": "etapes",
+   "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Sur trading-sim, la règle « aucun accès web » ne couvre que WebFetch, WebSearch, le navigateur et les connecteurs : `claude --settings '{\"sandbox\": {\"enabled\": true, \"allowUnsandboxedCommands\": false}}'` couperait aussi le réseau des commandes Bash (un `curl` doit échouer), sans rien écrire. Choisir un mode dans `/sandbox` l'enregistre dans `.claude/settings.local.json`, et le réglage durable de ce dépôt passe par Work."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun bac à sable ni projet qui exigerait de couper le réseau des commandes Bash ; la page ne donne pas de mesure à reproduire sur un flux de l'équipe."
    },
    "sources": [
     {
      "url": "https://code.claude.com/docs/en/sandboxing",
-     "libelle": "Configure the sandboxed Bash tool",
+     "libelle": "Bash sandboxing overview",
      "officielle": true
     }
    ],
@@ -5575,7 +5575,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-24",
+   "maj_le": "2026-12-12",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5657,40 +5657,60 @@
     {
      "date": "2026-10-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "usage modifié dans la documentation",
+     "avant": "/sandbox",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`claude --settings '{\"sandbox\": {\"enabled\": true, \"allowUnsandboxedCommands\": false}}'` active le bac à sable sans repli ; un mode choisi dans `/sandbox` est enregistré dans `.claude/settings.local.json`.",
+       "source": "https://code.claude.com/docs/en/sandboxing",
+       "releve_le": "2026-10-24",
+       "caduc_si": "la syntaxe des réglages sandbox ou leur emplacement change"
+      },
+      {
+       "affirmation": "trading-sim interdit WebFetch, WebSearch, le navigateur et les connecteurs claude.ai.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-24",
+       "caduc_si": "la politique de capacités de trading-sim change"
+      },
+      {
+       "affirmation": "trading-sim suit la règle « aucun accès web en Lot 001 » et son dépôt est gouverné par Work.",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-10-24",
+       "caduc_si": "la règle ou la gouvernance du dépôt change"
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Restrict the files and network hosts Claude Code's shell commands can reach with the built-in sandbox. Turn it on, set the boundary, and fix what it breaks.",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentée"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Politique de capacités : WebFetch, WebSearch, navigateur et connecteurs interdits."
-    },
-    "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "Règle « aucun accès web en Lot 001 » ; dépôt trading-sim gouverné par Work."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code en CLI, sans bac à sable décrit."
     }
    },
-   "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "`claude --settings '{\"sandbox\": {\"enabled\": true, \"allowUnsandboxedCommands\": false}}'` active le bac à sable sans repli ; un mode choisi dans `/sandbox` est enregistré dans `.claude/settings.local.json`.",
-     "source": "https://code.claude.com/docs/en/sandboxing",
-     "releve_le": "2026-10-24",
-     "caduc_si": "la syntaxe des réglages sandbox ou leur emplacement change"
-    },
-    {
-     "affirmation": "trading-sim interdit WebFetch, WebSearch, le navigateur et les connecteurs claude.ai.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-24",
-     "caduc_si": "la politique de capacités de trading-sim change"
-    },
-    {
-     "affirmation": "trading-sim suit la règle « aucun accès web en Lot 001 » et son dépôt est gouverné par Work.",
-     "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-10-24",
-     "caduc_si": "la règle ou la gouvernance du dépôt change"
-    }
-   ],
    "impact_equipe": null
   },
   {
@@ -7480,7 +7500,7 @@
    "id": "claude-fonctionnalites-page-10185728-understanding-claude-s-personalization-features",
    "produit": "claude",
    "categorie": "fonctionnalites",
-   "nom": "Understanding Claude's personalization features",
+   "nom": "Use Claude's personalization features",
    "gabarit": "complet",
    "description": "Présente les réglages de personnalisation de Claude : instructions valables pour tout le compte (Settings > Your Claude, ou Account dans l'ancienne disposition, rubrique Instructions), instructions et connaissances propres à chaque Projet, styles de réponse et mémoire. Chacun agit à un niveau différent.",
    "description_source": "Claude offers several ways to personalize your experience. Each serves a different purpose in helping Claude better understand and meet your needs.",
@@ -7496,7 +7516,7 @@
    "sources": [
     {
      "url": "https://support.claude.com/en/articles/10185728-understanding-claude-s-personalization-features",
-     "libelle": "Understanding Claude's personalization features",
+     "libelle": "Use Claude's personalization features",
      "officielle": true
     }
    ],

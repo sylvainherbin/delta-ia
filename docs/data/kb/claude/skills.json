@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "skills",
- "maj_le": "2026-12-04",
+ "maj_le": "2026-12-12",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -46,7 +46,7 @@
   "projet.veille-shopify",
   "usage.hors-machine"
  ],
- "total": 29,
+ "total": 30,
  "commentees": 29,
  "entrees": [
   {
@@ -562,7 +562,7 @@
    "nom": "/code-review",
    "gabarit": "complet",
    "description": "Skill de relecture du diff courant, ou d'une PR, d'une branche ou d'un chemin, à la recherche de bugs de correction ; selon le modèle et l'effort, il signale aussi des nettoyages. `--fix` applique les constats dans l'arbre de travail, `--comment` les publie sur la PR ou la merge request GitLab, `--max-findings n|all|default` change le nombre de constats rapportés (choix conservé jusqu'à `default`), `ultra` lance une relecture approfondie dans le cloud. Alias : `/review`.",
-   "description_source": "Skill. Review the current diff, or a PR number, branch, or path you pass, for correctness bugs. Depending on your model and effort level, the review also covers cleanup opportunities. Pass --fix to have Claude apply the findings, --comment to post them on the GitHub PR or GitLab merge request, or ultra to run a deep cloud review. Posting to a GitLab merge request requires Claude Code v2.1.257 or later. With ultra on a github.com PR target, pass --post to preselect posting the finished findings to the PR in the launch dialog; --post requires Claude Code v2.1.227 or later. See Review locally with /code-review for the effort levels, targeting, and how it relates to /simplify. Alias: /review",
+   "description_source": "Skill. Review the current diff, or a PR number, branch, or path you pass, for correctness bugs. Pass --fix to have Claude apply the findings, --comment to post them on the GitHub PR or GitLab merge request, or ultra to run a deep cloud review. See Review locally with /code-review for the effort levels, the --post flag, version requirements, targeting, and how it relates to /simplify. Alias: /review",
    "usage": "/code-review [low|medium|high|xhigh|max|ultra] [--fix] [--comment] [--max-findings n|all|default] [pr#|branch|path]",
    "usage_nature": "syntaxe",
    "exemple": "/code-review high ~/projets/trading-sim",
@@ -579,11 +579,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-17",
+   "maj_le": "2026-12-12",
    "historique": [
     {
      "date": "2026-09-23",
@@ -614,6 +614,31 @@
     {
      "date": "2026-10-17",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Skill. Review the current diff, or a PR number, branch, or path you pass, for correctness bugs. Depending on your model and effort level, the review also covers cleanup opportunities. Pass --fix to have Claude apply the findings, --comment to post them on the GitHub PR or GitLab merge request, or ultra to run a deep cloud review. Posting to a GitLab merge request requires Claude Code v2.1.257 or later. With ultra on a github.com PR target, pass --post to preselect posting the finished findings to the PR in the launch dialog; --post requires Claude Code v2.1.227 or later. See Review locally with /code-review for the effort levels, targeting, and how it relates to /simplify. Alias: /review",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/code-review` relit le diff courant ou une PR, branche ou chemin passé en argument, à la recherche de bugs de correction ; `--fix` applique les constats, `--comment` les publie sur la PR.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-17",
+       "caduc_si": "La documentation retire `/code-review` ou change le rôle de `--fix` et `--comment`."
+      },
+      {
+       "affirmation": "Sur trading-sim, ChatGPT conçoit, Claude Code exécute et Codex audite (audit adversarial) ; 17 rapports d'audit Codex sont consignés dans `docs/audits/`.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-17",
+       "caduc_si": "L'orchestration à trois IA de trading-sim change ou le projet est abandonné."
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
     }
    ],
    "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
@@ -624,20 +649,6 @@
     }
    },
    "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "`/code-review` relit le diff courant ou une PR, branche ou chemin passé en argument, à la recherche de bugs de correction ; `--fix` applique les constats, `--comment` les publie sur la PR.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-17",
-     "caduc_si": "La documentation retire `/code-review` ou change le rôle de `--fix` et `--comment`."
-    },
-    {
-     "affirmation": "Sur trading-sim, ChatGPT conçoit, Claude Code exécute et Codex audite (audit adversarial) ; 17 rapports d'audit Codex sont consignés dans `docs/audits/`.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-17",
-     "caduc_si": "L'orchestration à trois IA de trading-sim change ou le projet est abandonné."
-    }
-   ],
    "impact_equipe": null
   },
   {
@@ -1254,6 +1265,59 @@
     }
    ],
    "impact_equipe": null
+  },
+  {
+   "id": "claude-code-skills-eval-builder",
+   "produit": "claude-code",
+   "categorie": "skills",
+   "nom": "/eval-builder",
+   "gabarit": "complet",
+   "description": "Skill fourni avec Claude Code : mesure `/code-review` sur les bugs passés d'un dépôt pour régler `REVIEW.md`, ou teste un classifieur personnalisé de Claude Approvals. Demande une connexion par abonnement Claude, Claude Code 2.1.346 ou plus et la récupération des feature flags.",
+   "description_source": "Skill. Test /code-review on your repository's past bugs and tune REVIEW.md from the results, or test a Claude Approvals custom classifier. Requires a Claude subscription sign-in, Claude Code v2.1.346 or later, and feature-flag fetching",
+   "usage": "/eval-builder [question]",
+   "usage_nature": "syntaxe",
+   "exemple": "/eval-builder [question]",
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne dit pas que `/code-review` sert à l'équipe ni qu'une session s'authentifie par abonnement avec feature flags ; la relecture passe par le relecteur indépendant."
+   },
+   "impact_equipe": null,
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/commands",
+     "libelle": "commands",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code.sous-agents": {
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "La relecture d'un diff borné est faite par un relecteur indépendant, pas par `/code-review`."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-commandes",
+   "groupe": "All commands",
+   "maj_le": "2026-12-12",
+   "historique": [
+    {
+     "date": "2026-12-12",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentée"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentaire révisé"
+    }
+   ],
+   "exemple_origine": "source"
   },
   {
    "id": "claude-code-skills-fewer-permission-prompts",
