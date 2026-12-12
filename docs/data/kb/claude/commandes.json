@@ -9900,7 +9900,7 @@
    "categorie": "commandes",
    "nom": "/reload-skills",
    "gabarit": "complet",
-   "description": "`/reload-skills` réanalyse les dossiers de skills et de commandes pour que les skills ajoutés ou modifiés sur le disque pendant la session deviennent disponibles sans redémarrer. La commande indique combien de skills sont disponibles et combien ont été ajoutés ou retirés.",
+   "description": "`/reload-skills` réanalyse les dossiers de skills et de commandes pour que les skills ajoutés ou modifiés sur le disque pendant la session deviennent disponibles sans redémarrer. La commande indique combien de skills sont disponibles et combien ont été ajoutés ou retirés ; Claude Code détecte déjà seul les changements de `SKILL.md`, sauf en mode bare.",
    "description_source": "Re-scan skill and command directories so skills added or changed on disk during the session become available without restarting. Reports how many skills are available and how many were added or removed",
    "usage": "/reload-skills",
    "usage_nature": "syntaxe",
@@ -9908,8 +9908,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Tes sessions durables tournent en continu (`claude --resume` sous systemd) et les skills dormants `latex-manuscrit` et `verif-numerique` sont à revoir : après une retouche de l'un d'eux, `/reload-skills` doit annoncer un skill modifié et le rendre essayable dans la session ouverte, sans la relancer."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun skill maintenu par l'équipe pendant une session Claude Code ; sans ce besoin, la commande n'apporte rien."
    },
    "sources": [
     {
@@ -9922,7 +9922,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-27",
+   "maj_le": "2026-12-12",
    "historique": [
     {
      "date": "2026-09-23",
@@ -10002,51 +10002,68 @@
     {
      "date": "2026-10-27",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/reload-skills` réanalyse les dossiers de skills et de commandes pour rendre disponibles, sans redémarrer, les skills ajoutés ou modifiés pendant la session, et indique combien ont été ajoutés ou retirés.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-27",
+       "caduc_si": "La commande est retirée ou son comportement change dans la documentation officielle."
+      },
+      {
+       "affirmation": "Chaque session Claude Code durable est un service systemd `claude-session@<nom>` qui exécute `claude --resume <id> --remote-control <nom>` dans une session tmux dédiée.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-27",
+       "caduc_si": "Les sessions durables cessent d'être des services systemd persistants."
+      },
+      {
+       "affirmation": "Les skills perso sont `maintenance-mint`, `deploy-site`, `latex-manuscrit` et `verif-numerique` ; `latex-manuscrit` et `verif-numerique` n'ont jamais été invoqués.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-27",
+       "caduc_si": "Ces skills sont supprimés ou ne sont plus maintenus sur le disque."
+      },
+      {
+       "affirmation": "Les skills dormants `latex-manuscrit` et `verif-numerique` sont à revoir, à supprimer ou à rendre déclenchables sur trading-sim.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-27",
+       "caduc_si": "Cette piste est close, les skills ayant été supprimés ou déjà révisés."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Tes sessions durables tournent en continu (`claude --resume` sous systemd) et les skills dormants `latex-manuscrit` et `verif-numerique` sont à revoir : après une retouche de l'un d'eux, `/reload-skills` doit annoncer un skill modifié et le rendre essayable dans la session ouverte, sans la relancer."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables systemd relancées par claude --resume : un redémarrage interrompt la session."
-    },
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Skills perso de Sylvain, dont latex-manuscrit et verif-numerique jamais invoqués."
-    },
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 4 : revoir ou rendre déclenchables les skills dormants, donc une retouche est prévue."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Usage de Claude Code en CLI décrit sans skill propre à l'équipe."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "`/reload-skills` réanalyse les dossiers de skills et de commandes pour rendre disponibles, sans redémarrer, les skills ajoutés ou modifiés pendant la session, et indique combien ont été ajoutés ou retirés.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-27",
-     "caduc_si": "La commande est retirée ou son comportement change dans la documentation officielle."
-    },
-    {
-     "affirmation": "Chaque session Claude Code durable est un service systemd `claude-session@<nom>` qui exécute `claude --resume <id> --remote-control <nom>` dans une session tmux dédiée.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-27",
-     "caduc_si": "Les sessions durables cessent d'être des services systemd persistants."
-    },
-    {
-     "affirmation": "Les skills perso sont `maintenance-mint`, `deploy-site`, `latex-manuscrit` et `verif-numerique` ; `latex-manuscrit` et `verif-numerique` n'ont jamais été invoqués.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-27",
-     "caduc_si": "Ces skills sont supprimés ou ne sont plus maintenus sur le disque."
-    },
-    {
-     "affirmation": "Les skills dormants `latex-manuscrit` et `verif-numerique` sont à revoir, à supprimer ou à rendre déclenchables sur trading-sim.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-27",
-     "caduc_si": "Cette piste est close, les skills ayant été supprimés ou déjà révisés."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /reload-skills",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-remote-control",
@@ -10365,7 +10382,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Après un `claude update`, lance `/restart` dans la session du chef delta-ia : elle devrait reprendre la même conversation sans relancer son service ; vérifie que le Remote Control depuis l'iPhone et les réglages de lancement (`--model`, `--effort`) survivent au redémarrage."
+    "pourquoi": "Les sessions de l'équipe vérifient les capacités dans l'outil installé avant de choisir une commande : quand le pied de page propose `/restart` pendant une mission du dev-claude, la session devrait reprendre la même conversation dans le worktree de la mission avec la version mise à jour. CONTEXTE.md ne dit ni le forfait de chaque compte ni le mode d'installation, deux prérequis à vérifier avant l'essai."
    },
    "sources": [
     {
@@ -10375,25 +10392,25 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.interface": {
-     "sha1": "585bf9bde6f77d1a08b743563de158ea53fe1360",
-     "pourquoi": "Mises à jour natives suivies avec `claude update`."
+    "config.claude-code.mcp": {
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Les sessions vérifient les capacités dans l'outil installé avant un choix de commande."
     },
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables `claude --resume <id> --remote-control <nom>` sous tmux, avec modèle et effort propres, pilotées depuis l'iPhone."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI par plusieurs comptes, dont le forfait n'est pas précisé."
     },
-    "profil": {
-     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
-     "pourquoi": "Abonnement Max (20x), forfait exigé par la commande, à l'essai jusqu'au 07/11."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Le développeur livre sa branche depuis un worktree : la reprise doit garder ce contexte."
     }
    },
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-01",
+   "maj_le": "2026-12-12",
    "historique": [
     {
      "date": "2026-10-30",
@@ -10437,37 +10454,90 @@
     {
      "date": "2026-11-01",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/restart` redémarre Claude Code et reprend la session courante, ce qui applique une mise à jour installée ; il exige Pro, Max ou Ultra, une installation native sur macOS ou Linux (pas WSL) et Claude Code v2.1.288 ou plus.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-11-01",
+       "caduc_si": "la commande change de comportement ou de prérequis, ou disparaît de la documentation"
+      },
+      {
+       "affirmation": "Claude Code est mis à jour par `claude update` (installation native).",
+       "source": "contexte:config.claude-code.interface",
+       "releve_le": "2026-11-01",
+       "caduc_si": "Claude Code n'est plus installé en natif ou se met à jour autrement"
+      },
+      {
+       "affirmation": "Les sessions durables tournent sous tmux via `claude --resume <id> --remote-control <nom>`, avec modèle et effort propres, et sont pilotées depuis l'iPhone.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-11-01",
+       "caduc_si": "les sessions durables ne passent plus par ce lanceur ni par Remote Control"
+      },
+      {
+       "affirmation": "Sylvain a un abonnement Claude Max (20x), à l'essai jusqu'au renouvellement du 07/11.",
+       "source": "contexte:profil",
+       "releve_le": "2026-11-01",
+       "caduc_si": "l'abonnement passe à un forfait autre que Pro, Max ou Ultra",
+       "revoir_le": "2026-11-07"
+      }
+     ],
+     "raison": "section:config.claude-code.interface"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Après un `claude update`, lance `/restart` dans la session du chef delta-ia : elle devrait reprendre la même conversation sans relancer son service ; vérifie que le Remote Control depuis l'iPhone et les réglages de lancement (`--model`, `--effort`) survivent au redémarrage."
+     },
+     "raison": "section:config.claude-code.interface"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "`/restart` redémarre Claude Code et reprend la session courante, ce qui applique une mise à jour installée ; il exige Pro, Max ou Ultra, une installation native sur macOS ou Linux (pas WSL) et Claude Code v2.1.288 ou plus.",
+     "affirmation": "`/restart` redémarre Claude Code et reprend la session courante, ce qui applique une mise à jour installée ; il exige Pro, Max ou Ultra, une installation native sur macOS ou Linux (pas WSL) et Claude Code v2.1.288 ou plus ; alias `/update`.",
      "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-11-01",
-     "caduc_si": "la commande change de comportement ou de prérequis, ou disparaît de la documentation"
+     "releve_le": "2026-12-12",
+     "caduc_si": "La commande change de comportement ou de prérequis, ou disparaît de la documentation des commandes."
     },
     {
-     "affirmation": "Claude Code est mis à jour par `claude update` (installation native).",
-     "source": "contexte:config.claude-code.interface",
-     "releve_le": "2026-11-01",
-     "caduc_si": "Claude Code n'est plus installé en natif ou se met à jour autrement"
+     "affirmation": "Hors passages de veille, les sessions de l'équipe vérifient les capacités dans l'outil installé avant un choix de commande, d'outil, de modèle ou d'effort.",
+     "source": "contexte:config.claude-code.mcp",
+     "releve_le": "2026-12-12",
+     "caduc_si": "CONTEXTE.md ne décrit plus cette vérification dans l'outil installé."
     },
     {
-     "affirmation": "Les sessions durables tournent sous tmux via `claude --resume <id> --remote-control <nom>`, avec modèle et effort propres, et sont pilotées depuis l'iPhone.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-11-01",
-     "caduc_si": "les sessions durables ne passent plus par ce lanceur ni par Remote Control"
+     "affirmation": "L'équipe utilise Claude Code en CLI avec plusieurs comptes Claude ; leur forfait n'est pas précisé.",
+     "source": "contexte:config.claude-code",
+     "releve_le": "2026-12-12",
+     "caduc_si": "L'équipe quitte la CLI Claude Code ou CONTEXTE.md précise un forfait hors Pro, Max ou Ultra."
     },
     {
-     "affirmation": "Sylvain a un abonnement Claude Max (20x), à l'essai jusqu'au renouvellement du 07/11.",
-     "source": "contexte:profil",
-     "releve_le": "2026-11-01",
-     "caduc_si": "l'abonnement passe à un forfait autre que Pro, Max ou Ultra",
-     "revoir_le": "2026-11-07"
+     "affirmation": "Un développeur livre une branche depuis son worktree.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-12",
+     "caduc_si": "Les missions cessent d'être livrées depuis un worktree."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "Claude Code /restart",
+    "niveau": "surveiller",
+    "action": "Après une mise à jour installée en cours de mission, lancer /restart quand le pied de page le propose et vérifier que la conversation et le worktree de la mission sont repris.",
+    "commande": "/restart",
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-resume",
@@ -10624,7 +10694,7 @@
    "categorie": "commandes",
    "nom": "/rewind",
    "gabarit": "complet",
-   "description": "Ramène la conversation, le code ou les deux à un point antérieur, ou résume à partir d'un message choisi (checkpointing). Alias : `/checkpoint`, `/undo`.",
+   "description": "Ramène la conversation, le code ou les deux à un point antérieur, ou résume à partir d'un message choisi (checkpointing). Les fichiers modifiés seulement par des commandes Bash ne sont pas suivis et restent en l'état. Alias : `/checkpoint`, `/undo`.",
    "description_source": "Rewind the conversation and/or code to a previous point, or summarize from a selected message. See checkpointing. Aliases: /checkpoint, /undo",
    "usage": "/rewind",
    "usage_nature": "syntaxe",
@@ -10632,8 +10702,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Sur carnet (commits petits et fréquents), `/rewind` en mode code seul annule une modification ratée de Claude sans passer par git ; il ne suit pas les fichiers changés par Bash (`rm`, `mv`, scripts), donc git reste le filet sur trading-sim."
+    "verdict": "ignorer",
+    "pourquoi": "Chaque mission travaille sur sa branche dans un worktree, où git annule déjà une modification ratée, y compris celles faites par Bash que `/rewind` ne suit pas."
    },
    "sources": [
     {
@@ -10646,7 +10716,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-12",
    "historique": [
     {
      "date": "2026-09-23",
@@ -10671,65 +10741,86 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La commande /rewind ramène la conversation, le code ou les deux à un point antérieur ; elle renvoie à la fonction de checkpointing.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande /rewind disparaît de la documentation ou ne permet plus de revenir sur le code."
+      },
+      {
+       "affirmation": "/rewind peut aussi résumer la conversation à partir d'un message sélectionné.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation retire l'option de résumé à partir d'un message choisi."
+      },
+      {
+       "affirmation": "/rewind a pour alias /checkpoint et /undo.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Les alias /checkpoint ou /undo sont retirés ou renommés dans la documentation."
+      },
+      {
+       "affirmation": "carnet est le projet le plus actif de Sylvain : 403 commits en 60 jours, jusqu'à 47 par jour, dont environ 65 commits de fonctionnalités.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus carnet comme le projet le plus actif ou change son rythme de commits."
+      },
+      {
+       "affirmation": "Sur carnet, Sylvain utilise Claude Code pour le développement et pour la session « coach ».",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md indique que Claude Code n'est plus utilisé sur carnet."
+      },
+      {
+       "affirmation": "trading-sim repose sur une spécification d'architecture versionnée et gelée (TRADING-SIM-ARCHITECTURE-V1.0) et sur un registre de protocole scellé (protocol/ledger.jsonl).",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus de spécification gelée ni de registre scellé pour trading-sim."
+      },
+      {
+       "affirmation": "Sur trading-sim, une modification locale de la spécification (passage à r3.5) reste non commitée, car l'audit correspondant l'a rejetée.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La modification r3.5 est commitée ou supprimée, ou CONTEXTE.md ne la mentionne plus."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur carnet (commits petits et fréquents), `/rewind` en mode code seul annule une modification ratée de Claude sans passer par git ; il ne suit pas les fichiers changés par Bash (`rm`, `mv`, scripts), donc git reste le filet sur trading-sim."
+     },
+     "raison": "section:projet.carnet"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.carnet": {
-     "sha1": "fd08c925758ef0c7d719d220bc4e8c67d1442f19",
-     "pourquoi": "commits fréquents et petits, modifications à annuler vite"
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "fichiers gelés : git reste le filet"
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Le développeur livre une branche depuis son worktree : git sert déjà de point de retour."
     }
    },
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "La commande /rewind ramène la conversation, le code ou les deux à un point antérieur ; elle renvoie à la fonction de checkpointing.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La commande /rewind disparaît de la documentation ou ne permet plus de revenir sur le code."
-    },
-    {
-     "affirmation": "/rewind peut aussi résumer la conversation à partir d'un message sélectionné.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation retire l'option de résumé à partir d'un message choisi."
-    },
-    {
-     "affirmation": "/rewind a pour alias /checkpoint et /undo.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Les alias /checkpoint ou /undo sont retirés ou renommés dans la documentation."
-    },
-    {
-     "affirmation": "carnet est le projet le plus actif de Sylvain : 403 commits en 60 jours, jusqu'à 47 par jour, dont environ 65 commits de fonctionnalités.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus carnet comme le projet le plus actif ou change son rythme de commits."
-    },
-    {
-     "affirmation": "Sur carnet, Sylvain utilise Claude Code pour le développement et pour la session « coach ».",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md indique que Claude Code n'est plus utilisé sur carnet."
-    },
-    {
-     "affirmation": "trading-sim repose sur une spécification d'architecture versionnée et gelée (TRADING-SIM-ARCHITECTURE-V1.0) et sur un registre de protocole scellé (protocol/ledger.jsonl).",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus de spécification gelée ni de registre scellé pour trading-sim."
-    },
-    {
-     "affirmation": "Sur trading-sim, une modification locale de la spécification (passage à r3.5) reste non commitée, car l'audit correspondant l'a rejetée.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La modification r3.5 est commitée ou supprimée, ou CONTEXTE.md ne la mentionne plus."
-    }
-   ],
-   "impact_equipe": null
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /rewind",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-sandbox",
@@ -10737,7 +10828,7 @@
    "categorie": "commandes",
    "nom": "/sandbox",
    "gabarit": "complet",
-   "description": "Ouvre le panneau du mode sandbox, qui isole les commandes Bash ; il n'existe que sur les plateformes prises en charge (macOS, Linux, WSL2). Sous Linux, il repose sur `bubblewrap` et `socat`, et le panneau signale un paquet manquant.",
+   "description": "Ouvre le panneau du mode sandbox, qui isole les commandes Bash ; il n'existe que sur les plateformes prises en charge (macOS, Linux, WSL2). Sous Linux et WSL2, deux paquets doivent être installés avant l'activation.",
    "description_source": "Toggle sandbox mode. Available on supported platforms only",
    "usage": "/sandbox",
    "usage_nature": "syntaxe",
@@ -10745,8 +10836,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "La session trading reste hors du régime `bypassPermissions` et trading-sim borne déjà ses capacités dans `.claude/settings.json` : dans cette session, `/sandbox` doit montrer si `bubblewrap` et `socat` manquent, puis bornerait Bash. Le réglage du projet reste à faire valider par Work, qui arbitre trading-sim."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit ni mode de permission ni besoin d'isoler Bash dans les sessions de l'équipe ; rien ne rattache cette commande à un rôle ou à un dépôt."
    },
    "sources": [
     {
@@ -10759,7 +10850,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-27",
+   "maj_le": "2026-12-12",
    "historique": [
     {
      "date": "2026-09-23",
@@ -10834,67 +10925,80 @@
     {
      "date": "2026-10-27",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La commande `/sandbox` active ou coupe le mode sandbox et n'est disponible que sur les plateformes prises en charge.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-27",
+       "caduc_si": "La commande `/sandbox` change de rôle ou disparaît de la documentation des commandes."
+      },
+      {
+       "affirmation": "Le sandbox fonctionne sur macOS, Linux et WSL2 ; sous Linux il dépend de `bubblewrap` et `socat`, et `/sandbox` ouvre un panneau qui signale ce qui manque.",
+       "source": "https://code.claude.com/docs/en/sandboxing",
+       "releve_le": "2026-10-27",
+       "caduc_si": "La documentation change les plateformes prises en charge ou les dépendances Linux."
+      },
+      {
+       "affirmation": "Sur trading-sim, `.claude/settings.json` interdit WebFetch, WebSearch, le navigateur et tous les connecteurs claude.ai.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-27",
+       "caduc_si": "CONTEXTE.md ne décrit plus cette politique de capacités."
+      },
+      {
+       "affirmation": "Depuis le 06/10/2026, toutes les sessions locales tournent en bypassPermissions, sauf trading.",
+       "source": "contexte:config.claude-code.mode-auto",
+       "releve_le": "2026-10-27",
+       "caduc_si": "La session trading passe elle aussi en bypassPermissions ou le régime change."
+      },
+      {
+       "affirmation": "Sur trading-sim, ChatGPT (« Work ») est l'architecte et l'arbitre.",
+       "source": "contexte:projet.chatgpt-trading-sim",
+       "releve_le": "2026-10-27",
+       "caduc_si": "Work cesse d'arbitrer trading-sim."
+      },
+      {
+       "affirmation": "Claude Desktop et ChatGPT Desktop sont installés en paquets Debian.",
+       "source": "contexte:env.machine",
+       "releve_le": "2026-10-27",
+       "caduc_si": "CONTEXTE.md décrit un autre mode d'installation ou un autre système."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "La session trading reste hors du régime `bypassPermissions` et trading-sim borne déjà ses capacités dans `.claude/settings.json` : dans cette session, `/sandbox` doit montrer si `bubblewrap` et `socat` manquent, puis bornerait Bash. Le réglage du projet reste à faire valider par Work, qui arbitre trading-sim."
+     },
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Politique de capacités restrictive dans .claude/settings.json (WebFetch, WebSearch, navigateur, connecteurs)."
-    },
-    "config.claude-code.mode-auto": {
-     "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
-     "pourquoi": "Toutes les sessions locales en bypassPermissions sauf trading."
-    },
-    "projet.chatgpt-trading-sim": {
-     "sha1": "b2d088d49e79f8b0e71fd1a93af7ae9b9cb79d73",
-     "pourquoi": "Work est l'architecte et l'arbitre de trading-sim."
-    },
-    "env.machine": {
-     "sha1": "32d47308f4c332cc00a692719ee6cfb6cd844fc9",
-     "pourquoi": "Apps installées en paquets Debian : machine Linux, où /sandbox dépend de bubblewrap et socat."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Usage de Claude Code en CLI décrit sans mode de permission ni isolation de Bash."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "La commande `/sandbox` active ou coupe le mode sandbox et n'est disponible que sur les plateformes prises en charge.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-27",
-     "caduc_si": "La commande `/sandbox` change de rôle ou disparaît de la documentation des commandes."
-    },
-    {
-     "affirmation": "Le sandbox fonctionne sur macOS, Linux et WSL2 ; sous Linux il dépend de `bubblewrap` et `socat`, et `/sandbox` ouvre un panneau qui signale ce qui manque.",
-     "source": "https://code.claude.com/docs/en/sandboxing",
-     "releve_le": "2026-10-27",
-     "caduc_si": "La documentation change les plateformes prises en charge ou les dépendances Linux."
-    },
-    {
-     "affirmation": "Sur trading-sim, `.claude/settings.json` interdit WebFetch, WebSearch, le navigateur et tous les connecteurs claude.ai.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-27",
-     "caduc_si": "CONTEXTE.md ne décrit plus cette politique de capacités."
-    },
-    {
-     "affirmation": "Depuis le 06/10/2026, toutes les sessions locales tournent en bypassPermissions, sauf trading.",
-     "source": "contexte:config.claude-code.mode-auto",
-     "releve_le": "2026-10-27",
-     "caduc_si": "La session trading passe elle aussi en bypassPermissions ou le régime change."
-    },
-    {
-     "affirmation": "Sur trading-sim, ChatGPT (« Work ») est l'architecte et l'arbitre.",
-     "source": "contexte:projet.chatgpt-trading-sim",
-     "releve_le": "2026-10-27",
-     "caduc_si": "Work cesse d'arbitrer trading-sim."
-    },
-    {
-     "affirmation": "Claude Desktop et ChatGPT Desktop sont installés en paquets Debian.",
-     "source": "contexte:env.machine",
-     "releve_le": "2026-10-27",
-     "caduc_si": "CONTEXTE.md décrit un autre mode d'installation ou un autre système."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /sandbox",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-schedule",
@@ -10906,12 +11010,12 @@
    "description_source": "Create, update, list, or run cloud scheduled tasks, formerly routines. Claude walks you through the setup conversationally. You can also ask about a scheduled task's recent runs. Alias: /routines",
    "usage": "/schedule [description]",
    "usage_nature": "syntaxe",
-   "exemple": "/schedule chaque lundi, résume les commits de la semaine sur carnet",
+   "exemple": "/schedule daily PR review at 9am",
    "disponibilite": "Pro, Max, Ultra, Team, Enterprise (aperçu de recherche)",
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Les routines planifiées sont sur ta liste à explorer : essaie `/schedule` sur carnet (résumé hebdomadaire des commits), qui tourne dans le cloud sans machine allumée. Sans crédits d'usage, une exécution au-delà de la limite du Max (20x) est rejetée jusqu'à la remise à zéro : compte ce qu'elle consomme dans le bilan d'essai à préparer avant le 07/11."
+    "verdict": "ignorer",
+    "pourquoi": "La chaîne de nuit tourne déjà par minuteur à 04 h 00 ; une tâche planifiée cloud consomme la même limite d'abonnement que les sessions interactives, et sans crédits d'usage ses exécutions sont rejetées jusqu'à la remise à zéro."
    },
    "sources": [
     {
@@ -10924,7 +11028,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-17",
+   "maj_le": "2026-12-12",
    "historique": [
     {
      "date": "2026-09-23",
@@ -11143,57 +11247,78 @@
     {
      "date": "2026-11-17",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/schedule` crée, modifie, liste ou lance des tâches planifiées cloud (anciennement routines), par la conversation ; alias `/routines`.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-11-17",
+       "caduc_si": "La commande change de nom, de fonction ou disparaît de la documentation."
+      },
+      {
+       "affirmation": "Les tâches planifiées sont en aperçu de recherche, sur Pro, Max, Ultra, Team et Enterprise ; sans crédits d'usage, les exécutions au-delà de la limite d'abonnement sont rejetées jusqu'à la remise à zéro.",
+       "source": "https://code.claude.com/docs/en/routines",
+       "releve_le": "2026-11-17",
+       "caduc_si": "Les forfaits, le statut d'aperçu ou le comportement à la limite changent."
+      },
+      {
+       "affirmation": "Les routines planifiées figurent parmi les fonctions de Claude à explorer.",
+       "source": "contexte:usage.hors-machine",
+       "releve_le": "2026-11-17",
+       "caduc_si": "Sylvain adopte ou écarte les routines planifiées."
+      },
+      {
+       "affirmation": "carnet est le projet le plus actif ; son dépôt est sur GitHub et doit rester sans secret.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-11-17",
+       "caduc_si": "carnet quitte GitHub ou cesse d'être actif."
+      },
+      {
+       "affirmation": "Aucun crédit Claude Code cloud (décision du 21/10) ; Max (20x) à l'essai, bilan d'usage à préparer avant le 07/11.",
+       "source": "contexte:profil",
+       "releve_le": "2026-11-17",
+       "caduc_si": "Un crédit est repris ou le forfait change."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Les routines planifiées sont sur ta liste à explorer : essaie `/schedule` sur carnet (résumé hebdomadaire des commits), qui tourne dans le cloud sans machine allumée. Sans crédits d'usage, une exécution au-delà de la limite du Max (20x) est rejetée jusqu'à la remise à zéro : compte ce qu'elle consomme dans le bilan d'essai à préparer avant le 07/11."
+     },
+     "raison": "section:usage.hors-machine"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Routines planifiées citées parmi les fonctions de Claude à explorer."
+    "methode.chaine-nuit": {
+     "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+     "pourquoi": "Les passages automatiques sont lancés par un minuteur à 04 h 00."
     },
-    "projet.carnet": {
-     "sha1": "fd08c925758ef0c7d719d220bc4e8c67d1442f19",
-     "pourquoi": "Dépôt GitHub public et actif sur lequel la tâche tournerait."
-    },
-    "profil": {
-     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
-     "pourquoi": "Max (20x) à l'essai, bilan avant le 07/11 ; aucun crédit Claude Code cloud depuis le 21/10."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Les limites de chaque compte servent à planifier le travail."
     }
    },
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "`/schedule` crée, modifie, liste ou lance des tâches planifiées cloud (anciennement routines), par la conversation ; alias `/routines`.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-11-17",
-     "caduc_si": "La commande change de nom, de fonction ou disparaît de la documentation."
-    },
-    {
-     "affirmation": "Les tâches planifiées sont en aperçu de recherche, sur Pro, Max, Ultra, Team et Enterprise ; sans crédits d'usage, les exécutions au-delà de la limite d'abonnement sont rejetées jusqu'à la remise à zéro.",
-     "source": "https://code.claude.com/docs/en/routines",
-     "releve_le": "2026-11-17",
-     "caduc_si": "Les forfaits, le statut d'aperçu ou le comportement à la limite changent."
-    },
-    {
-     "affirmation": "Les routines planifiées figurent parmi les fonctions de Claude à explorer.",
-     "source": "contexte:usage.hors-machine",
-     "releve_le": "2026-11-17",
-     "caduc_si": "Sylvain adopte ou écarte les routines planifiées."
-    },
-    {
-     "affirmation": "carnet est le projet le plus actif ; son dépôt est sur GitHub et doit rester sans secret.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-11-17",
-     "caduc_si": "carnet quitte GitHub ou cesse d'être actif."
-    },
-    {
-     "affirmation": "Aucun crédit Claude Code cloud (décision du 21/10) ; Max (20x) à l'essai, bilan d'usage à préparer avant le 07/11.",
-     "source": "contexte:profil",
-     "releve_le": "2026-11-17",
-     "caduc_si": "Un crédit est repris ou le forfait change."
-    }
-   ],
-   "impact_equipe": null
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /schedule",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-scroll-speed",
@@ -11257,7 +11382,7 @@
    "categorie": "commandes",
    "nom": "/security-review",
    "gabarit": "complet",
-   "description": "Analyse les changements de la branche courante à la recherche de vulnérabilités (injection, authentification, exposition de données), en comparant avec la branche par défaut d'`origin`. Nécessite un distant `origin`.",
+   "description": "Analyse les changements de la branche courante à la recherche de vulnérabilités (injection, authentification, exposition de données), en comparant avec la branche par défaut d'`origin`. Nécessite un distant `origin` ; une erreur `ambiguous argument` renvoie à la référence des erreurs.",
    "description_source": "Analyze the changes on your current branch for security vulnerabilities. Reviews the diff between your branch and origin's default branch, identifying risks like injection, auth issues, and data exposure. Needs an origin remote; if the review fails with an ambiguous argument error, see the error reference",
    "usage": "/security-review",
    "usage_nature": "syntaxe",
@@ -11266,7 +11391,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "carnet est un dépôt public qui ne doit contenir ni secret ni donnée personnelle : `/security-review` avant de pousser une modification de la synchro `carnet-data.json` (API GitHub Contents) vérifie injection et exposition de données ; elle exige un distant `origin`."
+    "pourquoi": "Essai pour le relecteur-sonnet : sur une branche livrée de discipline, lancer `/security-review` et comparer ses constats (injection, authentification, exposition de données) à ceux de la relecture du diff borné. La commande compare la branche à la branche par défaut d'`origin` : elle ne vaut que si le dépôt a ce distant."
    },
    "sources": [
     {
@@ -11279,7 +11404,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-12",
    "historique": [
     {
      "date": "2026-09-23",
@@ -11304,55 +11429,116 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "/security-review analyse les changements de la branche courante à la recherche de vulnérabilités, en examinant le diff entre cette branche et la branche par défaut d'origin.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande /security-review disparaît de la documentation ou ne compare plus la branche à la branche par défaut d'origin."
+      },
+      {
+       "affirmation": "/security-review identifie des risques comme l'injection, les problèmes d'authentification et l'exposition de données.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation ne mentionne plus l'injection, l'authentification ou l'exposition de données parmi les risques recherchés."
+      },
+      {
+       "affirmation": "/security-review nécessite un distant origin ; en cas d'erreur « ambiguous argument », la documentation renvoie à la référence des erreurs.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation supprime l'exigence d'un distant origin pour /security-review."
+      },
+      {
+       "affirmation": "Le dépôt carnet est public et ne doit contenir aucun secret ni donnée personnelle, selon AGENTS.md.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus carnet comme un dépôt public sans secret ni donnée personnelle."
+      },
+      {
+       "affirmation": "carnet se synchronise par l'API GitHub Contents sur carnet-data.json, le sha servant de verrou optimiste, sans backend.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md décrit une autre méthode de synchronisation que l'API GitHub Contents sur carnet-data.json."
+      },
+      {
+       "affirmation": "carnet n'a pas de CI GitHub Actions ; les vérifications reposent sur node --test et le lint oxlint.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md indique qu'une CI GitHub Actions est en place sur carnet."
+      }
+     ],
+     "raison": "section:projet.carnet"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "carnet est un dépôt public qui ne doit contenir ni secret ni donnée personnelle : `/security-review` avant de pousser une modification de la synchro `carnet-data.json` (API GitHub Contents) vérifie injection et exposition de données ; elle exige un distant `origin`."
+     },
+     "raison": "section:projet.carnet"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.carnet": {
-     "sha1": "fd08c925758ef0c7d719d220bc4e8c67d1442f19",
-     "pourquoi": "dépôt public, synchro par l'API GitHub Contents, aucun secret"
+    "config.claude-code.sous-agents": {
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "Le relecteur indépendant vérifie un diff borné selon les critères de l'équipe."
+    },
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Le développeur livre une branche, le relecteur vérifie la révision livrée."
+    },
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "Dépôt d'OPÉRER et des files de fusion, première priorité de fiabilité."
     }
    },
-   "exemple_origine": "compose",
+   "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "/security-review analyse les changements de la branche courante à la recherche de vulnérabilités, en examinant le diff entre cette branche et la branche par défaut d'origin.",
+     "affirmation": "`/security-review` analyse le diff entre la branche courante et la branche par défaut d'origin et y cherche des risques comme l'injection, les problèmes d'authentification et l'exposition de données ; il exige un distant origin.",
      "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La commande /security-review disparaît de la documentation ou ne compare plus la branche à la branche par défaut d'origin."
+     "releve_le": "2026-12-12",
+     "caduc_si": "La commande disparaît, change de base de comparaison ou n'exige plus de distant origin."
     },
     {
-     "affirmation": "/security-review identifie des risques comme l'injection, les problèmes d'authentification et l'exposition de données.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation ne mentionne plus l'injection, l'authentification ou l'exposition de données parmi les risques recherchés."
+     "affirmation": "Le relecteur indépendant vérifie un diff borné sur la révision et selon les critères indiqués par l'équipe.",
+     "source": "contexte:config.claude-code.sous-agents",
+     "releve_le": "2026-12-12",
+     "caduc_si": "CONTEXTE.md ne décrit plus de relecteur indépendant sur un diff borné."
     },
     {
-     "affirmation": "/security-review nécessite un distant origin ; en cas d'erreur « ambiguous argument », la documentation renvoie à la référence des erreurs.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation supprime l'exigence d'un distant origin pour /security-review."
+     "affirmation": "Un développeur livre une branche depuis son worktree et le relecteur vérifie la révision livrée.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-12",
+     "caduc_si": "Les livraisons cessent de passer par une branche relue."
     },
     {
-     "affirmation": "Le dépôt carnet est public et ne doit contenir aucun secret ni donnée personnelle, selon AGENTS.md.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus carnet comme un dépôt public sans secret ni donnée personnelle."
-    },
-    {
-     "affirmation": "carnet se synchronise par l'API GitHub Contents sur carnet-data.json, le sha servant de verrou optimiste, sans backend.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md décrit une autre méthode de synchronisation que l'API GitHub Contents sur carnet-data.json."
-    },
-    {
-     "affirmation": "carnet n'a pas de CI GitHub Actions ; les vérifications reposent sur node --test et le lint oxlint.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md indique qu'une CI GitHub Actions est en place sur carnet."
+     "affirmation": "discipline porte OPÉRER, JUGER et les files de fusion ; la fiabilité des preuves concerne ce dépôt.",
+     "source": "contexte:projet.discipline",
+     "releve_le": "2026-12-12",
+     "caduc_si": "CONTEXTE.md retire discipline des dépôts couverts."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-sonnet"
+    ],
+    "outil": "Claude Code /security-review",
+    "niveau": "surveiller",
+    "action": "Sur une branche livrée de discipline, lancer /security-review et comparer ses constats à ceux de la relecture du diff borné.",
+    "commande": "/security-review",
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-ship-review",
@@ -11408,7 +11594,7 @@
    "categorie": "commandes",
    "nom": "/skill-doctor",
    "gabarit": "complet",
-   "description": "`/skill-doctor` affiche, pour chacun de tes skills, ce qu'il coûte en contexte et à quelle fréquence il est utilisé, afin de repérer ceux à désactiver. La documentation indique qu'il faut Claude Code v2.1.252 ou plus récent et la récupération des feature flags.",
+   "description": "`/skill-doctor` affiche, pour chaque skill, ce qu'il coûte en contexte et à quelle fréquence il est utilisé, afin de repérer ceux à désactiver. Il exige Claude Code v2.1.252 ou plus récent et la récupération des feature flags, et ne répond pas à travers Remote Control.",
    "description_source": "Show what each of your skills costs in context and how often it gets used, so you can find skills to turn off. Requires Claude Code v2.1.252 or later and feature-flag fetching",
    "usage": "/skill-doctor",
    "usage_nature": "syntaxe",
@@ -11416,8 +11602,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Tes skills perso `latex-manuscrit` et `verif-numerique` n'ont jamais été invoqués, et plusieurs skills claude.ai synchronisés ne servent pas dans Claude Code. La piste 4 prévoit de les revoir, de les supprimer ou de les rendre déclenchables : `/skill-doctor` chiffrerait leur coût en contexte avant de trancher."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun inventaire de skills de l'équipe : il n'y a pas de liste à mesurer ni à alléger."
    },
    "sources": [
     {
@@ -11430,7 +11616,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-12",
    "historique": [
     {
      "date": "2026-09-23",
@@ -11466,41 +11652,62 @@
      "changement": "description corrigée",
      "avant": "Montre ce que chaque skill coûte en contexte et à quelle fréquence il sert, pour repérer ceux à désactiver. Nécessite la récupération des feature flags.",
      "raison": "recommentaire D128 : Le verdict `tester` est maintenu, mais il est désormais fondé explicitement sur les sections config.claude-code.skills et optimisation.pistes de CONTEXTE.md, fournies cette fois,"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/skill-doctor` montre le coût en contexte et la fréquence d'usage de chaque skill, pour trouver ceux à désactiver ; il requiert Claude Code v2.1.252 ou plus récent et la récupération des feature flags.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande est retirée, renommée ou change de fonction dans la documentation officielle."
+      },
+      {
+       "affirmation": "Les skills perso `latex-manuscrit` et `verif-numerique` n'ont jamais été invoqués ; les skills claude.ai synchronisés autres qu'ask-the-council ne sont pas invoqués dans Claude Code.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Un nouveau relevé montre que ces skills sont invoqués, ou qu'ils ont été supprimés ou désactivés."
+      },
+      {
+       "affirmation": "La piste 4 propose de revoir, supprimer ou rendre déclenchables sur trading-sim les skills dormants `latex-manuscrit` et `verif-numerique`.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La piste 4 est close, c'est-à-dire que les skills ont été supprimés ou rendus déclenchables."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Tes skills perso `latex-manuscrit` et `verif-numerique` n'ont jamais été invoqués, et plusieurs skills claude.ai synchronisés ne servent pas dans Claude Code. La piste 4 prévoit de les revoir, de les supprimer ou de les rendre déclenchables : `/skill-doctor` chiffrerait leur coût en contexte avant de trancher."
+     },
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Liste les skills perso et claude.ai synchronisés, avec leur usage observé : plusieurs ne sont jamais invoqués."
-    },
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "La piste 4 demande de revoir, supprimer ou rendre déclenchables les skills dormants."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Usage de Claude Code en CLI décrit sans skill propre à l'équipe."
     }
    },
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "`/skill-doctor` montre le coût en contexte et la fréquence d'usage de chaque skill, pour trouver ceux à désactiver ; il requiert Claude Code v2.1.252 ou plus récent et la récupération des feature flags.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La commande est retirée, renommée ou change de fonction dans la documentation officielle."
-    },
-    {
-     "affirmation": "Les skills perso `latex-manuscrit` et `verif-numerique` n'ont jamais été invoqués ; les skills claude.ai synchronisés autres qu'ask-the-council ne sont pas invoqués dans Claude Code.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Un nouveau relevé montre que ces skills sont invoqués, ou qu'ils ont été supprimés ou désactivés."
-    },
-    {
-     "affirmation": "La piste 4 propose de revoir, supprimer ou rendre déclenchables sur trading-sim les skills dormants `latex-manuscrit` et `verif-numerique`.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La piste 4 est close, c'est-à-dire que les skills ont été supprimés ou rendus déclenchables."
-    }
-   ],
-   "impact_equipe": null
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /skill-doctor",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-skills",
@@ -11516,8 +11723,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Les skills perso `latex-manuscrit` et `verif-numerique` n'ont jamais été invoqués, et la plupart des skills claude.ai synchronisés non plus. CONTEXTE.md les classe comme dormants, à revoir ou à supprimer. `/skills` permet de trier ces skills par coût en jetons et de les masquer à Claude sans les supprimer : à essayer une fois pour voir ce qu'ils pèsent."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun skill de l'équipe à trier ou à masquer ; la commande n'a pas d'usage identifié."
    },
    "sources": [
     {
@@ -11530,7 +11737,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-12",
    "historique": [
     {
      "date": "2026-09-23",
@@ -11566,47 +11773,68 @@
      "changement": "description corrigée",
      "avant": "Liste les skills disponibles, filtrables par nom, description ou source. `t` trie par nombre de jetons, Espace ou Entrée fait tourner la visibilité d'un skill pour Claude et le menu `/`, Échap enregistre. Les skills de plugin et ceux marqués `disable-model-invocation: true` ne se modifient pas ici.",
      "raison": "recommentaire D128 : Le verdict `tester` est maintenu, mais il s'appuie désormais sur les sections de CONTEXTE.md qui établissent les skills dormants (config.claude-code.skills, optimisation.pistes),"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/skills` liste les skills disponibles ; `t` trie par nombre de jetons, et Espace ou Entrée fait tourner la visibilité d'un skill pour Claude et pour le menu `/`.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation retire le tri par jetons ou le réglage de visibilité de `/skills`."
+      },
+      {
+       "affirmation": "Les skills de plugin et ceux dont le frontmatter fixe `disable-model-invocation: true` ne peuvent pas changer de visibilité depuis `/skills`.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation lève ces exceptions."
+      },
+      {
+       "affirmation": "Les skills perso `latex-manuscrit` et `verif-numerique` ne sont jamais invoqués ; parmi les skills claude.ai synchronisés, seul ask-the-council l'a été (une fois).",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Un nouveau relevé montre ces skills invoqués, ou ils sont supprimés."
+      },
+      {
+       "affirmation": "Les skills dormants `latex-manuscrit` et `verif-numerique` sont à revoir, à supprimer, ou à rendre déclenchables sur trading-sim.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La piste 4 est traitée ou retirée de CONTEXTE.md."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Les skills perso `latex-manuscrit` et `verif-numerique` n'ont jamais été invoqués, et la plupart des skills claude.ai synchronisés non plus. CONTEXTE.md les classe comme dormants, à revoir ou à supprimer. `/skills` permet de trier ces skills par coût en jetons et de les masquer à Claude sans les supprimer : à essayer une fois pour voir ce qu'ils pèsent."
+     },
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Inventaire des skills perso et claude.ai synchronisés, avec leur usage observé : plusieurs ne sont jamais invoqués."
-    },
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "La piste 4 demande de revoir, supprimer ou rendre déclenchables les skills dormants."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Usage de Claude Code en CLI décrit sans skill propre à l'équipe."
     }
    },
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "`/skills` liste les skills disponibles ; `t` trie par nombre de jetons, et Espace ou Entrée fait tourner la visibilité d'un skill pour Claude et pour le menu `/`.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation retire le tri par jetons ou le réglage de visibilité de `/skills`."
-    },
-    {
-     "affirmation": "Les skills de plugin et ceux dont le frontmatter fixe `disable-model-invocation: true` ne peuvent pas changer de visibilité depuis `/skills`.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation lève ces exceptions."
-    },
-    {
-     "affirmation": "Les skills perso `latex-manuscrit` et `verif-numerique` ne sont jamais invoqués ; parmi les skills claude.ai synchronisés, seul ask-the-council l'a été (une fois).",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Un nouveau relevé montre ces skills invoqués, ou ils sont supprimés."
-    },
-    {
-     "affirmation": "Les skills dormants `latex-manuscrit` et `verif-numerique` sont à revoir, à supprimer, ou à rendre déclenchables sur trading-sim.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La piste 4 est traitée ou retirée de CONTEXTE.md."
-    }
-   ],
-   "impact_equipe": null
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /skills",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-stats",
@@ -11900,12 +12128,12 @@
    "description_source": "Spawn a forked subagent: a background subagent that inherits the full conversation and works on the task while you keep working. Its result returns to this conversation when it finishes. To copy the conversation into a separate background session instead, use /fork. When agent view is turned off, /subtask isn't available and /fork spawns the forked subagent instead",
    "usage": "/subtask <task>",
    "usage_nature": "syntaxe",
-   "exemple": "/subtask relis ~/projets/delta-ia/scripts/garde.py et liste ses codes de sortie",
+   "exemple": "/subtask draft unit tests for the parser changes so far",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Ta consigne prévoit des vérifications indépendantes en parallèle : `/subtask` en lance une sans rebriefer, puisqu'il hérite de la conversation, et garde ton contexte propre. Il reprend tout l'historique et le modèle de la session : essaie-le sur une vraie vérification et compare son coût à un `Explore`, les limites d'usage étant une friction récurrente."
+    "verdict": "ignorer",
+    "pourquoi": "Pour un inventaire, le dev-claude délègue la lecture à l'explorateur (claude-haiku-5-5) ; un fork reprendrait le modèle de la session (claude-opus-5-5 en mission de code) et toute la conversation, ce qui irait aussi contre l'indépendance demandée au relecteur."
    },
    "sources": [
     {
@@ -11918,7 +12146,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-17",
+   "maj_le": "2026-12-12",
    "historique": [
     {
      "date": "2026-09-23",
@@ -12005,41 +12233,66 @@
     {
      "date": "2026-11-17",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Un fork hérite de toute la conversation (prompt système, outils, modèle, historique) ; ses appels d'outils restent hors de la conversation et seul son résultat final revient.",
+       "source": "https://code.claude.com/docs/en/sub-agents",
+       "releve_le": "2026-10-23",
+       "caduc_si": "la documentation change ce que le fork hérite ou renvoie"
+      },
+      {
+       "affirmation": "`/subtask <task>` lance un subagent forké en arrière-plan ; agent view désactivée, `/subtask` n'est pas disponible et `/fork` lance le fork.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-23",
+       "caduc_si": "la commande change de syntaxe ou disparaît"
+      },
+      {
+       "affirmation": "Consigne de Sylvain du 04/10 : vérifications indépendantes en parallèle, exploration de gros fichiers par Explore.",
+       "source": "contexte:config.claude-code.sous-agents",
+       "releve_le": "2026-10-23",
+       "caduc_si": "la consigne sur les sous-agents change"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Ta consigne prévoit des vérifications indépendantes en parallèle : `/subtask` en lance une sans rebriefer, puisqu'il hérite de la conversation, et garde ton contexte propre. Il reprend tout l'historique et le modèle de la session : essaie-le sur une vraie vérification et compare son coût à un `Explore`, les limites d'usage étant une friction récurrente."
+     },
+     "raison": "section:config.claude-code.sous-agents"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.sous-agents": {
-     "sha1": "5ee183a9303b683bb41985498260b10b233ebba0",
-     "pourquoi": "Sous-agents utilisés ; consigne : vérifications indépendantes en parallèle, Explore pour les gros fichiers."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Inventaire délégué à l'explorateur sur claude-haiku-5-5 ; mission de code sur claude-opus-5-5."
     },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Limites d'usage hebdomadaires parmi les frictions récurrentes."
+    "config.claude-code.sous-agents": {
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "Explorateur en lecture seule et relecteur indépendant de l'auteur."
     }
    },
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "Un fork hérite de toute la conversation (prompt système, outils, modèle, historique) ; ses appels d'outils restent hors de la conversation et seul son résultat final revient.",
-     "source": "https://code.claude.com/docs/en/sub-agents",
-     "releve_le": "2026-10-23",
-     "caduc_si": "la documentation change ce que le fork hérite ou renvoie"
-    },
-    {
-     "affirmation": "`/subtask <task>` lance un subagent forké en arrière-plan ; agent view désactivée, `/subtask` n'est pas disponible et `/fork` lance le fork.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-23",
-     "caduc_si": "la commande change de syntaxe ou disparaît"
-    },
-    {
-     "affirmation": "Consigne de Sylvain du 04/10 : vérifications indépendantes en parallèle, exploration de gros fichiers par Explore.",
-     "source": "contexte:config.claude-code.sous-agents",
-     "releve_le": "2026-10-23",
-     "caduc_si": "la consigne sur les sous-agents change"
-    }
-   ],
-   "impact_equipe": null
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /subtask",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-tasks",
@@ -12055,8 +12308,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Tes sessions lancent des sous-agents (`Explore`, `general-purpose`, vérifications indépendantes en parallèle) et suivent beaucoup de travail par Monitor (151 appels relevés). `/tasks` montrerait dans une même vue ce qui tourne encore et les sous-agents finis. Essaie-la dans une session de dev pendant une mission qui lance plusieurs vérifications en parallèle.```"
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md décrit l'explorateur et le relecteur indépendant sans dire qu'ils tournent en arrière-plan ; aucun suivi de travail de fond n'est décrit dans les sessions de l'équipe."
    },
    "sources": [
     {
@@ -12069,7 +12322,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-12",
    "historique": [
     {
      "date": "2026-09-23",
@@ -12105,41 +12358,62 @@
      "changement": "description corrigée",
      "avant": "Affiche et gère le travail d'arrière-plan de la session courante, y compris les subagents terminés. Alias : `/bashes`.",
      "raison": "recommentaire D128 : Le verdict `tester` est maintenu, mais il est maintenant fondé sur deux sections citées (usage des sous-agents et de Monitor), et la mention non étayée de la session session-tradin"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/tasks` permet de voir et gérer le travail d'arrière-plan de la session courante, y compris les subagents terminés, et existe aussi sous le nom `/bashes`.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation retire `/tasks`, change son rôle ou supprime l'alias `/bashes`."
+      },
+      {
+       "affirmation": "Le 04/10, 31 appels `Agent` en cinq jours sur 12 sessions, dont 17 `general-purpose` et 11 `Explore` ; consigne de Sylvain : vérifications indépendantes en parallèle.",
+       "source": "contexte:config.claude-code.sous-agents",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Sylvain abandonne les sous-agents dans ses briefs de développement, ou un nouveau relevé montre qu'ils ne sont plus appelés."
+      },
+      {
+       "affirmation": "Le relevé du 25/09 compte 151 appels à Monitor dans les transcripts Claude Code.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Un nouveau relevé d'usage montre que Monitor n'est plus utilisé."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Tes sessions lancent des sous-agents (`Explore`, `general-purpose`, vérifications indépendantes en parallèle) et suivent beaucoup de travail par Monitor (151 appels relevés). `/tasks` montrerait dans une même vue ce qui tourne encore et les sous-agents finis. Essaie-la dans une session de dev pendant une mission qui lance plusieurs vérifications en parallèle.```"
+     },
+     "raison": "section:config.claude-code.sous-agents"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.sous-agents": {
-     "sha1": "5ee183a9303b683bb41985498260b10b233ebba0",
-     "pourquoi": "Sous-agents réellement utilisés (Explore, general-purpose) et vérifications indépendantes en parallèle demandées dans les briefs."
-    },
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Le relevé d'usage des outils montre un usage fréquent de Monitor, signe de travail suivi en arrière-plan."
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "Explorateur et relecteur décrits, sans exécution en arrière-plan déclarée."
     }
    },
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "`/tasks` permet de voir et gérer le travail d'arrière-plan de la session courante, y compris les subagents terminés, et existe aussi sous le nom `/bashes`.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation retire `/tasks`, change son rôle ou supprime l'alias `/bashes`."
-    },
-    {
-     "affirmation": "Le 04/10, 31 appels `Agent` en cinq jours sur 12 sessions, dont 17 `general-purpose` et 11 `Explore` ; consigne de Sylvain : vérifications indépendantes en parallèle.",
-     "source": "contexte:config.claude-code.sous-agents",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Sylvain abandonne les sous-agents dans ses briefs de développement, ou un nouveau relevé montre qu'ils ne sont plus appelés."
-    },
-    {
-     "affirmation": "Le relevé du 25/09 compte 151 appels à Monitor dans les transcripts Claude Code.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Un nouveau relevé d'usage montre que Monitor n'est plus utilisé."
-    }
-   ],
-   "impact_equipe": null
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /tasks",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-team-onboarding",
