@@ -2,16 +2,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import path from "node:path";
 import vm from "node:vm";
 import { developperModeles as developperMcp } from "../lib/modeles.js";
 import { developperModeles } from "../../docs/assets/kb-modeles.mjs";
+import { routeCandidate } from "./route-candidate.js";
 const app = fs.readFileSync(new URL("../../docs/assets/app.js", import.meta.url), "utf8");
 const doc = JSON.parse(fs.readFileSync(new URL("../../docs/data/kb/modeles.json", import.meta.url), "utf8"));
 const docMixte = JSON.parse(fs.readFileSync(new URL("../../kb-modeles/catalogue.json", import.meta.url), "utf8"));
 const modelesPropres = new Set(Object.keys(docMixte.modeles).filter((cle) => docMixte.modeles[cle].portee === "propre"));
-// L3 : génération commune publiée (docs/commun/v1/<génération>/kb/modeles.json), même lecteur
-const generation = JSON.parse(fs.readFileSync(new URL("../../docs/commun/v1/index.json", import.meta.url), "utf8")).generation;
-const docCommun = JSON.parse(fs.readFileSync(new URL(`../../docs/commun/v1/${generation}/kb/modeles.json`, import.meta.url), "utf8"));
 // dictionnaire français du site (docs/assets/textes.js) : t() d'app.js
 const textesJs = fs.readFileSync(new URL("../../docs/assets/textes.js", import.meta.url), "utf8");
 const FR = JSON.parse(textesJs.slice(textesJs.indexOf("window.DELTA_TEXTES = ") + 22, textesJs.lastIndexOf(";"))).fr;
@@ -125,8 +124,11 @@ test("lecteurs publics : sources_internes retirées du vrai modèle témoin sans
   assert.equal(JSON.stringify(docMixte) === avant, true, "observations sources conservées sans mutation");
 });
 
-test("L3 : aucun constat interne ni recommandation OPÉRER, ancien JSON mixte comme génération commune", () => {
-  // Le témoin mixte reste hors de docs ; le fichier publié est déjà filtré à la génération.
+test("L3 : aucun constat interne ni recommandation OPÉRER, ancien JSON mixte comme génération commune", (t) => {
+  const route = routeCandidate(t);
+  const { generation } = JSON.parse(fs.readFileSync(path.join(route, "index.json"), "utf8"));
+  const docCommun = JSON.parse(fs.readFileSync(path.join(route, generation, "kb/modeles.json"), "utf8"));
+  // Le témoin mixte reste hors de docs ; la génération candidate applique le filtre de publication.
   assert.ok(Object.values(docMixte.modeles).some((m) => (m.constats_internes || []).length));
   assert.ok(docMixte.entrees.some((e) => e.recommandation_operer));
   for (const [source, brut] of [["ancien", docMixte], ["public", doc], ["commun", docCommun]]) {

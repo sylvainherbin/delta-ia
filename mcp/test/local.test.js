@@ -43,15 +43,16 @@ const objet = (identite, champs = {}) => ({ objet: identite, commun_empreinte: e
   essais: [], reevaluations: [], rejugements: [], historique_importe: [], ...champs });
 
 // Instance de test : profil K1, miroir commun (copie de la génération publiée), magasin personnel facultatif.
-function instance({ personnel = true } = {}) {
+function instance({ personnel = true, dossier = path.join(DOCS, "commun/v1", GEN) } = {}) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "delta-l4-"));
   const profil = path.join(home, "instance.json");
   ecrire(profil, { schema: "delta.instance", version: 1, identite: "essai-l4", mode: "essai", home });
   const etat = path.join(home, ".local/state/delta/essai-l4/delta-ia"), cache = path.join(home, ".cache/delta/essai-l4/delta-ia");
-  fs.cpSync(path.join(DOCS, "commun/v1", GEN), path.join(cache, "commun", GEN), { recursive: true });
-  ecrire(path.join(etat, "commun-actif.json"), { schema: "delta.commun", schema_version: 1, vue: "actif", generation: GEN,
-    manifest_sha256: sha(fs.readFileSync(path.join(cache, "commun", GEN, "manifest.json"))), precedente: null, origine: "synchro",
-    // publication et vérification datées de l'exécution du test : la fixture ne vieillit pas avec la génération commitée
+  const generation = path.basename(dossier);
+  fs.cpSync(dossier, path.join(cache, "commun", generation), { recursive: true });
+  ecrire(path.join(etat, "commun-actif.json"), { schema: "delta.commun", schema_version: 1, vue: "actif", generation,
+    manifest_sha256: sha(fs.readFileSync(path.join(dossier, "manifest.json"))), precedente: null, origine: "synchro",
+    // Publication et vérification datées de l'exécution du test, indépendamment de la génération copiée.
     publie_le: new Date().toISOString() });
   ecrire(path.join(etat, "synchro.json"), { verifie_le: new Date().toISOString(), erreur: null });
   if (personnel) {
@@ -105,23 +106,28 @@ const ctxLocal = (i, langue = "en") => stdio.contexteLocal({ instance: i.profil,
 const appeler = async (nom, args, ctx, mesure = {}) => (await mcp.traiter({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: nom, arguments: args } }, mesure, ctx)).result;
 const donnees = async (nom, args, ctx) => { const r = await appeler(nom, args, ctx); assert.equal(r.isError, false, r.content[0].text); return r.structuredContent; };
 
-test("MCP et Bureau : un client sans magasin ne trouve aucun des huit couples propres demandés", async () => {
+test("MCP et Bureau : un client sans magasin ne trouve aucun des huit couples propres demandés", async (t) => {
+  const { routeCandidate } = await import("./route-candidate.js");
+  const route = routeCandidate(t);
+  const { generation } = JSON.parse(fs.readFileSync(path.join(route, "index.json"), "utf8"));
+  const client = instance({ personnel: false, dossier: path.join(route, generation) });
+  t.after(() => fs.rmSync(client.home, { recursive: true, force: true }));
   const complet = JSON.parse(fs.readFileSync(path.resolve(ICI, "../../kb-modeles/catalogue.json"), "utf8"));
   const propres = complet.entrees.filter(e => complet.modeles[e.modele].portee === "propre");
   assert.equal(propres.length, 8);
-  assert.equal(fs.existsSync(path.join(vide.etat, "personnel")), false);
-  const ctx = ctxLocal(vide);
+  assert.equal(fs.existsSync(path.join(client.etat, "personnel")), false);
+  const ctx = ctxLocal(client);
   for (const e of propres) {
     const r = await donnees("chercher_reference", { requete: e.id, categorie: "modeles" }, ctx);
     assert.ok(!(r.categories_non_lues ?? []).some(c => c.categorie === "modeles"));
     assert.ok(r.resultats.every(f => !propres.some(p => p.id === f.id)), e.id);
-    const b = await bureau.executer(["--instance", vide.profil, "chercher", e.id]);
+    const b = await bureau.executer(["--instance", client.profil, "chercher", e.id]);
     assert.equal(b.code, 0);
     assert.ok(b.sortie.resultats.every(f => !propres.some(p => p.id === f.id)), e.id);
   }
   const commun = await donnees("fiche_reference", { id: COUPLE.split(":").at(-1) }, ctx);
   assert.equal(commun.fiche.identite, COUPLE);
-  const b = await bureau.executer(["--instance", vide.profil, "fiche", commun.fiche.id]);
+  const b = await bureau.executer(["--instance", client.profil, "fiche", commun.fiche.id]);
   assert.equal(b.sortie.fiche.identite, COUPLE);
 });
 

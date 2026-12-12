@@ -86,7 +86,8 @@ def _lire_generation_pour_publication(dossier: Path) -> dict[Path, bytes]:
 def publier(racines: Racines, route: Path, maintenant: datetime | None = None, cycle_attendu_h: int = 24,
             *, portee: PorteeModeles = PorteeModeles()) -> dict:
     """Copie la génération active de l'instance productrice dans `route` et réécrit `index.json`. Garde la génération
-    publiée précédente (retour), retire les plus anciennes. Rend {generation, precedente, nouvelle}."""
+    publiée précédente pour retour si elle reste valide avec la portée courante. Retire les dossiers non retenus.
+    Rend {generation, precedente, nouvelle}."""
     actif = _lire_json(racines.commun_actif)
     if not isinstance(actif, dict) or not schemas.RE_GENERATION.fullmatch(str(actif.get("generation"))):
         raise PublicationImpossible("aucune génération commune active à publier")
@@ -118,6 +119,11 @@ def publier(racines: Racines, route: Path, maintenant: datetime | None = None, c
         precedente = {"generation": ancien["generation"], "manifest_sha256": ancien["manifest_sha256"]}
     else:
         precedente = ancien.get("precedente") if ancien else None
+    if precedente:
+        dossier_precedent = route / precedente["generation"]
+        if (schemas.valider_generation(dossier_precedent, Detecteur(), portee)
+                or sha256_fichier(dossier_precedent / "manifest.json") != precedente["manifest_sha256"]):
+            precedente = None
     doc = {"schema": schemas.MANIFEST, "schema_version": schemas.VERSION, "vue": "publication", "generation": generation,
            "manifest_sha256": manifest_sha, "publie_le": maintenant_iso(maintenant), "precedente": precedente,
            "cycle_attendu_h": cycle_attendu_h, "perimetres": _derniers_jours(cible)}

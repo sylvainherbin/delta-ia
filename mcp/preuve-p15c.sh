@@ -16,7 +16,8 @@ r176='P15c R176 : erreurs des essais orientées vers le catalogue de référence
 r178='P15c R178 : Bureau suit la constante de consultation'
 instantane_avant="$(sha256sum mcp/mesures/2026-10-28-surface.json)"
 git rev-parse HEAD > "$copie/tete.txt"
-git archive HEAD mcp docs/data docs/commun docs/assets scripts/deltalib/couches/bootstrap.json | tar -x -C "$copie/tete"
+git archive HEAD mcp docs/data docs/commun docs/assets scripts tests/route_candidate.py tests/fixtures/veille_vue_compatible.json \
+  kb-modeles kb-methodes sources.yaml profil.yaml kb-essais.yaml kb-rejugements.yaml | tar -x -C "$copie/tete"
 git archive "$base" mcp docs/data docs/commun | tar -x -C "$copie/avant"
 cp "$copie/tete/mcp/test/"{mcp,local}.test.js "$copie/avant/mcp/test/"
 

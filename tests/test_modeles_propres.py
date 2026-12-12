@@ -17,6 +17,7 @@ from deltalib.couches.racines import Racines
 from deltalib.couches.sentinelles import Detecteur
 from deltalib.couches.stockage import ecrire_public
 from deltalib.kb import fiches_modeles as fm
+from route_candidate import publier_candidate
 
 T = datetime(2026, 12, 11, 9, tzinfo=timezone.utc)
 EXEMPLE = "modele-exemple"
@@ -33,6 +34,16 @@ def _lire(chemin):
 
 def _ids(doc):
     return {e["id"] for e in doc["entrees"]}
+
+
+def _publier_ancien(producteur, route, ancien):
+    manifest = manifeste({CHEMIN_MODELES: ancien}, {})
+    generation = manifest["generation"]
+    ecrire_public(producteur.commun / generation / CHEMIN_MODELES, ancien)
+    ecrire_public(producteur.commun / generation / "manifest.json", manifest)
+    ecrire_public(producteur.commun_actif, {"generation": generation})
+    publication.publier(producteur, route, T)
+    return generation
 
 
 @pytest.fixture
@@ -69,15 +80,15 @@ def test_t_source_ne_projette_que_les_couples_communs(catalogue_exemple):
 def test_t_garde_gen_refuse_une_fiche_propre_dans_une_generation_valide(tmp_path, catalogue_exemple, capsys, monkeypatch):
     monkeypatch.setattr("deltalib.couches.sentinelles.termes_instance", lambda _: [])
     depot, _, _, ancien, _ = catalogue_exemple
-    documents = {CHEMIN_MODELES: ancien}
-    manifest = manifeste(documents, {})
-    generation = tmp_path / manifest["generation"]
-    ecrire_public(generation / CHEMIN_MODELES, ancien)
-    ecrire_public(generation / "manifest.json", manifest)
+    route = tmp_path / "route"
+    generation = route / _publier_ancien(_racines(tmp_path / "producteur"), route, ancien)
     assert schemas.valider_generation(generation, Detecteur()) == [], "témoin structurel de T-GARDE-GEN"
     cible = next(e["id"] for e in ancien["entrees"] if e["modele"] == EXEMPLE)
     assert valider.main(["--racine", str(depot), "--commun", str(generation)]) == 1, "T-GARDE-GEN"
     assert f"{CHEMIN_MODELES}: modele-propre: {cible}" in capsys.readouterr().err, "T-GARDE-GEN motif"
+    assert publication.valider_route(route) == [], "témoin structurel de T-GARDE-ROUTE"
+    assert valider.main(["--racine", str(depot), "--publication", str(route)]) == 1, "T-GARDE-ROUTE"
+    assert f"{generation.name}/{CHEMIN_MODELES}: modele-propre: {cible}" in capsys.readouterr().err, "T-GARDE-ROUTE motif"
 
 
 def test_t_garde_public_nomme_la_fiche_et_le_fichier(catalogue_exemple):
@@ -105,17 +116,42 @@ def test_t_garde_jsonl_detecte_une_reference_propre_apres_un_separateur_unicode(
     assert rapport.erreurs == [f"docs/index-exemple.jsonl: modele-propre: {cible}"], "T-GARDE-JSONL référence propre"
 
 
-def test_t_arbre_t_compte_sur_toutes_les_donnees_servies():
-    route = RACINE / "docs/commun/v1"
+@pytest.mark.parametrize("republier", [False, True], ids=["bascule", "republication"])
+@pytest.mark.parametrize("conforme", [False, True], ids=["refusee", "conforme"])
+def test_t_publication_precedente_respecte_la_portee(tmp_path, catalogue_exemple, republier, conforme):
+    depot, avant, _, ancien, complet = catalogue_exemple
+    producteur = _racines(tmp_path / "producteur")
+    route = tmp_path / "route"
+    initiale = _publier_ancien(producteur, route, ancien)
+    premier_index = _lire(route / "index.json")
+
+    resultat = importer(depot, producteur, detecteur=Detecteur())
+    if republier:
+        assert publication.publier(producteur, route, T)["precedente"] == initiale
+
+    portee = fm.portee_modeles(avant if conforme else complet)
+    attendue = {cle: premier_index[cle] for cle in ("generation", "manifest_sha256")} if conforme else None
+    publiee = publication.publier(producteur, route, T, portee=portee)
+    index = _lire(route / "index.json")
+    assert index["generation"] == resultat.generation
+    assert index["precedente"] == attendue, "T-PUBLICATION-PORTEE précédente conforme seulement"
+    assert publiee["precedente"] == (initiale if conforme else None), "T-PUBLICATION-PORTEE résultat"
+    assert (route / initiale).exists() is conforme, "T-PUBLICATION-PORTEE rétention du dossier"
+    assert publication.valider_route(route, portee) == [], "T-PUBLICATION-PORTEE route valide"
+
+
+def test_t_arbre_t_compte_sur_toutes_les_donnees_servies(tmp_path):
+    complet = fm.construire_modeles(RACINE)
+    portee = fm.portee_modeles(complet)
+    assert len(portee.couples) == 8, "T-ARBRE déclaration des huit couples"
+    route = tmp_path / "route"
+    publier_candidate(route)
     index = _lire(route / "index.json")
     public = _lire(fm.chemin_kb_modeles(RACINE))
     commun = _lire(route / index["generation"] / CHEMIN_MODELES)
     for doc in (public, commun):
         assert doc["total"] == len(doc["entrees"]) == 63 - 8, "T-COMPTE couples"
         assert doc["total_modeles"] == len(doc["modeles"]) == 17 - 4, "T-COMPTE modèles"
-    complet = fm.construire_modeles(RACINE)
-    portee = fm.portee_modeles(complet)
-    assert len(portee.couples) == 8, "T-ARBRE déclaration des huit couples"
     rapport = valider.Rapport()
     valider.verifier_modeles(RACINE, rapport)
     assert rapport.ok, rapport.erreurs
@@ -179,7 +215,8 @@ def test_client_sans_magasin_bilan_et_politique_sur_le_commun(tmp_path):
     from deltalib.couches.catalogue_modeles import lire_modeles
 
     client = _racines(tmp_path / "client")
-    route = RACINE / "docs/commun/v1"
+    route = tmp_path / "route"
+    publier_candidate(route)
     index = _lire(route / "index.json")
     generation = index["generation"]
     shutil.copytree(route / generation, client.commun / generation)
@@ -189,6 +226,7 @@ def test_client_sans_magasin_bilan_et_politique_sur_le_commun(tmp_path):
     choix = {**entree, "executant": doc["modeles"][entree["modele"]]["executant"]}
     assert not client.personnel.exists()
     assert lire_modeles(client) == (generation, doc)
+    assert _ids(doc).isdisjoint(fm.portee_du_depot(RACINE).couples)
     reglage = instance.lire_reglages(client, _ecrire_politique(client, choix), "option")["cases"][0]
     assert reglage["couple"] == entree["identite"] and reglage["non_rattache"] is None
     bilan.enregistrer(client, bilan.COMMANDE_BILAN, _bilan([choix]), T)
