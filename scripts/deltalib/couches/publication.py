@@ -119,11 +119,6 @@ def publier(racines: Racines, route: Path, maintenant: datetime | None = None, c
         precedente = {"generation": ancien["generation"], "manifest_sha256": ancien["manifest_sha256"]}
     else:
         precedente = ancien.get("precedente") if ancien else None
-    if precedente:
-        dossier_precedent = route / precedente["generation"]
-        if (schemas.valider_generation(dossier_precedent, Detecteur(), portee)
-                or sha256_fichier(dossier_precedent / "manifest.json") != precedente["manifest_sha256"]):
-            precedente = None
     doc = {"schema": schemas.MANIFEST, "schema_version": schemas.VERSION, "vue": "publication", "generation": generation,
            "manifest_sha256": manifest_sha, "publie_le": maintenant_iso(maintenant), "precedente": precedente,
            "cycle_attendu_h": cycle_attendu_h, "perimetres": _derniers_jours(cible)}
