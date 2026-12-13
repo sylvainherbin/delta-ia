@@ -27,8 +27,8 @@ before(async () => {
 });
 after(() => { donnees.close(); serveurMcp.close(); });
 
-async function rpc(corps, methode = "POST") {
-  const r = await fetch(url, { method: methode, headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+async function rpc(corps, methode = "POST", adresse = url) {
+  const r = await fetch(adresse, { method: methode, headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
     body: methode === "POST" ? JSON.stringify(corps) : undefined });
   const texte = await r.text();
   return { statut: r.status, corps: texte ? JSON.parse(texte) : null };
@@ -311,7 +311,7 @@ async function avecDonnees(remplacements, fn, statuts = {}) {
   process.env.DELTA_BASE_URL = `http://127.0.0.1:${src.address().port}`;
   try {
     const m = await import(`../api/mcp.js?donnees=${Math.random()}`);  // module neuf : cache de lecture vide, BASE relue
-    await fn((nom, args = {}) => m.traiter({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: nom, arguments: args } }));
+    await fn((nom, args = {}) => m.traiter({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: nom, arguments: args } }), m.default);
   } finally { process.env.DELTA_BASE_URL = avant; src.close(); }
 }
 
@@ -607,7 +607,7 @@ test("fiche_reference HTTP : sources_internes absentes de la réponse publique",
   assert.equal(r.corps.result.content.some((c) => c.text?.includes('"sources_internes"')), false);
 });
 
-test("modèles × efforts : chercher_reference et fiche_reference couvrent les 17 modèles et résolvent les alias", async () => {
+test("modèles × efforts : la recherche publique couvre les 13 modèles communs et résout les alias", async () => {
   const enum_ = OUTILS.chercher_reference.inputSchema.properties.categorie.enum;
   assert.ok(enum_.includes("modeles"));
   const trouve = async (args) => (await appel("chercher_reference", args)).corps.result.structuredContent;
@@ -615,7 +615,7 @@ test("modèles × efforts : chercher_reference et fiche_reference couvrent les 1
     ["claude-haiku-5-5", "modele-claude-haiku-5-5-medium"],
     ["gpt-6.1-sol", "modele-gpt-6-1-sol-low"],
     ["gemini-4-argon", "modele-gemini-4-argon-high"],
-    ["Qwen3.5-4B", "modele-qwen3-5-4b-sans-reflexion"],
+    ["gpt-oss-120b", lireDonnee("kb/modeles.json").entrees.find(e => e.modele === "gpt-oss-120b" && e.effort_defaut).id],
   ]) {
     const r = await trouve({ requete, categorie: "modeles" });
     assert.ok(r.total >= 1, requete);
@@ -639,15 +639,61 @@ test("modèles × efforts : chercher_reference et fiche_reference couvrent les 1
 
   // La génération filtre les observations avant même le passage par le lecteur MCP public.
   const brut = lireDonnee("kb/modeles.json");
-  assert.equal(Object.hasOwn(brut.modeles["Qwen3.5-4B"], "constats_internes"), false);
+  assert.equal(Object.keys(brut.modeles).length, 13);
+  assert.equal(Object.hasOwn(brut.modeles["claude-haiku-5-5"], "constats_internes"), false);
   assert.equal(brut.entrees.some((e) => Object.hasOwn(e, "recommandation_operer")), false);
-  const qwenLocal = (await appel("fiche_reference", { id: "Qwen3.5-4B" })).corps.result.structuredContent.fiche;
-  assert.equal(qwenLocal.id, "modele-qwen3-5-4b-sans-reflexion");
-  const texte = JSON.stringify(qwenLocal);
-  for (const absent of ["constats_internes", "recommandation_operer", "Modèles locaux lents et faibles", "extraction en un seul appel", "Constats internes datés", "Recommandation OPÉRER", "verdict_operer"])
+  const complet = JSON.parse(fs.readFileSync(new URL("../../kb-modeles/catalogue.json", import.meta.url), "utf8"));
+  const propres = complet.entrees.filter(e => complet.modeles[e.modele].portee === "propre");
+  assert.equal(propres.length, 8);
+  for (const e of propres) {
+    const recherche = await trouve({ requete: e.id, categorie: "modeles" });
+    assert.ok(!recherche.resultats.some(f => f.id === e.id), e.id);
+    assert.equal((await appel("fiche_reference", { id: e.id })).corps.result.isError, true, e.id);
+  }
+  const texte = JSON.stringify(haikuDefaut);
+  for (const absent of ["constats_internes", "recommandation_operer", "Constats internes datés", "Recommandation OPÉRER", "verdict_operer"])
     assert.equal(texte.includes(absent), false, absent);
-  assert.equal(qwenLocal.verdict, null);
+  assert.equal(haikuDefaut.verdict, null);
   assert.equal(texte.includes("/home/"), false);
+});
+
+test("T-HTTP-CONFIDENTIALITE : une fiche commune masque le texte d’un constat interne réel", async () => {
+  const cataloguePublic = lireDonnee("kb/modeles.json");
+  const complet = JSON.parse(fs.readFileSync(new URL("../../kb-modeles/catalogue.json", import.meta.url), "utf8"));
+  const cle = "claude-sonnet-5-5";
+  const modele = complet.modeles[cle];
+  const entree = cataloguePublic.entrees.find(e => e.modele === cle && e.effort_defaut);
+  assert.ok(entree && modele && modele.portee !== "propre", "T-HTTP-CONFIDENTIALITE fiche commune présente");
+  const constat = modele.constats_internes?.[0]?.constat;
+  assert.ok(constat && modele.description_commune.includes(constat), "T-HTTP-CONFIDENTIALITE constat présent à la source");
+  assert.equal(Object.hasOwn(cataloguePublic.modeles[cle], "constats_internes"), false);
+
+  const requete = { jsonrpc: "2.0", id: 9, method: "tools/call",
+    params: { name: "fiche_reference", arguments: { id: entree.id } } };
+  const contenu = JSON.stringify(constat).slice(1, -1);
+  const verifier = async (adresse) => {
+    const { statut, corps } = await rpc(requete, "POST", new URL("?source=ancienne_route", adresse));
+    assert.equal(statut, 200);
+    const { structuredContent, content, isError } = corps.result;
+    assert.equal(isError, false);
+    assert.equal(structuredContent.fiche.id, entree.id);
+    assert.equal(JSON.stringify(structuredContent).includes(contenu) || content.some(c => c.text?.includes(contenu)),
+      false, "T-HTTP-CONFIDENTIALITE texte du constat interne");
+  };
+  await verifier(url);
+
+  const catalogueMixte = { ...cataloguePublic, modeles: { ...cataloguePublic.modeles, [cle]: modele } };
+  await avecDonnees({ "kb/modeles.json": catalogueMixte }, async (_, gestionnaire) => {
+    const serveur = http.createServer(gestionnaire);
+    const adresse = new URL(url);
+    await new Promise(r => serveur.listen(0, adresse.hostname, r));
+    try {
+      adresse.port = serveur.address().port;
+      await verifier(adresse);
+    } finally {
+      serveur.close();
+    }
+  });
 });
 
 test("modèles × efforts : fichier absent signalé ou retirée ignorée, le reste de la base répond", async () => {

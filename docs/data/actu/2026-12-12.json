@@ -1,0 +1,56 @@
+{
+ "date": "2026-12-12",
+ "perimetre": "actu",
+ "agent": "claude-code",
+ "genere_le": "2026-12-12T03:08:34+00:00",
+ "contrat": "equipe-1",
+ "synthese": "Compte et quotas : OpenAI annonce GPT-6.3 Astra avec, d'après le billet de Simon Willison qui le cite, un usage multiplié par 3 pour ChatGPT Plus, Pro et Business par rapport à GPT-6.2 Astra, et des modes standard et fast servis 25 % plus vite dans l'API ; le billet ne dit ni si Codex est inclus ni si les comptes de l'équipe sont concernés, et `$delta` vérifiera la documentation d'OpenAI. Jauges de `rapports/usage.json` (relevé du 12/12 à 03 h 00 UTC) : ChatGPT semaine à 90 % (remise à zéro le 17/12 à 07 h 27 UTC) et Claude semaine à 83 % (remise à zéro le 13/12 à 16 h 00 UTC), tous deux au-dessus du seuil D71 : vérifie tes remises à zéro disponibles (Paramètres > Utilisation) avant d'économiser. Le reste de l'actualité (vulnérabilités d'orjson, plugin Datasette, réseau électrique) ne touche pas le développement d'ORQYRA.",
+ "sources_en_echec": [],
+ "elements": [
+  {
+   "id": "https://simonwillison.net/2026/Dec/11/gpt-63-astra/",
+   "ids_bruts": ["https://simonwillison.net/2026/Dec/11/gpt-63-astra/"],
+   "produit": "actu",
+   "titre": "GPT-6.3 Astra (relayé par Simon Willison) : usage ×3 pour ChatGPT Plus, Pro et Business par rapport à GPT-6.2 Astra, modes standard et fast de l'API servis 25 % plus vite",
+   "version": null,
+   "date_publication": "2026-12-11",
+   "type": "actu",
+   "resume": "Simon Willison cite l'annonce d'OpenAI : l'usage de GPT-6.3 Astra est multiplié par 3 par rapport à GPT-6.2 Astra pour les utilisateurs de ChatGPT Plus, Pro et Business, et les modes standard et fast sont servis 25 % plus vite dans l'API. Sur Terminal-Bench 4.1, OpenAI dit que GPT-6.3 Astra dépasse Gemini 4 Neon et Claude Fable 5.2, pour un dixième du coût par tâche de Fable (chiffres d'OpenAI) ; Artificial Analysis place Fable 5.2 Max un point devant GPT-6.3 Astra Max, et note que Fable dépense environ 230 000 jetons de sortie de plus par tâche. Le modèle accepte l'audio dans l'API Responses, un outil de compréhension vidéo et un mode de raisonnement persistant sur plusieurs appels d'outils. Information de seconde main, pas encore confirmée par la documentation d'OpenAI consultée aujourd'hui.",
+   "sources": [
+    {"url": "https://simonwillison.net/2026/Dec/11/gpt-63-astra/", "libelle": "Simon Willison — GPT-6.3 Astra", "officielle": false}
+   ],
+   "certitude": "rapporte",
+   "impact": "fort",
+   "pour_toi": "Le triplement d'usage vise GPT-6.3 Astra et les forfaits ChatGPT Plus, Pro et Business, alors que les missions de code et le relecteur Codex de l'équipe tournent sur `gpt-6.2-sol` (`methode.modeles-equipe`, `docs/data/etat.json`) : le billet ne dit ni que Codex en profite ni que le forfait des comptes de l'équipe est concerné, et CONTEXTE.md ne donne pas ces forfaits. La capacité du compte Codex entre dans la répartition du travail avec Claude, et ChatGPT semaine est à 90 % (`rapports/usage.json`, relevé du 12/12 à 02 h 59 UTC, remise à zéro le 17/12 à 07 h 27 UTC) : vérifie tes remises à zéro disponibles (Paramètres > Utilisation) avant d'économiser.",
+   "projets_concernes": [],
+   "action": {
+    "description": "Avant la remise à zéro du 17/12 à 07 h 27 UTC, vérifier tes remises à zéro disponibles (Paramètres > Utilisation) avant d'économiser ; revérifier le 15/12/2026, aucune échéance publiée, que la documentation d'OpenAI confirme le triplement et dit s'il couvre Codex et le forfait du compte.",
+    "etapes": [
+     "Geste du responsable du compte ChatGPT : ouvrir Paramètres > Utilisation et utiliser une remise à zéro disponible avant de limiter les missions Codex, ChatGPT semaine étant à 90 % (relevé du 12/12 à 02 h 59 UTC).",
+     "Revérifier le 15/12/2026, aucune échéance publiée, la page officielle d'OpenAI sur GPT-6.3 Astra : multiplicateur d'usage, forfaits concernés, présence ou non dans Codex, avant de changer le modèle des missions de code (`gpt-6.2-sol`, high)."
+    ],
+    "effort": "30min"
+   },
+   "kb_refs": [],
+   "contexte_sections": {
+    "methode.modeles-equipe": {"sha1": "3ee031d2eb1d883a40682640dc940948c8c28885", "pourquoi": "mission-codex et relecteur-codex emploient gpt-6.2-sol en effort high."},
+    "config.codex": {"sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20", "pourquoi": "La capacité du compte Codex entre dans la répartition du travail avec Claude."}
+   },
+   "impact_equipe": {
+    "roles": ["superviseur", "chef-dev", "chef-integration", "mission-codex", "relecteur-codex"],
+    "outil": "Codex, forfaits ChatGPT et GPT-6.3 Astra",
+    "niveau": "surveiller",
+    "action": "Utiliser une remise à zéro disponible avant d'économiser, puis revérifier le 15/12/2026 la documentation d'OpenAI sur le multiplicateur d'usage et sa couverture de Codex.",
+    "commande": null,
+    "url": "https://simonwillison.net/2026/Dec/11/gpt-63-astra/"
+   }
+  }
+ ],
+ "ecartes": [
+  {"id": "https://simonwillison.net/2026/Dec/11/unpatched-critical-vulnerabilities-in-orjson/", "raison": "vulnérabilités d'une bibliothèque Python (orjson), hors outils IA et absente des dépendances déclarées de delta-ia"},
+  {"id": "https://simonwillison.net/2026/Dec/11/datasette-graphql/", "raison": "version alpha d'un plugin Datasette, sans rapport avec les modèles ni les outils de l'équipe"},
+  {"id": "https://simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette/", "raison": "vidéo de démonstration d'un plugin Datasette, sans rapport avec les outils de l'équipe"},
+  {"id": "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/", "raison": "application sectorielle (réseau électrique), sans rapport avec les outils IA"}
+ ],
+ "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e"
+}

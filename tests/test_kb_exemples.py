@@ -392,7 +392,7 @@ def test_correction_d_un_ancien_commentaire_ramene_son_chemin_personnel_a_tilde_
     correction = [h for h in e["historique"] if h["changement"] == "recommandation corrigée"]
     assert correction == [{"date": JOUR, "changement": "recommandation corrigée", "raison": "chemin personnel retiré",
                            "avant": {"verdict": "utiliser",
-                                     "pourquoi": "Essayer `codex exec -C ~/projets/veille` (doc : /Users/me/.codex)."}}]
+                                     "pourquoi": "Essayer `codex exec -C ~/projets/veille` (doc : <dossier-personnel>/me/.codex)."}}]
     assert cat.champ_avec_chemin_personnel(e) is None
 
 

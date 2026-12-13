@@ -30,6 +30,7 @@ import urls
 from conftest import RACINE
 from deltalib import identifiants
 from deltalib.couches import config as mod_config
+from route_candidate import publier_candidate
 from test_reglages_pont import utilisateur_injecte
 
 WORKFLOW = RACINE / ".github" / "workflows" / "pages.yml"
@@ -209,15 +210,18 @@ def _espace(tmp_path: Path) -> Path:
 
 @pytest.fixture(scope="module")
 def depot_reel(tmp_path_factory) -> Path:
-    """Dépôt dont l'unique commit est l'arbre suivi du dépôt réel : la référence porte la garde actuelle et ses données."""
+    """Dépôt de fixture avec le code de garde actuel et la route publiée à partir des sources de la branche."""
     base = tmp_path_factory.mktemp("reel") / "depot"
     base.mkdir()
-    noms = subprocess.run(["git", "-C", str(RACINE), "ls-files", "-z"], capture_output=True, check=True).stdout
+    route = "docs/commun/v1"
+    noms = subprocess.run(["git", "-C", str(RACINE), "ls-files", "-z", "--", ".", f":(exclude){route}"],
+                          capture_output=True, check=True).stdout
     for nom in filter(None, noms.decode("utf-8").split("\0")):
         source = RACINE / nom
         if source.is_file() and not source.is_symlink():
             (base / nom).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, base / nom)
+    publier_candidate(base / route)
     assert (base / MARQUE).is_file(), "marqueur d'interface absent de l'arbre suivi"
     _git(base, "init", "-q", "-b", "main")
     _commit(base, "référence : garde actuelle")

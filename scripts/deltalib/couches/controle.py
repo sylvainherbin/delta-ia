@@ -1,7 +1,7 @@
 """Contrôle de fidélité d'un import (critère de fin du lot L1) : relit le dépôt et compare aux deux magasins.
 
 - mêmes identités : chaque fiche de la base, méthode, couple et modèle, élément de veille et outil de versions du dépôt
-  a sa fiche commune (sauf refus déclaré), et le commun n'en invente aucune ;
+  a sa fiche dans la couche prévue (sauf refus déclaré), et aucune couche n'en invente ;
 - avis et essais historiques retrouvés dans le magasin privé : `statut_usage` et `recommandation` de chaque fiche, chaque
   ligne de réévaluation, d'essai (`kb-essais.yaml`, `essai` de l'onglet À tester) et de rejugement ;
 - noms : `kb/noms.json` du commun identique à celui du dépôt quand aucune fiche n'a été retenue ni ajoutée ;
@@ -18,6 +18,8 @@ from pathlib import Path
 
 import yaml
 
+from ..kb.fiches_modeles import CATALOGUE_LOCAL, portee_modeles
+from .catalogue_modeles import CHEMIN_MODELES, lire_modeles
 from .projection import ESSAIS, REJUGEMENTS, lire_entrees, slug_outil
 from .racines import Racines
 from .schemas import id_brut
@@ -45,6 +47,13 @@ def fidelite(depot: Path, racines: Racines) -> tuple[list[str], dict]:
 
     identites_communes = {f["identite"] for d in communs.values() for f in d.get("entrees", [])}
     identites_communes |= {f["identite"] for d in communs.values() for f in (d.get("modeles") or {}).values()}
+    if (depot / CATALOGUE_LOCAL).is_file() and CHEMIN_MODELES in communs:
+        portee = portee_modeles(_charger(depot / CATALOGUE_LOCAL))
+        _, local = lire_modeles(racines, dossier=dossier, document=communs[CHEMIN_MODELES])
+        identites_locales = {f["identite"] for f in local["entrees"]} | {f["identite"] for f in local["modeles"].values()}
+        propres = {f"kb:delta:modeles:{i}" for i in portee.couples | portee.modeles}
+        if propres != identites_locales - identites_communes:
+            erreurs.append("catalogue des modèles propres différent des identités déclarées dans le dépôt")
     attendues: set[str] = set()
     avis = essais_a_tester = 0
     for chemin in sorted(data.glob("kb/*/*.json")):

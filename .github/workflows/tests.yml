@@ -49,8 +49,16 @@ jobs:
           done
           python scripts/urls.py --verifier
           python scripts/site_langues.py --verifier
-          if [ -f docs/commun/v1/index.json ]; then
-            python scripts/valider.py --publication docs/commun/v1
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            if [ -f docs/commun/v1/index.json ]; then
+              python scripts/valider.py --publication docs/commun/v1
+            fi
+          else
+            # La génération suivie vit sur main. Contrôler celle que les sources de la branche produisent.
+            candidat="$(mktemp -d)"
+            trap 'rm -rf -- "$candidat"' EXIT
+            python -I -B tests/route_candidate.py "$candidat"
+            python scripts/valider.py --publication "$candidat"
           fi
       - name: mcp (npm test)
         working-directory: mcp

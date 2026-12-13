@@ -91,8 +91,9 @@ def publier(racine: Path, maintenant: datetime) -> str:
     budget = conf["production"]["budget_traduction"]
     redacteur = RedacteurClaude(conf["production"]["modele_traduction"]) if budget > 0 else None
     res = importer(racine, racines, traductions=racine / CACHE, redacteur=redacteur, budget=budget)
-    pub = publication.publier(racines, racine / ROUTE, maintenant, conf["production"]["cycle_attendu_h"])
-    erreurs = publication.valider_route(racine / ROUTE)
+    pub = publication.publier(racines, racine / ROUTE, maintenant, conf["production"]["cycle_attendu_h"],
+                              portee=res.portee_modeles)
+    erreurs = publication.valider_route(racine / ROUTE, res.portee_modeles)
     if erreurs:
         raise RuntimeError(f"route commune invalide : {erreurs[0]}")
     verifier_arbre(racine)

@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "skills",
- "maj_le": "2026-12-04",
+ "maj_le": "2026-12-12",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -46,8 +46,8 @@
   "projet.veille-shopify",
   "usage.hors-machine"
  ],
- "total": 29,
- "commentees": 29,
+ "total": 30,
+ "commentees": 30,
  "entrees": [
   {
    "id": "claude-code-skills-artifact-capabilities",
@@ -561,16 +561,16 @@
    "categorie": "skills",
    "nom": "/code-review",
    "gabarit": "complet",
-   "description": "Skill de relecture du diff courant, ou d'une PR, d'une branche ou d'un chemin, à la recherche de bugs de correction ; selon le modèle et l'effort, il signale aussi des nettoyages. `--fix` applique les constats dans l'arbre de travail, `--comment` les publie sur la PR ou la merge request GitLab, `--max-findings n|all|default` change le nombre de constats rapportés (choix conservé jusqu'à `default`), `ultra` lance une relecture approfondie dans le cloud. Alias : `/review`.",
-   "description_source": "Skill. Review the current diff, or a PR number, branch, or path you pass, for correctness bugs. Depending on your model and effort level, the review also covers cleanup opportunities. Pass --fix to have Claude apply the findings, --comment to post them on the GitHub PR or GitLab merge request, or ultra to run a deep cloud review. Posting to a GitLab merge request requires Claude Code v2.1.257 or later. With ultra on a github.com PR target, pass --post to preselect posting the finished findings to the PR in the launch dialog; --post requires Claude Code v2.1.227 or later. See Review locally with /code-review for the effort levels, targeting, and how it relates to /simplify. Alias: /review",
+   "description": "Skill de relecture du diff courant, ou d'un numéro de PR, d'une branche ou d'un chemin passé en argument, à la recherche de bugs de correction, avec un niveau d'effort de `low` à `max`. `--fix` fait appliquer les constats par Claude, `--comment` les publie sur la PR GitHub ou la merge request GitLab, `--max-findings n|all|default` règle le nombre de constats et `ultra` lance une relecture approfondie dans le cloud. Alias : `/review`.",
+   "description_source": "Skill. Review the current diff, or a PR number, branch, or path you pass, for correctness bugs. Pass --fix to have Claude apply the findings, --comment to post them on the GitHub PR or GitLab merge request, or ultra to run a deep cloud review. See Review locally with /code-review for the effort levels, the --post flag, version requirements, targeting, and how it relates to /simplify. Alias: /review",
    "usage": "/code-review [low|medium|high|xhigh|max|ultra] [--fix] [--comment] [--max-findings n|all|default] [pr#|branch|path]",
    "usage_nature": "syntaxe",
-   "exemple": "/code-review high ~/projets/trading-sim",
+   "exemple": "/code-review high 1234",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Une relecture Claude d'une PR trading-sim avant l'audit Codex compléterait l'audit croisé sans le remplacer ; sans argument, le skill ne fait que signaler, alors que `--fix` modifie directement l'arbre de travail."
+    "pourquoi": "Essai pour le relecteur-sonnet (claude-sonnet-5-5, effort high) : passer `/code-review high` sur une branche livrée de discipline et comparer ses constats à ceux de sa relecture du diff borné, sans `--fix`, qui ferait modifier l'arbre par Claude au lieu de seulement relire."
    },
    "sources": [
     {
@@ -583,7 +583,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-17",
+   "maj_le": "2026-12-12",
    "historique": [
     {
      "date": "2026-09-23",
@@ -614,31 +614,93 @@
     {
      "date": "2026-10-17",
      "changement": "commentée"
-    }
-   ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
-   "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Projet prioritaire, audits Codex et coût élevé des audits contradictoires."
-    }
-   },
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "`/code-review` relit le diff courant ou une PR, branche ou chemin passé en argument, à la recherche de bugs de correction ; `--fix` applique les constats, `--comment` les publie sur la PR.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-17",
-     "caduc_si": "La documentation retire `/code-review` ou change le rôle de `--fix` et `--comment`."
     },
     {
-     "affirmation": "Sur trading-sim, ChatGPT conçoit, Claude Code exécute et Codex audite (audit adversarial) ; 17 rapports d'audit Codex sont consignés dans `docs/audits/`.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-17",
-     "caduc_si": "L'orchestration à trois IA de trading-sim change ou le projet est abandonné."
+     "date": "2026-12-12",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Skill. Review the current diff, or a PR number, branch, or path you pass, for correctness bugs. Depending on your model and effort level, the review also covers cleanup opportunities. Pass --fix to have Claude apply the findings, --comment to post them on the GitHub PR or GitLab merge request, or ultra to run a deep cloud review. Posting to a GitLab merge request requires Claude Code v2.1.257 or later. With ultra on a github.com PR target, pass --post to preselect posting the finished findings to the PR in the launch dialog; --post requires Claude Code v2.1.227 or later. See Review locally with /code-review for the effort levels, targeting, and how it relates to /simplify. Alias: /review",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/code-review` relit le diff courant ou une PR, branche ou chemin passé en argument, à la recherche de bugs de correction ; `--fix` applique les constats, `--comment` les publie sur la PR.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-17",
+       "caduc_si": "La documentation retire `/code-review` ou change le rôle de `--fix` et `--comment`."
+      },
+      {
+       "affirmation": "Sur trading-sim, ChatGPT conçoit, Claude Code exécute et Codex audite (audit adversarial) ; 17 rapports d'audit Codex sont consignés dans `docs/audits/`.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-17",
+       "caduc_si": "L'orchestration à trois IA de trading-sim change ou le projet est abandonné."
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentée"
     }
    ],
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code.sous-agents": {
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "Le relecteur indépendant vérifie un diff borné selon les critères de l'équipe."
+    },
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Le développeur livre une branche, le relecteur vérifie la révision livrée."
+    },
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Couple du relecteur-sonnet pour la relecture de diff : claude-sonnet-5-5, effort high."
+    },
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "Dépôt d'OPÉRER et des files de fusion, première priorité de fiabilité."
+    }
+   },
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [
+     "relecteur-sonnet"
+    ],
+    "outil": "Claude Code /code-review",
+    "niveau": "surveiller",
+    "action": "Sur une branche livrée de discipline, lancer /code-review high sans --fix et comparer ses constats à ceux de la relecture du diff borné.",
+    "commande": "/code-review [low|medium|high|xhigh|max|ultra] [--fix] [--comment] [--max-findings n|all|default] [pr#|branch|path]",
+    "url": "https://code.claude.com/docs/en/commands"
+   },
+   "provenance": [
+    {
+     "affirmation": "`/code-review` relit le diff courant, ou un numéro de PR, une branche ou un chemin passé en argument, pour les bugs de correction ; `--fix` fait appliquer les constats par Claude ; `ultra` lance une relecture dans le cloud ; alias `/review`.",
+     "source": "https://code.claude.com/docs/en/commands",
+     "releve_le": "2026-12-12",
+     "caduc_si": "Le skill change de syntaxe, de cible ou du rôle de `--fix`, ou disparaît de la documentation des commandes."
+    },
+    {
+     "affirmation": "Le relecteur indépendant vérifie un diff borné sur la révision et selon les critères indiqués par l'équipe.",
+     "source": "contexte:config.claude-code.sous-agents",
+     "releve_le": "2026-12-12",
+     "caduc_si": "CONTEXTE.md ne décrit plus de relecteur indépendant sur un diff borné."
+    },
+    {
+     "affirmation": "Le relecteur-sonnet relit les diffs avec claude-sonnet-5-5, effort high.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-12",
+     "caduc_si": "Le couple modèle et effort du relecteur-sonnet change dans CONTEXTE.md."
+    },
+    {
+     "affirmation": "Un développeur livre une branche depuis son worktree et le relecteur vérifie la révision livrée.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-12",
+     "caduc_si": "Les livraisons cessent de passer par une branche relue."
+    }
+   ]
   },
   {
    "id": "claude-code-skills-dataviz",
@@ -1256,6 +1318,59 @@
    "impact_equipe": null
   },
   {
+   "id": "claude-code-skills-eval-builder",
+   "produit": "claude-code",
+   "categorie": "skills",
+   "nom": "/eval-builder",
+   "gabarit": "complet",
+   "description": "Skill fourni avec Claude Code : mesure `/code-review` sur les bugs passés d'un dépôt pour régler `REVIEW.md`, ou teste un classifieur personnalisé de Claude Approvals. Demande une connexion par abonnement Claude, Claude Code 2.1.346 ou plus et la récupération des feature flags.",
+   "description_source": "Skill. Test /code-review on your repository's past bugs and tune REVIEW.md from the results, or test a Claude Approvals custom classifier. Requires a Claude subscription sign-in, Claude Code v2.1.346 or later, and feature-flag fetching",
+   "usage": "/eval-builder [question]",
+   "usage_nature": "syntaxe",
+   "exemple": "/eval-builder [question]",
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne dit pas que `/code-review` sert à l'équipe ni qu'une session s'authentifie par abonnement avec feature flags ; la relecture passe par le relecteur indépendant."
+   },
+   "impact_equipe": null,
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/commands",
+     "libelle": "commands",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code.sous-agents": {
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "La relecture d'un diff borné est faite par un relecteur indépendant, pas par `/code-review`."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-commandes",
+   "groupe": "All commands",
+   "maj_le": "2026-12-12",
+   "historique": [
+    {
+     "date": "2026-12-12",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentée"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentaire révisé"
+    }
+   ],
+   "exemple_origine": "source"
+  },
+  {
    "id": "claude-code-skills-fewer-permission-prompts",
    "produit": "claude-code",
    "categorie": "skills",
@@ -1476,16 +1591,16 @@
    "categorie": "skills",
    "nom": "Extend Claude with skills",
    "gabarit": "complet",
-   "description": "Page de référence des skills de Claude Code : un dossier avec un `SKILL.md` (en-tête YAML et instructions), rangé dans `~/.claude/skills/` pour tous les projets ou dans `.claude/skills/` pour un seul. Le nom du dossier devient la commande, et la `description` permet à Claude de le charger automatiquement ; les anciennes commandes de `.claude/commands/` fonctionnent de la même façon.",
+   "description": "Page de référence des skills de Claude Code : un dossier avec un `SKILL.md` (en-tête YAML et instructions), rangé dans `~/.claude/skills/` pour tous les projets de la machine ou dans `.claude/skills/` d'un dépôt, à commiter pour le partager. Le nom du dossier devient la commande et la `description` permet à Claude de le charger seul ; les fichiers de `.claude/commands/` fonctionnent toujours.",
    "description_source": "Create, manage, and share skills to extend Claude's capabilities in Claude Code. Includes custom commands and bundled skills.",
    "usage": "mkdir -p ~/.claude/skills/summarize-changes",
    "usage_nature": "syntaxe",
    "exemple": "/summarize-changes",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Tu as quatre skills perso, dont `latex-manuscrit` et `verif-numerique` jamais invoqués, et les gestes encore faits à la main (revue machine d'une campagne, synchronisation git, piste 5) pourraient devenir des skills sur ce modèle. La page ajoute qu'un skill projet nommé `verify` est lancé par Claude avant chaque commit (v2.1.286 ou plus), sauf avec `disable-model-invocation: true`."
+    "verdict": "tester",
+    "pourquoi": "Scénario dev-claude : commiter dans discipline un skill projet `.claude/skills/verify/SKILL.md` qui reprend les critères de réception de la mission ; résultat attendu : Claude le lance avant chaque commit de la branche, hors docs et tests (v2.1.286 ou plus), sauf avec `disable-model-invocation: true`. La preuve reste celle du banc sur la révision livrée."
    },
    "sources": [
     {
@@ -1498,7 +1613,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-26",
+   "maj_le": "2026-12-08",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1590,47 +1705,109 @@
     {
      "date": "2026-10-26",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Un skill personnel se crée dans `~/.claude/skills/<nom>/SKILL.md` et vaut pour tous les projets ; le nom du dossier devient la commande et la `description` sert au chargement automatique.",
+       "source": "https://code.claude.com/docs/en/skills",
+       "releve_le": "2026-10-26",
+       "caduc_si": "La page change l'emplacement des skills personnels ou la règle de nommage."
+      },
+      {
+       "affirmation": "Quand une session démarre avec un skill nommé `verify` ou `simplify` invocable par Claude, les consignes de commit lui font lancer ce skill avant chaque commit, hors docs et tests (v2.1.286 ou plus).",
+       "source": "https://code.claude.com/docs/en/skills",
+       "releve_le": "2026-10-26",
+       "caduc_si": "La documentation retire ce lancement avant commit ou change ses conditions."
+      },
+      {
+       "affirmation": "Skills perso : maintenance-mint, deploy-site, latex-manuscrit, verif-numerique ; latex-manuscrit et verif-numerique jamais invoqués ; aucune commande slash perso.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-26",
+       "caduc_si": "La liste des skills perso ou leur usage change dans CONTEXTE.md."
+      },
+      {
+       "affirmation": "Pistes 4 et 5 : skills dormants ; restent à la main la revue machine d'une campagne et la synchronisation git.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-26",
+       "caduc_si": "Les pistes 4 et 5 sont closes."
+      }
+     ],
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tu as quatre skills perso, dont `latex-manuscrit` et `verif-numerique` jamais invoqués, et les gestes encore faits à la main (revue machine d'une campagne, synchronisation git, piste 5) pourraient devenir des skills sur ce modèle. La page ajoute qu'un skill projet nommé `verify` est lancé par Claude avant chaque commit (v2.1.286 ou plus), sauf avec `disable-model-invocation: true`."
+     },
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Quatre skills perso, deux jamais invoqués ; aucune commande slash perso, scripts de ~/.local/bin à la place."
+    "config.claude-code.regles-globales": {
+     "sha1": "8addb18efe54c99ac4386d81e85e8e2c7f677b27",
+     "pourquoi": "Une mission donne un but vérifiable et les critères de réception."
     },
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Pistes 4 et 5 : skills dormants ; restent à la main la revue machine d'une campagne et la synchronisation git."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Livraison en branche depuis un worktree ; le banc fournit la preuve sur la révision livrée."
+    },
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "Dépôt du moteur OPÉRER et des files de fusion, terrain du scénario."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "Un skill personnel se crée dans `~/.claude/skills/<nom>/SKILL.md` et vaut pour tous les projets ; le nom du dossier devient la commande et la `description` sert au chargement automatique.",
+     "affirmation": "Un skill projet `.claude/skills/<nom>/SKILL.md` se charge dans les sessions du dépôt et se commite pour l'équipe ; le nom du dossier devient la commande et la `description` sert au chargement automatique.",
      "source": "https://code.claude.com/docs/en/skills",
-     "releve_le": "2026-10-26",
-     "caduc_si": "La page change l'emplacement des skills personnels ou la règle de nommage."
+     "releve_le": "2026-12-08",
+     "caduc_si": "la page change l'emplacement des skills projet ou la règle de nommage"
     },
     {
-     "affirmation": "Quand une session démarre avec un skill nommé `verify` ou `simplify` invocable par Claude, les consignes de commit lui font lancer ce skill avant chaque commit, hors docs et tests (v2.1.286 ou plus).",
+     "affirmation": "Quand une session démarre avec un skill `verify` ou `simplify` personnel ou projet que Claude peut invoquer, les consignes de commit lui font lancer ce skill avant chaque commit, hors docs et tests (v2.1.286 ou plus).",
      "source": "https://code.claude.com/docs/en/skills",
-     "releve_le": "2026-10-26",
-     "caduc_si": "La documentation retire ce lancement avant commit ou change ses conditions."
+     "releve_le": "2026-12-08",
+     "caduc_si": "la documentation retire ce lancement avant commit ou change ses conditions"
     },
     {
-     "affirmation": "Skills perso : maintenance-mint, deploy-site, latex-manuscrit, verif-numerique ; latex-manuscrit et verif-numerique jamais invoqués ; aucune commande slash perso.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-26",
-     "caduc_si": "La liste des skills perso ou leur usage change dans CONTEXTE.md."
+     "affirmation": "Une mission donne un but vérifiable et les critères de réception.",
+     "source": "contexte:config.claude-code.regles-globales",
+     "releve_le": "2026-12-08",
+     "caduc_si": "les règles de travail changent dans CONTEXTE.md"
     },
     {
-     "affirmation": "Pistes 4 et 5 : skills dormants ; restent à la main la revue machine d'une campagne et la synchronisation git.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-26",
-     "caduc_si": "Les pistes 4 et 5 sont closes."
+     "affirmation": "Le banc fournit la preuve sur la révision livrée par le développeur depuis son worktree.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-08",
+     "caduc_si": "la preuve de livraison ne vient plus du banc"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude",
+     "chef-dev"
+    ],
+    "outil": "Claude Code (skills)",
+    "niveau": "surveiller",
+    "action": "Essayer un skill projet `verify` dans discipline et vérifier qu'il est lancé avant le commit de la branche.",
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/skills"
+   }
   },
   {
    "id": "claude-code-skills-run",
@@ -2458,16 +2635,16 @@
    "categorie": "skills",
    "nom": "What are skills?",
    "gabarit": "complet",
-   "description": "Présentation des skills dans l'app Claude : des dossiers d'instructions, de scripts et de ressources que Claude charge dynamiquement quand une tâche spécialisée le demande. Ils servent à refaire une tâche de façon reproductible ; contrairement à un Projet, dont le contexte est toujours chargé, un skill ne s'active que quand il sert, partout dans Claude.",
+   "description": "Présentation des skills dans l'app Claude : des dossiers d'instructions, de scripts et de ressources que Claude charge dynamiquement quand une tâche spécialisée le demande. Ils servent à refaire une tâche de façon reproductible ; contrairement à un Projet, dont le contexte est toujours chargé, un skill ne s'active que quand il sert.",
    "description_source": "Skills are folders of instructions, scripts, and resources that Claude loads dynamically to improve performance on specialized tasks. Skills teach Claude how to complete specific tasks in a repeatable way, whether that's creating documents with your company's brand guidelines, analyzing data using your organization's specific workflows, or automating personal tasks.",
    "usage": "Skills are folders of instructions, scripts, and resources that Claude loads dynamically to improve performance on specialized tasks. Skills teach Claude how to complete specific tasks in a repeatable way, whether that's creating documents with your company's brand guidelines, analyzing data using your organization's specific workflows, or automating personal tasks.",
    "usage_nature": "etapes",
    "exemple": null,
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Tu utilises les skills de claude.ai, surtout red-team ; la page sert de repère avant d'en écrire d'autres : un skill ne se charge que quand la tâche le demande, alors qu'un Projet charge toujours son contexte."
+    "verdict": "ignorer",
+    "pourquoi": "Page de présentation des skills de l'app Claude ; CONTEXTE.md ne décrit aucun usage de skills dans l'app."
    },
    "sources": [
     {
@@ -2480,7 +2657,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-10-26",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2553,30 +2730,55 @@
     {
      "date": "2026-10-26",
      "changement": "commentaire révisé"
-    }
-   ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
-   "contexte_sections": {
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Skills claude.ai utilisés, surtout red-team ; skills cités parmi les fonctions de Claude utilisées."
-    }
-   },
-   "provenance": [
-    {
-     "affirmation": "Les skills sont des dossiers d'instructions, de scripts et de ressources que Claude charge dynamiquement ; ils s'activent quand ils servent et fonctionnent partout dans Claude, alors qu'un Projet fournit un contexte toujours chargé.",
-     "source": "https://support.claude.com/en/articles/12512176-what-are-skills",
-     "releve_le": "2026-10-26",
-     "caduc_si": "La page change la définition ou le mode de chargement des skills."
     },
     {
-     "affirmation": "Sylvain utilise les skills de claude.ai, surtout red-team, les autres peu ou pas.",
-     "source": "contexte:usage.hors-machine",
-     "releve_le": "2026-10-26",
-     "caduc_si": "CONTEXTE.md ne cite plus d'usage des skills claude.ai."
+     "date": "2026-12-09",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Les skills sont des dossiers d'instructions, de scripts et de ressources que Claude charge dynamiquement ; ils s'activent quand ils servent et fonctionnent partout dans Claude, alors qu'un Projet fournit un contexte toujours chargé.",
+       "source": "https://support.claude.com/en/articles/12512176-what-are-skills",
+       "releve_le": "2026-10-26",
+       "caduc_si": "La page change la définition ou le mode de chargement des skills."
+      },
+      {
+       "affirmation": "Sylvain utilise les skills de claude.ai, surtout red-team, les autres peu ou pas.",
+       "source": "contexte:usage.hors-machine",
+       "releve_le": "2026-10-26",
+       "caduc_si": "CONTEXTE.md ne cite plus d'usage des skills claude.ai."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tu utilises les skills de claude.ai, surtout red-team ; la page sert de repère avant d'en écrire d'autres : un skill ne se charge que quand la tâche le demande, alors qu'un Projet charge toujours son contexte."
+     },
+     "raison": "section:usage.hors-machine"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentaire révisé"
     }
    ],
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "L'équipe utilise Claude Code en CLI ; aucun skill de l'app Claude n'est décrit."
+    }
+   },
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude, skills de l'app",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://support.claude.com/en/articles/12512176-what-are-skills"
+   }
   },
   {
    "id": "claude-skills-page-12512180-use-skills-in-claude",
@@ -2584,16 +2786,16 @@
    "categorie": "skills",
    "nom": "Use skills in Claude",
    "gabarit": "complet",
-   "description": "Mode d'emploi des skills dans l'app Claude : sur Free, Pro, Max et Ultra, activer « Code execution and file creation » (« Create and edit files » dans la nouvelle disposition) dans Settings > Capabilities, puis activer ou désactiver chaque skill dans Customize > Skills. Un skill perso s'ajoute en téléversant un dossier zippé ; les skills Anthropic se déclenchent seuls.",
+   "description": "Mode d'emploi des skills dans l'app Claude : sur Free, Pro, Max et Ultra, activer « Code execution and file creation » (« Create and edit files » dans la nouvelle disposition) dans Settings > Capabilities, puis activer ou désactiver chaque skill dans Customize > Skills. Sur Team et Enterprise, l'activation passe par Organization settings > Plugins & skills.",
    "description_source": "Skills extend Claude's capabilities by giving it access to specialized knowledge and workflows. This guide shows you how to enable, discover, and use skills in Claude.",
    "usage": "1. For Team / Enterprise plans: Navigate to **[Organization settings > Plugins & skills](https://claude.ai/admin-settings/skills)**, click the “Policy” tab, and ensure that both **Cloud code execution and file creation** and **Skills** are enabled.\n2. For individual Free, Pro, Max, and Ultra plans: Navigate to **Settings > Capabilities** and ensure that **Code execution and file creation** (called **Create and edit files** in the updated Settings layout) is enabled.\n3. Go to **[Customize > Skills](https://claude.ai/customize/skills)**.\n4. Toggle individual skills on or off as needed.",
    "usage_nature": "etapes",
    "exemple": null,
-   "disponibilite": "Free, Pro, Max et Ultra (Team et Enterprise : réglage d'organisation)",
-   "statut_usage": "utilise",
+   "disponibilite": "Free, Pro, Max, Ultra, Team, Enterprise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Tes skills claude.ai (surtout red-team) s'activent et se désactivent dans Customize > Skills ; ceux jamais invoqués dans Claude Code (orchestrator, scientific-adversary…) pourraient y être coupés."
+    "verdict": "ignorer",
+    "pourquoi": "Réglages des skills de l'app Claude ; CONTEXTE.md ne décrit aucun usage de skills dans l'app."
    },
    "sources": [
     {
@@ -2606,7 +2808,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-10-31",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2721,34 +2923,55 @@
     {
      "date": "2026-10-31",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Sur les forfaits individuels Free, Pro, Max et Ultra, les skills se gèrent dans Customize > Skills, après activation de « Code execution and file creation » dans Settings > Capabilities.",
+       "source": "https://support.claude.com/en/articles/12512180-use-skills-in-claude",
+       "releve_le": "2026-10-31",
+       "caduc_si": "les écrans Settings > Capabilities ou Customize > Skills changent de nom ou de place"
+      },
+      {
+       "affirmation": "Sylvain utilise surtout le skill red-team ; les autres skills claude.ai sont peu ou pas utilisés.",
+       "source": "contexte:usage.hors-machine",
+       "releve_le": "2026-10-31",
+       "caduc_si": "l'usage des skills claude.ai change"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tes skills claude.ai (surtout red-team) s'activent et se désactivent dans Customize > Skills ; ceux jamais invoqués dans Claude Code (orchestrator, scientific-adversary…) pourraient y être coupés."
+     },
+     "raison": "section:usage.hors-machine"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Skills claude.ai : surtout red-team ; les autres peu ou pas utilisés."
-    },
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Skills claude.ai synchronisés, la plupart non invoqués dans Claude Code."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "L'équipe utilise Claude Code en CLI ; aucun skill de l'app Claude n'est décrit."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "Sur les forfaits individuels Free, Pro, Max et Ultra, les skills se gèrent dans Customize > Skills, après activation de « Code execution and file creation » dans Settings > Capabilities.",
-     "source": "https://support.claude.com/en/articles/12512180-use-skills-in-claude",
-     "releve_le": "2026-10-31",
-     "caduc_si": "les écrans Settings > Capabilities ou Customize > Skills changent de nom ou de place"
-    },
-    {
-     "affirmation": "Sylvain utilise surtout le skill red-team ; les autres skills claude.ai sont peu ou pas utilisés.",
-     "source": "contexte:usage.hors-machine",
-     "releve_le": "2026-10-31",
-     "caduc_si": "l'usage des skills claude.ai change"
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude, skills de l'app",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://support.claude.com/en/articles/12512180-use-skills-in-claude"
+   }
   },
   {
    "id": "claude-skills-page-12512198-how-to-create-custom-skills",

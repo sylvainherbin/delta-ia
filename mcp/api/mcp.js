@@ -47,7 +47,10 @@ const contexteDefaut = () => ({ langue: langueDefaut(), source: sourceDefaut() }
 // Format commun (génération versionnée) : référence publique `commun` ou miroir local de l'instance (`local`).
 const estLocal = (ctx) => ctx.source === "local" && Boolean(ctx.local);
 const formatCommun = (ctx) => ctx.source === "commun" || estLocal(ctx);
-const lire = async (chemin, ctx) => (estLocal(ctx) ? ctx.local.lireCommun(chemin) : ctx.source === "commun" ? lireCommun(chemin) : lireRoute(chemin));
+const lire = async (chemin, ctx) => {
+  if (estLocal(ctx)) return chemin === "kb/modeles.json" ? ctx.local.lireModeles() : ctx.local.lireCommun(chemin);
+  return ctx.source === "commun" ? lireCommun(chemin) : lireRoute(chemin);
+};
 const avertir = (ctx) => t(ctx.langue, "avertissement");
 // en-tête commun des réponses : avertissement, puis la source lue et ses dates (jamais « commun » pour l'ancienne route)
 const entete = async (ctx) => ({ avertissement: avertir(ctx), donnees: estLocal(ctx) ? ctx.local.blocDonnees(ctx.langue) : await blocDonnees(ctx) });

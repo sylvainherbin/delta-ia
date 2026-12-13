@@ -166,7 +166,8 @@ def test_regle_casse_mots_composes_et_comptes_generiques(util):
     assert identifiants.masquer_texte(f"dev-{UTIL}-hp et {UTIL}_x et {UTIL}- fin", (UTIL,)) \
         == f"dev-session-hp et {UTIL}_x et utilisateur- fin"
     assert identifiants.masquer_valeur({f"/home/{UTIL}/a": [f"{UTIL}-mint", 3, None]}, (UTIL,)) == {"~/a": ["session-mint", 3, None]}
-    assert identifiants.masquer_texte("/Users/me/.codex et /home/runner/x", (UTIL,)) == "/Users/me/.codex et /home/runner/x"
+    assert identifiants.masquer_texte("/Users/me/.codex et /home/runner/x", (UTIL,)) == (
+        "<dossier-personnel>/me/.codex et <dossier-personnel>/runner/x")
     for generique in ("runner", "root", "session", "utilisateur", "me", "ab"):
         assert not identifiants.est_nom_local(generique)
     assert identifiants.utilisateurs_locaux(compte="runner") == (UTIL,)

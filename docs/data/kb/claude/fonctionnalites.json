@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "fonctionnalites",
- "maj_le": "2026-12-02",
+ "maj_le": "2026-12-12",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -397,7 +397,7 @@
    "categorie": "fonctionnalites",
    "nom": "Share session output as artifacts",
    "gabarit": "complet",
-   "description": "Claude Code publie un résultat de session en page web interactive sur claude.ai, mise à jour sur place au fil de la session ; sur Pro et Max, elle reste privée tant qu'on ne la partage pas. Un artefact demandé dans un prompt tapé est publié sans demande de permission. Pour couper la fonction, il faut `Artifact` dans `permissions.deny` : une règle `WebFetch` sans domaine ne la bloque pas.",
+   "description": "Claude Code publie un résultat de session en page web interactive sur claude.ai, à une adresse privée, mise à jour sur place au fil de la session ; on la partage depuis l'en-tête de la page. Un artefact demandé dans un prompt tapé peut être publié sans demande de permission. Pour couper la fonction, il faut `Artifact` dans `permissions.deny` : une règle `WebFetch` sans `domain:` ne la bloque pas.",
    "description_source": "Artifacts turn Claude Code's work into live, interactive pages on claude.ai that you can keep private, share with your organization, or publish to a public link.",
    "usage": "Make an artifact that walks through this PR with the diff annotated inline.",
    "usage_nature": "syntaxe",
@@ -405,8 +405,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Tu utilises déjà les artefacts dans Claude et pilotes depuis l'iPhone : dans une session delta-ia, demande un artefact privé qui présente le diff annoté d'une mission, à lire sur le téléphone avant l'OK du chef. Sur trading-sim, le `deny` de WebFetch ne bloque pas les artefacts : si Work veut les exclure, il faut `Artifact` dans `permissions.deny`."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun partage de résultats de session par page web : la preuve vient du banc et le relecteur vérifie la révision livrée. Si l'équipe veut exclure la publication, la règle à poser est `Artifact` dans `permissions.deny`, pas un `deny` WebFetch sans domaine."
    },
    "sources": [
     {
@@ -419,7 +419,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-27",
+   "maj_le": "2026-12-13",
    "historique": [
     {
      "date": "2026-09-23",
@@ -496,73 +496,90 @@
     {
      "date": "2026-10-27",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Un artefact est une page web interactive que Claude Code publie depuis la session sur claude.ai et met à jour sur place ; sur Pro et Max, il reste privé tant qu'on ne le partage pas.",
+       "source": "https://code.claude.com/docs/en/artifacts",
+       "releve_le": "2026-10-27",
+       "caduc_si": "La documentation retire les artefacts de Claude Code ou change leur visibilité par défaut."
+      },
+      {
+       "affirmation": "Un nouvel artefact publié en réponse à un prompt tapé passe sans demande de permission ni revue du classificateur.",
+       "source": "https://code.claude.com/docs/en/artifacts",
+       "releve_le": "2026-10-27",
+       "caduc_si": "La publication passe sous une demande de permission."
+      },
+      {
+       "affirmation": "Une règle `WebFetch` en deny sans partie `domain:` ne coupe pas les artefacts ; la règle de permission qui les coupe est `Artifact` dans `permissions.deny`.",
+       "source": "https://code.claude.com/docs/en/artifacts",
+       "releve_le": "2026-10-27",
+       "caduc_si": "La documentation change la règle qui désactive les artefacts."
+      },
+      {
+       "affirmation": "Dans Claude, Sylvain utilise les artefacts, les connecteurs et les skills.",
+       "source": "contexte:usage.hors-machine",
+       "releve_le": "2026-10-27",
+       "caduc_si": "CONTEXTE.md ne mentionne plus l'usage des artefacts."
+      },
+      {
+       "affirmation": "L'iPhone est l'interface principale de Sylvain (Remote Control, notifications push).",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-27",
+       "caduc_si": "CONTEXTE.md ne décrit plus l'iPhone comme interface principale."
+      },
+      {
+       "affirmation": "Le chef d'un projet relit le résultat d'une mission et donne l'OK de fusion ; le dev fusionne et pousse après cet OK.",
+       "source": "contexte:methode.organisation",
+       "releve_le": "2026-10-27",
+       "caduc_si": "La relecture des missions par les chefs disparaît."
+      },
+      {
+       "affirmation": "Sur trading-sim, `.claude/settings.json` interdit WebFetch, WebSearch, le navigateur et tous les connecteurs claude.ai.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-27",
+       "caduc_si": "La politique de capacités de trading-sim change ou mentionne les artefacts."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Tu utilises déjà les artefacts dans Claude et pilotes depuis l'iPhone : dans une session delta-ia, demande un artefact privé qui présente le diff annoté d'une mission, à lire sur le téléphone avant l'OK du chef. Sur trading-sim, le `deny` de WebFetch ne bloque pas les artefacts : si Work veut les exclure, il faut `Artifact` dans `permissions.deny`."
+     },
+     "raison": "section:usage.hors-machine"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Sylvain utilise déjà les artefacts de Claude."
-    },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "L'iPhone est l'interface principale."
-    },
-    "methode.organisation": {
-     "sha1": "8eb4434e11ddfe2da3d10243b0daeecc3c704d90",
-     "pourquoi": "Le chef relit le résultat d'une mission et donne l'OK de fusion."
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "settings.json interdit WebFetch et les connecteurs claude.ai, sans mention des artefacts."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Preuve au banc et relecture de la révision livrée ; aucun partage par artefact décrit."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "Un artefact est une page web interactive que Claude Code publie depuis la session sur claude.ai et met à jour sur place ; sur Pro et Max, il reste privé tant qu'on ne le partage pas.",
-     "source": "https://code.claude.com/docs/en/artifacts",
-     "releve_le": "2026-10-27",
-     "caduc_si": "La documentation retire les artefacts de Claude Code ou change leur visibilité par défaut."
-    },
-    {
-     "affirmation": "Un nouvel artefact publié en réponse à un prompt tapé passe sans demande de permission ni revue du classificateur.",
-     "source": "https://code.claude.com/docs/en/artifacts",
-     "releve_le": "2026-10-27",
-     "caduc_si": "La publication passe sous une demande de permission."
-    },
-    {
-     "affirmation": "Une règle `WebFetch` en deny sans partie `domain:` ne coupe pas les artefacts ; la règle de permission qui les coupe est `Artifact` dans `permissions.deny`.",
-     "source": "https://code.claude.com/docs/en/artifacts",
-     "releve_le": "2026-10-27",
-     "caduc_si": "La documentation change la règle qui désactive les artefacts."
-    },
-    {
-     "affirmation": "Dans Claude, Sylvain utilise les artefacts, les connecteurs et les skills.",
-     "source": "contexte:usage.hors-machine",
-     "releve_le": "2026-10-27",
-     "caduc_si": "CONTEXTE.md ne mentionne plus l'usage des artefacts."
-    },
-    {
-     "affirmation": "L'iPhone est l'interface principale de Sylvain (Remote Control, notifications push).",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-27",
-     "caduc_si": "CONTEXTE.md ne décrit plus l'iPhone comme interface principale."
-    },
-    {
-     "affirmation": "Le chef d'un projet relit le résultat d'une mission et donne l'OK de fusion ; le dev fusionne et pousse après cet OK.",
-     "source": "contexte:methode.organisation",
-     "releve_le": "2026-10-27",
-     "caduc_si": "La relecture des missions par les chefs disparaît."
-    },
-    {
-     "affirmation": "Sur trading-sim, `.claude/settings.json` interdit WebFetch, WebSearch, le navigateur et tous les connecteurs claude.ai.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-27",
-     "caduc_si": "La politique de capacités de trading-sim change ou mentionne les artefacts."
-    }
-   ],
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code Artifact",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/artifacts"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-auto-mode-config",
@@ -639,16 +656,16 @@
    "categorie": "fonctionnalites",
    "nom": "Best practices for Claude Code",
    "gabarit": "complet",
-   "description": "Guide de pratiques : donner à Claude une vérification qu'il peut lancer (tests, build, capture), explorer puis planifier avant de coder, gérer un contexte qui se remplit vite et passer à l'échelle avec des sessions parallèles. Il recommande aussi une étape de revue adversariale : faire relire le diff par un sous-agent dans un contexte neuf, par exemple avec la skill intégrée `/code-review`, avant de tenir le travail pour fini.",
+   "description": "Guide de pratiques : donner à Claude une vérification qu'il peut lancer (tests, build, capture), explorer puis planifier avant de coder, gérer un contexte qui se remplit vite et passer à l'échelle avec des sessions parallèles. Il recommande une revue par quelqu'un qui n'a pas écrit le code, par exemple `/code-review`, qui relit le diff dans un sous-agent neuf, et de demander à Claude la preuve de la vérification : la commande lancée et sa sortie.",
    "description_source": "Get more out of Claude Code: tell Claude what it can't see, give it a check to run, and enforce the rules that can't have exceptions.",
    "usage": "build the settings page from the mockup. be ambitious: empty and error states, the save flow wired up, keyboard navigation, not just the layout",
    "usage_nature": "syntaxe",
-   "exemple": "I want to add Google OAuth. What files need to change?\nWhat's the session flow? Create a plan.",
+   "exemple": "/code-review",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Essai : à la fin d'une mission de Dev-delta, avant le passage à `A_RELIRE`, lancer `/code-review` sur le diff ; résultat attendu, une liste d'écarts rendue à la session avant la relecture du chef et l'audit Codex, ce qui renforcerait les audits croisés sans copier de constats entre fenêtres."
+    "pourquoi": "Essai pour dev-claude : avant de livrer une branche de discipline, lancer `/code-review` sur le diff et joindre à la livraison la commande de vérification lancée avec sa sortie, comme la page le demande. Résultat attendu : des écarts corrigés avant la relecture indépendante et la preuve au banc, qui restent requises."
    },
    "sources": [
     {
@@ -661,7 +678,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-27",
+   "maj_le": "2026-12-13",
    "historique": [
     {
      "date": "2026-09-23",
@@ -776,35 +793,102 @@
     {
      "date": "2026-10-27",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La page recommande une revue adversariale : faire relire le diff par un sous-agent dans un contexte neuf, par exemple avec la skill intégrée `/code-review`, avant de tenir le travail pour fini.",
+       "source": "https://code.claude.com/docs/en/best-practices",
+       "releve_le": "2026-10-27",
+       "caduc_si": "La page retire la recommandation de revue adversariale ou la skill `/code-review`."
+      },
+      {
+       "affirmation": "Les devs commitent après l'OK du chef, qui relit le résultat de chaque mission ; Codex audite ce que fait Claude.",
+       "source": "contexte:methode.organisation",
+       "releve_le": "2026-10-27",
+       "caduc_si": "L'organisation par chefs et devs ou le rôle d'audit de Codex change dans CONTEXTE.md."
+      }
+     ],
+     "raison": "section:methode.organisation"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Essai : à la fin d'une mission de Dev-delta, avant le passage à `A_RELIRE`, lancer `/code-review` sur le diff ; résultat attendu, une liste d'écarts rendue à la session avant la relecture du chef et l'audit Codex, ce qui renforcerait les audits croisés sans copier de constats entre fenêtres."
+     },
+     "raison": "section:methode.organisation"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "methode.organisation": {
-     "sha1": "8eb4434e11ddfe2da3d10243b0daeecc3c704d90",
-     "pourquoi": "Les devs commitent après l'OK du chef, qui relit le résultat de chaque mission."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Le développeur livre une branche, le banc prouve la révision et le relecteur la vérifie."
     },
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Rôle de Codex : auditer ce que fait Claude, sur trading-sim et ailleurs."
+    "config.claude-code.regles-globales": {
+     "sha1": "8addb18efe54c99ac4386d81e85e8e2c7f677b27",
+     "pourquoi": "Un fait qui fonde une décision s'appuie sur une mesure : la page demande la commande lancée et sa sortie."
+    },
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "Dépôt des files de fusion, première priorité de fiabilité, choisi pour l'essai."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "La page recommande une revue adversariale : faire relire le diff par un sous-agent dans un contexte neuf, par exemple avec la skill intégrée `/code-review`, avant de tenir le travail pour fini.",
+     "affirmation": "La page propose de faire vérifier le travail par quelqu'un qui n'a pas écrit le code : dans le terminal, `/code-review` relit le diff dans un sous-agent neuf qui n'a pas vu la conversation.",
      "source": "https://code.claude.com/docs/en/best-practices",
-     "releve_le": "2026-10-27",
-     "caduc_si": "La page retire la recommandation de revue adversariale ou la skill `/code-review`."
+     "releve_le": "2026-12-13",
+     "caduc_si": "La page retire cette recommandation ou `/code-review` cesse de relire le diff dans un sous-agent neuf."
     },
     {
-     "affirmation": "Les devs commitent après l'OK du chef, qui relit le résultat de chaque mission ; Codex audite ce que fait Claude.",
-     "source": "contexte:methode.organisation",
-     "releve_le": "2026-10-27",
-     "caduc_si": "L'organisation par chefs et devs ou le rôle d'audit de Codex change dans CONTEXTE.md."
+     "affirmation": "La page demande à Claude une preuve de la vérification : la commande lancée et sa sortie, ou la capture.",
+     "source": "https://code.claude.com/docs/en/best-practices",
+     "releve_le": "2026-12-13",
+     "caduc_si": "La page retire la demande de preuve de vérification."
+    },
+    {
+     "affirmation": "Un développeur livre une branche depuis son worktree ; le banc fournit la preuve sur la révision livrée et le relecteur vérifie cette révision.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-13",
+     "caduc_si": "Les livraisons cessent de passer par une branche prouvée au banc et relue."
+    },
+    {
+     "affirmation": "Un fait destiné à fonder une décision s'appuie sur un fichier, une mesure ou une source identifiable.",
+     "source": "contexte:config.claude-code.regles-globales",
+     "releve_le": "2026-12-13",
+     "caduc_si": "CONTEXTE.md retire cette règle de travail."
+    },
+    {
+     "affirmation": "discipline porte OPÉRER, JUGER et les files de fusion ; la fiabilité des preuves concerne ce dépôt.",
+     "source": "contexte:projet.discipline",
+     "releve_le": "2026-12-13",
+     "caduc_si": "CONTEXTE.md retire discipline des dépôts couverts."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "Claude Code /code-review",
+    "niveau": "surveiller",
+    "action": "Avant de livrer une branche de discipline, lancer /code-review sur le diff et joindre la commande de vérification lancée avec sa sortie.",
+    "commande": "/code-review",
+    "url": "https://code.claude.com/docs/en/best-practices"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-channels",
@@ -877,7 +961,7 @@
    "categorie": "fonctionnalites",
    "nom": "Checkpointing",
    "gabarit": "complet",
-   "description": "Claude Code enregistre l'état des fichiers avant chaque prompt ; `/rewind` ou `Échap` deux fois (saisie vide) ouvre un menu pour restaurer le code, la conversation ou les deux, ou résumer la conversation avant ou après un point pour libérer du contexte. Les points de reprise survivent à `--resume`. Un fichier que seuls des commandes Bash ont modifié n'est pas suivi, et les modifications d'un sous-agent ne sont en général pas capturées.",
+   "description": "Claude Code enregistre l'état des fichiers qu'il modifie ; `/rewind` (alias `/undo`) ou `Échap` deux fois sur une saisie vide ouvre un menu pour restaurer le code, la conversation ou les deux, ou résumer la conversation. Les points de reprise survivent à une reprise de session et sont effacés par le nettoyage de rétention, par défaut environ 30 jours après. Un fichier modifié seulement par Bash n'est pas suivi, et les modifications d'un sous-agent ne sont en général pas restaurées.",
    "description_source": "Track, rewind, and summarize Claude's edits and conversation to manage session state.",
    "usage": "/rewind",
    "usage_nature": "syntaxe",
@@ -885,8 +969,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Bash domine l'usage mesuré le 25/09 (≈2 900 appels contre 177 Edit) : un fichier que seul Bash a changé n'est pas restaurable, git reste donc le filet. « Summarize up to here » allège le contexte des sessions longues reprises par `--resume`."
+    "verdict": "ignorer",
+    "pourquoi": "Les développeurs livrent depuis un worktree par une branche git, qui sert déjà de filet de restauration ; CONTEXTE.md ne décrit aucun besoin de revenir en arrière dans une session."
    },
    "sources": [
     {
@@ -899,7 +983,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-23",
+   "maj_le": "2026-12-13",
    "historique": [
     {
      "date": "2026-09-23",
@@ -971,41 +1055,66 @@
     {
      "date": "2026-10-23",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/rewind`, ou `Échap` deux fois avec une saisie vide, ouvre un menu pour restaurer le code, la conversation ou les deux, ou résumer la conversation ; les points de reprise survivent à une reprise de session.",
+       "source": "https://code.claude.com/docs/en/checkpointing",
+       "releve_le": "2026-10-23",
+       "caduc_si": "La page Checkpointing change la commande, le raccourci ou les actions du menu de rewind."
+      },
+      {
+       "affirmation": "Un fichier que seuls des commandes Bash ont modifié n'est pas suivi et reste tel quel ; pour le restaurer, la page renvoie au contrôle de version, Git par exemple.",
+       "source": "https://code.claude.com/docs/en/checkpointing",
+       "releve_le": "2026-10-23",
+       "caduc_si": "La section « Bash command changes not tracked » est retirée ou dit que les fichiers modifiés par Bash seul sont restaurables."
+      },
+      {
+       "affirmation": "Selon le relevé du 25/09, Bash est l'outil très dominant (environ 2 900 appels) contre 177 pour Edit.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-23",
+       "caduc_si": "CONTEXTE.md publie un nouveau relevé d'usage où Bash n'est plus dominant face à Edit et Write."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Bash domine l'usage mesuré le 25/09 (≈2 900 appels contre 177 Edit) : un fichier que seul Bash a changé n'est pas restaurable, git reste donc le filet. « Summarize up to here » allège le contexte des sessions longues reprises par `--resume`."
+     },
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "1766ff49786dc233a8ed73407a1a1b062cb5372c",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Usage réel des outils : Bash très dominant, Edit 177 (relevé du 25/09)."
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Git comme filet sur un projet à fichiers gelés."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Livraison par branche depuis un worktree : git sert de filet de restauration."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "`/rewind`, ou `Échap` deux fois avec une saisie vide, ouvre un menu pour restaurer le code, la conversation ou les deux, ou résumer la conversation ; les points de reprise survivent à une reprise de session.",
-     "source": "https://code.claude.com/docs/en/checkpointing",
-     "releve_le": "2026-10-23",
-     "caduc_si": "La page Checkpointing change la commande, le raccourci ou les actions du menu de rewind."
-    },
-    {
-     "affirmation": "Un fichier que seuls des commandes Bash ont modifié n'est pas suivi et reste tel quel ; pour le restaurer, la page renvoie au contrôle de version, Git par exemple.",
-     "source": "https://code.claude.com/docs/en/checkpointing",
-     "releve_le": "2026-10-23",
-     "caduc_si": "La section « Bash command changes not tracked » est retirée ou dit que les fichiers modifiés par Bash seul sont restaurables."
-    },
-    {
-     "affirmation": "Selon le relevé du 25/09, Bash est l'outil très dominant (environ 2 900 appels) contre 177 pour Edit.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-23",
-     "caduc_si": "CONTEXTE.md publie un nouveau relevé d'usage où Bash n'est plus dominant face à Edit et Write."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /rewind",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/checkpointing"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-chrome",
@@ -1013,16 +1122,16 @@
    "categorie": "fonctionnalites",
    "nom": "Use Claude Code with Chrome",
    "gabarit": "complet",
-   "description": "Relie Claude Code à l'extension Claude in Chrome (version 1.0.36 ou plus) pour piloter un navigateur Chromium visible depuis le CLI : lire la console et le DOM, tester des formulaires, vérifier un rendu, extraire des données, enregistrer un GIF. Claude partage l'état de connexion du navigateur et regroupe ses onglets dans un groupe lié à la session, fermé par `/clear`.",
+   "description": "Relie Claude Code à l'extension Claude in Chrome pour piloter un navigateur Chromium visible depuis le CLI : lire la console et le DOM, tester des formulaires, vérifier un rendu, extraire des données, enregistrer un GIF. Claude partage l'état de connexion du navigateur et regroupe ses onglets dans un groupe lié à la session, fermé par `/clear`.",
    "description_source": "Connect Claude Code to your Chrome browser to test web apps, debug with console logs, automate form filling, and extract data from web pages.",
    "usage": "claude --chrome",
    "usage_nature": "syntaxe",
    "exemple": "Go to code.claude.com/docs, click on the search box,\ntype \"hooks\", and tell me what results appear",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Essai sur carnet : lancer `claude --chrome`, ouvrir la PWA servie par Vite et demander les erreurs de console de l'onglet Stats ; résultat attendu, la liste des erreurs lue sans copie manuelle, à condition que l'extension, souvent déconnectée, soit reconnectée. `/clear` (utilisé par `mission-dev`) ferme le groupe d'onglets ; trading-sim interdit le navigateur."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne dit pas si le Bureau ou ORQYRA Mobile se rendent dans un navigateur, et le rendu s'évalue par un critère visible avec une preuve au banc ; aucun usage du navigateur depuis Claude Code n'est décrit."
    },
    "sources": [
     {
@@ -1035,7 +1144,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-24",
+   "maj_le": "2026-12-13",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1103,55 +1212,76 @@
     {
      "date": "2026-10-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`claude --chrome` relie Claude Code à l'extension Claude in Chrome pour lire console et DOM et tester des applications web ; `/clear` ferme le groupe d'onglets de la session.",
+       "source": "https://code.claude.com/docs/en/chrome",
+       "releve_le": "2026-10-24",
+       "caduc_si": "l'intégration Chrome change de commande ou de comportement à `/clear`"
+      },
+      {
+       "affirmation": "carnet est une PWA React/Vite ; travail en cours sur les courbes de l'onglet Stats.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-24",
+       "caduc_si": "carnet change de stack ou le travail sur Stats est terminé"
+      },
+      {
+       "affirmation": "L'extension Chrome est souvent déconnectée.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-24",
+       "caduc_si": "la friction disparaît du relevé"
+      },
+      {
+       "affirmation": "trading-sim interdit le navigateur dans `.claude/settings.json`.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-24",
+       "caduc_si": "la politique de capacités de trading-sim change"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Essai sur carnet : lancer `claude --chrome`, ouvrir la PWA servie par Vite et demander les erreurs de console de l'onglet Stats ; résultat attendu, la liste des erreurs lue sans copie manuelle, à condition que l'extension, souvent déconnectée, soit reconnectée. `/clear` (utilisé par `mission-dev`) ferme le groupe d'onglets ; trading-sim interdit le navigateur."
+     },
+     "raison": "section:projet.carnet"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.carnet": {
-     "sha1": "fd08c925758ef0c7d719d220bc4e8c67d1442f19",
-     "pourquoi": "PWA React/Vite, travail en cours sur les courbes de l'onglet Stats."
+    "projet.delta-desktop": {
+     "sha1": "8f504cb798db7c8cdd5d126fc2cdd0f429d20969",
+     "pourquoi": "Rendu évalué par un critère visible et une preuve au banc, sans navigateur cité."
     },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Extension Chrome souvent déconnectée, parmi les frictions récurrentes."
-    },
-    "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "`mission-dev` vide le contexte du dev par `/clear` avant chaque mission."
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Navigateur interdit par `.claude/settings.json`."
+    "projet.orqyra-mobile": {
+     "sha1": "9c728fa15cddfeeec254736d272f4db93b6de3ec",
+     "pourquoi": "Console client sans technologie de rendu décrite."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "`claude --chrome` relie Claude Code à l'extension Claude in Chrome pour lire console et DOM et tester des applications web ; `/clear` ferme le groupe d'onglets de la session.",
-     "source": "https://code.claude.com/docs/en/chrome",
-     "releve_le": "2026-10-24",
-     "caduc_si": "l'intégration Chrome change de commande ou de comportement à `/clear`"
-    },
-    {
-     "affirmation": "carnet est une PWA React/Vite ; travail en cours sur les courbes de l'onglet Stats.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-24",
-     "caduc_si": "carnet change de stack ou le travail sur Stats est terminé"
-    },
-    {
-     "affirmation": "L'extension Chrome est souvent déconnectée.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-24",
-     "caduc_si": "la friction disparaît du relevé"
-    },
-    {
-     "affirmation": "trading-sim interdit le navigateur dans `.claude/settings.json`.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-24",
-     "caduc_si": "la politique de capacités de trading-sim change"
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code --chrome",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/chrome"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-claude-code-on-the-web",
@@ -1358,16 +1488,16 @@
    "categorie": "fonctionnalites",
    "nom": "Explore the .claude directory",
    "gabarit": "complet",
-   "description": "Explorateur interactif de ce que Claude Code lit dans `.claude/` (projet) et `~/.claude/` (utilisateur) : CLAUDE.md, settings.json, hooks, skills, commandes, sous-agents, workflows, règles et mémoire automatique, avec ce qui est nettoyé automatiquement. La commande `claude purge` (ex-`claude project purge`) supprime les données locales d'un projet.",
+   "description": "Explorateur de ce que Claude Code lit dans `.claude/` (projet) et `~/.claude/` (utilisateur) : CLAUDE.md, settings.json, hooks, skills, commandes, sous-agents, workflows, règles et mémoire automatique, avec ce qui est nettoyé automatiquement. `claude purge <chemin>` (avant v2.1.288 : `claude project purge`) supprime transcripts, mémoire automatique et historique d'un projet après confirmation ; `--dry-run` affiche seulement le plan.",
    "description_source": "Where Claude Code reads CLAUDE.md, settings.json, hooks, skills, commands, subagents, workflows, rules, and auto memory. Explore the .claude directory in your project and ~/.claude in your home directory.",
    "usage": "claude purge ~/work/my-repo --dry-run",
    "usage_nature": "syntaxe",
-   "exemple": "claude purge ~/projets/.worktrees/delta-ia/<mission> --dry-run",
+   "exemple": "claude purge ~/work/my-repo --dry-run",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Après un `operer menage --appliquer`, `claude purge <worktree retiré> --dry-run` montrerait les données locales que Claude Code garderait encore pour ce worktree, sans rien effacer ; sans `--dry-run`, la suppression est irréversible."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md cite les worktrees de livraison sans besoin déclaré de nettoyer les données locales de Claude Code. Si l'équipe s'en sert, la suppression est irréversible : commencer par `--dry-run`, qui n'efface rien."
    },
    "sources": [
     {
@@ -1380,7 +1510,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-13",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1413,49 +1543,78 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La documentation donne comme usage la commande `claude purge ~/work/my-repo --dry-run`, qui prend en argument le chemin d'un dépôt et accepte l'option `--dry-run`.",
+       "source": "https://code.claude.com/docs/en/claude-directory",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande `claude purge` ou son option `--dry-run` change de syntaxe ou disparaît de la documentation."
+      },
+      {
+       "affirmation": "La page décrit où Claude Code lit CLAUDE.md, settings.json, hooks, skills, commands, subagents, workflows, rules et auto memory, dans `.claude` du projet et dans `~/.claude` du répertoire personnel.",
+       "source": "https://code.claude.com/docs/en/claude-directory",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La page ne décrit plus les emplacements `.claude` et `~/.claude` ni leur contenu."
+      },
+      {
+       "affirmation": "Chez Sylvain, chaque mission a sa branche et son worktree, désormais sous `~/projets/.worktrees/<projet>/<mission>`, l'arbre principal restant sur `main`.",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne place plus les worktrees de mission sous `~/projets/.worktrees/<projet>/<mission>`."
+      },
+      {
+       "affirmation": "Les worktrees terminés se retirent par `operer menage --appliquer` (liste classée en lecture seule sans l'option), et ce ménage est automatique (`menage.auto` vaut `true`).",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus le retrait des worktrees par `operer menage --appliquer`."
+      },
+      {
+       "affirmation": "Après relecture, la branche est fusionnée en avance rapide dans `main`, puis le worktree est retiré et la branche supprimée.",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md décrit un autre cycle de fin de mission sans retrait du worktree."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Après un `operer menage --appliquer`, `claude purge <worktree retiré> --dry-run` montrerait les données locales que Claude Code garderait encore pour ce worktree, sans rien effacer ; sans `--dry-run`, la suppression est irréversible."
+     },
+     "raison": "section:methode.missions"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "Worktrees par mission sous `~/projets/.worktrees/<projet>/<mission>`, retirés par `operer menage --appliquer`."
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Livraison depuis un worktree, sans nettoyage des données locales de Claude Code décrit."
     }
    },
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "La documentation donne comme usage la commande `claude purge ~/work/my-repo --dry-run`, qui prend en argument le chemin d'un dépôt et accepte l'option `--dry-run`.",
-     "source": "https://code.claude.com/docs/en/claude-directory",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La commande `claude purge` ou son option `--dry-run` change de syntaxe ou disparaît de la documentation."
-    },
-    {
-     "affirmation": "La page décrit où Claude Code lit CLAUDE.md, settings.json, hooks, skills, commands, subagents, workflows, rules et auto memory, dans `.claude` du projet et dans `~/.claude` du répertoire personnel.",
-     "source": "https://code.claude.com/docs/en/claude-directory",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La page ne décrit plus les emplacements `.claude` et `~/.claude` ni leur contenu."
-    },
-    {
-     "affirmation": "Chez Sylvain, chaque mission a sa branche et son worktree, désormais sous `~/projets/.worktrees/<projet>/<mission>`, l'arbre principal restant sur `main`.",
-     "source": "contexte:methode.missions",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne place plus les worktrees de mission sous `~/projets/.worktrees/<projet>/<mission>`."
-    },
-    {
-     "affirmation": "Les worktrees terminés se retirent par `operer menage --appliquer` (liste classée en lecture seule sans l'option), et ce ménage est automatique (`menage.auto` vaut `true`).",
-     "source": "contexte:methode.missions",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus le retrait des worktrees par `operer menage --appliquer`."
-    },
-    {
-     "affirmation": "Après relecture, la branche est fusionnée en avance rapide dans `main`, puis le worktree est retiré et la branche supprimée.",
-     "source": "contexte:methode.missions",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md décrit un autre cycle de fin de mission sans retrait du worktree."
-    }
-   ],
-   "impact_equipe": null
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code claude purge",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/claude-directory"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-claude-projects",
@@ -1463,16 +1622,16 @@
    "categorie": "fonctionnalites",
    "nom": "Let Claude coordinate ongoing work with Projects",
    "gabarit": "complet",
-   "description": "Un projet est une conversation au long cours où Claude coordonne un flux de tâches liées : un fil par tâche, en général une session cloud qui part des dépôts GitHub, des instructions et de la mémoire du projet. Un fil peut tourner sur ta machine via Remote Control ; les fils cloud lisent le `CLAUDE.md` des dépôts, mais ni leurs skills, ni `.claude/settings.json`, ni `.mcp.json`. Un projet use les mêmes limites du forfait, plus vite, et ne les dépasse que si les crédits d'usage sont activés.",
+   "description": "Un projet est une conversation au long cours où Claude coordonne un flux de tâches liées, un fil par tâche, en général une session cloud qui part des dépôts GitHub, des instructions et de la mémoire du projet ; la fonction est en bêta publique. Un projet atteint les limites du forfait plus vite qu'une session seule, et un fil arrêté à la limite reprend seul, par défaut, à la remise à zéro, sur la fenêtre d'usage suivante.",
    "description_source": "Hand Claude a stream of related tasks in one conversation and let it run them as parallel cloud sessions that share repositories, instructions, and memory.",
    "usage": "This project holds p95 latency for the payments API under 200 ms: profiling, query and caching fixes, and the dependency upgrades that come with them, in the payments-api repository.\n\n- Branch from main and open one draft pull request per thread.\n- Before you call work done, run `make test` and `make lint` and paste the summary lines in your final message.\n- If you can't reach something you need, such as a repository, a secret, an API, or a connector, say exactly what's missing in your first message and stop. Don't substitute, mock, or guess.\n- Don't merge, force-push, or change CI configuration without asking me in the thread.",
    "usage_nature": "syntaxe",
    "exemple": null,
-   "disponibilite": "Pro et Max (bêta publique, déploiement progressif)",
+   "disponibilite": "Pro, Max, Ultra, Team, Enterprise (bêta publique)",
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Essai possible sur carnet (dépôt GitHub) : cherche « Projects » dans claude.ai/code, au besoin sous More (la bêta part des comptes sans projet claude.ai ni Cowork, et tu en as trois), puis confie-lui une seule tâche. Sans crédits (décision du 21/10), les fils puisent dans le Max (20x) sans le dépasser : compte-les dans le bilan d'essai à préparer avant le 07/11."
+    "verdict": "ignorer",
+    "pourquoi": "L'équipe livre ses branches depuis des worktrees avec preuve au banc, sans session cloud décrite. Si un compte Claude de l'équipe ouvre un projet, son responsable doit désactiver « Continue threads automatically when usage limits reset » (Project settings > General) avant la remise à zéro, sinon les fils reprennent seuls sur la fenêtre suivante."
    },
    "sources": [
     {
@@ -1485,7 +1644,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-27",
+   "maj_le": "2026-12-13",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1631,64 +1790,89 @@
     {
      "date": "2026-10-27",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Projects est en bêta publique sur Pro et Max, déployée progressivement, d'abord aux comptes qui ont utilisé des sessions cloud et n'ont pas de projet dans claude.ai chat ou Cowork ; sinon, regarder sous More.",
+       "source": "https://code.claude.com/docs/en/claude-projects",
+       "releve_le": "2026-10-27",
+       "caduc_si": "Projects sort de bêta ou change de forfaits ou d'accès."
+      },
+      {
+       "affirmation": "Un projet puise dans les mêmes limites que les autres sessions Claude Code, plus vite ; il ne dépasse les limites du forfait que si les crédits d'usage sont activés.",
+       "source": "https://code.claude.com/docs/en/claude-projects",
+       "releve_le": "2026-10-27",
+       "caduc_si": "La page change le décompte de l'usage."
+      },
+      {
+       "affirmation": "Les fils cloud chargent le `CLAUDE.md` de chaque dépôt, mais ni ses skills, ni `.mcp.json`, ni `.claude/settings.json`.",
+       "source": "https://code.claude.com/docs/en/claude-projects",
+       "releve_le": "2026-10-27",
+       "caduc_si": "Les fils cloud se mettent à lire les skills ou les réglages des dépôts."
+      },
+      {
+       "affirmation": "carnet est le projet le plus actif ; son dépôt est sur GitHub.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-27",
+       "caduc_si": "carnet quitte GitHub."
+      },
+      {
+       "affirmation": "Sylvain a trois Projets claude.ai ; les Projets en profondeur figurent parmi les fonctions à explorer.",
+       "source": "contexte:usage.hors-machine",
+       "releve_le": "2026-10-27",
+       "caduc_si": "CONTEXTE.md change le nombre de projets claude.ai ou retire cette exploration."
+      },
+      {
+       "affirmation": "Aucun crédit Claude Code cloud (décision du 21/10) ; Max (20x) à l'essai, bilan d'usage à préparer avant le 07/11.",
+       "source": "contexte:profil",
+       "releve_le": "2026-10-27",
+       "caduc_si": "Un crédit cloud est repris ou le forfait change.",
+       "revoir_le": "2026-11-03"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Essai possible sur carnet (dépôt GitHub) : cherche « Projects » dans claude.ai/code, au besoin sous More (la bêta part des comptes sans projet claude.ai ni Cowork, et tu en as trois), puis confie-lui une seule tâche. Sans crédits (décision du 21/10), les fils puisent dans le Max (20x) sans le dépasser : compte-les dans le bilan d'essai à préparer avant le 07/11."
+     },
+     "raison": "section:projet.carnet"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.carnet": {
-     "sha1": "fd08c925758ef0c7d719d220bc4e8c67d1442f19",
-     "pourquoi": "Dépôt GitHub, projet le plus actif, candidat à des fils cloud."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Livraison depuis un worktree avec preuve au banc, sans session cloud décrite."
     },
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Projets claude.ai : 3 existants ; Projets en profondeur à explorer."
-    },
-    "profil": {
-     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
-     "pourquoi": "Max (20x) à l'essai, bilan avant le 07/11 ; aucun crédit Claude Code cloud depuis le 21/10."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Plusieurs comptes Claude dont les limites et remises planifient le travail."
     }
    },
    "exemple_impossible": "Usage = instructions d'un projet fictif (payments-api) ; rien d'exécutable, et un projet de Sylvain serait inventé",
-   "provenance": [
-    {
-     "affirmation": "Projects est en bêta publique sur Pro et Max, déployée progressivement, d'abord aux comptes qui ont utilisé des sessions cloud et n'ont pas de projet dans claude.ai chat ou Cowork ; sinon, regarder sous More.",
-     "source": "https://code.claude.com/docs/en/claude-projects",
-     "releve_le": "2026-10-27",
-     "caduc_si": "Projects sort de bêta ou change de forfaits ou d'accès."
-    },
-    {
-     "affirmation": "Un projet puise dans les mêmes limites que les autres sessions Claude Code, plus vite ; il ne dépasse les limites du forfait que si les crédits d'usage sont activés.",
-     "source": "https://code.claude.com/docs/en/claude-projects",
-     "releve_le": "2026-10-27",
-     "caduc_si": "La page change le décompte de l'usage."
-    },
-    {
-     "affirmation": "Les fils cloud chargent le `CLAUDE.md` de chaque dépôt, mais ni ses skills, ni `.mcp.json`, ni `.claude/settings.json`.",
-     "source": "https://code.claude.com/docs/en/claude-projects",
-     "releve_le": "2026-10-27",
-     "caduc_si": "Les fils cloud se mettent à lire les skills ou les réglages des dépôts."
-    },
-    {
-     "affirmation": "carnet est le projet le plus actif ; son dépôt est sur GitHub.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-27",
-     "caduc_si": "carnet quitte GitHub."
-    },
-    {
-     "affirmation": "Sylvain a trois Projets claude.ai ; les Projets en profondeur figurent parmi les fonctions à explorer.",
-     "source": "contexte:usage.hors-machine",
-     "releve_le": "2026-10-27",
-     "caduc_si": "CONTEXTE.md change le nombre de projets claude.ai ou retire cette exploration."
-    },
-    {
-     "affirmation": "Aucun crédit Claude Code cloud (décision du 21/10) ; Max (20x) à l'essai, bilan d'usage à préparer avant le 07/11.",
-     "source": "contexte:profil",
-     "releve_le": "2026-10-27",
-     "caduc_si": "Un crédit cloud est repris ou le forfait change.",
-     "revoir_le": "2026-11-03"
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code Projects",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/claude-projects"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-claude-security",
@@ -1696,16 +1880,16 @@
    "categorie": "fonctionnalites",
    "nom": "Scan your codebase for vulnerabilities",
    "gabarit": "complet",
-   "description": "Le plugin Claude Security lance dans la session une analyse de vulnérabilités à plusieurs agents : cartographie, modèle de menace, recherche puis vérification indépendante des failles, et propositions de correctifs sous forme de patchs à relire. Il repose sur les dynamic workflows, exige Python 3.9+ et git, et chaque analyse compte dans les limites du plan.",
+   "description": "Le plugin Claude Security lance dans la session une analyse de vulnérabilités à plusieurs agents : cartographie, modèle de menace, recherche puis vérification indépendante des failles, et correctifs proposés sous forme de patchs à relire. Il repose sur les dynamic workflows, exige `python3` 3.9 ou plus récent, et chaque analyse compte dans l'usage du compte.",
    "description_source": "Install the Claude Security plugin to scan your codebase for vulnerabilities in a Claude Code session and turn findings into patches you review and apply.",
    "usage": "/plugin install claude-security@claude-plugins-official",
    "usage_nature": "syntaxe",
-   "exemple": "git apply CLAUDE-SECURITY-<timestamp>/patches/F1.patch",
+   "exemple": "/plugin install claude-security@claude-plugins-official",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Le plugin repose sur des workflows multi-agents, que Sylvain n'autorise que sur son accord, et chaque analyse compte dans les limites du plan : à lancer sur la synchro de carnet (dépôt public, API GitHub Contents) un jour où la limite hebdomadaire le permet."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne déclare aucun audit de sécurité dans les missions ou les relectures ; l'analyse, à plusieurs agents, consommerait l'usage des comptes Claude, dont les limites servent à planifier le travail."
    },
    "sources": [
     {
@@ -1718,7 +1902,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-13",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1739,64 +1923,90 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le plugin Claude Security s'installe dans Claude Code avec la commande /plugin install claude-security@claude-plugins-official.",
+       "source": "https://code.claude.com/docs/en/claude-security",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande d'installation change de syntaxe, le plugin quitte claude-plugins-official ou disparaît de la documentation."
+      },
+      {
+       "affirmation": "Le plugin analyse la base de code à la recherche de vulnérabilités pendant une session Claude Code.",
+       "source": "https://code.claude.com/docs/en/claude-security",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation ne présente plus le plugin comme un outil d'analyse de vulnérabilités dans une session Claude Code."
+      },
+      {
+       "affirmation": "Le plugin transforme les failles trouvées en patchs que l'utilisateur relit puis applique lui-même.",
+       "source": "https://code.claude.com/docs/en/claude-security",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le plugin applique les correctifs automatiquement ou ne produit plus de patchs à relire."
+      },
+      {
+       "affirmation": "Sylvain n'autorise les workflows multi-agents (outil Workflow) que sur son accord.",
+       "source": "contexte:config.claude-code.sous-agents",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md lève ou modifie la consigne exigeant l'accord de Sylvain pour les workflows multi-agents."
+      },
+      {
+       "affirmation": "Sylvain privilégie l'optimisation de l'existant ou la création d'outils intégrés à Delta plutôt que l'adoption d'outils tiers.",
+       "source": "contexte:config.claude-code.sous-agents",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus ce principe de préférence pour l'existant et les outils intégrés à Delta."
+      },
+      {
+       "affirmation": "Le dépôt de carnet est public et ne doit contenir aucun secret ni donnée personnelle.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le dépôt carnet devient privé ou CONTEXTE.md ne décrit plus ce projet."
+      },
+      {
+       "affirmation": "Carnet se synchronise par l'API GitHub Contents sur carnet-data.json, le sha servant de verrou optimiste.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Carnet abandonne la synchronisation par l'API GitHub Contents ou CONTEXTE.md ne décrit plus ce projet."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Le plugin repose sur des workflows multi-agents, que Sylvain n'autorise que sur son accord, et chaque analyse compte dans les limites du plan : à lancer sur la synchro de carnet (dépôt public, API GitHub Contents) un jour où la limite hebdomadaire le permet."
+     },
+     "raison": "section:config.claude-code.sous-agents"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.sous-agents": {
-     "sha1": "5ee183a9303b683bb41985498260b10b233ebba0",
-     "pourquoi": "workflows multi-agents seulement sur accord de Sylvain"
-    },
-    "projet.carnet": {
-     "sha1": "fd08c925758ef0c7d719d220bc4e8c67d1442f19",
-     "pourquoi": "dépôt public, synchro par l'API GitHub Contents"
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Limites des comptes Claude utilisées pour planifier ; aucun audit de sécurité déclaré."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "Le plugin Claude Security s'installe dans Claude Code avec la commande /plugin install claude-security@claude-plugins-official.",
-     "source": "https://code.claude.com/docs/en/claude-security",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La commande d'installation change de syntaxe, le plugin quitte claude-plugins-official ou disparaît de la documentation."
-    },
-    {
-     "affirmation": "Le plugin analyse la base de code à la recherche de vulnérabilités pendant une session Claude Code.",
-     "source": "https://code.claude.com/docs/en/claude-security",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation ne présente plus le plugin comme un outil d'analyse de vulnérabilités dans une session Claude Code."
-    },
-    {
-     "affirmation": "Le plugin transforme les failles trouvées en patchs que l'utilisateur relit puis applique lui-même.",
-     "source": "https://code.claude.com/docs/en/claude-security",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le plugin applique les correctifs automatiquement ou ne produit plus de patchs à relire."
-    },
-    {
-     "affirmation": "Sylvain n'autorise les workflows multi-agents (outil Workflow) que sur son accord.",
-     "source": "contexte:config.claude-code.sous-agents",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md lève ou modifie la consigne exigeant l'accord de Sylvain pour les workflows multi-agents."
-    },
-    {
-     "affirmation": "Sylvain privilégie l'optimisation de l'existant ou la création d'outils intégrés à Delta plutôt que l'adoption d'outils tiers.",
-     "source": "contexte:config.claude-code.sous-agents",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus ce principe de préférence pour l'existant et les outils intégrés à Delta."
-    },
-    {
-     "affirmation": "Le dépôt de carnet est public et ne doit contenir aucun secret ni donnée personnelle.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le dépôt carnet devient privé ou CONTEXTE.md ne décrit plus ce projet."
-    },
-    {
-     "affirmation": "Carnet se synchronise par l'API GitHub Contents sur carnet-data.json, le sha servant de verrou optimiste.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Carnet abandonne la synchronisation par l'API GitHub Contents ou CONTEXTE.md ne décrit plus ce projet."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Plugin claude-security",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/claude-security"
+   },
+   "exemple_origine": "source"
   },
   {
    "id": "claude-code-fonctionnalites-page-claude-tag",
@@ -1851,7 +2061,7 @@
    "categorie": "fonctionnalites",
    "nom": "Configure cloud environments",
    "gabarit": "complet",
-   "description": "Configure l'environnement des sessions cloud : niveau d'accès réseau (Trusted par défaut, qui n'atteint que les registres de paquets et des domaines autorisés), variables d'environnement, secrets réseau, script d'installation lancé en root sur Ubuntu 24.04 avant Claude Code, et cache de l'environnement. L'environnement Default n'a ni variables ni script.",
+   "description": "Configure l'environnement des sessions cloud : niveau d'accès réseau, variables d'environnement, secrets réseau, script d'installation et cache de l'environnement. Dans les environnements hébergés par Anthropic, chaque session reçoit une machine virtuelle neuve sous Ubuntu 24.04 (x86_64) avec le dépôt cloné.",
    "description_source": "Configure cloud environments for Claude Code cloud sessions: network access levels, environment variables, setup scripts, and environment caching.",
    "usage": "NODE_ENV=development\nLOG_LEVEL=debug\nDATABASE_URL=postgres://localhost:5432/myapp",
    "usage_nature": "syntaxe",
@@ -1859,8 +2069,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Pour les missions `code` qu'OPÉRER confie à `claude-cloud` sur delta-ia, un script d'installation (`python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`) permettrait d'y lancer `.venv/bin/pytest -q`, absent du Default. Les variables sont lisibles par tout utilisateur de l'environnement : une clé passe par un secret réseau, jamais en clair."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md décrit des missions livrées depuis des worktrees et prouvées sur des bancs distants, sans session cloud de Claude Code : aucun environnement cloud à configurer."
    },
    "sources": [
     {
@@ -1873,7 +2083,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-27",
+   "maj_le": "2026-12-13",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1976,47 +2186,76 @@
     {
      "date": "2026-10-27",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "L'environnement Default a l'accès réseau Trusted (registres de paquets et domaines autorisés) et ne définit ni variables ni script d'installation.",
+       "source": "https://code.claude.com/docs/en/cloud-environments",
+       "releve_le": "2026-10-27",
+       "caduc_si": "La documentation change le Default."
+      },
+      {
+       "affirmation": "Le script d'installation est un script Bash lancé en root sur Ubuntu 24.04 avant Claude Code, puis mis en cache ; les valeurs des variables sont lisibles par quiconque utilise l'environnement, d'où les secrets réseau pour les clés.",
+       "source": "https://code.claude.com/docs/en/cloud-environments",
+       "releve_le": "2026-10-27",
+       "caduc_si": "Le système des sessions cloud ou la visibilité des variables change."
+      },
+      {
+       "affirmation": "OPÉRER confie des missions de nature `code` et `mecanique` à l'exécutant `claude-cloud`.",
+       "source": "contexte:methode.operer",
+       "releve_le": "2026-10-27",
+       "caduc_si": "OPÉRER cesse d'allouer des missions au cloud."
+      },
+      {
+       "affirmation": "pytest est absent du système de Sylvain et présent seulement dans delta-ia/.venv.",
+       "source": "contexte:env.machine",
+       "releve_le": "2026-10-27",
+       "caduc_si": "pytest est installé au niveau système ou delta-ia change d'outil de test."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Pour les missions `code` qu'OPÉRER confie à `claude-cloud` sur delta-ia, un script d'installation (`python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`) permettrait d'y lancer `.venv/bin/pytest -q`, absent du Default. Les variables sont lisibles par tout utilisateur de l'environnement : une clé passe par un secret réseau, jamais en clair."
+     },
+     "raison": "section:methode.operer"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "methode.operer": {
-     "sha1": "425acd49cde7e0dfcd53b9c32b7bc485b64fa04f",
-     "pourquoi": "Allocation des missions vers Claude cloud, natures code et mecanique."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Livraison depuis un worktree, preuve sur un banc ; aucune session cloud décrite."
     },
     "env.machine": {
-     "sha1": "32d47308f4c332cc00a692719ee6cfb6cd844fc9",
-     "pourquoi": "pytest absent du système, présent seulement dans delta-ia/.venv."
+     "sha1": "a7b3a140a35a85bca8b98789c29152e649d3570d",
+     "pourquoi": "Suites jouées sur trois bancs distants, pas dans le cloud de Claude Code."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "L'environnement Default a l'accès réseau Trusted (registres de paquets et domaines autorisés) et ne définit ni variables ni script d'installation.",
-     "source": "https://code.claude.com/docs/en/cloud-environments",
-     "releve_le": "2026-10-27",
-     "caduc_si": "La documentation change le Default."
-    },
-    {
-     "affirmation": "Le script d'installation est un script Bash lancé en root sur Ubuntu 24.04 avant Claude Code, puis mis en cache ; les valeurs des variables sont lisibles par quiconque utilise l'environnement, d'où les secrets réseau pour les clés.",
-     "source": "https://code.claude.com/docs/en/cloud-environments",
-     "releve_le": "2026-10-27",
-     "caduc_si": "Le système des sessions cloud ou la visibilité des variables change."
-    },
-    {
-     "affirmation": "OPÉRER confie des missions de nature `code` et `mecanique` à l'exécutant `claude-cloud`.",
-     "source": "contexte:methode.operer",
-     "releve_le": "2026-10-27",
-     "caduc_si": "OPÉRER cesse d'allouer des missions au cloud."
-    },
-    {
-     "affirmation": "pytest est absent du système de Sylvain et présent seulement dans delta-ia/.venv.",
-     "source": "contexte:env.machine",
-     "releve_le": "2026-10-27",
-     "caduc_si": "pytest est installé au niveau système ou delta-ia change d'outil de test."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code cloud environments",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cloud-environments"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-code-review",
@@ -4038,9 +4277,9 @@
    "categorie": "fonctionnalites",
    "nom": "Claude Code on mobile",
    "gabarit": "complet",
-   "description": "L'app Claude pour iOS et Android sert de client à Claude Code : sessions cloud et Remote Control dans l'onglet Code, Dispatch par message. `/mobile` (ou `/ios`, `/android`) affiche un QR code vers la boutique d'applications ; il faut le même compte claude.ai que dans Claude Code.",
+   "description": "L'app Claude pour iOS et Android sert de client à Claude Code : sessions cloud, projets et Remote Control, plus Dispatch, en cours de retrait et fermé aux nouveaux utilisateurs. Un lien `https://claude.ai/code/new` préremplit le prompt, le dépôt, la branche, le mode et le modèle d'une nouvelle session ; `/mobile` (ou `/ios`, `/android`) affiche un QR code vers la boutique d'applications.",
    "description_source": "Start, monitor, and steer Claude Code tasks from your phone with the Claude app for iOS and Android.",
-   "usage": "/mobile",
+   "usage": "https://claude.ai/code/new?repo=acme/web-gateway&mode=plan&q=Find%20why%20the%20deploy%20failed",
    "usage_nature": "syntaxe",
    "exemple": "/mobile",
    "disponibilite": null,
@@ -4060,7 +4299,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-12-06",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4188,28 +4427,29 @@
     {
      "date": "2026-12-06",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentée"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI, sans pilotage depuis un téléphone déclaré."
+    },
     "projet.orqyra-mobile": {
      "sha1": "9c728fa15cddfeeec254736d272f4db93b6de3ec",
-     "pourquoi": "Console d'instance destinée aux clients, sans rapport avec l'app Claude mobile."
-    },
-    "env.multi-sessions": {
-     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
-     "pourquoi": "Sessions coordonnées par les chefs ; aucun pilotage depuis un téléphone décrit."
+     "pourquoi": "Console d'instance pour les clients, distincte de l'app Claude."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": {
-    "roles": [],
-    "outil": "/mobile",
-    "niveau": "sans_objet",
-    "action": null,
-    "commande": null,
-    "url": "https://code.claude.com/docs/en/mobile"
-   }
+   "impact_equipe": null
   },
   {
    "id": "claude-code-fonctionnalites-page-model-config",
@@ -5550,23 +5790,23 @@
    "id": "claude-code-fonctionnalites-page-sandboxing",
    "produit": "claude-code",
    "categorie": "fonctionnalites",
-   "nom": "Configure the sandboxed Bash tool",
+   "nom": "Bash sandboxing overview",
    "gabarit": "complet",
-   "description": "Le bac à sable Bash est une limite appliquée par le système autour des commandes shell de Claude (Bash, Monitor et leurs sous-processus) : écriture limitée au dossier de travail et au dossier temporaire, réseau coupé sauf domaines autorisés. Read, Edit, Write, WebFetch, les hooks et les serveurs MCP restent hors du bac à sable ; `/sandbox` ouvre le panneau de réglage. Sous Linux, il faut `bubblewrap` et `socat`, et sans eux les commandes tournent sans bac à sable, sauf si `sandbox.failIfUnavailable` vaut `true`.",
-   "description_source": "Restrict the files and network hosts Claude Code's shell commands can reach with the built-in sandbox. Turn it on, set the boundary, and fix what it breaks.",
-   "usage": "/sandbox",
-   "usage_nature": "syntaxe",
-   "exemple": "claude --settings '{\"sandbox\": {\"enabled\": true, \"allowUnsandboxedCommands\": false}}'",
+   "description": "Le bac à sable Bash est une limite appliquée par le système autour des commandes shell de Claude : écriture limitée au dossier de travail, réseau coupé sauf domaines autorisés ; Read, Edit, Write, WebFetch, les hooks et les serveurs MCP restent hors du bac à sable. `/sandbox` ouvre le panneau de réglage ; sous Linux il faut `bubblewrap` et `socat`.",
+   "description_source": "Understand what Bash sandboxing is, which commands it limits, how it works with permissions, and whether it fits your work.",
+   "usage": "1. **Permissions decide whether the command runs.** Claude Code checks your [permission rules](https://code.claude.com/docs/en/permissions.md) and your [permission mode](https://code.claude.com/docs/en/permission-modes.md). In the Manual permission mode, Claude Code can ask you to approve the command. In [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode), Claude Code can approve commands without asking you.\n2. **Sandboxing limits the command while it runs.** By default, the operating system allows or blocks the command's file writes. A blocked write fails with an error. Claude Code also checks the websites and servers the command connects to.",
+   "usage_nature": "etapes",
+   "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Sur trading-sim, la règle « aucun accès web » ne couvre que WebFetch, WebSearch, le navigateur et les connecteurs : `claude --settings '{\"sandbox\": {\"enabled\": true, \"allowUnsandboxedCommands\": false}}'` couperait aussi le réseau des commandes Bash (un `curl` doit échouer), sans rien écrire. Choisir un mode dans `/sandbox` l'enregistre dans `.claude/settings.local.json`, et le réglage durable de ce dépôt passe par Work."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun bac à sable ni projet qui exigerait de couper le réseau des commandes Bash ; la page ne donne pas de mesure à reproduire sur un flux de l'équipe."
    },
    "sources": [
     {
      "url": "https://code.claude.com/docs/en/sandboxing",
-     "libelle": "Configure the sandboxed Bash tool",
+     "libelle": "Bash sandboxing overview",
      "officielle": true
     }
    ],
@@ -5574,7 +5814,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-24",
+   "maj_le": "2026-12-12",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5656,40 +5896,60 @@
     {
      "date": "2026-10-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "usage modifié dans la documentation",
+     "avant": "/sandbox",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`claude --settings '{\"sandbox\": {\"enabled\": true, \"allowUnsandboxedCommands\": false}}'` active le bac à sable sans repli ; un mode choisi dans `/sandbox` est enregistré dans `.claude/settings.local.json`.",
+       "source": "https://code.claude.com/docs/en/sandboxing",
+       "releve_le": "2026-10-24",
+       "caduc_si": "la syntaxe des réglages sandbox ou leur emplacement change"
+      },
+      {
+       "affirmation": "trading-sim interdit WebFetch, WebSearch, le navigateur et les connecteurs claude.ai.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-24",
+       "caduc_si": "la politique de capacités de trading-sim change"
+      },
+      {
+       "affirmation": "trading-sim suit la règle « aucun accès web en Lot 001 » et son dépôt est gouverné par Work.",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-10-24",
+       "caduc_si": "la règle ou la gouvernance du dépôt change"
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Restrict the files and network hosts Claude Code's shell commands can reach with the built-in sandbox. Turn it on, set the boundary, and fix what it breaks.",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentée"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Politique de capacités : WebFetch, WebSearch, navigateur et connecteurs interdits."
-    },
-    "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "Règle « aucun accès web en Lot 001 » ; dépôt trading-sim gouverné par Work."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code en CLI, sans bac à sable décrit."
     }
    },
-   "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "`claude --settings '{\"sandbox\": {\"enabled\": true, \"allowUnsandboxedCommands\": false}}'` active le bac à sable sans repli ; un mode choisi dans `/sandbox` est enregistré dans `.claude/settings.local.json`.",
-     "source": "https://code.claude.com/docs/en/sandboxing",
-     "releve_le": "2026-10-24",
-     "caduc_si": "la syntaxe des réglages sandbox ou leur emplacement change"
-    },
-    {
-     "affirmation": "trading-sim interdit WebFetch, WebSearch, le navigateur et les connecteurs claude.ai.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-24",
-     "caduc_si": "la politique de capacités de trading-sim change"
-    },
-    {
-     "affirmation": "trading-sim suit la règle « aucun accès web en Lot 001 » et son dépôt est gouverné par Work.",
-     "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-10-24",
-     "caduc_si": "la règle ou la gouvernance du dépôt change"
-    }
-   ],
    "impact_equipe": null
   },
   {
@@ -7004,16 +7264,16 @@
    "categorie": "fonctionnalites",
    "nom": "Use Claude Code in VS Code",
    "gabarit": "complet",
-   "description": "Extension VS Code (et Cursor) qui donne une interface graphique à Claude Code : relecture des plans, diffs en ligne, mentions `@fichier` avec plages de lignes, historique des conversations. Elle embarque sa propre copie du CLI.",
-   "description_source": "Install and configure the Claude Code extension for VS Code. Get AI coding assistance with inline diffs, @-mentions, plan review, and keyboard shortcuts.",
-   "usage": "Explain the logic in @auth (fuzzy matches auth.js, AuthService.ts, etc.)\nWhat's in @src/components/ (include a trailing slash for folders)",
+   "description": "Extension VS Code (et Cursor) qui donne une interface graphique à Claude Code : relecture des plans, diffs en ligne, mentions `@fichier` avec plages de lignes, historique des conversations.",
+   "description_source": "Install the Claude Code extension for VS Code or Cursor, sign in, and have your first conversation with Claude in a chat panel beside your files.",
+   "usage": "Cmd+Shift+P",
    "usage_nature": "syntaxe",
-   "exemple": "Explain the logic in @auth (fuzzy matches auth.js, AuthService.ts, etc.)\nWhat's in @src/components/ (include a trailing slash for folders)",
+   "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucun usage de VS Code dans CONTEXTE ; le travail passe par le terminal sous tmux et l'iPhone."
+    "pourquoi": "CONTEXTE.md décrit Claude Code utilisé en CLI et ne mentionne aucun usage de VS Code."
    },
    "sources": [
     {
@@ -7026,7 +7286,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-10",
    "historique": [
     {
      "date": "2026-09-23",
@@ -7039,12 +7299,33 @@
     {
      "date": "2026-10-11",
      "changement": "exemple ajouté"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "commentée"
+    },
+    {
+     "date": "2026-12-10",
+     "changement": "exemple impossible"
     }
    ],
-   "contexte_empreinte": "2fa92cb8330a7a739ee1e983ca4f3cd5ea23e6ec",
-   "contexte_sections": null,
-   "exemple_origine": "source",
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI, sans éditeur décrit."
+    }
+   },
+   "impact_equipe": null,
+   "exemple_impossible": "`usage` est le raccourci macOS Cmd+Shift+P de la palette de VS Code, pas une commande exécutable ; macOS est exclu du profil."
   },
   {
    "id": "claude-code-fonctionnalites-page-workflows",
@@ -7458,7 +7739,7 @@
    "id": "claude-fonctionnalites-page-10185728-understanding-claude-s-personalization-features",
    "produit": "claude",
    "categorie": "fonctionnalites",
-   "nom": "Understanding Claude's personalization features",
+   "nom": "Use Claude's personalization features",
    "gabarit": "complet",
    "description": "Présente les réglages de personnalisation de Claude : instructions valables pour tout le compte (Settings > Your Claude, ou Account dans l'ancienne disposition, rubrique Instructions), instructions et connaissances propres à chaque Projet, styles de réponse et mémoire. Chacun agit à un niveau différent.",
    "description_source": "Claude offers several ways to personalize your experience. Each serves a different purpose in helping Claude better understand and meet your needs.",
@@ -7474,7 +7755,7 @@
    "sources": [
     {
      "url": "https://support.claude.com/en/articles/10185728-understanding-claude-s-personalization-features",
-     "libelle": "Understanding Claude's personalization features",
+     "libelle": "Use Claude's personalization features",
      "officielle": true
     }
    ],
@@ -8104,16 +8385,16 @@
    "categorie": "fonctionnalites",
    "nom": "Use Claude’s chat search and memory to build on previous context",
    "gabarit": "complet",
-   "description": "Claude peut chercher dans tes conversations passées et retenir le contexte des échanges pour les conversations et tâches Cowork suivantes ; la page explique ce qui est retenu, comment le revoir et le modifier, et comment couper la mémoire pour une seule conversation (« + » puis « Memory » avant le premier message).",
+   "description": "Claude peut chercher dans les conversations passées et retenir le contexte des échanges pour les conversations et tâches Cowork suivantes ; la page explique ce qui est retenu, comment le revoir et le modifier, et comment activer ou couper ces fonctions. Pour une seule conversation, la mémoire se coupe avant le premier message par « + » puis « Memory ».",
    "description_source": "You can prompt Claude to search through your previous conversations to find and reference relevant information in new chats. Claude can also remember context from your chats and carry it into new conversations and Cowork tasks. This article explains how chat search and memory work, what Claude does and doesn't remember, how to review and edit what's saved, and how to turn these features on or off.",
    "usage": "1. Start a new chat.\n2. Click \"+\" in the message box.\n3. Click \"Memory\" to turn it off for this chat.\n4. Send your first message.",
    "usage_nature": "etapes",
    "exemple": null,
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "La mémoire claude.ai est activée et jugée utile ; pour une conversation sans rapport avec tes Projets claude.ai, coupe-la avant le premier message via « + » > « Memory »."
+    "verdict": "ignorer",
+    "pourquoi": "Fonction de l'app Claude ; CONTEXTE.md décrit un usage de Claude Code en CLI et ne cite ni la mémoire ni la recherche de conversations de l'app."
    },
    "sources": [
     {
@@ -8126,7 +8407,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-10-25",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-09-23",
@@ -8202,30 +8483,55 @@
     {
      "date": "2026-10-25",
      "changement": "commentaire révisé"
-    }
-   ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
-   "contexte_sections": {
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Mémoire claude.ai activée et jugée utile ; trois Projets claude.ai ; Cowork à explorer."
-    }
-   },
-   "provenance": [
-    {
-     "affirmation": "Pour une conversation sans mémoire : nouvelle conversation, « + » dans la zone de message, « Memory » pour la couper, puis premier message.",
-     "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context",
-     "releve_le": "2026-10-25",
-     "caduc_si": "le chemin pour couper la mémoire d'une conversation change"
     },
     {
-     "affirmation": "La mémoire claude.ai est activée et jugée utile ; Sylvain a trois Projets claude.ai.",
-     "source": "contexte:usage.hors-machine",
-     "releve_le": "2026-10-25",
-     "caduc_si": "Sylvain désactive la mémoire claude.ai"
+     "date": "2026-12-09",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Pour une conversation sans mémoire : nouvelle conversation, « + » dans la zone de message, « Memory » pour la couper, puis premier message.",
+       "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context",
+       "releve_le": "2026-10-25",
+       "caduc_si": "le chemin pour couper la mémoire d'une conversation change"
+      },
+      {
+       "affirmation": "La mémoire claude.ai est activée et jugée utile ; Sylvain a trois Projets claude.ai.",
+       "source": "contexte:usage.hors-machine",
+       "releve_le": "2026-10-25",
+       "caduc_si": "Sylvain désactive la mémoire claude.ai"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "La mémoire claude.ai est activée et jugée utile ; pour une conversation sans rapport avec tes Projets claude.ai, coupe-la avant le premier message via « + » > « Memory »."
+     },
+     "raison": "section:usage.hors-machine"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentaire révisé"
     }
    ],
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "L'équipe utilise Claude Code en CLI ; aucun usage de l'app Claude n'est décrit."
+    }
+   },
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude, mémoire et recherche de conversations",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+   }
   },
   {
    "id": "claude-fonctionnalites-page-11869619-use-claude-with-ios-apps",
@@ -9154,23 +9460,23 @@
    "id": "claude-fonctionnalites-page-13947068-assign-tasks-from-anywhere-in-claude-cowork",
    "produit": "claude",
    "categorie": "fonctionnalites",
-   "nom": "Assign tasks from anywhere in Claude Cowork",
+   "nom": "What happened to Dispatch in Claude Cowork",
    "gabarit": "complet",
-   "description": "Dispatch, la conversation unique de Cowork joignable du téléphone qui exécutait des tâches sur l'ordinateur, est en cours de retrait : il s'arrête compte par compte, avec un avis dans Dispatch sept jours avant l'arrêt, et reste utilisable jusque-là. Pour garder mémoire et historique, ouvrir Claude Desktop sur l'ordinateur utilisé avec Dispatch, trouver l'avis ou la carte « Dispatch is going away » (Settings > Desktop app), puis « Copy to project » (projet privé « Claude Dispatch », forfaits Pro, Max et Ultra) ou « Download files ». À l'arrêt, plus de message ni de notification, les tâches planifiées de Dispatch restées sur l'ordinateur cessent, et l'onglet mobile passe en lecture seule ; Remote Control de Claude Code n'est pas touché.",
-   "description_source": "Important: Dispatch is being retired. It turns off for accounts in stages, and you'll see a notice in Dispatch seven days before it turns off for your account. You can keep using Dispatch until it turns off. Your memory and chats don't move unless you choose to move them. To keep your memory and chats, see Save your Dispatch data and choose where to work next below.",
-   "usage": "1. Open Claude Desktop on the computer you used with Dispatch, and sign in to the same Claude account.\n2. Find the notice in Dispatch, or go to **Settings > Desktop app** and find the **Dispatch is going away** card.\n3. Click \"Copy to project\" or \"Download files.\"",
+   "description": "Dispatch, la conversation de Cowork joignable du téléphone qui exécutait des tâches sur l'ordinateur, est retiré compte par compte, avec un avis dans Dispatch sept jours avant l'arrêt ; il reste utilisable jusque-là. Pour garder mémoire et historique, ouvrir Claude Desktop sur l'ordinateur utilisé avec Dispatch, trouver l'avis ou la carte « Dispatch is going away » (Settings > Desktop app), puis « Copy to project » ou « Download files ».",
+   "description_source": "Dispatch was a limited beta feature that let you message Claude from your phone and have it work on your computer. Dispatch has been retired. This article explains how to keep your Dispatch memory and chats, what stopped, and where to work next.",
+   "usage": "1. Open Claude Desktop on the computer you used with Dispatch, and sign in to the same Claude account.\n2. Go to **Settings > Desktop app** and find the **Dispatch is going away** card.\n3. Click \"Copy to project\" or \"Download files.\"",
    "usage_nature": "etapes",
    "exemple": null,
-   "disponibilite": "Bêta limitée sur certains forfaits Pro, Max, Ultra et Team, fermée aux nouveaux utilisateurs, en cours de retrait ; « Copy to project » sur Pro, Max et Ultra",
-   "statut_usage": "utilise",
+   "disponibilite": "Claude Desktop",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Ta conversation Dispatch existe (vue comme session Remote Control le 25/09) : dès que son avis paraît, fais « Copy to project » depuis Claude Desktop pour garder sa mémoire ; tes sessions Claude Code pilotées par Remote Control depuis l'iPhone ne changent pas."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne cite ni Cowork ni Dispatch ; les sessions de l'équipe sont des sessions Claude Code et Codex coordonnées par les chefs."
    },
    "sources": [
     {
      "url": "https://support.claude.com/en/articles/13947068-assign-tasks-from-anywhere-in-claude-cowork",
-     "libelle": "Assign tasks from anywhere in Claude Cowork",
+     "libelle": "What happened to Dispatch in Claude Cowork",
      "officielle": true
     }
    ],
@@ -9178,7 +9484,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-12-01",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-09-23",
@@ -9289,40 +9595,68 @@
     {
      "date": "2026-12-01",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Dispatch est retiré par étapes ; un avis paraît dans Dispatch sept jours avant l'arrêt pour le compte, et Dispatch reste utilisable jusque-là.",
+       "source": "https://support.claude.com/en/articles/13947068-assign-tasks-from-anywhere-in-claude-cowork",
+       "releve_le": "2026-12-01",
+       "caduc_si": "La page retire l'annonce du retrait ou change le préavis de sept jours."
+      },
+      {
+       "affirmation": "« Copy to project » (Pro, Max et Ultra) crée un projet privé « Claude Dispatch » qui reçoit mémoire et historique ; Remote Control de Claude Code n'est pas touché par le retrait.",
+       "source": "https://support.claude.com/en/articles/13947068-assign-tasks-from-anywhere-in-claude-cowork",
+       "releve_le": "2026-12-01",
+       "caduc_si": "La page change les options de sauvegarde ou annonce un effet sur Remote Control."
+      },
+      {
+       "affirmation": "Depuis une session Claude Code, `/list-agents` montrait la conversation Dispatch de Cowork comme session Remote Control le 25/09.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-12-01",
+       "caduc_si": "CONTEXTE.md ne décrit plus la conversation Dispatch de Sylvain."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Ta conversation Dispatch existe (vue comme session Remote Control le 25/09) : dès que son avis paraît, fais « Copy to project » depuis Claude Desktop pour garder sa mémoire ; tes sessions Claude Code pilotées par Remote Control depuis l'iPhone ne changent pas."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
-   "contexte_sections": {
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Dispatch vu comme session Remote Control le 25/09 ; sessions Claude Code pilotées par Remote Control depuis l'iPhone."
-    },
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Priorité déclarée sur les échanges entre sessions Cowork, dont Dispatch, et sessions Claude Code."
-    }
-   },
-   "provenance": [
-    {
-     "affirmation": "Dispatch est retiré par étapes ; un avis paraît dans Dispatch sept jours avant l'arrêt pour le compte, et Dispatch reste utilisable jusque-là.",
-     "source": "https://support.claude.com/en/articles/13947068-assign-tasks-from-anywhere-in-claude-cowork",
-     "releve_le": "2026-12-01",
-     "caduc_si": "La page retire l'annonce du retrait ou change le préavis de sept jours."
-    },
-    {
-     "affirmation": "« Copy to project » (Pro, Max et Ultra) crée un projet privé « Claude Dispatch » qui reçoit mémoire et historique ; Remote Control de Claude Code n'est pas touché par le retrait.",
-     "source": "https://support.claude.com/en/articles/13947068-assign-tasks-from-anywhere-in-claude-cowork",
-     "releve_le": "2026-12-01",
-     "caduc_si": "La page change les options de sauvegarde ou annonce un effet sur Remote Control."
-    },
-    {
-     "affirmation": "Depuis une session Claude Code, `/list-agents` montrait la conversation Dispatch de Cowork comme session Remote Control le 25/09.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-12-01",
-     "caduc_si": "CONTEXTE.md ne décrit plus la conversation Dispatch de Sylvain."
-    }
-   ],
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Dispatch de Claude Cowork",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://support.claude.com/en/articles/13947068-assign-tasks-from-anywhere-in-claude-cowork"
+   }
   },
   {
    "id": "claude-fonctionnalites-page-13979539-custom-visuals-in-chat-and-cowork",
@@ -9696,16 +10030,16 @@
    "categorie": "fonctionnalites",
    "nom": "Get started with Claude Design",
    "gabarit": "complet",
-   "description": "Claude Design crée par conversation des maquettes, prototypes interactifs et pages visuelles ; c'est désormais l'un des modèles d'artefact, accessible depuis une conversation, l'onglet Artifacts, claude.ai/design ou Claude Code (`/design`, `/design-sync`). Le travail passe d'un canevas modifiable au code, en réutilisant un design system importé.",
+   "description": "Claude Design crée par conversation des maquettes, prototypes interactifs et pages visuelles ; c'est l'un des modèles d'artefact, accessible depuis une conversation, l'onglet Artifacts ou Claude Code (`/design`, `/design-sync`), avec édition sur le canevas et un design system importé depuis un dépôt GitHub, des fichiers ou le code local. La version autonome claude.ai/design ferme le 14/12/2026 : les design systems qui y sont doivent être déplacés vers Claude avant. Son activité puise dans les mêmes limites d'usage que Claude Code.",
    "description_source": "Claude Design lets you create designs, interactive prototypes, one-pagers, and other visual work by chatting with Claude. It's one of the templates you can start an artifact from, so you can use it in any chat, in Claude Code, and from the Artifacts tab, with on-canvas editing and your design system included. This guide walks you through creating your first design, iterating on it, and getting the most out of it. Learn more about what artifacts are and how to use them.",
    "usage": "1. Start a design from a conversation or the \"Artifacts\" tab.\n2. Attach or import the design system you want Claude to build with.\n3. Add any relevant context (screenshots, a codebase).\n4. Describe what you want to build.\n5. Review what Claude generates on the canvas.\n6. Refine through chat, edit directly on the canvas, or leave inline comments.\n7. Export or share when you’re happy with the result.",
    "usage_nature": "etapes",
    "exemple": null,
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Tu utilises Claude Design intensivement pour Delta System Experience et la Console de pilotage ; importer les jetons Delta (violet `#a78bfa`, cyan `#22d3ee`, rouge `#ff6b61`) comme design system garde chaque maquette cohérente, et `/design-sync` relierait le canevas au code React de `carnet-console`."
+    "verdict": "tester",
+    "pourquoi": "Les équipes Design définissent les effets attendus du Bureau avant la réception visuelle : un essai sur delta-desktop consisterait à importer son design system par `/design-sync` puis à prototyper une interaction de Lanternes sur le canevas, et à juger si ce prototype sert de critère visible. L'usage puise dans le même quota que les sessions Claude Code."
    },
    "sources": [
     {
@@ -9718,7 +10052,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-10-15",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-09-23",
@@ -9767,46 +10101,95 @@
     {
      "date": "2026-10-15",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Claude Design part d'une conversation ou de l'onglet Artifacts avec un design system joint ; `/design-sync` y importe le design system pour partir des composants existants.",
+       "source": "https://support.claude.com/en/articles/14604416-get-started-with-claude-design",
+       "releve_le": "2026-10-15",
+       "caduc_si": "le parcours ou `/design-sync` changent dans l'article"
+      },
+      {
+       "affirmation": "`/design-sync [hint]` convertit le design system React d'un dépôt et l'envoie à Claude Design.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-15",
+       "caduc_si": "la skill `/design-sync` change ou disparaît"
+      },
+      {
+       "affirmation": "Claude Design est utilisé intensivement ; jetons Delta `#a78bfa`, `#22d3ee`, `#ff6b61` ; la Console est en React.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-15",
+       "caduc_si": "Sylvain cesse d'utiliser Claude Design ou la Console quitte React"
+      },
+      {
+       "affirmation": "La session Design construit delta-desktop et la console `carnet-console`.",
+       "source": "contexte:projet.delta-desktop",
+       "releve_le": "2026-10-15",
+       "caduc_si": "la session Design ne construit plus ces interfaces"
+      }
+     ],
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tu utilises Claude Design intensivement pour Delta System Experience et la Console de pilotage ; importer les jetons Delta (violet `#a78bfa`, cyan `#22d3ee`, rouge `#ff6b61`) comme design system garde chaque maquette cohérente, et `/design-sync` relierait le canevas au code React de `carnet-console`."
+     },
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Claude Design utilisé intensivement ; jetons Delta ; Console en React ; /design-sync jugé pertinent."
+    "methode.juger-design": {
+     "sha1": "adb514acbb67917045bb3ba63e4ddf050035a1d6",
+     "pourquoi": "Les équipes Design définissent les effets attendus dans le Bureau et l'Univers 3D avant la réception visuelle."
     },
     "projet.delta-desktop": {
-     "sha1": "bcdecc74bfe1927a9a93fd72ed85838462d80929",
-     "pourquoi": "delta-desktop construit par la session Design ; console `carnet-console`, dev Design."
+     "sha1": "8f504cb798db7c8cdd5d126fc2cdd0f429d20969",
+     "pourquoi": "Lanternes et Univers 3D ; une nouveauté de rendu s'évalue sur un critère visible."
     }
    },
    "provenance": [
     {
-     "affirmation": "Claude Design part d'une conversation ou de l'onglet Artifacts avec un design system joint ; `/design-sync` y importe le design system pour partir des composants existants.",
+     "affirmation": "Claude Design crée des maquettes et prototypes interactifs ; `/design-sync` dans Claude Code importe un design system depuis un dépôt GitHub, des fichiers ou le code local pour partir des composants existants.",
      "source": "https://support.claude.com/en/articles/14604416-get-started-with-claude-design",
-     "releve_le": "2026-10-15",
-     "caduc_si": "le parcours ou `/design-sync` changent dans l'article"
+     "releve_le": "2026-12-09",
+     "caduc_si": "Le parcours de Claude Design ou la commande `/design-sync` change dans l'article."
     },
     {
-     "affirmation": "`/design-sync [hint]` convertit le design system React d'un dépôt et l'envoie à Claude Design.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-15",
-     "caduc_si": "la skill `/design-sync` change ou disparaît"
+     "affirmation": "L'activité de Claude Design puise dans les mêmes limites d'usage que le reste de Claude, Claude Code compris.",
+     "source": "https://support.claude.com/en/articles/14604416-get-started-with-claude-design",
+     "releve_le": "2026-12-09",
+     "caduc_si": "Claude Design reçoit une allocation séparée."
     },
     {
-     "affirmation": "Claude Design est utilisé intensivement ; jetons Delta `#a78bfa`, `#22d3ee`, `#ff6b61` ; la Console est en React.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-15",
-     "caduc_si": "Sylvain cesse d'utiliser Claude Design ou la Console quitte React"
-    },
-    {
-     "affirmation": "La session Design construit delta-desktop et la console `carnet-console`.",
-     "source": "contexte:projet.delta-desktop",
-     "releve_le": "2026-10-15",
-     "caduc_si": "la session Design ne construit plus ces interfaces"
+     "affirmation": "Les équipes Design définissent les effets attendus dans le Bureau et l'Univers 3D avant la réception visuelle.",
+     "source": "contexte:methode.juger-design",
+     "releve_le": "2026-12-09",
+     "caduc_si": "CONTEXTE.md ne confie plus aux équipes Design la définition des effets attendus."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "design-desktop-univers",
+     "design-univers-3d",
+     "chef-desktop"
+    ],
+    "outil": "Claude Design",
+    "niveau": "surveiller",
+    "action": "Essayer un prototype d'interaction de Lanternes dans Claude Design avec le design system de delta-desktop importé, comme critère visible avant réception.",
+    "commande": "/design-sync",
+    "url": "https://support.claude.com/en/articles/14604416-get-started-with-claude-design"
+   }
   },
   {
    "id": "claude-fonctionnalites-page-14661296-use-claude-security",
@@ -9982,7 +10365,7 @@
    "description_source": "Claude for macOS, Windows, and Linux respond to the claude:// URL scheme, much like a browser responds to the https:// scheme. You can use these links from a website, a script, or another app to open Claude Desktop and jump straight to a chat, a Cowork session, or a Code session.",
    "usage": "claude://claude.ai/new\nclaude://claude.ai/new?q=Summarize%20this%20week%27s%20release%20notes",
    "usage_nature": "syntaxe",
-   "exemple": "claude://code/new\nclaude://code/new?q=Fix%20the%20failing%20test&folder=%2FUsers%2Fme%2Frepo",
+   "exemple": "claude://code/new\nclaude://code/new?q=Fix%20the%20failing%20test&folder=%3Cdossier-personnel%3E%2Fme%2Frepo",
    "disponibilite": "macOS, Windows et Linux",
    "statut_usage": "inconnu",
    "recommandation": {
@@ -10184,16 +10567,16 @@
    "categorie": "fonctionnalites",
    "nom": "Claude Fable models on your plan",
    "gabarit": "complet",
-   "description": "Sur Max et Ultra, comme sur les sièges premium Team et Enterprise, Fable 5, 5.1 et 5.2 font partie du forfait : on peut y consacrer jusqu'à 50 % des limites hebdomadaires sans surcoût, en puisant dans le quota commun (ce n'est pas 50 % en plus) et plus vite qu'avec les autres modèles ; au-delà, on continue en crédits d'usage ou avec un autre modèle. Sur Pro et les sièges standard, Fable fonctionne en crédits d'usage ; Claude Code demande la 2.1.321 pour Fable 5.2. La promotion de Fable 5 a pris fin le 19/07/2026, Fable 5.1 et 5.2 n'en ont jamais fait partie, et Fable 5.2 a des offres de lancement à durée limitée.",
+   "description": "Sur Max et Ultra, et sur les sièges premium Team et Enterprise, Fable 5, 5.1 et 5.2 font partie du forfait : jusqu'à 50 % des limites hebdomadaires peuvent y passer sans surcoût, puisés dans le quota hebdomadaire commun (pas 50 % en plus) et plus vite qu'avec les autres modèles ; au-delà, on continue en crédits d'usage ou avec un autre modèle. Sur Pro et les sièges standard, Fable fonctionne en crédits d'usage dès le départ. Dans Claude Code, Fable 5.2 demande la 2.1.321 ou plus ; des offres de lancement de Fable 5.2 sont limitées dans le temps.",
    "description_source": "We previously ran a promotion that allowed you to use up to 50% of your weekly subscription limit on Claude Fable 5 at no extra cost. That promotion ended on July 19, 2026 at 11:59:59 PM PT, and it applied to Fable 5 only. Claude Fable 5.2 and 5.1 were never part of it.",
    "usage": "We previously ran a promotion that allowed you to use up to 50% of your weekly subscription limit on Claude Fable 5 at no extra cost. That promotion ended on July 19, 2026 at 11:59:59 PM PT, and it applied to Fable 5 only. Claude Fable 5.2 and 5.1 were never part of it.",
    "usage_nature": "etapes",
    "exemple": null,
-   "disponibilite": "Pro, Max, Ultra, Team, Enterprise (inclus dans le forfait sur Max, Ultra et sièges premium ; crédits d'usage sur Pro et sièges standard)",
-   "statut_usage": "utilise",
+   "disponibilite": "Max, Ultra, sièges premium Team et Enterprise (inclus) ; Pro et sièges standard (crédits d'usage)",
+   "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Sur ton Max (20x), Fable 5.2 prend comme les autres Fable jusqu'à la moitié du quota hebdomadaire qu'Opus et Sonnet partagent avec lui, pas 50 % en plus. À la limite Fable, la page propose des crédits d'usage payants : choisis plutôt un autre modèle, et lis les offres de lancement de Fable 5.2 dans Settings > Usage, section « Limit resets »."
+    "pourquoi": "Les limites de chaque compte Claude servent à planifier le travail de l'équipe : sur un compte Max ou Ultra, une session Fable puise dans le même quota hebdomadaire que les couples Opus et Sonnet des rôles, et plus vite. Le responsable de chaque compte vérifie dans Settings > Usage les offres de lancement Fable 5.2 en cours, et à la limite Fable passe à un autre modèle plutôt qu'aux crédits d'usage payants."
    },
    "sources": [
     {
@@ -10206,7 +10589,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-11-10",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-09-23",
@@ -10394,50 +10777,98 @@
     {
      "date": "2026-11-10",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Sur Max et Ultra, Fable 5, 5.1 et 5.2 sont inclus : jusqu'à 50 % des limites hebdomadaires sans surcoût, puisés dans le quota hebdomadaire habituel et plus vite que les autres modèles ; ce n'est pas 50 % de plus.",
+       "source": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan",
+       "releve_le": "2026-11-10",
+       "caduc_si": "La page change la part Fable incluse ou le fonctionnement du quota hebdomadaire sur Max."
+      },
+      {
+       "affirmation": "Au-delà de la limite Fable sur Max, on continue en crédits d'usage ou avec un autre modèle ; sur Pro, Fable fonctionne en crédits d'usage dès le départ.",
+       "source": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan",
+       "releve_le": "2026-11-10",
+       "caduc_si": "La page change la bascule en crédits d'usage ou l'inclusion de Fable sur Pro."
+      },
+      {
+       "affirmation": "Fable 5.2 demande Claude Code 2.1.321 ou plus ; elle n'a pas fait partie de la promotion de Fable 5 et a des offres de lancement limitées dans le temps.",
+       "source": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan",
+       "releve_le": "2026-11-10",
+       "caduc_si": "La page change la version minimale de Claude Code ou retire les offres de lancement."
+      },
+      {
+       "affirmation": "Abonnement Max (20x) pris le 07/10.",
+       "source": "contexte:profil",
+       "releve_le": "2026-11-10",
+       "caduc_si": "Le forfait change dans CONTEXTE.md."
+      }
+     ],
+     "raison": "section:profil"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Sur ton Max (20x), Fable 5.2 prend comme les autres Fable jusqu'à la moitié du quota hebdomadaire qu'Opus et Sonnet partagent avec lui, pas 50 % en plus. À la limite Fable, la page propose des crédits d'usage payants : choisis plutôt un autre modèle, et lis les offres de lancement de Fable 5.2 dans Settings > Usage, section « Limit resets »."
+     },
+     "raison": "section:profil"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "profil": {
-     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
-     "pourquoi": "Abonnement Max (20x) pris le 07/10 ; limites d'usage comme friction principale."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Plusieurs comptes Claude ; leurs limites et remises servent à planifier le travail."
     },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Limites d'usage hebdomadaire et Fable parmi les frictions récurrentes."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Couples Opus et Sonnet des rôles qui partagent le quota hebdomadaire avec Fable."
     },
     "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Point 11 : consommation Fable/Opus proche des plafonds hebdomadaires, choix du modèle par session pour étaler la charge."
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Priorité déclarée : modèles, efforts et limites utiles à l'équipe."
     }
    },
    "provenance": [
     {
      "affirmation": "Sur Max et Ultra, Fable 5, 5.1 et 5.2 sont inclus : jusqu'à 50 % des limites hebdomadaires sans surcoût, puisés dans le quota hebdomadaire habituel et plus vite que les autres modèles ; ce n'est pas 50 % de plus.",
      "source": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan",
-     "releve_le": "2026-11-10",
-     "caduc_si": "La page change la part Fable incluse ou le fonctionnement du quota hebdomadaire sur Max."
+     "releve_le": "2026-12-09",
+     "caduc_si": "La page change la part Fable incluse ou le fonctionnement du quota hebdomadaire sur Max et Ultra."
     },
     {
-     "affirmation": "Au-delà de la limite Fable sur Max, on continue en crédits d'usage ou avec un autre modèle ; sur Pro, Fable fonctionne en crédits d'usage dès le départ.",
+     "affirmation": "À la limite Fable sur Max et Ultra, on continue avec des crédits d'usage ou on passe à un autre modèle pour rester dans les limites du forfait.",
      "source": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan",
-     "releve_le": "2026-11-10",
-     "caduc_si": "La page change la bascule en crédits d'usage ou l'inclusion de Fable sur Pro."
+     "releve_le": "2026-12-09",
+     "caduc_si": "La page change ce qui se passe à la limite Fable."
     },
     {
-     "affirmation": "Fable 5.2 demande Claude Code 2.1.321 ou plus ; elle n'a pas fait partie de la promotion de Fable 5 et a des offres de lancement limitées dans le temps.",
-     "source": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan",
-     "releve_le": "2026-11-10",
-     "caduc_si": "La page change la version minimale de Claude Code ou retire les offres de lancement."
-    },
-    {
-     "affirmation": "Abonnement Max (20x) pris le 07/10.",
-     "source": "contexte:profil",
-     "releve_le": "2026-11-10",
-     "caduc_si": "Le forfait change dans CONTEXTE.md."
+     "affirmation": "Plusieurs comptes Claude participent au développement ; leurs limites et remises servent à planifier le travail.",
+     "source": "contexte:config.claude-code",
+     "releve_le": "2026-12-09",
+     "caduc_si": "CONTEXTE.md ne dit plus que les limites des comptes servent à planifier le travail."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "chef-dev",
+     "superviseur"
+    ],
+    "outil": "Claude Fable",
+    "niveau": "surveiller",
+    "action": "Tenir compte, dans la répartition des missions, de ce que Fable puise jusqu'à 50 % du quota hebdomadaire commun d'un compte Max ou Ultra.",
+    "commande": null,
+    "url": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan"
+   }
   },
   {
    "id": "claude-fonctionnalites-page-15520349-use-claude-cowork-on-web-desktop-and-mobile",
@@ -10793,16 +11224,16 @@
    "categorie": "fonctionnalites",
    "nom": "Claude Cowork and chat are one Claude",
    "gabarit": "complet",
-   "description": "La nouvelle expérience Claude fusionne chat et Cowork en une seule conversation : Claude choisit seul entre une réponse rapide et un travail plus long (recherche, rapports, tableurs, présentations) rendu sous forme de fichiers modifiables. La page ne dit plus que tout ce qui se faisait seulement dans Cowork est disponible depuis n'importe quelle conversation.",
-   "description_source": "We’re introducing a new way to use both Claude Cowork and chat that removes the distinction between the two products: in the new experience, these are merged into a single conversation, so you don’t need to decide which option better suits your task before getting started. Ask Claude for what you need, and it can decide which tool to use. Claude can answer a quick question, and it can also take on more complex work, like research, reports, spreadsheets, and presentations, and hand it back as finished files you can edit.",
-   "usage": "We’re introducing a new way to use both Claude Cowork and chat that removes the distinction between the two products: in the new experience, these are merged into a single conversation, so you don’t need to decide which option better suits your task before getting started. Ask Claude for what you need, and it can decide which tool to use. Claude can answer a quick question, and it can also take on more complex work, like research, reports, spreadsheets, and presentations, and hand it back as finished files you can edit.",
+   "description": "La nouvelle expérience Claude fusionne chat et Cowork en une seule conversation : Claude choisit seul entre une réponse rapide et un travail plus long (recherche, rapports, tableurs, présentations) rendu sous forme de fichiers modifiables. La page indique que ce qui ne se faisait auparavant que dans Cowork est disponible depuis n'importe quelle conversation ; le déploiement se fait par étapes.",
+   "description_source": "We’re introducing a new way to use Claude that removes the distinction between Cowork and chat. In the new experience, Cowork and chat are merged into a single entry point so you don’t need to decide which option suits your task before getting started. Ask Claude for what you need, and it can decide which tool to use. Claude can answer a quick question, and it can also take on more complex work, like research, reports, spreadsheets, and presentations, and hand it back as finished files you can edit.",
+   "usage": "We’re introducing a new way to use Claude that removes the distinction between Cowork and chat. In the new experience, Cowork and chat are merged into a single entry point so you don’t need to decide which option suits your task before getting started. Ask Claude for what you need, and it can decide which tool to use. Claude can answer a quick question, and it can also take on more complex work, like research, reports, spreadsheets, and presentations, and hand it back as finished files you can edit.",
    "usage_nature": "etapes",
    "exemple": null,
-   "disponibilite": null,
+   "disponibilite": "Pro, Max et Ultra (web, bureau, mobile) ; Team et Enterprise si Chat and Cowork unified est activé",
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Changement d'interface déployé sans réglage à faire ; CONTEXTE.md ne décrit aucun usage de Cowork dans le chat à adapter."
+    "pourquoi": "Changement des applications Claude sans réglage à faire ; l'équipe travaille avec Claude Code en CLI et CONTEXTE.md ne décrit aucun usage de Cowork."
    },
    "sources": [
     {
@@ -10815,7 +11246,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-12-01",
+   "maj_le": "2026-12-08",
    "historique": [
     {
      "date": "2026-09-23",
@@ -10848,11 +11279,35 @@
     {
      "date": "2026-12-01",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
-   "contexte_sections": {},
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI ; aucun usage de Cowork décrit."
+    }
+   },
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Cowork et chat",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude"
+   }
   },
   {
    "id": "claude-fonctionnalites-page-16762496-share-a-chat-with-specific-people",
@@ -10860,16 +11315,16 @@
    "categorie": "fonctionnalites",
    "nom": "Share a chat with specific people",
    "gabarit": "complet",
-   "description": "Partage une conversation claude.ai avec des personnes invitées par courriel (bouton « Share », puis « People with access ») : elles voient un instantané en lecture seule, sans pouvoir répondre, copier ni continuer la conversation, ni voir les fichiers joints ou les données brutes des connecteurs. L'invitation ne vaut que pour l'adresse saisie, expire après 30 jours si elle n'est pas ouverte, et se retire depuis le même menu ou Settings > Privacy > Shared chats.",
-   "description_source": "You can share a chat with specific people by inviting them by email. This is the default way to share a chat and keeps it private to the people you choose. Invited people can view a snapshot of the chat but can't reply, copy it into their own account, or continue the conversation.",
-   "usage": "1. Open the chat and click \"Share\" in the upper right corner. If you don't see it, click the arrow next to the chat's title and select \"Share session\" or \"Share chat.\"\n2. Under **People with access**, enter one or more email addresses.\n3. Click \"Send.\"",
+   "description": "Partage une conversation claude.ai avec des personnes invitées par adresse électronique (bouton « Share » ou menu « ··· » de la conversation, puis « People with access ») : elles voient un instantané en lecture seule, sans pouvoir le modifier, le continuer ni le copier, sauf des membres de l'organisation sur Team et Enterprise. L'invitation ne vaut que pour l'adresse saisie, le nombre d'invitations par jour est limité et une invitation non ouverte expire après 30 jours ; les données brutes des connecteurs et des appels d'outils MCP ne sont pas montrées.",
+   "description_source": "You can share a chat with specific people by inviting them by email. This is the default way to share a chat and keeps it private to the people you choose. Invited people can view a snapshot of the chat but can't change it.",
+   "usage": "1. Open the chat and click \"Share\" in the upper right corner. If you don't see it, click the three-dot menu \"···\" next to the chat's title and select \"Share session\" or \"Share chat.\"\n2. Under **People with access**, enter one or more email addresses.\n3. Click \"Send.\"",
    "usage_nature": "etapes",
    "exemple": null,
-   "disponibilite": "Tous les forfaits (Free, Pro, Max, Ultra, Team, Enterprise), sur claude.ai",
+   "disponibilite": "Free, Pro, Max, Ultra, Team et Enterprise, sur claude.ai",
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Tu développes seul et les échanges entre tes IA passent par OPÉRER et des fichiers .md, pas par des conversations partagées ; CONTEXTE.md ne décrit aucun besoin de partage."
+    "pourquoi": "L'équipe livre par branches, preuves au banc et relectures de la révision ; CONTEXTE.md ne décrit aucun partage de conversation claude.ai."
    },
    "sources": [
     {
@@ -10882,7 +11337,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-12-02",
+   "maj_le": "2026-12-11",
    "historique": [
     {
      "date": "2026-09-23",
@@ -10915,20 +11370,39 @@
     {
      "date": "2026-12-02",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentée"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "profil": {
-     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
-     "pourquoi": "Développe seul ses projets personnels ; aucun destinataire de conversation décrit."
-    },
-    "methode.operer": {
-     "sha1": "425acd49cde7e0dfcd53b9c32b7bc485b64fa04f",
-     "pourquoi": "Missions et messages entre sessions remis par OPÉRER, pas par partage de chat."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Livraison par branche, preuve au banc et relecture de la révision ; aucun partage de conversation décrit."
     }
    },
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Partage de conversation claude.ai",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://support.claude.com/en/articles/16762496-share-a-chat-with-specific-people"
+   }
   },
   {
    "id": "claude-fonctionnalites-page-16923645-get-started-with-claude-docs",
@@ -10936,16 +11410,16 @@
    "categorie": "fonctionnalites",
    "nom": "Get started with Claude Docs",
    "gabarit": "complet",
-   "description": "Claude Docs rédige des documents vivants enregistrés dans le compte (titres, tableaux, onglets), qu'on édite soi-même ou avec Claude, qu'on partage ou exporte ; Claude part des fichiers, de la mémoire, des Projets et des connecteurs. Bêta, activé par défaut sur Pro, Max et Team.",
+   "description": "Claude Docs rédige avec Claude des documents vivants enregistrés dans le compte (titres, tableaux, onglets), qu'on édite, commente, partage par lien ou exporte. On les demande dans une conversation (ou avec /docs), ou depuis l'onglet « Artifacts » (« Library » puis « New » dans la nouvelle apparence).",
    "description_source": "Claude Docs lets you write living documents with Claude and the people you work with. Ask for a doc in any conversation, and Claude drafts it in front of you, asks clarifying questions up front, and leaves comments explaining its choices. You can edit the doc yourself, ask Claude for the next pass, and share it by link, without moving your work into another tool.",
-   "usage": "1. Go to the **[Artifacts](https://claude.ai/artifacts)** tab.\n2. Select a Docs template from the gallery.\n3. Describe the doc you want.",
+   "usage": "1. Go to the **[Artifacts](https://claude.ai/artifacts)** tab. If you have the new look, open \"Library\" and click \"New\" instead.\n2. Select a Docs template from the gallery.\n3. Describe the doc you want.",
    "usage_nature": "etapes",
    "exemple": null,
-   "disponibilite": null,
+   "disponibilite": "Free, Pro, Max, Ultra, Team et Enterprise, activé par défaut",
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Les missions trading-sim sont des fichiers .md hachés en SHA-256 dans un dossier local ; un document vivant hors fichier sortirait de cette chaîne de vérification."
+    "pourquoi": "CONTEXTE.md fonde les décisions sur des fichiers, des mesures ou des sources identifiables et ne décrit aucune rédaction dans Claude Docs."
    },
    "sources": [
     {
@@ -10958,7 +11432,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-09-30",
+   "maj_le": "2026-12-08",
    "historique": [
     {
      "date": "2026-09-23",
@@ -10975,16 +11449,31 @@
     {
      "date": "2026-09-30",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "d50578986ee9e32b4049e889616af9a8d2214702",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Missions en fichiers .md vérifiés par empreinte SHA-256 séparée."
+    "config.claude-code.regles-globales": {
+     "sha1": "8addb18efe54c99ac4386d81e85e8e2c7f677b27",
+     "pourquoi": "Un fait qui fonde une décision s'appuie sur un fichier, une mesure ou une source."
     }
    },
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Docs",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://support.claude.com/en/articles/16923645-get-started-with-claude-docs"
+   }
   },
   {
    "id": "claude-fonctionnalites-page-17007452-what-is-a-limit-reset",
@@ -10992,16 +11481,16 @@
    "categorie": "fonctionnalites",
    "nom": "What is a limit reset?",
    "gabarit": "complet",
-   "description": "Une remise à zéro, accordée de temps en temps aux forfaits éligibles, restaure l'usage selon son type : remise de 5 heures (limite de session), hebdomadaire (limite de la semaine) ou Fable (rend l'usage hebdomadaire dépensé sur les modèles Fable sans toucher à celui des autres modèles, et remplit la limite de 5 heures). Elle se lance dans Settings > Usage, section « Limit resets », bouton « Reset for free », sur le web, Claude Desktop ou mobile, pas dans Claude Code. Elle est irréversible, ne décale pas la remise à zéro hebdomadaire habituelle et peut expirer à la date affichée.",
+   "description": "Une remise à zéro, accordée de temps en temps aux forfaits éligibles, restaure l'usage selon son type : limite de session de 5 heures, limite hebdomadaire, ou usage hebdomadaire dépensé sur Fable (la remise Fable remplit aussi la limite de 5 heures, sans toucher à l'usage hebdomadaire des autres modèles). Elle se lance dans Settings > Usage, section « Limit resets », bouton « Reset for free », sur le web, Claude Desktop ou mobile, pas dans Claude Code ; l'usage rendu vaut aussi dans Claude Code. Elle est irréversible, ne décale pas la remise hebdomadaire habituelle et peut expirer à la date affichée.",
    "description_source": "Limit resets are given occasionally to eligible plans. When you use one, it restores your usage based on the type of reset.",
    "usage": "1. Go to **[Settings > Usage](https://claude.ai/settings/usage)** in Claude on the web, Claude Desktop, or Claude Mobile.\n2. Click \"Reset for free\" in the **Limit resets** section.\n3. Confirm by clicking \"Reset for free.\"",
    "usage_nature": "etapes",
    "exemple": null,
-   "disponibilite": null,
+   "disponibilite": "web, Claude Desktop, mobile (pas dans Claude Code)",
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Dans Settings > Usage, section « Limit resets », regarde si une remise t'est proposée et sa date d'expiration. Elle est irréversible : une remise Fable ne rend que l'usage Fable, à garder pour une semaine où la part Fable de `rapports/usage.json` est haute, et une remise hebdomadaire pour une semaine au-dessus du seuil D71 de 80 %, avant que la garde de la chaîne de nuit ne s'arrête à 98 %."
+    "pourquoi": "Les remises de chaque compte Claude servent à planifier le travail de l'équipe : le responsable de chaque compte regarde dans Settings > Usage, section « Limit resets », si une remise est proposée et sa date d'expiration, et la garde pour une semaine où la capacité de livrer ou de relire manque. Elle est irréversible et une remise Fable ne rend que l'usage Fable."
    },
    "sources": [
     {
@@ -11014,7 +11503,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-11-10",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-09-23",
@@ -11094,46 +11583,94 @@
     {
      "date": "2026-11-10",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Les remises sont de trois types : session de 5 h, hebdomadaire et Fable ; la remise Fable rend l'usage hebdomadaire dépensé sur les modèles Fable et remplit la limite de 5 h, l'usage des autres modèles restant où il est.",
+       "source": "https://support.claude.com/en/articles/17007452-what-is-a-limit-reset",
+       "releve_le": "2026-11-10",
+       "caduc_si": "La page change les types de remise ou ce que la remise Fable restaure."
+      },
+      {
+       "affirmation": "Le bouton « Reset for free » est dans Settings > Usage, section « Limit resets », sur le web, Claude Desktop et mobile ; il n'est pas disponible dans Claude Code.",
+       "source": "https://support.claude.com/en/articles/17007452-what-is-a-limit-reset",
+       "releve_le": "2026-11-10",
+       "caduc_si": "Le bouton arrive dans Claude Code, change de section ou disparaît de l'une des surfaces."
+      },
+      {
+       "affirmation": "Une remise utilisée ne s'annule pas, la remise hebdomadaire habituelle garde son jour et son heure, et une remise non utilisée expire à la date affichée dans Settings > Usage.",
+       "source": "https://support.claude.com/en/articles/17007452-what-is-a-limit-reset",
+       "releve_le": "2026-11-10",
+       "caduc_si": "La page rend la remise annulable, décale la remise hebdomadaire ou retire l'expiration."
+      },
+      {
+       "affirmation": "La garde de la chaîne de nuit D70 arrête la chaîne si le quota hebdomadaire Claude dépasse 98 % ou la session 5 h 80 %.",
+       "source": "contexte:methode.chaine-nuit",
+       "releve_le": "2026-11-10",
+       "caduc_si": "Les seuils de la garde changent dans CONTEXTE.md."
+      }
+     ],
+     "raison": "section:methode.travail"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Dans Settings > Usage, section « Limit resets », regarde si une remise t'est proposée et sa date d'expiration. Elle est irréversible : une remise Fable ne rend que l'usage Fable, à garder pour une semaine où la part Fable de `rapports/usage.json` est haute, et une remise hebdomadaire pour une semaine au-dessus du seuil D71 de 80 %, avant que la garde de la chaîne de nuit ne s'arrête à 98 %."
+     },
+     "raison": "section:methode.travail"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Limites d'usage hebdomadaires parmi les frictions récurrentes."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Plusieurs comptes Claude ; leurs limites et remises servent à planifier le travail."
     },
-    "methode.chaine-nuit": {
-     "sha1": "55ede10fc3a20e1689f47e5a626e0a1aa76ead9a",
-     "pourquoi": "La garde arrête la chaîne si le quota hebdomadaire Claude dépasse 98 % ou la session 5 h 80 %."
+    "optimisation.pistes": {
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Une limite compte quand elle change la capacité de livrer, relire ou poser un lot."
     }
    },
    "provenance": [
     {
-     "affirmation": "Les remises sont de trois types : session de 5 h, hebdomadaire et Fable ; la remise Fable rend l'usage hebdomadaire dépensé sur les modèles Fable et remplit la limite de 5 h, l'usage des autres modèles restant où il est.",
+     "affirmation": "Trois types de remise : session de 5 h, hebdomadaire et Fable ; la remise Fable rend l'usage hebdomadaire dépensé sur Fable et remplit la limite de 5 h, l'usage des autres modèles restant où il est.",
      "source": "https://support.claude.com/en/articles/17007452-what-is-a-limit-reset",
-     "releve_le": "2026-11-10",
+     "releve_le": "2026-12-09",
      "caduc_si": "La page change les types de remise ou ce que la remise Fable restaure."
     },
     {
-     "affirmation": "Le bouton « Reset for free » est dans Settings > Usage, section « Limit resets », sur le web, Claude Desktop et mobile ; il n'est pas disponible dans Claude Code.",
+     "affirmation": "« Reset for free » est dans Settings > Usage, section « Limit resets », sur le web, Claude Desktop et mobile, pas dans Claude Code ; une remise utilisée est irréversible et une remise non utilisée expire à la date affichée.",
      "source": "https://support.claude.com/en/articles/17007452-what-is-a-limit-reset",
-     "releve_le": "2026-11-10",
-     "caduc_si": "Le bouton arrive dans Claude Code, change de section ou disparaît de l'une des surfaces."
+     "releve_le": "2026-12-09",
+     "caduc_si": "Le bouton arrive dans Claude Code, ou la page change l'irréversibilité ou l'expiration."
     },
     {
-     "affirmation": "Une remise utilisée ne s'annule pas, la remise hebdomadaire habituelle garde son jour et son heure, et une remise non utilisée expire à la date affichée dans Settings > Usage.",
-     "source": "https://support.claude.com/en/articles/17007452-what-is-a-limit-reset",
-     "releve_le": "2026-11-10",
-     "caduc_si": "La page rend la remise annulable, décale la remise hebdomadaire ou retire l'expiration."
-    },
-    {
-     "affirmation": "La garde de la chaîne de nuit D70 arrête la chaîne si le quota hebdomadaire Claude dépasse 98 % ou la session 5 h 80 %.",
-     "source": "contexte:methode.chaine-nuit",
-     "releve_le": "2026-11-10",
-     "caduc_si": "Les seuils de la garde changent dans CONTEXTE.md."
+     "affirmation": "Plusieurs comptes Claude participent au développement ; leurs limites et remises servent à planifier le travail.",
+     "source": "contexte:config.claude-code",
+     "releve_le": "2026-12-09",
+     "caduc_si": "CONTEXTE.md ne dit plus que les remises des comptes servent à planifier le travail."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "superviseur",
+     "chef-dev"
+    ],
+    "outil": "Claude, Settings > Usage",
+    "niveau": "agir",
+    "action": "Vérifier dans Settings > Usage, section « Limit resets », de chaque compte Claude si une remise est proposée et sa date d'expiration.",
+    "commande": null,
+    "url": "https://support.claude.com/en/articles/17007452-what-is-a-limit-reset"
+   }
   },
   {
    "id": "claude-fonctionnalites-page-8241126-upload-files-to-claude",
@@ -11312,16 +11849,16 @@
    "categorie": "fonctionnalites",
    "nom": "What are artifacts and how do I use them?",
    "gabarit": "complet",
-   "description": "Un artefact est ce que Claude produit pour être montré (design, présentation, document, tableau de bord, petit outil) : il s'ouvre à côté de la conversation, se modifie, se reprend et se partage. On le demande dans n'importe quelle conversation, Claude Code compris, ou on part d'un modèle de l'onglet « Artifacts » ; pour repartir d'un artefact publié, on copie son code dans une nouvelle conversation et on décrit les changements voulus.",
+   "description": "Un artefact est ce que Claude produit pour être montré (design, présentation, document, tableau de bord, petit outil) : il s'ouvre à côté de la conversation, se modifie, se reprend et se partage. On le demande dans n'importe quelle conversation, Claude Code compris, ou on part d'un modèle de l'onglet « Artifacts » ; ils exigent l'exécution de code et la création de fichiers activées dans les réglages.",
    "description_source": "An artifact is anything Claude makes for you that you'd put in front of someone: a design, a deck, a document, a dashboard, or a small interactive tool. It opens beside your conversation, and you can edit it, come back to it, and share it with others. Ask for one in any conversation with Claude, including in Claude Code, or start from a template in the “Artifacts” tab.",
-   "usage": "1. Open the published artifact and click \"Copy\" to copy its code.\n2. Start a new chat, paste the code, and describe the changes you want. For example: \"Here's the code for a quiz game. Change the questions to be about movies and add a timer.\"\n3. Refine the new artifact the same way you would any artifact you made yourself.",
+   "usage": "1. Open an artifact you can edit and select the Claude icon in the corner.\n2. If you want to change a specific part of the page, point at it.\n3. Type what you want changed.",
    "usage_nature": "etapes",
    "exemple": null,
-   "disponibilite": null,
-   "statut_usage": "utilise",
+   "disponibilite": "Free, Pro, Max, Ultra, Team et Enterprise ; Claude Code sur tout forfait qui l'inclut",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Tu utilises déjà les artefacts dans Claude, et Claude Design, que tu utilises intensivement, en produit ; l'iPhone sert surtout à piloter tes sessions et le partage d'un artefact se règle sur le web ou dans Claude Desktop, donc la modification se fait plutôt dans Claude Desktop."
+    "verdict": "ignorer",
+    "pourquoi": "L'équipe utilise Claude Code en CLI et prouve ses livraisons au banc ; CONTEXTE.md ne décrit aucun usage d'artefacts."
    },
    "sources": [
     {
@@ -11334,7 +11871,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-10-25",
+   "maj_le": "2026-12-08",
    "historique": [
     {
      "date": "2026-09-23",
@@ -11433,40 +11970,62 @@
     {
      "date": "2026-10-25",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "usage modifié dans la documentation",
+     "avant": "1. Open the published artifact and click \"Copy\" to copy its code.\n2. Start a new chat, paste the code, and describe the changes you want. For example: \"Here's the code for a quiz game. Change the questions to be about movies and add a timer.\"\n3. Refine the new artifact the same way you would any artifact you made yourself.",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Un artefact se demande dans toute conversation avec Claude, Claude Code compris ; sur iOS on le voit et le modifie, mais le partage se règle sur le web ou dans Claude Desktop.",
+       "source": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them",
+       "releve_le": "2026-10-25",
+       "caduc_si": "La page change les plateformes où l'on crée, modifie ou partage un artefact."
+      },
+      {
+       "affirmation": "Sylvain utilise les artefacts de Claude ; l'app iPhone lui sert surtout à piloter ses sessions Claude Code.",
+       "source": "contexte:usage.hors-machine",
+       "releve_le": "2026-10-25",
+       "caduc_si": "CONTEXTE.md ne cite plus les artefacts parmi les fonctions utilisées."
+      },
+      {
+       "affirmation": "Sylvain utilise Claude Design intensivement depuis une session Claude Desktop.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-25",
+       "caduc_si": "CONTEXTE.md ne décrit plus d'usage de Claude Design."
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-08",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Claude : artefacts utilisés ; app iPhone surtout pour piloter les sessions Claude Code ; Claude Desktop : toutes ses fonctions utiles voulues."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI ; aucun usage d'artefacts décrit."
     },
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Claude Design utilisé intensivement depuis Claude Desktop."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "La preuve de livraison vient du banc, pas d'un artefact partagé."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "Un artefact se demande dans toute conversation avec Claude, Claude Code compris ; sur iOS on le voit et le modifie, mais le partage se règle sur le web ou dans Claude Desktop.",
-     "source": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them",
-     "releve_le": "2026-10-25",
-     "caduc_si": "La page change les plateformes où l'on crée, modifie ou partage un artefact."
-    },
-    {
-     "affirmation": "Sylvain utilise les artefacts de Claude ; l'app iPhone lui sert surtout à piloter ses sessions Claude Code.",
-     "source": "contexte:usage.hors-machine",
-     "releve_le": "2026-10-25",
-     "caduc_si": "CONTEXTE.md ne cite plus les artefacts parmi les fonctions utilisées."
-    },
-    {
-     "affirmation": "Sylvain utilise Claude Design intensivement depuis une session Claude Desktop.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-25",
-     "caduc_si": "CONTEXTE.md ne décrit plus d'usage de Claude Design."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Artefacts Claude",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"
+   }
   },
   {
    "id": "claude-fonctionnalites-page-9517075-what-are-projects",
@@ -11474,16 +12033,16 @@
    "categorie": "fonctionnalites",
    "nom": "What are projects?",
    "gabarit": "complet",
-   "description": "Un Projet regroupe un historique de conversations, des documents et des instructions communes. La nouvelle version (bêta, déploiement par étapes sur Pro, Max et Ultra dans le chat, Cowork et Claude Code, et sur Team et Enterprise où un propriétaire l'active) fait d'un projet une seule conversation que Claude découpe en fils parallèles dans le cloud ; Anthropic migre déjà des projets existants de certains utilisateurs Pro, Max et Ultra sans rien perdre, avec un courriel préalable pour un projet utilisé dans les 30 derniers jours. La page ne dit plus que le déploiement commence par Claude Code.",
+   "description": "Un Projet de l'app Claude regroupe un historique de conversations, des documents et des instructions communes. Une nouvelle version, en bêta et déployée par étapes sur Pro, Max et Ultra, est en cours : Anthropic y migre déjà des projets existants de certains utilisateurs.",
    "description_source": "Note: A new version of projects is now available in beta, rolling out in stages. We've started moving existing projects for some Pro, Max, and Ultra users to the new version. See The new version of projects (beta) below.",
    "usage": "**Note:** A new version of projects is now available in beta, rolling out in stages. We've started moving existing projects for some Pro, Max, and Ultra users to the new version. See **[The new version of projects (beta)](#h_e9fb2a161e)** below.",
    "usage_nature": "etapes",
    "exemple": null,
-   "disponibilite": "Nouvelle version en bêta : Pro, Max et Ultra (déploiement par étapes), Team et Enterprise (activée par un propriétaire)",
-   "statut_usage": "utilise",
+   "disponibilite": "Pro, Max, Ultra (nouvelle version en bêta)",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Tu as trois Projets claude.ai, dont « Web app ia » pour la veille ; ils peuvent être migrés vers la nouvelle version, et c'est aussi là qu'arrive le projet « Claude Dispatch » si tu sauvegardes Dispatch avant son retrait."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md décrit un usage de Claude Code en CLI et ne cite aucun Projet de l'app Claude dans le travail de l'équipe."
    },
    "sources": [
     {
@@ -11496,7 +12055,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-12-01",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-09-23",
@@ -11642,30 +12201,55 @@
     {
      "date": "2026-12-01",
      "changement": "commentée"
-    }
-   ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
-   "contexte_sections": {
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Trois Projets claude.ai : « Web app ia » (la veille), un privé pour restoration-id, un pour l'activité de sous-traitance."
-    }
-   },
-   "provenance": [
-    {
-     "affirmation": "La nouvelle version des projets est en bêta par étapes sur Pro, Max et Ultra dans le chat, Cowork et Claude Code ; des projets existants de certains utilisateurs Pro, Max et Ultra y sont déjà migrés sans perte.",
-     "source": "https://support.claude.com/en/articles/9517075-what-are-projects",
-     "releve_le": "2026-12-01",
-     "caduc_si": "La page retire la migration ou la réserve à d'autres forfaits."
     },
     {
-     "affirmation": "Sylvain a trois Projets claude.ai, dont « Web app ia » pour la veille.",
-     "source": "contexte:usage.hors-machine",
-     "releve_le": "2026-12-01",
-     "caduc_si": "CONTEXTE.md ne liste plus ces Projets."
+     "date": "2026-12-09",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La nouvelle version des projets est en bêta par étapes sur Pro, Max et Ultra dans le chat, Cowork et Claude Code ; des projets existants de certains utilisateurs Pro, Max et Ultra y sont déjà migrés sans perte.",
+       "source": "https://support.claude.com/en/articles/9517075-what-are-projects",
+       "releve_le": "2026-12-01",
+       "caduc_si": "La page retire la migration ou la réserve à d'autres forfaits."
+      },
+      {
+       "affirmation": "Sylvain a trois Projets claude.ai, dont « Web app ia » pour la veille.",
+       "source": "contexte:usage.hors-machine",
+       "releve_le": "2026-12-01",
+       "caduc_si": "CONTEXTE.md ne liste plus ces Projets."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tu as trois Projets claude.ai, dont « Web app ia » pour la veille ; ils peuvent être migrés vers la nouvelle version, et c'est aussi là qu'arrive le projet « Claude Dispatch » si tu sauvegardes Dispatch avant son retrait."
+     },
+     "raison": "section:usage.hors-machine"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentaire révisé"
     }
    ],
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "L'équipe utilise Claude Code en CLI ; aucun Projet de l'app Claude n'est décrit."
+    }
+   },
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude, Projets",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://support.claude.com/en/articles/9517075-what-are-projects"
+   }
   },
   {
    "id": "claude-fonctionnalites-page-9547008-publish-and-share-artifacts",

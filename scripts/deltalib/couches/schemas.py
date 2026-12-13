@@ -15,6 +15,7 @@ import os
 import re
 from pathlib import Path, PurePosixPath
 
+from ..kb.fiches_modeles import PorteeModeles
 from . import classement as cl
 from .sentinelles import Detecteur
 from .stockage import empreinte, sha256_fichier
@@ -250,7 +251,7 @@ def generation_de(fichiers: list[dict]) -> str:
     return "g-" + empreinte(sorted((f["chemin"], f["sha256"]) for f in fichiers))[:16]
 
 
-def valider_generation(dossier: Path, detecteur: Detecteur) -> list[str]:
+def valider_generation(dossier: Path, detecteur: Detecteur, portee: PorteeModeles = PorteeModeles()) -> list[str]:
     """Manifeste fermé, fichiers listés présents, réguliers, dans le dossier, aux tailles et empreintes annoncées, aucun
     fichier non listé ; chaque document commun valide et identités uniques sur toute la génération."""
     import json
@@ -306,6 +307,7 @@ def valider_generation(dossier: Path, detecteur: Detecteur) -> list[str]:
         except (OSError, ValueError) as e:
             erreurs.append(f"{rel}: illisible ({e})")
             continue
+        erreurs.extend(f"{rel}: {motif}" for motif in portee.fuites(doc))
         erreurs.extend(valider_commun(doc, rel, detecteur, identites))
     return erreurs
 

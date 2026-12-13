@@ -1,0 +1,279 @@
+{
+ "date": "2026-12-12",
+ "perimetre": "claude",
+ "agent": "claude-code",
+ "genere_le": "2026-12-12T03:03:25+00:00",
+ "contrat": "equipe-1",
+ "synthese": "Compte et quotas : aucune limite ne change aujourd'hui, mais deux jauges de `rapports/usage.json` (relevé du 12/12 à 03 h 00 UTC) passent le seuil D71 : Claude semaine à 83 % (remise à zéro le 13/12 à 16 h 00 UTC) et ChatGPT semaine à 90 % (remise à zéro le 17/12 à 07 h 27 UTC) ; vérifie tes remises à zéro disponibles (Paramètres > Utilisation) avant d'économiser. La fiche `/eval-builder`, ajoutée à la base, est repérée par mots-clés D71 (connexion par abonnement) sans qu'elle fixe une limite, et la fiche `--allow-account-switch` concerne la reprise d'une session `claude -p` sur le compte courant. Claude Code 2.1.346, installée et à jour, empêche `claude agents` de supprimer un worktree qu'une autre session utilise et fait sortir `claude -p` en statut 1 quand un skill ne peut pas construire son prompt. Le reste de la journée (statut par requêtes réussies, Compliance API, article d'aide ZDR) ne touche pas les projets de l'équipe.",
+ "sources_en_echec": [],
+ "elements": [
+  {
+   "id": "kb-claude-code-skills-eval-builder",
+   "ids_bruts": ["kb-claude-code-skills-eval-builder"],
+   "produit": "claude-code",
+   "titre": "Base de référence (D71) : skill `/eval-builder` ajouté, demande une connexion par abonnement Claude et la récupération des feature flags",
+   "version": "2.1.346",
+   "date_publication": null,
+   "type": "nouveaute",
+   "resume": "Fiche ajoutée : `/eval-builder [question]` est un skill fourni qui teste `/code-review` sur les bugs passés d'un dépôt pour régler `REVIEW.md`, ou teste un classifieur personnalisé de Claude Approvals. Il demande une connexion par abonnement Claude, Claude Code 2.1.346 ou plus et la récupération des feature flags. La fiche est repérée par mots-clés D71 (abonnement) : la page ne fixe, ne change ni ne chiffre aucune limite.",
+   "sources": [
+    {"url": "https://code.claude.com/docs/en/commands", "libelle": "Claude Code — commandes", "officielle": true}
+   ],
+   "certitude": "officiel",
+   "impact": "fort",
+   "pour_toi": "Aucune limite ne change : la page décrit une condition d'accès (abonnement) et non un quota. La relecture des diffs de `discipline` passe par le relecteur indépendant de l'équipe et CONTEXTE.md ne dit pas que `/code-review` s'y ajoute, ni quelle connexion les sessions Claude utilisent ; Claude semaine est à 83 % (`rapports/usage.json`, relevé du 12/12 à 03 h 00 UTC, remise à zéro le 13/12 à 16 h 00 UTC), et lancer l'évaluation sur des bugs passés consommerait cet usage.",
+   "projets_concernes": [],
+   "action": {
+     "description": "Ne pas lancer `/eval-builder` avant la remise à zéro du 13/12 à 16 h 00 UTC ; l'essayer ensuite depuis une session dev-claude sur `discipline` et revérifier le 19/12/2026, aucune échéance publiée.",
+     "etapes": [
+      "Commande : `/eval-builder [question]` (fiche `claude-code-skills-eval-builder`) ; essai : après la remise à zéro du 13/12 à 16 h 00 UTC, depuis une session dev-claude qui travaille sur `discipline`, pose une question sur `/code-review` ; résultat attendu : le skill propose de tester `/code-review` sur les bugs passés du dépôt, ou refuse en indiquant la condition manquante (abonnement, feature flags).",
+      "Revérifier le 19/12/2026, aucune échéance publiée, que la fiche dit toujours que le skill demande une connexion par abonnement et que le relevé `rapports/usage.json` laisse de la marge."
+     ],
+     "effort": "30min"
+   },
+   "kb_refs": ["claude-code-skills-eval-builder"],
+   "contexte_sections": {
+    "config.claude-code": {"sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2", "pourquoi": "Plusieurs comptes Claude dont les limites servent à planifier le travail."},
+    "config.claude-code.sous-agents": {"sha1": "a5779c91484048197dafff993f48a8a982194069", "pourquoi": "La relecture d'un diff est faite par un relecteur indépendant, pas par `/code-review`."},
+    "projet.discipline": {"sha1": "e61af17786ea67e03316cac3460514fe02ec194f", "pourquoi": "Dépôt où les files de fusion et leurs preuves seraient comparées aux bugs passés."}
+   },
+   "impact_equipe": {
+    "roles": ["superviseur", "chef-dev"],
+    "outil": "Skill `/eval-builder` de Claude Code",
+    "niveau": "surveiller",
+    "action": "Attendre la remise à zéro du 13/12, puis essayer `/eval-builder` sur `discipline` et noter si l'abonnement et les feature flags suffisent.",
+    "commande": "/eval-builder [question]",
+    "url": "https://code.claude.com/docs/en/commands"
+   }
+  },
+  {
+   "id": "claude-code-2.1.346",
+   "ids_bruts": ["claude-code-2.1.346"],
+   "produit": "claude-code",
+   "titre": "Claude Code 2.1.346 : `claude agents` ne supprime plus un worktree partagé, `claude -p` sort en statut 1 si un skill ne construit pas son prompt, `claude mcp get` masque les secrets",
+   "version": "2.1.346",
+   "date_publication": "2026-12-11",
+   "type": "nouveaute",
+   "resume": "Ajouts : `sandbox.allowNewRepositories` (macOS) laisse les commandes en bac à sable cloner ou créer un dépôt Git dans le projet ; avertissement de `claude plugin uninstall` et `/plugin` quand des options ou secrets d'un plugin ne sont peut-être pas supprimés ; `OTEL_LOG_SYSTEM_PROMPTS` met les prompts système sur les spans OpenTelemetry (coupé par défaut) ; `error.type`, réglages de requête et noms d'outils sur les spans (les tours en échec ont le statut error) ; `cc_entrypoint` dans `metadata.user_id` via une passerelle LLM. Changements : `claude -p` en sortie texte ou JSON sort en statut 1, et non 0, quand un skill ou une commande ne peut pas construire son prompt ; `claude mcp get` affiche `[REDACTED]` pour les valeurs secrètes ; les résultats d'outils MCP en arrière-plan de plus de 50 000 caractères vont dans un fichier ; le bac à sable garde le programme de Claude Code en lecture seule (rupture : sous Linux, il démarre le `bwrap` et le `socat` du système). Correctifs : suppression d'une session en arrière-plan de `claude agents` qui supprimait aussi le worktree qu'une autre session utilise, avec ses changements non commités ; sous-agents qui finissaient sans résultat après un Monitor ; commandes avec `timeout` de plus de 10 minutes arrêtées trop tôt dans `claude -p` ; plafond d'effort d'une organisation non appliqué avec `CLAUDE_CODE_EFFORT_LEVEL` à `auto` ; Claude qui ignorait le message suivant après Esc sur `/compact`. La note détaille aussi VS Code, le runner autohébergé, Windows et Remote Control.",
+   "sources": [
+    {"url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21346", "libelle": "Claude Code 2.1.346 — CHANGELOG.md", "officielle": true}
+   ],
+   "certitude": "officiel",
+   "impact": "moyen",
+   "pour_toi": "Claude Code 2.1.346 est installée et à jour (`docs/data/versions.json`). CONTEXTE.md décrit un flux où chaque développeur livre une branche depuis son worktree, et la fiabilité des files de fusion est la première priorité : le correctif de `claude agents` évite de perdre, en supprimant une session en arrière-plan, le worktree d'une autre session et ses changements non commités. Les étapes Claude de la chaîne de nuit passent par `claude -p` (`methode.chaine-nuit`) : un skill dont la commande shell échoue y fait maintenant sortir le processus en statut 1, ce que la supervision verrait comme un échec ; les commandes de plus de 10 minutes n'y sont plus coupées trop tôt. Les cinq ajouts (bac à sable macOS, plugins, spans OpenTelemetry, passerelle LLM) touchent des outils que CONTEXTE.md ne décrit pas : aucun effet connu. Le plafond d'effort d'organisation ne concerne pas l'équipe, qui n'en décrit aucun.",
+   "projets_concernes": ["discipline"],
+   "action": {
+    "description": "Essayer sur un worktree jetable de `discipline` que la suppression d'une session en arrière-plan dans `claude agents` laisse le worktree d'une autre session intact.",
+    "etapes": [
+     "Commande : `claude agents` (fiche `claude-code-commandes-claude-agents`) ; essai : crée un worktree jetable du dépôt `discipline`, ouvre deux sessions en arrière-plan dessus avec un changement non commité, supprime l'une des deux dans `claude agents`, puis lance `git worktree list` ; résultat attendu : le worktree et le changement non commité sont encore là pour la session restante."
+    ],
+    "effort": "30min"
+   },
+   "kb_refs": ["claude-code-commandes-claude-agents", "claude-code-commandes-claude-p-query", "claude-code-commandes-changelog", "claude-code-parametres-sandbox-allownewrepositories"],
+   "contexte_sections": {
+    "methode.missions": {"sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1", "pourquoi": "Un développeur livre une branche depuis son worktree : flux touché par le correctif de `claude agents`."},
+    "methode.chaine-nuit": {"sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f", "pourquoi": "Les étapes Claude de la chaîne de nuit tournent en `claude -p` : statut 1 et timeout touchés."},
+    "projet.discipline": {"sha1": "e61af17786ea67e03316cac3460514fe02ec194f", "pourquoi": "Dépôt des files de fusion, dont la fiabilité est la première priorité de veille."}
+   },
+   "impact_equipe": {
+    "roles": ["chef-dev", "dev-claude"],
+    "outil": "`claude agents` (sessions en arrière-plan et worktrees)",
+    "niveau": "agir",
+    "action": "Vérifier sur un worktree jetable que la suppression d'une session dans `claude agents` laisse intact le worktree d'une autre session.",
+    "commande": "claude agents",
+    "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21346"
+   }
+  },
+  {
+   "id": "kb-claude-code-parametres-allow-account-switch",
+   "ids_bruts": ["kb-claude-code-parametres-allow-account-switch"],
+   "produit": "claude-code",
+   "titre": "Base de référence : option `--allow-account-switch` ajoutée (reprise de `claude -p` sur le compte courant)",
+   "version": null,
+   "date_publication": null,
+   "type": "nouveaute",
+   "resume": "Fiche ajoutée à la catégorie paramètres : si `claude -p` avec `--resume` ou `--continue` s'arrête parce que la session a été démarrée avec un autre compte, `--allow-account-switch` poursuit sur le compte claude.ai courant. Demande Claude Code 2.1.341 ou plus.",
+   "sources": [
+    {"url": "https://code.claude.com/docs/en/cli-reference", "libelle": "Claude Code — référence CLI", "officielle": true}
+   ],
+   "certitude": "officiel",
+   "impact": "faible",
+   "pour_toi": "Plusieurs comptes Claude participent au développement et leurs limites servent à planifier le travail (`config.claude-code`) : reprendre une session sur un autre compte consomme les limites du compte courant, dont Claude semaine est à 83 % (`rapports/usage.json`, relevé du 12/12 à 03 h 00 UTC, remise à zéro le 13/12 à 16 h 00 UTC).",
+   "projets_concernes": [],
+   "action": {
+    "description": "Essayer la reprise sur le compte courant après la remise à zéro du 13/12 à 16 h 00 UTC.",
+    "etapes": [
+     "Commande : `claude -p --continue --allow-account-switch \"query\"` (fiche `claude-code-parametres-allow-account-switch`) ; essai : après la remise à zéro du 13/12 à 16 h 00 UTC, reprends une session non interactive d'un développeur Claude démarrée sur un autre compte ; résultat attendu : la session continue sur le compte courant au lieu de s'arrêter sur le message « This session was started with »."
+    ],
+    "effort": "5min"
+   },
+   "kb_refs": ["claude-code-parametres-allow-account-switch"],
+   "contexte_sections": {
+    "config.claude-code": {"sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2", "pourquoi": "Plusieurs comptes Claude dont les limites servent à planifier le travail."}
+   },
+   "impact_equipe": {
+    "roles": ["superviseur", "dev-claude"],
+    "outil": "`claude -p --continue` (reprise de session)",
+    "niveau": "surveiller",
+    "action": "Essayer la reprise d'une session démarrée sur un autre compte avec `--allow-account-switch` après la remise à zéro du 13/12.",
+    "commande": "claude -p --continue --allow-account-switch \"query\"",
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
+  },
+  {
+   "id": "claude-apps-notes-2026-12-11",
+   "ids_bruts": ["claude-apps-notes-2026-12-11", "x-2131425756920304017", "x-2131425758921040021", "x-2131425760670064870", "x-2131425761982861679"],
+   "produit": "claude",
+   "titre": "Page de statut Claude : disponibilité calculée sur les requêtes réussies, séparée par classe de modèle API, claude.ai et Claude Code ; Dispatch de Claude Cowork retiré",
+   "version": null,
+   "date_publication": "2026-12-11",
+   "type": "nouveaute",
+   "resume": "La disponibilité de la page de statut repose sur la part de requêtes réussies, et non sur les incidents publiés, séparée pour chaque classe de modèle de l'API Claude, claude.ai et Claude Code. Les requêtes sont comptées par tranches de 5 minutes ; les erreurs serveur, dont les erreurs de capacité (HTTP 529), comptent comme échecs et les erreurs client (4xx) sont exclues. Les données remontent à 12 mois et sont publiques. Dispatch dans Claude Cowork est retiré, avec une période limitée pour enregistrer ses données depuis Claude Desktop.",
+   "sources": [
+    {"url": "https://claude.com/changelog?product=claude", "libelle": "Claude — notes de version des apps", "officielle": true},
+    {"url": "https://x.com/ClaudeDevs/status/2131425756920304017", "libelle": "@ClaudeDevs — post du 11/12", "officielle": true}
+   ],
+   "certitude": "officiel",
+   "impact": "nul",
+   "pour_toi": null,
+   "projets_concernes": [],
+   "action": null,
+   "kb_refs": [],
+   "contexte_sections": {},
+   "impact_equipe": null
+  },
+  {
+   "id": "claude-platform-notes-2026-12-11",
+   "ids_bruts": ["claude-platform-notes-2026-12-11"],
+   "produit": "claude",
+   "titre": "Claude Platform : la Compliance API peut supprimer des projets du nouveau mode projets et leurs fichiers",
+   "version": null,
+   "date_publication": "2026-12-11",
+   "type": "nouveaute",
+   "resume": "La Compliance API peut supprimer des projets du nouveau mode projets et leurs fichiers ; la suppression efface aussi leurs sessions distantes, ce qui peut affecter des conversations qui s'y poursuivent. La note recommande d'exporter d'abord ce qui doit être conservé.",
+   "sources": [
+    {"url": "https://platform.claude.com/docs/en/release-notes/overview.md", "libelle": "Claude Platform — notes de version", "officielle": true}
+   ],
+   "certitude": "officiel",
+   "impact": "nul",
+   "pour_toi": null,
+   "projets_concernes": [],
+   "action": null,
+   "kb_refs": [],
+   "contexte_sections": {},
+   "impact_equipe": null
+  },
+  {
+   "id": "claude-aide-index-18938217",
+   "ids_bruts": ["claude-aide-index-18938217"],
+   "produit": "claude",
+   "titre": "Nouvel article d'aide : séparer ses espaces de travail pour offrir le « zero data retention » à ses clients",
+   "version": null,
+   "date_publication": null,
+   "type": "nouveaute",
+   "resume": "L'article explique, pour qui bâtit un produit sur Claude et offre la ZDR à des clients éligibles sur les modèles couverts, comment créer trois espaces de travail dans la Console (clients éligibles, autres clients avec rétention de 30 jours, usage interne) et y router le trafic. Il vaut pour la ZDR historique, pas pour Enterprise Frontier Safeguards, et seulement pour les plateformes éligibles selon des conditions convenues avec Anthropic.",
+   "sources": [
+    {"url": "https://support.claude.com/en/articles/18938217-set-up-separate-workspaces-to-offer-zero-data-retention-to-your-customers", "libelle": "Claude — Set up separate workspaces to offer zero data retention to your customers (centre d'aide)", "officielle": true}
+   ],
+   "certitude": "officiel",
+   "impact": "nul",
+   "pour_toi": null,
+   "projets_concernes": [],
+   "action": null,
+   "kb_refs": [],
+   "contexte_sections": {},
+   "impact_equipe": null
+  },
+  {
+   "id": "claude-apps-notes-2026-12-10",
+   "ids_bruts": ["claude-apps-notes-2026-12-10", "claude-apps-notes-2026-12-08", "claude-apps-notes-2026-12-07"],
+   "produit": "claude",
+   "titre": "Notes des apps des 07, 08 et 10/12 : entrées ajoutées ou retirées après publication",
+   "version": null,
+   "date_publication": "2026-12-10",
+   "type": "nouveaute",
+   "revision": true,
+   "resume": "Notes du 10/12, ajoutée : « Admin API for project tags is now available » (Enterprise, bêta). Notes du 08/12, ajoutée : « Custom data retention now covers most Cowork scheduled task runs ». Notes du 07/12, retirée : « Claude Tag now supports read-only GitHub access ».",
+   "sources": [
+    {"url": "https://claude.com/changelog?product=claude", "libelle": "Claude — notes de version des apps", "officielle": true}
+   ],
+   "certitude": "officiel",
+   "impact": "nul",
+   "pour_toi": null,
+   "projets_concernes": [],
+   "action": null,
+   "kb_refs": [],
+   "contexte_sections": {},
+   "impact_equipe": null
+  },
+  {
+   "id": "kb-claude-code-commandes-changelog",
+   "ids_bruts": ["kb-claude-code-commandes-changelog"],
+   "produit": "claude-code",
+   "titre": "Base de référence : commande `/changelog` ajoutée (remplace `/release-notes`)",
+   "version": null,
+   "date_publication": null,
+   "type": "nouveaute",
+   "resume": "Fiche ajoutée à la catégorie commandes : `/changelog` permet de parcourir et de chercher les notes de version de chaque version de Claude Code ; alias `/release-notes`. Demande Claude Code 2.1.345 ou plus. La fiche `claude-code-commandes-release-notes` est retirée de la base.",
+   "sources": [
+    {"url": "https://code.claude.com/docs/en/commands", "libelle": "Claude Code — commandes", "officielle": true}
+   ],
+   "certitude": "officiel",
+   "impact": "nul",
+   "pour_toi": null,
+   "projets_concernes": [],
+   "action": null,
+   "kb_refs": ["claude-code-commandes-changelog"],
+   "contexte_sections": {},
+   "impact_equipe": null
+  },
+  {
+   "id": "kb-claude-code-parametres-sandbox-allownewrepositories",
+   "ids_bruts": ["kb-claude-code-parametres-sandbox-allownewrepositories"],
+   "produit": "claude-code",
+   "titre": "Base de référence : clé `sandbox.allowNewRepositories` ajoutée (macOS)",
+   "version": "2.1.346",
+   "date_publication": null,
+   "type": "nouveaute",
+   "resume": "Fiche ajoutée à la catégorie paramètres : sur macOS, `sandbox.allowNewRepositories` laisse les commandes en bac à sable cloner ou créer un dépôt Git dans un nouveau dossier, jusqu'à deux niveaux dans le dossier de travail ; un chemin commençant par un point reste bloqué. La page précise que cette clé affaiblit le bac à sable.",
+   "sources": [
+    {"url": "https://code.claude.com/docs/en/settings-reference#sandboxallownewrepositories", "libelle": "Claude Code — référence des réglages", "officielle": true}
+   ],
+   "certitude": "officiel",
+   "impact": "nul",
+   "pour_toi": null,
+   "projets_concernes": [],
+   "action": null,
+   "kb_refs": ["claude-code-parametres-sandbox-allownewrepositories"],
+   "contexte_sections": {},
+   "impact_equipe": null
+  },
+  {
+   "id": "kb-claude-code-parametres-precomputecompactionenabled",
+   "ids_bruts": ["kb-claude-code-parametres-precomputecompactionenabled"],
+   "produit": "claude-code",
+   "titre": "Base de référence : clé `precomputeCompactionEnabled` ajoutée (compaction préparée en arrière-plan)",
+   "version": null,
+   "date_publication": null,
+   "type": "nouveaute",
+   "resume": "Fiche ajoutée à la catégorie paramètres : avec `precomputeCompactionEnabled`, Claude Code peut résumer la conversation en arrière-plan avant que le contexte soit plein, pour raccourcir l'attente de la compaction automatique. Disponible sur les plans Pro, Max, Ultra et Team, en terminal interactif, en sessions d'arrière-plan et dans les sessions locales, SSH et WSL de l'app de bureau ; demande la récupération des feature flags.",
+   "sources": [
+    {"url": "https://code.claude.com/docs/en/settings-reference#precomputecompactionenabled", "libelle": "Claude Code — référence des réglages", "officielle": true}
+   ],
+   "certitude": "officiel",
+   "impact": "nul",
+   "pour_toi": null,
+   "projets_concernes": [],
+   "action": null,
+   "kb_refs": ["claude-code-parametres-precomputecompactionenabled"],
+   "contexte_sections": {},
+   "impact_equipe": null
+  }
+ ],
+ "ecartes": [
+  {"id": "x-2131398850896376021", "raison": "post X sans rapport"},
+  {"id": "x-2131398848014888976", "raison": "post X sans rapport"},
+  {"id": "https://claude.com/blog/giving-defenders-the-advantage-in-the-ai-transition", "raison": "article de bonnes pratiques de cybersécurité pour Claude Enterprise, sans lien avec les outils ni leurs conditions d'usage"}
+ ],
+ "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e"
+}

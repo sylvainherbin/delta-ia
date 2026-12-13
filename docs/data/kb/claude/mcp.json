@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "mcp",
- "maj_le": "2026-12-07",
+ "maj_le": "2026-12-12",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -46,8 +46,8 @@
   "projet.veille-shopify",
   "usage.hors-machine"
  ],
- "total": 60,
- "commentees": 55,
+ "total": 61,
+ "commentees": 61,
  "entrees": [
   {
    "id": "claude-code-mcp-add-a-connector-from-your-terminal",
@@ -108,7 +108,7 @@
    "categorie": "mcp",
    "nom": "Add a server from setup instructions written for another client",
    "gabarit": "complet",
-   "description": "Quand les instructions d'un serveur MCP visent Claude Desktop, Cursor ou un autre client et ne donnent pas de commande `claude mcp add`, on y cherche une URL, une commande de lancement ou un bloc JSON, puis on l'ajoute avec la commande correspondante (`--transport http` pour une URL).",
+   "description": "Quand les instructions d'un serveur MCP visent Claude Desktop, Cursor ou un autre client et ne donnent pas de commande `claude mcp add`, on y cherche une URL, une commande de lancement ou un bloc JSON `mcpServers`. Une URL `https://` s'ajoute avec `--transport http`, une commande de lancement après `--`, un bloc JSON avec `claude mcp add-json` (sans l'enveloppe `mcpServers`, avec un `type` pour une entrée `url`) ; chaque commande écrit en portée locale sauf `--scope project` ou `--scope user`.",
    "description_source": "MCP servers aren't specific to Claude Code, so a server's setup instructions may be written for Claude Desktop, Cursor, or another MCP client and give no claude mcp add command. To add the server, look in those instructions for a URL, a launch command, or a JSON block:",
    "usage": "claude mcp add --transport http example https://mcp.example.com/mcp",
    "usage_nature": "syntaxe",
@@ -117,7 +117,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Tu n'ajoutes des serveurs MCP que rarement (delta-ia, dont tu connais l'URL) ; la procédure sert seulement le jour où une documentation ne vise pas Claude Code."
+    "pourquoi": "Le seul serveur MCP que CONTEXTE.md décrit est le connecteur de référence, dont l'adresse est connue ; la procédure ne sert que pour un serveur tiers documenté pour un autre client."
    },
    "sources": [
     {
@@ -126,11 +126,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Installing MCP servers",
-   "maj_le": "2026-11-30",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-09-23",
@@ -147,12 +147,28 @@
     {
      "date": "2026-11-30",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
-   "contexte_sections": null,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code.mcp": {
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Connecteur de référence décrit avec son adresse publique ; aucun autre serveur MCP cité."
+    }
+   },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "claude mcp add",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/mcp#add-a-server-from-setup-instructions-written-for-another-client"
+   }
   },
   {
    "id": "claude-code-mcp-answer-an-elicitation-request-in-a-cloud-session",
@@ -338,8 +354,8 @@
    "categorie": "mcp",
    "nom": "Automatic backgrounding of long tool calls",
    "gabarit": "complet",
-   "description": "Un appel d'outil MCP de la conversation principale encore en cours après deux minutes passe en tâche d'arrière-plan au lieu de bloquer la session ; Claude reçoit l'identifiant de la tâche et continue, le résultat arrive en notification. `/tasks` liste ces tâches et permet de les arrêter ; elles ne survivent pas à la sortie de la session, sauf les tâches MCP exécutées par le serveur lui-même.",
-   "description_source": "If a background call's detail view in /tasks says the call keeps running after you exit, see MCP tasks that run on the server.",
+   "description": "Un appel d'outil MCP de la conversation principale qui dure plus de deux minutes passe en tâche d'arrière-plan : Claude continue et reçoit le résultat à la fin de l'appel ; en Code Mode, un appel depuis du code attend jusqu'à dix minutes. `/tasks` suit ou arrête la tâche, sans garantie que le serveur s'arrête, et la tâche prend fin avec la session. `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` change le seuil (`0` coupe le mécanisme) ; les appels des sous-agents et du mode non interactif (sauf `CLAUDE_AUTO_BACKGROUND_TASKS=1`) ne passent pas en arrière-plan.",
+   "description_source": "An MCP tool call in the main conversation that runs past two minutes moves to a background task. Claude keeps working and gets the result when the call ends. In Code Mode, a call from code waits up to ten minutes before it becomes a background task, so that the code can get the result.",
    "usage": "/tasks",
    "usage_nature": "syntaxe",
    "exemple": "/tasks",
@@ -347,7 +363,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Comportement automatique, sans réglage à poser, et CONTEXTE.md ne décrit aucun outil MCP à appel long dans tes sessions."
+    "pourquoi": "Comportement automatique sans réglage à poser, et CONTEXTE.md ne décrit aucun appel long au connecteur de référence que les sessions consultent."
    },
    "sources": [
     {
@@ -356,11 +372,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Installing MCP servers",
-   "maj_le": "2026-11-19",
+   "maj_le": "2026-12-13",
    "historique": [
     {
      "date": "2026-09-23",
@@ -389,17 +405,36 @@
     {
      "date": "2026-11-19",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentée"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "Serveurs MCP décrits : connecteur delta-ia en HTTP et connecteurs de compte claude.ai, sans appel long signalé."
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Connecteur de référence consulté avant un choix, sans appel long décrit."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code MCP",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/mcp#automatic-backgrounding-of-long-tool-calls"
+   }
   },
   {
    "id": "claude-code-mcp-automatic-reconnection",
@@ -473,6 +508,71 @@
    },
    "exemple_origine": "source",
    "impact_equipe": null
+  },
+  {
+   "id": "claude-code-mcp-choose-between-plugin-skills-and-mcp-skills",
+   "produit": "claude-code",
+   "categorie": "mcp",
+   "nom": "Choose between plugin skills and MCP skills",
+   "gabarit": "complet",
+   "description": "Critère de choix pour qui publie un plugin et un serveur MCP : le skill identique pour tous va dans le plugin, celui qui dépend du compte (organisation, rôle, réglages) se sert depuis le serveur. Recevoir un skill de plugin suppose d'avoir aussi le plugin.",
+   "description_source": "If you publish both a plugin and an MCP server, put a skill in the plugin when the skill is the same for every user. Serve a skill from the server when the skill's content depends on the user's account with your service, such as the account's organization, role, or settings. To get a plugin skill, users who connect to your server need the plugin too.",
+   "usage": "my-plugin",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md décrit un connecteur de référence consulté par les sessions, mais aucun skill servi par lui ni plugin publié par l'équipe."
+   },
+   "impact_equipe": null,
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/mcp#choose-between-plugin-skills-and-mcp-skills",
+     "libelle": "mcp",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code.mcp": {
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Le connecteur de référence est consulté par les sessions ; aucun skill servi par lui n'est décrit."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-mcp",
+   "groupe": "Use skills from MCP servers",
+   "maj_le": "2026-12-12",
+   "historique": [
+    {
+     "date": "2026-12-11",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "commentée"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "exemple impossible"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentée"
+    },
+    {
+     "date": "2026-12-12",
+     "changement": "commentaire révisé"
+    }
+   ],
+   "exemple_impossible": "Section de conseil (tableau de comparaison) : `skills/` y est un nom de dossier, pas une commande ni un bloc exécutable."
   },
   {
    "id": "claude-code-mcp-configure-tool-search",
@@ -690,16 +790,16 @@
    "categorie": "mcp",
    "nom": "Disable claude.ai connectors",
    "gabarit": "complet",
-   "description": "Le réglage `disableClaudeAiConnectors: true` coupe les connecteurs claude.ai que Claude Code récupère lui-même, dans n'importe quelle portée de réglages ; il n'agit pas sur les connecteurs livrés par un hôte cloud ou par l'app de bureau. `ENABLE_CLAUDEAI_MCP_SERVERS=false` produit le même effet pour la session de shell courante, et `deniedMcpServers` bloque un connecteur précis par nom ou par URL.",
-   "description_source": "Claude Code applies disableClaudeAiConnectors only to the connectors it fetches itself, not to the connectors a cloud host or the desktop app delivers. To turn off the connectors it fetches, set the setting to true in any settings scope:",
+   "description": "Le réglage `disableClaudeAiConnectors: true`, dans n'importe quelle portée de réglages, coupe les connecteurs claude.ai que Claude Code récupère lui-même ; les connecteurs livrés par un hôte cloud restent actifs. `ENABLE_CLAUDEAI_MCP_SERVERS=false` produit le même effet pour la session de shell courante, `deniedMcpServers` bloque un connecteur précis, et `/mcp` active ou coupe un connecteur pour le seul projet courant.",
+   "description_source": "To turn off the claude.ai connectors that Claude Code fetches itself, set the disableClaudeAiConnectors setting to true in any settings scope:",
    "usage": "{\n  \"disableClaudeAiConnectors\": true\n}",
    "usage_nature": "syntaxe",
    "exemple": "ENABLE_CLAUDEAI_MCP_SERVERS=false claude",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "C'est la réponse technique à l'écart de trading-sim, qui reçoit les connecteurs de compte (Delta-IA, Vercel, Gmail…) malgré sa règle « aucun accès web » : `disableClaudeAiConnectors: true` dans son `.claude/settings.json` les fermerait tous ; la décision revient à Work, qui a reçu la question."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun connecteur claude.ai à fermer. Si le connecteur de référence de l'équipe était ajouté comme connecteur claude.ai, ce réglage le couperait aussi dans le terminal : `deniedMcpServers` ou `/mcp` visent un connecteur précis."
    },
    "sources": [
     {
@@ -712,7 +812,7 @@
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Use MCP servers from claude.ai",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-13",
    "historique": [
     {
      "date": "2026-09-23",
@@ -733,59 +833,77 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Claude Code applies disableClaudeAiConnectors only to the connectors it fetches itself, not to the connectors a cloud host or the desktop app delivers. To turn off the connectors it fetches, set the setting to true in any settings scope:",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le réglage `disableClaudeAiConnectors` mis à `true` désactive les connecteurs claude.ai que Claude Code récupère lui-même, et il peut être posé dans n'importe quelle portée de réglages.",
+       "source": "https://code.claude.com/docs/en/mcp#disable-claudeai-connectors",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le réglage `disableClaudeAiConnectors` change de nom ou de portée, ou disparaît de la documentation."
+      },
+      {
+       "affirmation": "`disableClaudeAiConnectors` ne s'applique pas aux connecteurs livrés par un hôte cloud ou par l'app de bureau.",
+       "source": "https://code.claude.com/docs/en/mcp#disable-claudeai-connectors",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation étend le réglage aux connecteurs fournis par un hôte cloud ou par l'app de bureau."
+      },
+      {
+       "affirmation": "trading-sim reçoit quand même les connecteurs de compte claude.ai, Delta-IA compris, car son `.claude/settings.json` ne les liste pas dans son `deny`, ce qui est contraire à sa règle « aucun accès web en Lot 001 ».",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne signale plus l'écart trading-sim, par exemple parce que le `deny` a été ajouté."
+      },
+      {
+       "affirmation": "Sylvain a transmis la question du `deny` des connecteurs de trading-sim à Work.",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md indique que Work a tranché la question ou qu'elle ne lui est plus confiée."
+      },
+      {
+       "affirmation": "`claude mcp list` du 12/10/2026 montre le connecteur `claude.ai Vercel` connecté, après sa fermeture par Sylvain le 24/09 puis une nouvelle autorisation.",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md indique que le connecteur claude.ai Vercel est de nouveau fermé."
+      },
+      {
+       "affirmation": "La politique de capacités de trading-sim prévoit d'interdire WebFetch, WebSearch, le navigateur et tous les connecteurs claude.ai (Gmail, Drive, Notion…) sur ce projet.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus cette politique de capacités pour trading-sim."
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "écart trading-sim : connecteurs de compte reçus faute de deny ; question transmise à Work ; Vercel de nouveau connecté le 12/10"
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "politique de capacités : aucun connecteur claude.ai ni accès web sur ce projet"
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Les sessions consultent le connecteur de référence avant un choix : à ne pas couper par erreur."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "Le réglage `disableClaudeAiConnectors` mis à `true` désactive les connecteurs claude.ai que Claude Code récupère lui-même, et il peut être posé dans n'importe quelle portée de réglages.",
-     "source": "https://code.claude.com/docs/en/mcp#disable-claudeai-connectors",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le réglage `disableClaudeAiConnectors` change de nom ou de portée, ou disparaît de la documentation."
-    },
-    {
-     "affirmation": "`disableClaudeAiConnectors` ne s'applique pas aux connecteurs livrés par un hôte cloud ou par l'app de bureau.",
-     "source": "https://code.claude.com/docs/en/mcp#disable-claudeai-connectors",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation étend le réglage aux connecteurs fournis par un hôte cloud ou par l'app de bureau."
-    },
-    {
-     "affirmation": "trading-sim reçoit quand même les connecteurs de compte claude.ai, Delta-IA compris, car son `.claude/settings.json` ne les liste pas dans son `deny`, ce qui est contraire à sa règle « aucun accès web en Lot 001 ».",
-     "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne signale plus l'écart trading-sim, par exemple parce que le `deny` a été ajouté."
-    },
-    {
-     "affirmation": "Sylvain a transmis la question du `deny` des connecteurs de trading-sim à Work.",
-     "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md indique que Work a tranché la question ou qu'elle ne lui est plus confiée."
-    },
-    {
-     "affirmation": "`claude mcp list` du 12/10/2026 montre le connecteur `claude.ai Vercel` connecté, après sa fermeture par Sylvain le 24/09 puis une nouvelle autorisation.",
-     "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md indique que le connecteur claude.ai Vercel est de nouveau fermé."
-    },
-    {
-     "affirmation": "La politique de capacités de trading-sim prévoit d'interdire WebFetch, WebSearch, le navigateur et tous les connecteurs claude.ai (Gmail, Drive, Notion…) sur ce projet.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus cette politique de capacités pour trading-sim."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code disableClaudeAiConnectors",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/mcp#disable-claudeai-connectors"
+   }
   },
   {
    "id": "claude-code-mcp-dynamic-tool-updates",
@@ -1222,8 +1340,8 @@
    "categorie": "mcp",
    "nom": "How connectors reach Claude Code",
    "gabarit": "complet",
-   "description": "Les connecteurs claude.ai arrivent différemment selon le lieu de la session : récupérés par Claude Code lui-même dans le terminal, transmis par l'hôte dans les sessions cloud, injectés par l'app de bureau dans ses sessions locales et SSH. `disableClaudeAiConnectors`, `ENABLE_CLAUDEAI_MCP_SERVERS` et `allowAllClaudeAiMcps` n'agissent que sur le premier cas ; dans l'app de bureau, seul le débranchement sur claude.ai/customize/connectors écarte un connecteur.",
-   "description_source": "Which settings govern a claude.ai connector depends on where your session runs, because only some sessions fetch connectors from claude.ai themselves. Each row below names how connectors arrive in one kind of session and what controls them there. The desktop app's WSL sessions have no row because connectors are still rolling out to them.",
+   "description": "Les connecteurs claude.ai arrivent différemment selon le lieu de la session : récupérés par Claude Code lui-même dans le terminal, VS Code, JetBrains et l'Agent SDK ; transmis par l'hôte dans les sessions cloud ; livrés par l'app de bureau dans ses sessions locales et SSH. Les réglages de la section et la configuration MCP gérée ne gouvernent que le premier cas ; dans le cloud, une liste d'autorisation limitée aux réglages gérés sert à les bloquer.",
+   "description_source": "This table shows how claude.ai connectors reach each kind of session and which settings control them there. The desktop app's WSL sessions have no row because connectors are still rolling out to them.",
    "usage": "managed-mcp.json",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -1231,7 +1349,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Page de référence sans rien à essayer : tes sessions durables tournent dans le terminal sous tmux, où Claude Code récupère lui-même les connecteurs de compte, ce qui éclaire la question du `deny` sur trading-sim."
+    "pourquoi": "Page de référence sans rien à essayer : l'équipe utilise Claude Code en CLI, cas où Claude Code récupère lui-même les connecteurs claude.ai et où les réglages de la page s'appliquent."
    },
    "sources": [
     {
@@ -1244,7 +1362,7 @@
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Use MCP servers from claude.ai",
-   "maj_le": "2026-11-07",
+   "maj_le": "2026-12-13",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1273,21 +1391,32 @@
     {
      "date": "2026-11-07",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables de terminal, sous tmux, via `claude-session@<nom>`."
-    },
-    "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "Connecteurs de compte appliqués par défaut à tous les projets ; écart trading-sim sans `deny`."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI : seul le cas du terminal concerne l'équipe."
     }
    },
    "exemple_impossible": "Usage = nom du fichier géré `managed-mcp.json` ; son contenu n'est pas dans la source de la fiche",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code MCP",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/mcp#how-connectors-reach-claude-code"
+   }
   },
   {
    "id": "claude-code-mcp-images-in-tool-results",
@@ -1356,16 +1485,16 @@
    "categorie": "mcp",
    "nom": "Local scope",
    "gabarit": "complet",
-   "description": "Portée par défaut : le serveur n'est chargé que dans le projet où on l'a ajouté, reste privé, et Claude Code l'enregistre dans `~/.claude.json` sous le chemin de ce projet. Elle convient aux serveurs personnels, expérimentaux ou porteurs d'identifiants à garder hors du dépôt.",
+   "description": "Portée par défaut d'un serveur MCP : il n'est chargé que dans le projet où on l'a ajouté, reste privé, et Claude Code l'enregistre dans `~/.claude.json` sous le chemin de ce projet. Elle convient aux serveurs personnels, expérimentaux ou porteurs d'identifiants à garder hors du dépôt ; `--scope project` ou `--scope user` changent cette portée.",
    "description_source": "Local scope is the default. A local-scoped server loads only in the project where you added it and stays private to you. Claude Code stores it in ~/.claude.json under that project's path. Use local scope for personal development servers, experimental configurations, or servers with credentials you don't want in version control.",
    "usage": "# Add a local-scoped server (default)\nclaude mcp add --transport http stripe https://mcp.stripe.com\n\n# Explicitly specify local scope\nclaude mcp add --transport http stripe --scope local https://mcp.stripe.com",
    "usage_nature": "syntaxe",
    "exemple": "claude mcp add --transport http --scope local delta-ia https://delta-mcp-ruddy.vercel.app/mcp",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "C'est la portée choisie pour delta-ia le 24/09, dans `~/projets` et `~/projets/delta-ia` ; comme elle suit le dossier de travail, elle tient trading-sim à l'écart, session-trading travaillant dans `~/projets/trading-sim`."
+    "verdict": "tester",
+    "pourquoi": "Les sessions consultent le connecteur de référence et chaque développeur livre depuis son worktree : un connecteur ajouté en portée locale, rangé sous le chemin d'un projet, pourrait manquer dans un worktree au chemin différent. L'essai : dans un worktree neuf de delta-ia, vérifier que le connecteur se charge, sinon l'ajouter sous la portée voulue."
    },
    "sources": [
     {
@@ -1374,11 +1503,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "MCP installation scopes",
-   "maj_le": "2026-11-24",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1432,17 +1561,54 @@
       }
      ],
      "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "delta-ia ajouté en `--scope local` dans ~/projets et ~/projets/delta-ia ; portée liée au cwd, absent de trading-sim."
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Les sessions consultent le connecteur de référence, d'adresse publique connue."
+    },
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Chaque développeur livre une branche depuis son worktree."
     }
    },
    "exemple_origine": "compose",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "claude mcp add --scope local",
+    "niveau": "surveiller",
+    "action": "Vérifier dans un worktree neuf que le connecteur de référence se charge, et sinon l'ajouter sous la portée voulue.",
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/mcp#local-scope"
+   },
+   "provenance": [
+    {
+     "affirmation": "La portée locale est la portée par défaut : le serveur ne se charge que dans le projet où il a été ajouté et Claude Code l'enregistre dans ~/.claude.json sous le chemin de ce projet.",
+     "source": "https://code.claude.com/docs/en/mcp#local-scope",
+     "releve_le": "2026-12-09",
+     "caduc_si": "La documentation change la portée par défaut ou le rattachement de la portée locale au chemin du projet."
+    },
+    {
+     "affirmation": "Les sessions consultent le connecteur de référence, dont l'adresse publique est donnée dans CONTEXTE.md.",
+     "source": "contexte:config.claude-code.mcp",
+     "releve_le": "2026-12-09",
+     "caduc_si": "CONTEXTE.md ne décrit plus la consultation du connecteur par les sessions."
+    },
+    {
+     "affirmation": "Un développeur livre une branche depuis son worktree.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-09",
+     "caduc_si": "Les livraisons ne passent plus par un worktree par développeur."
+    }
+   ]
   },
   {
    "id": "claude-code-mcp-managing-your-servers",
@@ -1789,7 +1955,7 @@
    "categorie": "mcp",
    "nom": "MCP tasks that run on the server",
    "gabarit": "complet",
-   "description": "Une tâche MCP est un travail long (export de rapport, build) que le serveur exécute lui-même ; l'appel d'outil de Claude rend la main dès que le serveur l'accepte, et le transcript indique la fin (« MCP task … completed »).",
+   "description": "Une tâche MCP est un travail long (export de rapport, build) que le serveur exécute lui-même grâce à l'extension MCP tasks ; l'appel d'outil de Claude rend la main dès que le serveur accepte le travail, et le transcript indique la fin (« MCP task … completed »), le résultat allant à Claude. Une tâche d'un serveur distant continue après la sortie ; `/tasks` puis `x` demande son annulation. Il faut Claude Code 2.1.304 ou plus.",
    "description_source": "An MCP task is a long job, such as a report export or a build, that an MCP server runs itself using the MCP tasks extension. In the main conversation, Claude's tool call returns once the server accepts the job, so Claude keeps working unless you make Claude wait. When the job ends, the transcript says so and Claude gets the result. Ask Claude for it.",
    "usage": "MCP task <server task id> (<server>/<tool>) completed.",
    "usage_nature": "syntaxe",
@@ -1798,7 +1964,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucun serveur MCP décrit dans CONTEXTE.md ne renvoie de tâche longue ; l'entrée ne change rien à tes sessions."
+    "pourquoi": "CONTEXTE.md ne décrit aucun serveur MCP qui lance des tâches longues ; le connecteur de référence sert à consulter des fiches."
    },
    "sources": [
     {
@@ -1807,18 +1973,18 @@
      "officielle": true
     }
    ],
-   "commentee": false,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "Seul le serveur delta-ia est décrit, sans tâche longue."
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Seul le connecteur de référence est décrit, consulté pour des fiches, sans tâche longue."
     }
    },
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Installing MCP servers",
-   "maj_le": "2026-11-25",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-10-24",
@@ -1835,10 +2001,21 @@
     {
      "date": "2026-11-25",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentée"
     }
    ],
    "exemple_impossible": "L'usage est le message affiché dans le transcript à la fin d'une tâche MCP, pas une commande ni une configuration à exécuter.",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "MCP tasks",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/mcp#mcp-tasks-that-run-on-the-server"
+   }
   },
   {
    "id": "claude-code-mcp-option-1-add-a-remote-http-server",
@@ -2503,7 +2680,7 @@
    "categorie": "mcp",
    "nom": "Restrict OAuth scopes",
    "gabarit": "complet",
-   "description": "`oauth.scopes` fixe les autorisations OAuth demandées lors de la connexion, pour limiter un serveur à un sous-ensemble approuvé quand le serveur d'autorisation en propose davantage.",
+   "description": "`oauth.scopes` fixe les autorisations OAuth que Claude Code demande lors de la connexion, en une chaîne séparée par des espaces, pour limiter un serveur à un sous-ensemble approuvé quand le serveur d'autorisation en propose davantage. Il prime sur `authServerMetadataUrl` et sur les autorisations découvertes ; `offline_access` est ajouté s'il est annoncé.",
    "description_source": "Set oauth.scopes to pin the scopes Claude Code requests during the authorization flow. This is the supported way to restrict an MCP server to an approved subset when the upstream authorization server advertises more scopes than you want to grant. The value is a single space-separated string, matching the scope parameter format in RFC 6749 §3.3.",
    "usage": "{\n  \"mcpServers\": {\n    \"slack\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.slack.com/mcp\",\n      \"oauth\": {\n        \"scopes\": \"channels:read chat:write search:read\"\n      }\n    }\n  }\n}",
    "usage_nature": "syntaxe",
@@ -2512,7 +2689,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "CONTEXTE.md ne décrit aucun serveur MCP qui exige ce type d'authentification ; delta-ia n'en a aucune."
+    "pourquoi": "CONTEXTE.md ne décrit aucun serveur MCP connecté par OAuth ; le connecteur de référence est décrit par sa seule adresse publique."
    },
    "sources": [
     {
@@ -2521,11 +2698,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Authenticate with remote MCP servers",
-   "maj_le": "2026-11-25",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2542,12 +2719,28 @@
     {
      "date": "2026-11-25",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
-   "contexte_sections": null,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code.mcp": {
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Connecteur de référence décrit par son adresse publique, sans authentification OAuth citée."
+    }
+   },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "oauth.scopes",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/mcp#restrict-oauth-scopes"
+   }
   },
   {
    "id": "claude-code-mcp-scope-hierarchy-and-precedence",
@@ -2926,8 +3119,8 @@
    "categorie": "mcp",
    "nom": "Time limits on MCP tool calls",
    "gabarit": "complet",
-   "description": "Borner la durée d'un appel d'outil MCP : champ `timeout` (millisecondes) dans l'entrée du serveur, ou variable `MCP_TOOL_TIMEOUT` pour tous les serveurs. Un appel sans réponse ni progression s'interrompt aussi après 5 minutes (HTTP, SSE) ou 30 minutes (stdio).",
-   "description_source": "To limit how long an MCP tool call can run:",
+   "description": "Borner la durée d'un appel d'outil MCP : champ `timeout` (millisecondes, au moins 1000) dans l'entrée du serveur, prioritaire sur `MCP_TOOL_TIMEOUT`, qui vaut pour tous les serveurs et laisse environ 28 heures s'il n'est pas défini. Un appel sans réponse ni progression échoue après 5 minutes (HTTP, SSE, WebSocket, connecteurs claude.ai) ou 30 minutes (stdio), réglable par `CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT` ; `MCP_TIMEOUT` allonge les 60 secondes accordées à un serveur distant pour commencer à répondre.",
+   "description_source": "To limit how long an MCP tool call can run, set a value in milliseconds:",
    "usage": "timeout",
    "usage_nature": "syntaxe",
    "exemple": "\"timeout\": 600000",
@@ -2935,7 +3128,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "CONTEXTE.md ne rapporte aucun appel MCP bloqué ou trop long ; la valeur par défaut suffit tant que delta-ia répond normalement."
+    "pourquoi": "CONTEXTE.md ne rapporte aucun appel bloqué ou trop long au connecteur de référence ; les valeurs par défaut n'appellent aucun réglage."
    },
    "sources": [
     {
@@ -2945,17 +3138,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "Serveur delta-ia en HTTP, sans incident de durée d'appel décrit."
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Connecteur de référence consulté avant un choix, sans incident de durée d'appel décrit."
     }
    },
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Installing MCP servers",
-   "maj_le": "2026-10-24",
+   "maj_le": "2026-12-13",
    "historique": [
     {
      "date": "2026-10-24",
@@ -2968,10 +3161,25 @@
     {
      "date": "2026-10-24",
      "changement": "exemple ajouté"
+    },
+    {
+     "date": "2026-12-11",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentée"
     }
    ],
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code MCP",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/mcp#time-limits-on-mcp-tool-calls"
+   }
   },
   {
    "id": "claude-code-mcp-tool-search-for-mcp-server-authors",
@@ -3760,10 +3968,10 @@
    "usage_nature": "etapes",
    "exemple": null,
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "Tu utilises les connecteurs de Claude ; Gmail, Drive, Calendar, Canva et GoDaddy sont connectés mais jamais appelés dans Claude Code (piste 9) : Customize > Connectors permet de déconnecter ceux dont tu ne te sers pas non plus dans l'app, comme la page le conseille."
+    "verdict": "ignorer",
+    "pourquoi": "Le connecteur de référence que CONTEXTE.md décrit est consulté par les sessions Claude Code en CLI ; aucun usage des connecteurs de l'app Claude n'est décrit."
    },
    "sources": [
     {
@@ -3776,7 +3984,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-10-26",
+   "maj_le": "2026-12-09",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3871,40 +4079,61 @@
     {
      "date": "2026-10-26",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Customize > Connectors permet, pour chaque service connecté, de le déconnecter, de modifier ses réglages de connexion ou de revoir ses droits ; la page conseille de déconnecter les services dont on n'a plus besoin.",
+       "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities",
+       "releve_le": "2026-10-26",
+       "caduc_si": "La page change le chemin de gestion des connecteurs ou retire la déconnexion d'un service."
+      },
+      {
+       "affirmation": "Sylvain utilise les connecteurs de Claude, avec les artefacts et les skills.",
+       "source": "contexte:usage.hors-machine",
+       "releve_le": "2026-10-26",
+       "caduc_si": "CONTEXTE.md ne cite plus les connecteurs parmi les fonctions de Claude utilisées."
+      },
+      {
+       "affirmation": "Gmail, Drive, Calendar, Canva et GoDaddy sont connectés mais jamais appelés dans Claude Code (piste 9).",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-26",
+       "caduc_si": "La piste 9 est close ou ces connecteurs sont retirés."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "utiliser",
+      "pourquoi": "Tu utilises les connecteurs de Claude ; Gmail, Drive, Calendar, Canva et GoDaddy sont connectés mais jamais appelés dans Claude Code (piste 9) : Customize > Connectors permet de déconnecter ceux dont tu ne te sers pas non plus dans l'app, comme la page le conseille."
+     },
+     "raison": "section:usage.hors-machine"
+    },
+    {
+     "date": "2026-12-09",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Claude : connecteurs cités parmi les fonctions utilisées."
-    },
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 9 : Gmail, Drive, Calendar, Canva et GoDaddy connectés mais jamais appelés dans Claude Code."
+    "config.claude-code.mcp": {
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Connecteur de référence consulté par les sessions Claude Code, pas par l'app Claude."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "Customize > Connectors permet, pour chaque service connecté, de le déconnecter, de modifier ses réglages de connexion ou de revoir ses droits ; la page conseille de déconnecter les services dont on n'a plus besoin.",
-     "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities",
-     "releve_le": "2026-10-26",
-     "caduc_si": "La page change le chemin de gestion des connecteurs ou retire la déconnexion d'un service."
-    },
-    {
-     "affirmation": "Sylvain utilise les connecteurs de Claude, avec les artefacts et les skills.",
-     "source": "contexte:usage.hors-machine",
-     "releve_le": "2026-10-26",
-     "caduc_si": "CONTEXTE.md ne cite plus les connecteurs parmi les fonctions de Claude utilisées."
-    },
-    {
-     "affirmation": "Gmail, Drive, Calendar, Canva et GoDaddy sont connectés mais jamais appelés dans Claude Code (piste 9).",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-26",
-     "caduc_si": "La piste 9 est close ou ces connecteurs sont retirés."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude, connecteurs de l'app",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+   }
   },
   {
    "id": "claude-mcp-page-11725091-when-to-use-desktop-and-web-connectors",

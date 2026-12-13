@@ -1,0 +1,575 @@
+{
+  "date": "2026-12-11",
+  "perimetre": "claude",
+  "agent": "claude-code",
+  "genere_le": "2026-12-11T03:05:09+00:00",
+  "contrat": "equipe-1",
+  "synthese": "Compte et quotas : trois informations touchent les limites sans en changer le chiffre. Claude Code 2.1.345 affiche que le mode fast puise dans les crédits d'usage (`/fast`). Le blog d'Anthropic dit que le travail fait avec Claude Duet, sorti de l'aperçu le 10/12, utilise les mêmes limites que Claude et Claude Code. La page d'aide « Models, usage, and limits in Claude Code » recommande maintenant Opus plutôt que Sonnet pour la plupart des tâches de code. Les jauges de `rapports/usage.json` (relevé du 11/12 à 03 h 01 UTC) : Claude semaine à 66 % et semaine Fable à 67 % (remise à zéro le 13/12 à 16 h 00 UTC), ChatGPT semaine à 44 % (remise à zéro le 17/12 à 07 h 27 UTC), session 5 h non mesurée ; le seuil d'alerte de 80 % n'est pas atteint. Claude Code 2.1.345, installée et à jour, corrige aussi des worktrees de sous-agents verrouillés et des commandes Bash de sous-agents parallèles bloquées.",
+  "sources_en_echec": [],
+  "elements": [
+    {
+      "id": "claude-code-2.1.345",
+      "ids_bruts": [
+        "claude-code-2.1.345"
+      ],
+      "produit": "claude-code",
+      "titre": "Claude Code 2.1.345 : avis « le mode fast puise dans les crédits d'usage », correctifs de worktrees et de Bash des sous-agents, `claude login` renvoie à `claude auth login`",
+      "version": "2.1.345",
+      "date_publication": "2026-12-10",
+      "type": "nouveaute",
+      "resume": "Ajouts : un avis pour les abonnés dit que le mode fast puise dans les crédits d'usage, au démarrage quand il est activé et dans `/fast` ; `p` dans `/workflows` reprend un workflow échoué ou arrêté sans relancer les agents terminés ; les messages que les garde-fous classent comme cryptanalyse passent de Fable 5.2 à Fable 5.1 et d'Opus 5.5 à Opus 5 ; `model` et `context_window.context_window_size` arrivent dans les hooks d'outil, de permission et Stop ; `/release-notes` devient `/changelog` (l'ancien nom marche encore) ; `claude login` et `claude logout` renvoient vers `claude auth login` et `claude auth logout` ; nouvelles clés gérées `permissions.webFetchAllowRulesSkipAsk` et `sandbox.allowManagedExcludedCommandsOnly`. Changements : le mode auto ignore les approbations des hooks de skills, de commandes et d'agents, et `sandbox.autoAllowBashIfSandboxed` n'approuve plus les commandes en bac à sable ; les réglages `sandbox` gérés invalides ne sont plus ignorés (rupture, depuis 2.1.283) ; en mode plan, Claude décide d'utiliser ou non les agents Explore et Plan. Correctifs : worktrees de sous-agents restés verrouillés après le travail en arrière-plan ou supprimés quand un message arrive, Bash de sous-agents parallèles qui attendent parfois des minutes quand `git status` est lent, sessions en worktree et sous-agents qui refusaient des commandes Bash ordinaires (boucles, `source`), sous-agents d'une tâche planifiée qui recevaient toute la tâche, forte mémoire à chaque prompt lors d'éditions de très gros fichiers. La note détaille aussi le runner autohébergé (plusieurs ruptures), VS Code et Claude Code sur le web.",
+      "sources": [
+        {
+          "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21345",
+          "libelle": "Claude Code 2.1.345 — CHANGELOG.md",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "fort",
+      "pour_toi": "Le mode fast puise dans les crédits d'usage, et Claude Code 2.1.345 l'affiche maintenant : elle est installée et à jour (`docs/data/versions.json`), mais la note ne dit pas si ce prélèvement est nouveau ni si une limite change, et CONTEXTE.md ne dit pas que l'équipe utilise `/fast`. Les comptes Claude servent à planifier le travail et Claude semaine est à 66 % (`rapports/usage.json`, relevé du 11/12 à 03 h 01 UTC, remise à zéro le 13/12 à 16 h 00 UTC) : un mode fast activé dans une session de dev-claude consommerait des crédits d'usage. Les correctifs de worktrees et de Bash de sous-agents parallèles touchent le flux « un développeur livre une branche depuis son worktree » et les sous-agents explorateur et relecteur. La bascule d'Opus 5.5 vers Opus 5 ne vise que les messages classés cryptanalyse, que CONTEXTE.md ne décrit pas dans les missions de code. Les connexions Workforce Identity (Vertex AI) et Entra ID (Foundry) de `/login` visent des organisations gérées par une console d'administration Enterprise, que CONTEXTE.md ne décrit pas. `/workflows`, les hooks et les réglages gérés ne sont pas décrits dans CONTEXTE.md : aucun effet connu.",
+      "projets_concernes": [
+        "delta-ia"
+      ],
+      "action": {
+        "description": "Lancer `/fast` dans une session de dev-claude de `delta-ia` pour lire l'avis sur les crédits d'usage, laisser le mode fast coupé avec `/fast off` tant que le responsable du compte n'a pas décidé d'y consommer des crédits, et revérifier le 18/12/2026.",
+        "etapes": [
+          "Commande : `/fast` (syntaxe `/fast [on|off]`, fiche `claude-code-commandes-fast`) ; essai : depuis une session de dev-claude qui travaille sur `delta-ia` ; résultat attendu : l'écran indique si le mode fast est actif et affiche l'avis qu'il puise dans les crédits d'usage ; `/fast off` le coupe. Geste du responsable du compte : décider, pour chaque compte Claude de l'équipe, si le mode fast peut consommer des crédits d'usage.",
+          "Revérifier le 18/12/2026, aucune échéance publiée, que `/fast` affiche toujours l'avis dans la version installée (`claude --version`) et que les notes de version ne signalent aucun changement de ce prélèvement."
+        ],
+        "effort": "5min"
+      },
+      "kb_refs": [
+        "claude-code-commandes-fast",
+        "claude-code-commandes-workflows",
+        "claude-code-commandes-release-notes",
+        "claude-code-commandes-claude-auth-login",
+        "claude-code-commandes-claude-auth-logout"
+      ],
+      "contexte_sections": {
+        "config.claude-code": {
+          "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+          "pourquoi": "Claude Code en CLI, plusieurs comptes dont les limites servent à planifier le travail."
+        },
+        "config.claude-code.sous-agents": {
+          "sha1": "a5779c91484048197dafff993f48a8a982194069",
+          "pourquoi": "Explorateur en lecture seule et relecteur indépendant : sous-agents touchés par les correctifs."
+        },
+        "methode.missions": {
+          "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+          "pourquoi": "Un développeur livre une branche depuis son worktree : flux touché par les correctifs de worktrees."
+        },
+        "methode.modeles-equipe": {
+          "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+          "pourquoi": "dev-claude emploie claude-opus-5-5 en mission de code : modèle visé par la bascule cryptanalyse."
+        }
+      },
+      "impact_equipe": {
+        "roles": [
+          "superviseur",
+          "chef-dev",
+          "dev-claude"
+        ],
+        "outil": "Mode fast de Claude Code (`/fast`)",
+        "niveau": "agir",
+        "action": "Lire l'avis de `/fast` et décider si le mode fast peut consommer des crédits d'usage sur chaque compte ; le laisser coupé sinon.",
+        "commande": "/fast [on|off]",
+        "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21345"
+      }
+    },
+    {
+      "id": "claude-aide-limites-claude-code-article",
+      "ids_bruts": [
+        "claude-aide-limites-claude-code-article"
+      ],
+      "produit": "claude",
+      "titre": "Page d'aide « Models, usage, and limits in Claude Code » : Opus devient le point de départ recommandé pour la plupart des tâches de code",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "revision": true,
+      "resume": "Le guide sur les modèles, l'usage et les limites de Claude Code change sa recommandation de modèle (modifiée : « Opus offers deeper reasoning… » → « Opus is the recommended starting point for most coding, and offers deeper reasoning… » ; modifiée : « Sonnet for most coding… ; Opus when you're genuinely stuck » → « Opus for most coding… ; Sonnet for lighter, well-scoped tasks ; Haiku for quick mechanical work »). Retirée : « Sonnet is the right choice for the large majority of coding work » ; ajoutée : « Sonnet is a good choice for lighter, well-scoped tasks ». La page indique toujours qu'Opus consomme nettement plus de quota (« uses meaningfully more of your quota ») ; aucune limite, aucun chiffre ni aucun tarif ne change.",
+      "sources": [
+        {
+          "url": "https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code#models-usage-and-limits-in-claude-code",
+          "libelle": "Claude — Models, usage, and limits in Claude Code (centre d'aide)",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "fort",
+      "pour_toi": "Aucune limite ni aucun tarif ne change : c'est la recommandation de modèle de la page qui s'inverse (Sonnet par défaut avant, Opus maintenant), alors qu'elle dit toujours qu'Opus consomme nettement plus de quota que Sonnet. L'équipe pratique déjà Opus 5.5 en effort high pour les missions de code de dev-claude et Sonnet 5.5 en high pour le relecteur Sonnet (`methode.modeles-equipe`) : cette page seule ne justifie aucun changement de couple. Claude semaine est à 66 % et la semaine Fable à 67 % (`rapports/usage.json`, relevé du 11/12 à 03 h 01 UTC, remise à zéro le 13/12 à 16 h 00 UTC), sous le seuil d'alerte de 80 %.",
+      "projets_concernes": [
+        "work-methods"
+      ],
+      "action": {
+        "description": "Revérifier le 18/12/2026, aucune échéance publiée, que la page recommande toujours Opus par défaut avant de citer ce défaut dans les critères de choix d'outil de `work-methods`.",
+        "etapes": [
+          "Commande : `/model` ; essai : depuis une session de dev-claude qui travaille sur `work-methods` ; résultat attendu : le modèle par défaut du compte et les modèles disponibles, à comparer au tableau de `methode.modeles-equipe` sans le modifier.",
+          "Revérifier le 18/12/2026 la page citée en source : la phrase « Opus is the recommended starting point for most coding » doit y figurer encore."
+        ],
+        "effort": "5min"
+      },
+      "kb_refs": [
+        "claude-code-commandes-model"
+      ],
+      "contexte_sections": {
+        "methode.modeles-equipe": {
+          "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+          "pourquoi": "Couples modèle/effort par rôle : Opus 5.5 en mission de code, Sonnet 5.5 en relecture."
+        },
+        "projet.work-methods": {
+          "sha1": "4d708de974efacea5400ce8285bff6a1f1cc9e05",
+          "pourquoi": "Dépôt des critères de choix d'outil et de modèle."
+        }
+      },
+      "impact_equipe": {
+        "roles": [
+          "chef-dev",
+          "dev-claude",
+          "relecteur-sonnet"
+        ],
+        "outil": "Choix de modèle dans Claude Code (`/model`)",
+        "niveau": "surveiller",
+        "action": "Comparer la recommandation de la page aux couples modèle/effort de l'équipe sans les changer.",
+        "commande": "/model",
+        "url": "https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code#models-usage-and-limits-in-claude-code"
+      }
+    },
+    {
+      "id": "claude-apps-notes-2026-12-10",
+      "ids_bruts": [
+        "claude-apps-notes-2026-12-10",
+        "https://claude.com/blog/claude-duet-waitlist-lifted",
+        "x-2131090969177334183",
+        "x-2131090972218196100",
+        "x-2131090975585914994",
+        "x-2131090978971033981",
+        "x-2131090980371575010",
+        "x-2131092474659541373"
+      ],
+      "produit": "claude",
+      "titre": "Claude Duet sort de l'aperçu pour les forfaits Pro, Max, Ultra et Team, avec les mêmes limites que Claude et Claude Code",
+      "version": null,
+      "date_publication": "2026-12-10",
+      "type": "nouveaute",
+      "resume": "Claude Duet, agent de travail qui consulte les outils connectés (courriel, agenda) et prend des tâches sans qu'on les lui demande, est disponible sans liste d'attente dans plus de 150 pays sur iOS, Android, Mac et le web, pour les forfaits Pro, Max, Ultra et Team ; les forfaits Enterprise demandent un accès bêta privé, et l'EEA, le Royaume-Uni et la Suisse viennent ensuite. Le blog dit que le travail fait avec Claude Duet utilise, dans le forfait, les mêmes limites que Claude et Claude Code ; il tourne par défaut sur Claude Opus 5.5 et peut démarrer une session Claude Code ou écrire à des sessions en cours, dans le cloud ou en local via Remote Control. La même note des apps annonce que l'invitation à un artifact s'accepte avec un compte Claude existant, même envoyée à une autre adresse. Plusieurs annonces sur X reprennent ces points.",
+      "sources": [
+        {
+          "url": "https://claude.com/resources/articles/claude-duet-waitlist-lifted",
+          "libelle": "Claude — Work has a new rhythm with Claude Duet (blog)",
+          "officielle": true
+        },
+        {
+          "url": "https://claude.com/changelog?product=claude",
+          "libelle": "Claude — notes de version des apps du 10/12",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/claudeai/status/2131090969177334183",
+          "libelle": "@claudeai — post du 10/12",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/ClaudeDevs/status/2131092474659541373",
+          "libelle": "@ClaudeDevs — post du 10/12",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "fort",
+      "pour_toi": "Aucune limite ne baisse ni ne monte : selon le blog, le travail fait avec Claude Duet puise dans les mêmes limites que Claude et Claude Code du forfait, ce n'est donc pas une capacité en plus. CONTEXTE.md ne décrit aucun usage de Claude Duet, et l'équipe développe en CLI avec Claude Code et Codex ; une session Duet, qui peut lancer ou relancer des sessions Claude Code, consommerait la même capacité que les sessions de dev-claude sur un compte partagé. Claude semaine est à 66 % (`rapports/usage.json`, relevé du 11/12 à 03 h 01 UTC, remise à zéro le 13/12 à 16 h 00 UTC).",
+      "projets_concernes": [],
+      "action": {
+        "description": "Avant d'activer Claude Duet sur un compte Claude qui porte des sessions de développement, le responsable du compte décide s'il accepte qu'il partage ces limites ; revérifier le 18/12/2026.",
+        "etapes": [
+          "Geste du responsable du compte : n'activer Claude Duet (application ou web) sur un compte Claude de l'équipe qu'après avoir décidé qu'il partage les limites des sessions Claude Code ; le blog ne publie aucune échéance.",
+          "Revérifier le 18/12/2026, aucune échéance publiée, la phrase du blog sur les limites ; résultat attendu : le blog et les notes des apps disent toujours « same limits as Claude and Claude Code »."
+        ],
+        "effort": "5min"
+      },
+      "kb_refs": [],
+      "contexte_sections": {
+        "config.claude-code": {
+          "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+          "pourquoi": "Plusieurs comptes Claude dont les limites servent à planifier le travail."
+        }
+      },
+      "impact_equipe": {
+        "roles": [
+          "superviseur"
+        ],
+        "outil": "Claude Duet (limites partagées avec Claude et Claude Code)",
+        "niveau": "surveiller",
+        "action": "Décider avant toute activation de Claude Duet s'il peut partager les limites d'un compte qui porte des sessions de développement.",
+        "commande": null,
+        "url": "https://claude.com/resources/articles/claude-duet-waitlist-lifted"
+      }
+    },
+    {
+      "id": "claude-aide-index-18944548",
+      "ids_bruts": [
+        "claude-aide-index-18944548"
+      ],
+      "produit": "claude",
+      "titre": "Nouvel article d'aide : gérer Explore sur les forfaits Team et Enterprise, recommandations personnalisées comptées dans l'usage",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "L'article explique comment les propriétaires règlent Explore (bêta, web et Claude Desktop) : activé par défaut sur Team, désactivé par défaut sur Enterprise. Les recommandations personnalisées, activées par défaut sur Team, sont choisies par Claude environ une fois par jour pour chaque utilisateur et comptent dans l'usage de cet utilisateur ; les rafraîchissements automatiques sont sautés quand ils utiliseraient des crédits d'usage, sauf sur les forfaits Enterprise facturés à l'usage. Les réglages sont sous Organization settings > Artifacts.",
+      "sources": [
+        {
+          "url": "https://support.claude.com/en/articles/18944548-manage-explore-on-team-and-enterprise-plans",
+          "libelle": "Claude — Manage Explore on Team and Enterprise plans (centre d'aide)",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "moyen",
+      "pour_toi": "CONTEXTE.md ne donne pas le forfait des comptes Claude et l'équipe utilise Claude Code en CLI, pas les artifacts de claude.ai ; l'article dit que sur Team les recommandations personnalisées d'Explore sont actives par défaut et comptent dans l'usage de chaque utilisateur, sans en chiffrer la part. Le geste qui tranche est de lire le forfait du compte et le réglage dans Organization settings > Artifacts.",
+      "projets_concernes": [],
+      "action": {
+        "description": "Sur un compte Team, un propriétaire ouvre Organization settings > Artifacts et décide d'activer ou non « Personalized recommendations » ; revérifier le 18/12/2026.",
+        "etapes": [
+          "Geste du responsable de chaque compte : ouvrir Organization settings > Artifacts sur claude.ai (propriétaire ou propriétaire principal) et lire l'état de « Personalized recommendations » ; le couper s'il ne sert pas.",
+          "Revérifier le 18/12/2026, aucune échéance publiée, que l'article dit toujours que ces recommandations comptent dans l'usage de l'utilisateur."
+        ],
+        "effort": "5min"
+      },
+      "kb_refs": [],
+      "contexte_sections": {
+        "config.claude-code": {
+          "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+          "pourquoi": "Plusieurs comptes Claude dont les limites servent à planifier le travail."
+        }
+      },
+      "impact_equipe": {
+        "roles": [
+          "superviseur"
+        ],
+        "outil": "Explore (artifacts claude.ai), recommandations personnalisées",
+        "niveau": "surveiller",
+        "action": "Lire le forfait de chaque compte et décider du réglage des recommandations personnalisées d'Explore.",
+        "commande": null,
+        "url": "https://support.claude.com/en/articles/18944548-manage-explore-on-team-and-enterprise-plans"
+      }
+    },
+    {
+      "id": "x-2131114528100237504",
+      "ids_bruts": [
+        "x-2131114528100237504",
+        "x-2131114531279741384",
+        "x-2131114535163658399"
+      ],
+      "produit": "claude",
+      "titre": "@ClaudeDevs détaille la mise en place de Claude Approvals (bêta Team et Enterprise) : fichier de politique, mode observe, règles par répertoire, classifieur de risque",
+      "version": null,
+      "date_publication": "2026-12-10",
+      "type": "nouveaute",
+      "resume": "Trois posts répondent aux questions sur Claude Approvals, en bêta sur les forfaits Team et Enterprise : partir d'un fichier de politique qui dit quelles PR Claude peut approuver et qui valide, le lancer d'abord en mode observe pour voir ce qu'il déciderait sur de vraies PR, puis ajouter des règles par partie du code (un répertoire exigeant une équipe donnée, Claude commentant sans approuver) et un classifieur de risque pour les PR à faible risque. Claude Code peut rédiger une politique à partir d'un fichier CODEOWNERS. Annoncé sur X, pas encore confirmé par la documentation consultée aujourd'hui.",
+      "sources": [
+        {
+          "url": "https://x.com/ClaudeDevs/status/2131114528100237504",
+          "libelle": "@ClaudeDevs — post du 10/12",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/ClaudeDevs/status/2131114531279741384",
+          "libelle": "@ClaudeDevs — post du 10/12 (règles par répertoire)",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/ClaudeDevs/status/2131114535163658399",
+          "libelle": "@ClaudeDevs — post du 10/12 (classifieur de risque)",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "faible",
+      "pour_toi": "La fiabilité des files de fusion est la première priorité de veille et `work-methods` décrit les méthodes de travail, mais CONTEXTE.md décrit la fusion comme confiée au chef d'intégration, sur Codex, après une relecture indépendante de la révision livrée : il ne mentionne ni PR GitHub, ni le forfait des comptes Claude, que la bêta exige (Team ou Enterprise). Le mode observe permettrait de lire les décisions sans les appliquer, si le forfait et les PR existent.",
+      "projets_concernes": [
+        "work-methods"
+      ],
+      "action": {
+        "description": "Ouvrir le post de mise en place et noter le format du fichier de politique et la façon de lancer le mode observe avant de le comparer à la voie d'approbation de `work-methods`.",
+        "etapes": [
+          "Ouvre https://x.com/ClaudeDevs/status/2131114528100237504 et suis le lien de mise en place ; résultat attendu : le format du fichier de politique et la commande ou le réglage du mode observe, à comparer à la relecture indépendante décrite pour `work-methods`."
+        ],
+        "effort": "30min"
+      },
+      "kb_refs": [],
+      "contexte_sections": {
+        "methode.missions": {
+          "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+          "pourquoi": "Relecteur sur la révision livrée puis fusion par le chef d'intégration."
+        },
+        "projet.work-methods": {
+          "sha1": "4d708de974efacea5400ce8285bff6a1f1cc9e05",
+          "pourquoi": "Dépôt des méthodes de travail et des critères de relecture."
+        }
+      },
+      "impact_equipe": {
+        "roles": [
+          "chef-dev",
+          "chef-integration"
+        ],
+        "outil": "Claude Approvals (bêta)",
+        "niveau": "surveiller",
+        "action": "Lire la mise en place annoncée et relever le format du fichier de politique et le mode observe.",
+        "commande": null,
+        "url": "https://x.com/ClaudeDevs/status/2131114528100237504"
+      }
+    },
+    {
+      "id": "anthropic-status-ny2cxjf1b0hr",
+      "ids_bruts": [
+        "anthropic-status-ny2cxjf1b0hr"
+      ],
+      "produit": "claude",
+      "titre": "Incident résolu : erreurs élevées sur Claude Fable 5.2, Claude Mythos 5.2 et Claude Opus 5.5 en mode fast",
+      "version": null,
+      "date_publication": "2026-12-11",
+      "type": "nouveaute",
+      "resume": "Incident de niveau major ouvert le 11/12 à 00 h 49 UTC et résolu à 01 h 17 UTC : des requêtes vers Claude Fable 5.2, Claude Mythos 5.2 et Claude Opus 5.5 en mode fast ont échoué plus souvent. L'impact a duré de 00 h 26 à 00 h 48 UTC pour Claude Mythos 5.2 et Claude Fable 5.2 ; composants touchés : claude.ai, l'API, Claude Code et Claude Cowork.",
+      "sources": [
+        {
+          "url": "https://status.claude.com/incidents/ny2cxjf1b0hr",
+          "libelle": "Claude Status — Elevated errors for Claude Fable 5.2, Claude Mythos 5.2 and Claude Opus 5.5 fast mode",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "claude-platform-notes-2026-12-10",
+      "ids_bruts": [
+        "claude-platform-notes-2026-12-10"
+      ],
+      "produit": "claude",
+      "titre": "Claude Platform : Admin API des tags de projet Enterprise en bêta, spans OpenTelemetry pour les Message Batches",
+      "version": null,
+      "date_publication": "2026-12-10",
+      "type": "nouveaute",
+      "resume": "L'Admin API (bêta) gère les tags de projet qui classent l'usage et le coût d'une organisation Claude Enterprise : liste des clés, ajout de valeurs, tags sur les projets claude.ai. L'API émet des spans `anthropic.messages.create` pour les requêtes d'un Message Batch au moment de leur traitement ; avec le contenu complet, ils incluent prompts et réponses, et un en-tête `traceparent` au drapeau d'échantillonnage coupé les désactive pour un lot.",
+      "sources": [
+        {
+          "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+          "libelle": "Claude Platform — notes de version",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "claude-apps-notes-2026-12-03",
+      "ids_bruts": [
+        "claude-apps-notes-2026-12-03"
+      ],
+      "produit": "claude",
+      "titre": "Claude Code : ajouter un serveur MCP distant comme connecteur claude.ai depuis le terminal",
+      "version": null,
+      "date_publication": "2026-12-03",
+      "type": "nouveaute",
+      "resume": "Sur les forfaits payants, un serveur MCP distant s'ajoute au compte claude.ai comme connecteur depuis Claude Code. D'après la fiche de la base, la commande est `claude mcp add --web <nom> <url>` ; elle attend la fin de la connexion sur claude.ai (10 minutes au plus), et `claude mcp remove` ne retire pas le connecteur du compte, qui se retire sur claude.ai/customize/connectors.",
+      "sources": [
+        {
+          "url": "https://claude.com/changelog?product=claude",
+          "libelle": "Claude — notes de version des apps du 03/12",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-code-mcp-add-a-connector-from-your-terminal"
+      ],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "x-2131062331207569431",
+      "ids_bruts": [
+        "x-2131062331207569431"
+      ],
+      "produit": "claude",
+      "titre": "@claudeai : Claude a maintenant un changelog commun aux apps, à Claude Code et à la Platform, avec flux RSS",
+      "version": null,
+      "date_publication": "2026-12-10",
+      "type": "nouveaute",
+      "resume": "Anthropic annonce un changelog unique pour les apps Claude, Claude Code et la Claude Platform, filtrable par produit et par stade de lancement, avec abonnement RSS. Les notes des apps suivies par Delta viennent déjà de cette page.",
+      "sources": [
+        {
+          "url": "https://x.com/claudeai/status/2131062331207569431",
+          "libelle": "@claudeai — post du 10/12",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "claude-apps-notes-2026-12-09",
+      "ids_bruts": [
+        "claude-apps-notes-2026-12-09",
+        "claude-apps-notes-2026-12-08",
+        "claude-apps-notes-2026-12-02",
+        "claude-platform-notes-2026-12-09"
+      ],
+      "produit": "claude",
+      "titre": "Notes des apps des 02, 08 et 09/12 et notes de la Platform du 09/12 : entrées ajoutées, retirées ou renommées après publication",
+      "version": null,
+      "date_publication": "2026-12-09",
+      "type": "nouveaute",
+      "revision": true,
+      "resume": "Notes des apps du 09/12, ajoutées : « Manage connector requests through the APIs » et « Compliance API now shows Microsoft Purview sensitivity labels in beta » (Enterprise). Notes du 08/12, ajoutées : « Workload Authorization Grant is now available in beta » (identifiants courts par agent de Claude Tag) et « Cowork usage tags are now in beta on third-party clouds ». Notes du 02/12 : plusieurs entrées retirées, dont « Block files and email by sensitivity label, now generally available » et « Access to Claude Science is moving into Claude ». Notes de la Platform du 09/12, modifiée : « Security posture » devient « Security center » (sorti de bêta pour Claude Enterprise).",
+      "sources": [
+        {
+          "url": "https://claude.com/changelog?product=claude",
+          "libelle": "Claude — notes de version des apps",
+          "officielle": true
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+          "libelle": "Claude Platform — notes de version",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "kb-claude-code-parametres-hook-interrupt",
+      "ids_bruts": [
+        "kb-claude-code-parametres-hook-interrupt"
+      ],
+      "produit": "claude-code",
+      "titre": "Base de référence : hook `Interrupt` ajouté",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Fiche ajoutée à la catégorie paramètres : l'événement de hook `Interrupt` s'exécute quand une interruption (par exemple Esc) met fin au tour de Claude dans la conversation principale, pour journaliser un tour interrompu ou nettoyer après lui. Claude Code ignore la sortie et le code de sortie du hook, sauf `terminalSequence`.",
+      "sources": [
+        {
+          "url": "https://code.claude.com/docs/en/hooks#interrupt",
+          "libelle": "Claude Code — hooks",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-code-parametres-hook-interrupt"
+      ],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "kb-claude-code-mcp-choose-between-plugin-skills-and-mcp-skills",
+      "ids_bruts": [
+        "kb-claude-code-mcp-choose-between-plugin-skills-and-mcp-skills"
+      ],
+      "produit": "claude-code",
+      "titre": "Base de référence : fiche « Choose between plugin skills and MCP skills » ajoutée",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Fiche ajoutée à la catégorie MCP : quand on publie un plugin et un serveur MCP, le skill identique pour tous les utilisateurs va dans le plugin, et le skill dont le contenu dépend du compte de l'utilisateur (organisation, rôle, réglages) se sert depuis le serveur ; recevoir un skill de plugin exige aussi le plugin.",
+      "sources": [
+        {
+          "url": "https://code.claude.com/docs/en/mcp#choose-between-plugin-skills-and-mcp-skills",
+          "libelle": "Claude Code — MCP",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-code-mcp-choose-between-plugin-skills-and-mcp-skills"
+      ],
+      "contexte_sections": {},
+      "impact_equipe": null
+    }
+  ],
+  "ecartes": [
+    {
+      "id": "x-2131186019987063040",
+      "raison": "post X sans rapport"
+    },
+    {
+      "id": "https://www.anthropic.com/news/risk-report-updates",
+      "raison": "mise à jour du rapport de risque d'Anthropic (politique de sécurité de l'entreprise), sans lien avec les outils ni leurs conditions d'usage"
+    },
+    {
+      "id": "x-2131077849541198230",
+      "raison": "post X sans rapport"
+    },
+    {
+      "id": "x-2131077848182280495",
+      "raison": "post X sans rapport"
+    },
+    {
+      "id": "x-2131077845481128265",
+      "raison": "post X sans rapport"
+    },
+    {
+      "id": "x-2131077842419245167",
+      "raison": "post X sans rapport"
+    },
+    {
+      "id": "x-2131077839361626254",
+      "raison": "post X sans rapport"
+    },
+    {
+      "id": "x-2131077836282945851",
+      "raison": "post X sans rapport"
+    },
+    {
+      "id": "x-2131077833720242306",
+      "raison": "post X sans rapport"
+    },
+    {
+      "id": "x-2131077831996387708",
+      "raison": "post X sans rapport"
+    },
+    {
+      "id": "x-2131077830750732795",
+      "raison": "post X sans rapport"
+    }
+  ],
+  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e"
+}

@@ -184,17 +184,36 @@ export class LecteurLocal {
     return doc;
   }
 
+  lireModeles() {
+    const commun = this.lireCommun("kb/modeles.json");
+    const propre = this.personnel().modeles;
+    if (!propre || !Array.isArray(commun.entrees)) return commun;
+    // L'identité du couple reste stable, y compris si un ancien miroir le contient encore.
+    const couples = new Map(commun.entrees.map((e) => [e.identite, e]));
+    for (const e of propre.entrees) if (!couples.has(e.identite)) couples.set(e.identite, e);
+    const modeles = { ...propre.modeles, ...commun.modeles };
+    return { ...commun, modeles, entrees: [...couples.values()], total: couples.size, total_modeles: Object.keys(modeles).length };
+  }
+
   // --- couche personnelle : overlay (import L1), couples modèle × effort et essais OPÉRER (L4) ---
   personnel() {
     const f = { overlay: path.join(this.e.personnel, "overlay.json"), couples: path.join(this.e.personnel, "modeles-efforts.json"),
       bilan: path.join(this.e.personnel, "reglages-bilan.json"), essais: path.join(this.e.personnel, "essais-operer.json"),
-      instance: path.join(this.e.personnel, "instance.json") };
+      instance: path.join(this.e.personnel, "instance.json"), modeles: path.join(this.e.personnel, "modeles-propres.json") };
     const generation = this.generation().generation;
     const suivi = generation ? path.join(this.e.personnel, "equipe", generation + ".json") : null;
     const s = Object.values(f).map(signature).join("|") + "|" + (suivi ? suivi + ":" + signature(suivi) : "");
     if (this.sig.personnel === s && this.p) return this.p;
     this.sig.personnel = s;
     const p = { statut: "absent", objets: null, couples: null, essais: null, bilan: null, instance: null, signature: s };
+    try {
+      const d = lireJsonFichier(f.modeles), c = d?.catalogue;
+      if (d?.schema === "delta.personnel" && d.schema_version === 1 && d.vue === "modeles_propres"
+          && c?.modeles && typeof c.modeles === "object" && !Array.isArray(c.modeles)
+          && Array.isArray(c.entrees) && c.entrees.every((e) => typeof e?.identite === "string" && Object.hasOwn(c.modeles, e.modele))) {
+        p.modeles = c;
+      }
+    } catch { /* catalogue propre absent ou illisible */ }
     try {
       const d = lireJsonFichier(f.overlay);
       if (d?.schema === "delta.personnel" && d.schema_version === 1 && d.vue === "overlay" && d.objets && typeof d.objets === "object") {

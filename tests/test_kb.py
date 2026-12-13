@@ -9,9 +9,10 @@ import pytest
 
 import fetch
 from conftest import FIXTURES_PROFILS, FauxClient, RACINE
+from deltalib import identifiants
 from deltalib.http import Reponse
 from deltalib.kb import catalogue as cat
-from deltalib.kb.documentation import charger_documentation, recuperer
+from deltalib.kb.documentation import charger_documentation, chemin_cache, recuperer
 from deltalib.kb.extracteurs import EXTRACTEURS, _garder_linux
 from deltalib.kb.markdown import cellules, sections, tableaux, usage_de
 from deltalib.kb.modeles import EntreeExtraite
@@ -259,6 +260,33 @@ def test_fusion_doc_en_echec_ne_retire_rien():
     assert m["retirees"] == [] and ent["claude-code-commandes-a"]["retiree"] is False
 
 
+def test_fusion_reconnait_identifiant_origine_et_url_masques(tmp_path, monkeypatch):
+    monkeypatch.setattr(identifiants, "utilisateurs_locaux", lambda: ("exemple",))
+    extrait = x("/exemple", "/action", origine="doc-exemple")
+    extrait.url += "#exemple"
+    entrees, modif = cat.fusionner({}, [extrait], {extrait.origine})
+    ident = "claude-code-commandes-utilisateur"
+    assert modif["ajoutees"] == [ident]
+    fiche = entrees[ident]
+    fiche["commentee"] = True
+    fiche["impact_equipe"] = {"roles": ["dev-claude"], "outil": "Claude Code", "niveau": "agir",
+                             "action": "Exécuter la commande.", "commande": "/action", "url": extrait.url}
+    fiche["sources"].append({"url": extrait.url, "libelle": "Lien ajouté", "officielle": True})
+    cat.ecrire(tmp_path, "claude", entrees)
+    publiees = cat.charger(tmp_path, "claude")
+    assert publiees[ident]["origine"] == "doc-utilisateur"
+    assert publiees[ident]["impact_equipe"]["url"].endswith("#utilisateur")
+
+    stables, modif = cat.fusionner(publiees, [extrait], {extrait.origine})
+    assert not any(modif.values())
+    assert stables[ident]["commentee"] and stables[ident]["impact_equipe"] == publiees[ident]["impact_equipe"]
+    assert len(stables[ident]["sources"]) == 1
+    _, modif = cat.fusionner(publiees, [], {extrait.origine})
+    assert modif["retirees"] == [ident]
+    _, modif = cat.fusionner(publiees, [], set(), docs_desactives={extrait.origine})
+    assert modif["retirees"] == [ident]
+
+
 def test_appliquer_commentaires_refuse_usage_et_champs_invalides():
     ent, _ = cat.fusionner({}, [x("/a", "/a")], {"doc-a"})
     k = "claude-code-commandes-a"
@@ -386,6 +414,35 @@ def test_fetch_kb_de_bout_en_bout(racine_kb, monkeypatch, capsys):
     modif = json.loads((racine_kb / "raw" / "kb" / "claude-modifications.json").read_text())
     assert not modif["ajoutees"] and not modif["usage_modifie"] and not modif["retirees"]
     assert "0 modifiée(s)" in capsys.readouterr().out
+
+
+def test_t7_usage_d_exemple_neutralise_ne_remet_pas_la_fiche_a_commenter(tmp_path, docs, monkeypatch):
+    monkeypatch.setattr(identifiants, "utilisateurs_locaux", lambda: ("exemple",))
+    doc = docs["cc-hooks"]
+    cache = chemin_cache(tmp_path, doc, "page")
+    cache.parent.mkdir(parents=True)
+    usage = json.dumps({"cwd": "/Users/" + "my-project/src"})
+    cache.write_text(f"## Hook events\n\n### CwdChanged\n\nExemple de changement de dossier.\n\n"
+                     f"```json\n{usage}\n```\n", encoding="utf-8")
+
+    ident = "claude-code-parametres-hook-cwdchanged"
+    premier = cat.mettre_a_jour(tmp_path, "claude", [doc])
+    assert premier["docs_extraites"] == [doc.id] and premier["ajoutees"] == [ident]
+    entrees = cat.charger(tmp_path, "claude")
+    fiche = entrees[ident]
+    assert json.loads(fiche["usage"]) == {"cwd": "<dossier-personnel>/my-project/src"}
+    assert fiche["description_source"] == "utilisateur de changement de dossier."
+    fiche["commentee"] = True
+    cat.ecrire(tmp_path, "claude", entrees)
+
+    second = cat.mettre_a_jour(tmp_path, "claude", [doc])
+    assert second["docs_extraites"] == [doc.id] and not second["echecs"]
+    assert second["usage_modifie"] == [], "T7 : la même source ne doit pas signaler de changement d'usage"
+    assert second["description_source_modifiee"] == [], "T7 : la même source ne doit pas signaler de changement de description"
+    assert ident not in second["a_commenter"]
+    apres = cat.charger(tmp_path, "claude")[ident]
+    assert apres["commentee"] is True
+    assert apres["historique"] == fiche["historique"]
 
 
 def test_fetch_kb_page_modifiee_repasse_en_attente(racine_kb, monkeypatch):

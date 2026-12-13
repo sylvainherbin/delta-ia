@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-09",
+  "perimetre": "openai",
+  "agent": "codex",
+  "genere_le": "2026-12-09T04:11:27+01:00",
+  "contrat": "equipe-1",
+  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+  "synthese": "Codex CLI 0.175.0 ajoute l’affichage des limites des fournisseurs personnalisés, sans nouvelle allocation annoncée. Sa restriction de -c/--config doit être qualifiée sur le lanceur de delta-ia avant mise à jour ; la CLI relevée reste en 0.173.0, et les anciennes commandes Cloud disparaissent. Le diff complet du worktree concerne les relectures de branches ; l’incident ChatGPT collecté est résolu, sans usage concerné établi pour l’équipe.",
+  "sources_en_echec": [],
+  "elements": [
+    {
+      "id": "rust-v0.175.0",
+      "ids_bruts": [
+        "rust-v0.175.0"
+      ],
+      "produit": "codex",
+      "titre": "Codex CLI 0.175.0 : exécution Cloud et restriction des surcharges de configuration",
+      "version": "0.175.0",
+      "date_publication": "2026-12-09",
+      "type": "changement_rupture",
+      "resume": "La version ajoute l’affichage dans `/status` des limites rapportées par les fournisseurs de modèles personnalisés, sans annoncer de nouvelle allocation. Elle déprécie `-c`/`--config`, désormais limités aux clés historiques, retire `codex cloud` et `codex apply`, et ajoute `codex exec --cloud`, `/diff` sur tout le worktree, `tui.max_conversation_width`, les raccourcis Unicode et les hooks déclarés dans `plugin.json`. Les correctifs couvrent notamment les répertoires `--add-dir`, la portée de `--approve-for-me` lors de nouvelles conversations et l’interruption de `codex exec` sous Unix quand un tube de sortie est bloqué.",
+      "sources": [
+        {
+          "url": "https://github.com/openai/codex/releases/tag/rust-v0.175.0",
+          "libelle": "Codex CLI 0.175.0",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "fort",
+      "pour_toi": "L’affichage des limites des fournisseurs personnalisés évolue, sans hausse ni baisse de l’allocation de l’équipe annoncée dans cette note. L’équipe utilise Codex CLI pour les missions et les relectures ; le relevé du 09/12 à 04:00 Paris donne 0.173.0, antérieure à cette publication. Pour delta-ia, le lanceur transmet ses réglages avec -c : la compatibilité des clés de permissions avec la liste historique acceptée reste à établir avant déploiement, sans panne constatée. La commande `/diff` depuis un sous-répertoire permet au relecteur d’examiner ensemble les changements indexés, non indexés et non suivis du worktree. L’exécution Cloud devient accessible aux scripts CLI, mais aucun recours à ce mode n’est déclaré dans le flux de preuves aux bancs. La largeur maximale du dialogue et les raccourcis Unicode concernent l’interface terminal des développeurs. L’affichage des limites personnalisées et les hooks de plugins sont disponibles dans cet outil ; leur usage par l’équipe n’est pas établi.",
+      "projets_concernes": [
+        "delta-ia"
+      ],
+      "action": {
+        "description": "Qualifier la version 0.175.0 sur le flux de relecture delta-ia et la compatibilité du lanceur avant déploiement ; revérifier le 10/12, aucune échéance publiée.",
+        "etapes": [
+          "Sur une installation d’essai 0.175.0, ouvrir `/diff` depuis un sous-répertoire du worktree delta-ia contenant déjà des changements indexés, non indexés et non suivis ; résultat attendu : les trois catégories du worktree complet sont visibles.",
+          "Confier au chef dev la qualification des clés passées par -c dans scripts/orchestrateur.py et scripts/orchestrateur.toml : identifier les clés réellement refusées et leur forme documentée en 0.175.0 avant toute migration. La cause potentielle est la restriction des clés acceptées, pas la charge du passage ; aucune correction n’est appliquée pendant la veille.",
+          "Pour le compte, le relevé du 09/12 à 04:08 Paris donne ChatGPT semaine à 74 %, remise à zéro le 10/12 à 08:27 Paris. Cette publication ne justifie aucun changement de forfait ; revérifier le 10/12, aucune échéance publiée pour l’affichage des limites personnalisées."
+        ],
+        "effort": "30min"
+      },
+      "kb_refs": [
+        "codex-commandes-diff",
+        "codex-commandes-status",
+        "codex-commandes-codex-exec",
+        "codex-commandes-codex-cloud",
+        "codex-commandes-codex-apply",
+        "codex-parametres-codex-config-c",
+        "codex-parametres-codex-exec-c-config"
+      ],
+      "contexte_sections": {
+        "config.codex": {
+          "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+          "pourquoi": "Les missions et relectures de l’équipe utilisent Codex CLI."
+        },
+        "methode.missions": {
+          "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+          "pourquoi": "Le diff complet du worktree concerne la livraison et la relecture des branches."
+        },
+        "methode.chaine-nuit": {
+          "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+          "pourquoi": "Le passage automatique utilise codex exec et doit qualifier la restriction des surcharges -c."
+        },
+        "projet.delta-ia": {
+          "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+          "pourquoi": "Le lanceur de la veille transmet sa configuration Codex par -c."
+        }
+      },
+      "impact_equipe": {
+        "roles": [
+          "chef-dev",
+          "mission-codex",
+          "relecteur-codex"
+        ],
+        "outil": "Codex CLI",
+        "niveau": "agir",
+        "action": "Qualifier la restriction de -c sur le lanceur delta-ia avant déploiement de la 0.175.0 ; essayer /diff dans un sous-répertoire du worktree : résultat attendu, toutes les catégories de changements sont visibles.",
+        "commande": "/diff",
+        "url": "https://github.com/openai/codex/releases/tag/rust-v0.175.0"
+      }
+    },
+    {
+      "id": "openai-status-01M9A77Y1ESXC8R0B0SV7Q3M8F",
+      "ids_bruts": [
+        "openai-status-01M9A77Y1ESXC8R0B0SV7Q3M8F"
+      ],
+      "produit": "chatgpt",
+      "titre": "ChatGPT : erreurs de conversation du 8 décembre résolues",
+      "version": null,
+      "date_publication": "2026-12-08",
+      "type": "correction",
+      "resume": "OpenAI déclare résolu un incident mineur affectant les conversations ChatGPT le 8 décembre, de 07:00:16 à 07:04:31 UTC (08:00:16 à 08:04:31 Paris). La cause racine n’est pas précisée dans les mises à jour collectées.",
+      "sources": [
+        {
+          "url": "https://status.openai.com/incidents/01M9A77Y1ESXC8R0B0SV7Q3M8F",
+          "libelle": "Elevated errors with ChatGPT conversations",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": {
+        "roles": [],
+        "outil": "chatgpt",
+        "niveau": "sans_objet",
+        "commande": null,
+        "url": "https://status.openai.com/incidents/01M9A77Y1ESXC8R0B0SV7Q3M8F",
+        "action": null
+      }
+    }
+  ],
+  "ecartes": [
+    {
+      "id": "x-2130429982266843333",
+      "raison": "post X sans rapport : retour d’expérience sur une vulnérabilité Windows découverte avec Codex et Daybreak, sans nouvelle commande ni changement applicable aux flux de développement déclarés."
+    },
+    {
+      "id": "x-2130424190591533396",
+      "raison": "post X sans rapport : exemples de tâches par courriel avec Dots, sans usage de Dots ni de ce flux déclaré pour l’équipe ; aucune modification de quotas ou de tarifs annoncée."
+    },
+    {
+      "id": "x-2130424188087533570",
+      "raison": "post X sans rapport : adresse courriel de Dots sur Pro et Business, sans usage de Dots déclaré par l’équipe ; disponibilité par forfait, sans nouvelle offre ni modification d’allocation annoncée."
+    },
+    {
+      "id": "releasebot-88050",
+      "raison": "déjà couvert le 2026-12-03 (x-2128136991359504664), réévalué le 2026-12-05 : navigation mobile, favoris épinglés et onglet More. La révision réintroduit les détails du relais ; aucun nouveau flux CLI pour l’équipe."
+    },
+    {
+      "id": "releasebot-88046",
+      "raison": "Application sectorielle de comptabilité : précisions sur le rapprochement de transactions, les factures et la clôture mensuelle, hors périmètre (D24)."
+    }
+  ]
+}
