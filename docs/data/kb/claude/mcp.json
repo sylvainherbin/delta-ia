@@ -47,7 +47,7 @@
   "usage.hors-machine"
  ],
  "total": 61,
- "commentees": 57,
+ "commentees": 61,
  "entrees": [
   {
    "id": "claude-code-mcp-add-a-connector-from-your-terminal",
@@ -354,7 +354,7 @@
    "categorie": "mcp",
    "nom": "Automatic backgrounding of long tool calls",
    "gabarit": "complet",
-   "description": "Un appel d'outil MCP de la conversation principale encore en cours après deux minutes passe en tâche d'arrière-plan au lieu de bloquer la session ; Claude reçoit l'identifiant de la tâche et continue, le résultat arrive en notification. `/tasks` liste ces tâches et permet de les arrêter, sans garantie que le serveur s'arrête ; elles ne survivent pas à la sortie de la session. `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` change le seuil (`0` coupe le mécanisme) ; les appels des sous-agents et du mode non interactif ne passent pas en arrière-plan.",
+   "description": "Un appel d'outil MCP de la conversation principale qui dure plus de deux minutes passe en tâche d'arrière-plan : Claude continue et reçoit le résultat à la fin de l'appel ; en Code Mode, un appel depuis du code attend jusqu'à dix minutes. `/tasks` suit ou arrête la tâche, sans garantie que le serveur s'arrête, et la tâche prend fin avec la session. `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` change le seuil (`0` coupe le mécanisme) ; les appels des sous-agents et du mode non interactif (sauf `CLAUDE_AUTO_BACKGROUND_TASKS=1`) ne passent pas en arrière-plan.",
    "description_source": "An MCP tool call in the main conversation that runs past two minutes moves to a background task. Claude keeps working and gets the result when the call ends. In Code Mode, a call from code waits up to ten minutes before it becomes a background task, so that the code can get the result.",
    "usage": "/tasks",
    "usage_nature": "syntaxe",
@@ -363,7 +363,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Comportement automatique sans réglage à poser, et CONTEXTE.md ne décrit aucun appel long au connecteur de référence."
+    "pourquoi": "Comportement automatique sans réglage à poser, et CONTEXTE.md ne décrit aucun appel long au connecteur de référence que les sessions consultent."
    },
    "sources": [
     {
@@ -372,11 +372,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Installing MCP servers",
-   "maj_le": "2026-12-11",
+   "maj_le": "2026-12-13",
    "historique": [
     {
      "date": "2026-09-23",
@@ -413,6 +413,10 @@
     {
      "date": "2026-12-11",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentée"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
@@ -423,7 +427,14 @@
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code MCP",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/mcp#automatic-backgrounding-of-long-tool-calls"
+   }
   },
   {
    "id": "claude-code-mcp-automatic-reconnection",
@@ -779,7 +790,7 @@
    "categorie": "mcp",
    "nom": "Disable claude.ai connectors",
    "gabarit": "complet",
-   "description": "Le réglage `disableClaudeAiConnectors: true` coupe les connecteurs claude.ai que Claude Code récupère lui-même, dans n'importe quelle portée de réglages ; il n'agit pas sur les connecteurs livrés par un hôte cloud ou par l'app de bureau. `ENABLE_CLAUDEAI_MCP_SERVERS=false` produit le même effet pour la session de shell courante, et `deniedMcpServers` bloque un connecteur précis par nom ou par URL.",
+   "description": "Le réglage `disableClaudeAiConnectors: true`, dans n'importe quelle portée de réglages, coupe les connecteurs claude.ai que Claude Code récupère lui-même ; les connecteurs livrés par un hôte cloud restent actifs. `ENABLE_CLAUDEAI_MCP_SERVERS=false` produit le même effet pour la session de shell courante, `deniedMcpServers` bloque un connecteur précis, et `/mcp` active ou coupe un connecteur pour le seul projet courant.",
    "description_source": "To turn off the claude.ai connectors that Claude Code fetches itself, set the disableClaudeAiConnectors setting to true in any settings scope:",
    "usage": "{\n  \"disableClaudeAiConnectors\": true\n}",
    "usage_nature": "syntaxe",
@@ -787,8 +798,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "C'est la réponse technique à l'écart de trading-sim, qui reçoit les connecteurs de compte (Delta-IA, Vercel, Gmail…) malgré sa règle « aucun accès web » : `disableClaudeAiConnectors: true` dans son `.claude/settings.json` les fermerait tous ; la décision revient à Work, qui a reçu la question."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun connecteur claude.ai à fermer. Si le connecteur de référence de l'équipe était ajouté comme connecteur claude.ai, ce réglage le couperait aussi dans le terminal : `deniedMcpServers` ou `/mcp` visent un connecteur précis."
    },
    "sources": [
     {
@@ -797,11 +808,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Use MCP servers from claude.ai",
-   "maj_le": "2026-12-11",
+   "maj_le": "2026-12-13",
    "historique": [
     {
      "date": "2026-09-23",
@@ -871,21 +882,28 @@
       }
      ],
      "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "écart trading-sim : connecteurs de compte reçus faute de deny ; question transmise à Work ; Vercel de nouveau connecté le 12/10"
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "politique de capacités : aucun connecteur claude.ai ni accès web sur ce projet"
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Les sessions consultent le connecteur de référence avant un choix : à ne pas couper par erreur."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code disableClaudeAiConnectors",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/mcp#disable-claudeai-connectors"
+   }
   },
   {
    "id": "claude-code-mcp-dynamic-tool-updates",
@@ -1322,7 +1340,7 @@
    "categorie": "mcp",
    "nom": "How connectors reach Claude Code",
    "gabarit": "complet",
-   "description": "Les connecteurs claude.ai arrivent différemment selon le lieu de la session : récupérés par Claude Code lui-même dans le terminal, transmis par l'hôte dans les sessions cloud, injectés par l'app de bureau dans ses sessions locales et SSH. `disableClaudeAiConnectors`, `ENABLE_CLAUDEAI_MCP_SERVERS` et `allowAllClaudeAiMcps` n'agissent que sur le premier cas ; dans l'app de bureau, seul le débranchement sur claude.ai/customize/connectors écarte un connecteur.",
+   "description": "Les connecteurs claude.ai arrivent différemment selon le lieu de la session : récupérés par Claude Code lui-même dans le terminal, VS Code, JetBrains et l'Agent SDK ; transmis par l'hôte dans les sessions cloud ; livrés par l'app de bureau dans ses sessions locales et SSH. Les réglages de la section et la configuration MCP gérée ne gouvernent que le premier cas ; dans le cloud, une liste d'autorisation limitée aux réglages gérés sert à les bloquer.",
    "description_source": "This table shows how claude.ai connectors reach each kind of session and which settings control them there. The desktop app's WSL sessions have no row because connectors are still rolling out to them.",
    "usage": "managed-mcp.json",
    "usage_nature": "syntaxe",
@@ -1331,7 +1349,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Page de référence sans rien à essayer : tes sessions durables tournent dans le terminal sous tmux, où Claude Code récupère lui-même les connecteurs de compte, ce qui éclaire la question du `deny` sur trading-sim."
+    "pourquoi": "Page de référence sans rien à essayer : l'équipe utilise Claude Code en CLI, cas où Claude Code récupère lui-même les connecteurs claude.ai et où les réglages de la page s'appliquent."
    },
    "sources": [
     {
@@ -1340,11 +1358,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Use MCP servers from claude.ai",
-   "maj_le": "2026-12-11",
+   "maj_le": "2026-12-13",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1377,21 +1395,28 @@
     {
      "date": "2026-12-11",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables de terminal, sous tmux, via `claude-session@<nom>`."
-    },
-    "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "Connecteurs de compte appliqués par défaut à tous les projets ; écart trading-sim sans `deny`."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI : seul le cas du terminal concerne l'équipe."
     }
    },
    "exemple_impossible": "Usage = nom du fichier géré `managed-mcp.json` ; son contenu n'est pas dans la source de la fiche",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code MCP",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/mcp#how-connectors-reach-claude-code"
+   }
   },
   {
    "id": "claude-code-mcp-images-in-tool-results",
@@ -3094,7 +3119,7 @@
    "categorie": "mcp",
    "nom": "Time limits on MCP tool calls",
    "gabarit": "complet",
-   "description": "Borner la durée d'un appel d'outil MCP : champ `timeout` (millisecondes) dans l'entrée du serveur, ou variable `MCP_TOOL_TIMEOUT` pour tous les serveurs. Un appel sans réponse ni progression s'interrompt aussi après 5 minutes (HTTP, SSE) ou 30 minutes (stdio).",
+   "description": "Borner la durée d'un appel d'outil MCP : champ `timeout` (millisecondes, au moins 1000) dans l'entrée du serveur, prioritaire sur `MCP_TOOL_TIMEOUT`, qui vaut pour tous les serveurs et laisse environ 28 heures s'il n'est pas défini. Un appel sans réponse ni progression échoue après 5 minutes (HTTP, SSE, WebSocket, connecteurs claude.ai) ou 30 minutes (stdio), réglable par `CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT` ; `MCP_TIMEOUT` allonge les 60 secondes accordées à un serveur distant pour commencer à répondre.",
    "description_source": "To limit how long an MCP tool call can run, set a value in milliseconds:",
    "usage": "timeout",
    "usage_nature": "syntaxe",
@@ -3103,7 +3128,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "CONTEXTE.md ne rapporte aucun appel MCP bloqué ou trop long ; la valeur par défaut suffit tant que delta-ia répond normalement."
+    "pourquoi": "CONTEXTE.md ne rapporte aucun appel bloqué ou trop long au connecteur de référence ; les valeurs par défaut n'appellent aucun réglage."
    },
    "sources": [
     {
@@ -3112,18 +3137,18 @@
      "officielle": true
     }
    ],
-   "commentee": false,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "Serveur delta-ia en HTTP, sans incident de durée d'appel décrit."
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Connecteur de référence consulté avant un choix, sans incident de durée d'appel décrit."
     }
    },
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Installing MCP servers",
-   "maj_le": "2026-12-11",
+   "maj_le": "2026-12-13",
    "historique": [
     {
      "date": "2026-10-24",
@@ -3140,10 +3165,21 @@
     {
      "date": "2026-12-11",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentée"
     }
    ],
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code MCP",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/mcp#time-limits-on-mcp-tool-calls"
+   }
   },
   {
    "id": "claude-code-mcp-tool-search-for-mcp-server-authors",
