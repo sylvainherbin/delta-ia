@@ -12784,16 +12784,16 @@
    "categorie": "commandes",
    "nom": "/ultrareview",
    "gabarit": "complet",
-   "description": "Lance une revue de code multi-agents dans un bac à sable cloud ; un numéro de PR cible cette PR, une branche ou un commit change la base de comparaison. La forme recommandée est `/code-review ultra`. Trois exécutions gratuites sur Pro, Max et Ultra, uniques par compte, puis facturation en crédits d'usage ; sans crédits activés, le lancement payant est bloqué.",
+   "description": "Lance dans un bac à sable cloud une revue de code multi-agents : une référence de PR cible cette PR, une branche ou un commit change la base de comparaison ; pour une revue de branche, l'état du dépôt est envoyé dans le cloud. La forme recommandée est `/code-review ultra`, dont `/ultrareview` est un alias. Trois exécutions gratuites par compte Pro, Max ou Ultra, uniques et non renouvelées, puis facturation en crédits d'usage (en général 5 à 25 $ par revue) ; sans crédits activés, le lancement payant est bloqué.",
    "description_source": "Run a deep, multi-agent code review in a cloud sandbox with ultrareview. Pass a PR reference to review that pull request, or a base branch or commit to change the comparison base. The preferred invocation is /code-review ultra, and /ultrareview is an alias. Includes 3 free runs on Pro, Max, and Ultra, then requires usage credits",
    "usage": "/ultrareview [PR or branch]",
    "usage_nature": "syntaxe",
-   "exemple": "/ultrareview main",
+   "exemple": "/ultrareview",
    "disponibilite": "Pro, Max et Ultra : 3 exécutions gratuites, puis crédits d'usage",
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Après les trois exécutions gratuites du forfait, chaque revue exige des crédits d'usage activés (5 à 25 $ en général), sinon le lancement est bloqué ; avec ta décision du 21/10 (aucun crédit Claude Code cloud), réserve une gratuite à une PR de trading-sim pour comparer sa revue à l'audit Codex. En mode PR, le dépôt privé est cloné dans le cloud depuis github.com : à faire valider d'abord par Work."
+    "pourquoi": "Essai pour le relecteur-sonnet : sur une branche livrée de discipline, lancer `/code-review ultra` et comparer ses constats à la relecture du diff borné ; le dépôt part dans le cloud. Responsable du compte : 3 revues gratuites par compte, jamais renouvelées, puis 5 à 25 $ de crédits par revue ; vérifier avec `/usage-credits` avant le premier essai si les crédits sont activés."
    },
    "sources": [
     {
@@ -12806,7 +12806,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-31",
+   "maj_le": "2026-12-13",
    "historique": [
     {
      "date": "2026-09-23",
@@ -12991,41 +12991,123 @@
     {
      "date": "2026-10-31",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/ultrareview [PR or branch]` inclut 3 exécutions gratuites sur Pro, Max et Ultra, puis exige des crédits d'usage.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-31",
+       "caduc_si": "le nombre d'exécutions gratuites ou la facturation en crédits changent"
+      },
+      {
+       "affirmation": "Aucun crédit Claude Code cloud (décision de Sylvain du 21/10).",
+       "source": "contexte:profil",
+       "releve_le": "2026-10-31",
+       "caduc_si": "Sylvain active des crédits Claude Code cloud"
+      },
+      {
+       "affirmation": "Sur trading-sim, Codex fait l'audit adversarial ; le dépôt est gouverné par Work.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-31",
+       "caduc_si": "les audits de trading-sim ne passent plus par Codex"
+      }
+     ],
+     "raison": "section:profil"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Après les trois exécutions gratuites du forfait, chaque revue exige des crédits d'usage activés (5 à 25 $ en général), sinon le lancement est bloqué ; avec ta décision du 21/10 (aucun crédit Claude Code cloud), réserve une gratuite à une PR de trading-sim pour comparer sa revue à l'audit Codex. En mode PR, le dépôt privé est cloné dans le cloud depuis github.com : à faire valider d'abord par Work."
+     },
+     "raison": "section:profil"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Essai pour le relecteur-sonnet : sur une branche livrée de discipline, lancer `/code-review ultra` en session interactive et comparer ses constats à ceux de la relecture indépendante du diff borné ; l'état du dépôt part alors dans un bac à sable cloud. Responsable du compte : chaque compte Claude n'a que 3 revues gratuites, jamais renouvelées, puis 5 à 25 $ de crédits par revue ; vérifier avec `/usage-credits`, avant le premier essai, si les crédits d'usage sont activés sur le compte employé."
+     },
+     "raison": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "profil": {
-     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
-     "pourquoi": "Aucun crédit Claude Code cloud (décision du 21/10) ; forfait Max (20x) à l'essai."
+    "config.claude-code.sous-agents": {
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "Le relecteur indépendant vérifie un diff borné : la revue cloud se compare à ses constats."
     },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Dépôt privé gouverné par Work ; audits adversariaux par Codex, à comparer."
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "Dépôt des files de fusion, première priorité de fiabilité, choisi pour l'essai."
+    },
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Plusieurs comptes Claude dont les limites planifient le travail : 3 revues gratuites par compte, puis crédits."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "`/ultrareview [PR or branch]` inclut 3 exécutions gratuites sur Pro, Max et Ultra, puis exige des crédits d'usage.",
+     "affirmation": "`/ultrareview [PR or branch]` lance une revue multi-agents dans un bac à sable cloud ; la forme recommandée est `/code-review ultra`, dont `/ultrareview` est un alias.",
      "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-31",
-     "caduc_si": "le nombre d'exécutions gratuites ou la facturation en crédits changent"
+     "releve_le": "2026-12-13",
+     "caduc_si": "La commande change de syntaxe, cesse d'être un alias de `/code-review ultra` ou disparaît de la documentation."
     },
     {
-     "affirmation": "Aucun crédit Claude Code cloud (décision de Sylvain du 21/10).",
-     "source": "contexte:profil",
-     "releve_le": "2026-10-31",
-     "caduc_si": "Sylvain active des crédits Claude Code cloud"
+     "affirmation": "Les 3 exécutions gratuites de Pro, Max et Ultra sont uniques par compte et ne se renouvellent pas ; ensuite une revue coûte en général 5 à 25 $ de crédits d'usage, et sans crédits activés le lancement est bloqué ; `/usage-credits` vérifie ce réglage.",
+     "source": "https://code.claude.com/docs/en/ultrareview",
+     "releve_le": "2026-12-13",
+     "caduc_si": "Le nombre d'exécutions gratuites, le coût annoncé ou la facturation en crédits d'usage changent."
     },
     {
-     "affirmation": "Sur trading-sim, Codex fait l'audit adversarial ; le dépôt est gouverné par Work.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-31",
-     "caduc_si": "les audits de trading-sim ne passent plus par Codex"
+     "affirmation": "Pour une revue de branche, Claude Code envoie l'état du dépôt dans un bac à sable cloud ; en mode PR, rien n'est envoyé depuis la machine.",
+     "source": "https://code.claude.com/docs/en/ultrareview",
+     "releve_le": "2026-12-13",
+     "caduc_si": "La revue de branche cesse d'envoyer l'état du dépôt dans le cloud."
+    },
+    {
+     "affirmation": "Le relecteur indépendant vérifie un diff borné sur la révision, selon les critères indiqués par l'équipe.",
+     "source": "contexte:config.claude-code.sous-agents",
+     "releve_le": "2026-12-13",
+     "caduc_si": "CONTEXTE.md ne décrit plus de relecteur indépendant sur un diff borné."
+    },
+    {
+     "affirmation": "Plusieurs comptes Claude participent au développement ; leurs limites et remises servent à planifier le travail.",
+     "source": "contexte:config.claude-code",
+     "releve_le": "2026-12-13",
+     "caduc_si": "L'équipe passe à un seul compte Claude ou cesse de planifier selon les limites."
+    },
+    {
+     "affirmation": "discipline porte OPÉRER, JUGER et les files de fusion ; la fiabilité des preuves concerne ce dépôt.",
+     "source": "contexte:projet.discipline",
+     "releve_le": "2026-12-13",
+     "caduc_si": "CONTEXTE.md retire discipline des dépôts couverts."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-sonnet"
+    ],
+    "outil": "Claude Code /ultrareview",
+    "niveau": "surveiller",
+    "action": "Vérifier les crédits d'usage du compte avec /usage-credits, puis lancer /code-review ultra sur une branche livrée de discipline et comparer ses constats à ceux de la relecture du diff borné.",
+    "commande": "/code-review ultra",
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-upgrade",
@@ -13587,7 +13669,7 @@
    "categorie": "commandes",
    "nom": "/workflows",
    "gabarit": "complet",
-   "description": "La commande /workflows ouvre la vue de progression des workflows de Claude Code : on y suit les workflows en cours ou terminés, on peut les mettre en pause, les reprendre ou les enregistrer.",
+   "description": "`/workflows` ouvre la vue de progression des workflows de Claude Code : on y suit les workflows en cours ou terminés, on peut les mettre en pause, les reprendre ou les enregistrer.",
    "description_source": "Open the workflow progress view to watch, pause, resume, or save running and completed workflows",
    "usage": "/workflows",
    "usage_nature": "syntaxe",
@@ -13595,8 +13677,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "L'outil Workflow a été appelé 13 fois au relevé du 25/09, et la session Delta est celle des Workflows. /workflows te permet de suivre un workflow lancé et de le mettre en pause, ce qui est utile face aux limites d'usage hebdomadaires, une friction récurrente. Tu dois donner ton accord à chaque workflow multi-agents : cette vue sert à surveiller ceux que tu as autorisés."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun workflow dynamique dans les sessions de l'équipe, seulement l'explorateur et le relecteur indépendant ; la vue n'a pas d'usage identifié."
    },
    "sources": [
     {
@@ -13609,7 +13691,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-13",
    "historique": [
     {
      "date": "2026-09-23",
@@ -13645,61 +13727,78 @@
      "changement": "description corrigée",
      "avant": "Ouvre la vue de progression des workflows pour suivre, mettre en pause, reprendre ou enregistrer ceux en cours ou terminés.",
      "raison": "recommentaire D128 : Le verdict tester est maintenu, mais il s'appuie désormais sur des sections citées de CONTEXTE.md : les 13 appels Workflow, les limites hebdomadaires, l'accord requis pour les wor"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "/workflows ouvre la vue de progression des workflows pour suivre, mettre en pause, reprendre ou enregistrer les workflows en cours et terminés.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation retire /workflows ou supprime la pause et la reprise de cette vue."
+      },
+      {
+       "affirmation": "Le relevé d'usage réel des outils du 25/09 (14 transcripts) compte 13 appels à l'outil Workflow.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Un nouveau relevé d'usage montre que l'outil Workflow n'est plus appelé."
+      },
+      {
+       "affirmation": "Les limites d'usage (hebdomadaire et Fable) font partie des frictions récurrentes observées.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md retire les limites d'usage des frictions récurrentes."
+      },
+      {
+       "affirmation": "Les workflows multi-agents (outil Workflow) ne sont lancés que sur accord de Sylvain.",
+       "source": "contexte:config.claude-code.sous-agents",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Sylvain lève ou durcit sa consigne sur les workflows multi-agents, par exemple en les interdisant."
+      },
+      {
+       "affirmation": "Delta, la session pilote, est désignée comme la session des Workflows.",
+       "source": "contexte:methode.organisation",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La session Delta cesse de porter les Workflows dans l'organisation décrite."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "L'outil Workflow a été appelé 13 fois au relevé du 25/09, et la session Delta est celle des Workflows. /workflows te permet de suivre un workflow lancé et de le mettre en pause, ce qui est utile face aux limites d'usage hebdomadaires, une friction récurrente. Tu dois donner ton accord à chaque workflow multi-agents : cette vue sert à surveiller ceux que tu as autorisés."
+     },
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-13",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Le relevé d'usage réel des outils compte 13 appels Workflow : la commande sert un outil déjà employé."
-    },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Les limites d'usage hebdomadaires figurent parmi les frictions récurrentes : pouvoir mettre en pause un workflow gourmand y répond."
-    },
     "config.claude-code.sous-agents": {
-     "sha1": "5ee183a9303b683bb41985498260b10b233ebba0",
-     "pourquoi": "Les workflows multi-agents (outil Workflow) ne se lancent que sur accord de Sylvain : il a intérêt à suivre ceux qu'il a autorisés."
-    },
-    "methode.organisation": {
-     "sha1": "8eb4434e11ddfe2da3d10243b0daeecc3c704d90",
-     "pourquoi": "La session pilote Delta est associée aux Workflows : c'est là que la vue de progression servirait."
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "Sous-agents décrits (explorateur, relecteur), sans workflow dynamique."
     }
    },
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "/workflows ouvre la vue de progression des workflows pour suivre, mettre en pause, reprendre ou enregistrer les workflows en cours et terminés.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation retire /workflows ou supprime la pause et la reprise de cette vue."
-    },
-    {
-     "affirmation": "Le relevé d'usage réel des outils du 25/09 (14 transcripts) compte 13 appels à l'outil Workflow.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Un nouveau relevé d'usage montre que l'outil Workflow n'est plus appelé."
-    },
-    {
-     "affirmation": "Les limites d'usage (hebdomadaire et Fable) font partie des frictions récurrentes observées.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md retire les limites d'usage des frictions récurrentes."
-    },
-    {
-     "affirmation": "Les workflows multi-agents (outil Workflow) ne sont lancés que sur accord de Sylvain.",
-     "source": "contexte:config.claude-code.sous-agents",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Sylvain lève ou durcit sa consigne sur les workflows multi-agents, par exemple en les interdisant."
-    },
-    {
-     "affirmation": "Delta, la session pilote, est désignée comme la session des Workflows.",
-     "source": "contexte:methode.organisation",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La session Delta cesse de porter les Workflows dans l'organisation décrite."
-    }
-   ],
-   "impact_equipe": null
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /workflows",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   }
  ]
 }
