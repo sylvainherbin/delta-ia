@@ -2,7 +2,7 @@
 
 - Base : `4c324ec` (main du départ). Branche `dev/purge-x-echec-ferme-0712`.
 - Agent : Claude Code (opus, effort high), session de développement hors passage.
-- Aucun test exécuté au K8 : témoins et mutants joués au banc par le pilote, puis CI.
+- Aucun test exécuté sur le poste de développement : témoins et mutants joués au banc par le pilote, puis CI.
 
 ## Cause
 
