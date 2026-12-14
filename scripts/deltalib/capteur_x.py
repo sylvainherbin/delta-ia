@@ -18,9 +18,11 @@ avec un statut et un message clair, que l'analyseur remonte dans `sources_en_ech
 
 from __future__ import annotations
 
+import fnmatch
 import json
 import os
 import re
+import stat
 import subprocess
 import tempfile
 from datetime import datetime, timezone
@@ -324,18 +326,33 @@ def publier_ids(racine: Path) -> tuple[int, str, str]:
 # ------------------------------------------------------------------------------------------------ purge
 
 class Purge(NamedTuple):
-    """Compte de la purge : `touches`, les chemins purgés ; `restes`, un « chemin relatif : motif » par fichier non purgé ou dont
-    le texte peut rester. Ni l'un ni l'autre ne porte le texte d'un post. Une purge complète a `restes` vide."""
+    """Compte de la purge : `touches`, les chemins purgés ; `restes`, un « chemin relatif : motif » par fichier ou dossier non
+    purgé ou dont le texte peut rester. Ni l'un ni l'autre ne porte le texte d'un post. Une purge complète a `restes` vide."""
     touches: list[str]
     restes: list[str]
+
+
+def _entrees(racine: Path, dossier: Path, motif: str, restes: list[str]) -> list[Path]:
+    """Entrées de `dossier` dont le nom suit `motif`, triées, sans les noms en « . » (comme `*` de glob). Un dossier absent n'a
+    rien à purger ; un dossier qu'on ne peut pas lister est rendu dans `restes`, jamais sauté en silence (glob le taisait)."""
+    try:
+        with os.scandir(dossier) as it:
+            noms = [e.name for e in it]
+    except FileNotFoundError:
+        return []
+    except OSError as e:
+        restes.append(f"{dossier.relative_to(racine)} : dossier illisible ({type(e).__name__})")
+        return []
+    return [dossier / n for n in sorted(noms) if not n.startswith(".") and fnmatch.fnmatchcase(n, motif)]
 
 
 def purger(racine: Path) -> Purge:
     """Fin de passage : le texte des posts ne reste pas. Supprime `raw/x-liste.json` et son temporaire `raw/x-liste.json.tmp`
     (laissé si le renommage d'`ecrire` a échoué), et vide le `contenu` des éléments de source `x-liste-*` dans les bruts du
     jour et dans l'historique du brut (D72). `raw/x-cout.jsonl` (chiffres) reste.
-    Ne s'arrête pas au premier échec : chaque brut illisible ou au format inattendu, chaque écriture ou suppression impossible
-    est rendu dans `restes`, avec le seul nom de l'exception (jamais son message, qui peut citer un chemin absolu)."""
+    Ne s'arrête pas au premier échec : chaque dossier qu'elle ne peut pas lister, chaque brut illisible ou au format
+    inattendu, chaque écriture ou suppression impossible est rendu dans `restes`, avec le seul nom de l'exception (jamais
+    son message, qui peut citer un chemin absolu)."""
     touches: list[str] = []
     restes: list[str] = []
     for fichier in (FICHIER_BRUT, FICHIER_BRUT.with_suffix(".json.tmp")):
@@ -347,7 +364,18 @@ def purger(racine: Path) -> Purge:
             restes.append(f"{fichier} : suppression impossible ({type(e).__name__})")
             continue
         touches.append(str(fichier))
-    candidats = sorted((racine / "raw").glob("*-nouveautes.json")) + sorted((racine / "raw" / "historique").glob("*/*-nouveautes-*.json"))
+    raw = racine / "raw"
+    candidats = _entrees(racine, raw, "*-nouveautes.json", restes)
+    for jour in _entrees(racine, raw / "historique", "*", restes):
+        try:   # stat explicite : Path.is_dir taira toute OSError à partir de Python 3.14
+            if not stat.S_ISDIR(jour.stat().st_mode):
+                continue
+        except FileNotFoundError:
+            continue
+        except OSError as e:
+            restes.append(f"{jour.relative_to(racine)} : dossier illisible ({type(e).__name__})")
+            continue
+        candidats += _entrees(racine, jour, "*-nouveautes-*.json", restes)
     for chemin in candidats:
         relatif = str(chemin.relative_to(racine))
         try:

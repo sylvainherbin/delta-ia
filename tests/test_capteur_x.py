@@ -2,6 +2,7 @@
 trousseau, comptes de lectures, purge et branchement dans la chaîne. Aucun appel réseau ni accès au trousseau réel."""
 
 import json
+import os
 import sys
 from datetime import datetime, timedelta, timezone
 
@@ -396,7 +397,7 @@ def test_purge_illisible_nommee_et_chaine_rouge(tmp_path):
     assert code == 1 and lignes["chaine"][0] == 1 and "purge du texte X en échec" in lignes["chaine"][1]
     assert lignes["capteur-x-purge"][0] == 1
     cause = lignes["capteur-x-purge"][1]
-    assert f"{HISTORIQUE}/claude-nouveautes-040000.json : illisible" in cause and "2 fichier(s) non purgé(s)" in cause
+    assert f"{HISTORIQUE}/claude-nouveautes-040000.json : illisible" in cause and "2 chemin(s) non purgé(s)" in cause
     assert TEXTE_POST not in cause and str(tmp_path) not in cause
 
 
@@ -452,6 +453,31 @@ def test_purge_du_temporaire_du_brut(tmp_path):
     code, lignes = chaine_seule(tmp_path)
     assert code == 1 and "raw/x-liste.json.tmp : suppression impossible" in lignes["capteur-x-purge"][1]
     assert lignes["chaine"][0] == 1
+
+
+@pytest.mark.parametrize("illisible, mode, nomme", [(HISTORIQUE, 0, HISTORIQUE), ("raw/historique", 0, "raw/historique"),
+                                                    ("raw/historique", 0o400, HISTORIQUE)])
+def test_purge_dossier_illisible_nomme_et_chaine_rouge(tmp_path, illisible, mode, nomme):
+    """T-PURGE-DOSSIER : un dossier que la purge ne peut pas lister (mode 000), ou dont elle ne peut pas examiner une entrée
+    (mode 400 : lisible, pas traversable), et qui contient un brut à texte X est nommé (chemin relatif, nom d'exception), le
+    reste est purgé, la chaîne finit en code 1. glob le sautait en silence. Mutant m3 (parcours muet) : rouge."""
+    avec_texte_x(tmp_path / HISTORIQUE / "claude-nouveautes-040000.json")
+    lisible = tmp_path / "raw" / "claude-nouveautes.json"
+    avec_texte_x(lisible)
+    dossier = tmp_path / illisible
+    try:
+        dossier.chmod(mode)
+        if os.geteuid() == 0 or os.access(dossier, os.R_OK | os.X_OK):
+            pytest.skip("cet utilisateur contourne les droits POSIX à vérifier")
+        touches, restes = capteur_x.purger(tmp_path)
+        assert restes == [f"{nomme} : dossier illisible (PermissionError)"]
+        assert touches == ["raw/claude-nouveautes.json"] and TEXTE_POST not in lisible.read_text()
+        code, lignes = chaine_seule(tmp_path)
+    finally:
+        dossier.chmod(0o700)
+    assert code == 1 and lignes["chaine"] == (1, "étapes terminées, purge du texte X en échec")
+    assert lignes["capteur-x-purge"] == (1, f"purge du texte X incomplète, 1 chemin(s) non purgé(s) : "
+                                            f"{nomme} : dossier illisible (PermissionError)")
 
 
 def test_purge_complete_laisse_la_chaine_a_zero(tmp_path):

@@ -76,7 +76,7 @@ rend 0 même sur une commande en erreur), un commit attendu (`commits_attendus`)
 l'arrêt propre), un compte d'éléments est nul alors que le brut du jour en annonce, ou la supervision n'a écrit aucun rapport :
 échec, jamais compté comme fait du jour (l'arrêt propre efface le fichier du jour, la garde ne répond pas 12), la chaîne s'arrête ;
 autre : code de sortie de l'agent.
-Dernière ligne : `orchestrateur | chaine`, code 0 si aucune étape n'a échoué, 1 sinon.
+Dernière ligne : `orchestrateur | chaine`, code 0 si aucune étape n'a échoué et si la purge du texte X a réussi, 1 sinon.
 
 Aucun appel à `claude` ou `codex` hors de `lancer()` ; les tests y injectent de fausses commandes.
 """
@@ -1345,7 +1345,7 @@ class Chaine:
         else:
             if not restes:
                 return None
-            cause = f"purge du texte X incomplète, {len(restes)} fichier(s) non purgé(s) : " + " ; ".join(restes)
+            cause = f"purge du texte X incomplète, {len(restes)} chemin(s) non purgé(s) : " + " ; ".join(restes)
         journaliser(self.racine, "capteur-x-purge", "aucun", 1, cause)
         return cause
 
