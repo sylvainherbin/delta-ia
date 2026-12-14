@@ -1,6 +1,7 @@
 # Purge du texte X : échec fermé (purge-x-echec-ferme-0712)
 
-- Base : `4c324ec` (main du départ). Branche `dev/purge-x-echec-ferme-0712`.
+- Base : `4c324ec` (main du départ), puis fusion de `origin/main` à `ad58e32` (entrée de spec-d70-push : D137, D138), sans
+  rebase. Branche `dev/purge-x-echec-ferme-0712`.
 - Agent : Claude Code (opus, effort high), session de développement hors passage.
 - Aucun test exécuté sur le poste de développement : témoins et mutants joués au banc par le pilote, puis CI.
 
@@ -49,8 +50,19 @@ Trois échecs silencieux de la purge de fin de chaîne (lignes de la base) :
    - complémentaires : `test_purge_ecriture_impossible_nommee` (`:403`), `test_purge_en_echec_apres_une_etape_en_echec_reste_lancee_et_nommee`
      (`:429`).
    Test existant adapté au nouveau retour, renforcé (`restes == []`, `== ([], [])`) : `:304-320`. Aucun test retiré ni affaibli.
-5. **SPEC** — en attente : spec-d70-push (D137, D138 et la limite datée de D72) n'est pas dans la base. Sur décision du chef,
-   fusion de `origin/main` après son entrée, puis D72 et D138 réécrits dans cette branche.
+5. **SPEC** — spec-d70-push n'était pas dans la base ; sur décision du chef, `origin/main` fusionné à son entrée (`ad58e32`),
+   puis réécriture sur ce texte :
+   - D138 (2) : la limite datée « à ce jour (07/12/2026), un brut illisible n'est pas purgé … n'arrête pas la chaîne ni ne la
+     fait échouer » est remplacée par l'échec fermé : compte des fichiers non purgés (`capteur_x.py:341-372`), lignes
+     `capteur-x-purge` et `chaine` en code 1 (`orchestrateur.py:1334-1350`, `:1373-1389`), aucune autre conséquence, référence
+     git non retenue (`:1376-1380`) ; suppression de `raw/x-liste.json.tmp` ajoutée ;
+   - D72 : la limite datée n'y figure pas dans le texte entré ; la phrase de la purge dit maintenant qu'une copie de
+     `raw/historique/` illisible ou non réécrite est nommée et rend la chaîne rouge (`capteur_x.py:353-372`) ;
+   - D70 : la limite datée de même nature sur le temporaire (« à ce jour (07/12/2026), celui de `raw/x-liste.json` reste si
+     son renommage échoue ») est remplacée : il est supprimé par la purge ou nommé, chaîne en code 1 (`capteur_x.py:341-349`) ;
+   - renvois de lignes décalés par le changement, remis à jour dans D70, D72 et D138 (`capteur_x.py:212-216`, `:264-315`,
+     `:219-230`, `:233-240`, `:363-366`, `:333-374` ; `orchestrateur.py:1334-1350`). Aucune autre limite datée sur la purge ne
+     reste dans SPEC.
 
 ## Mutants : prédictions (écrites avant le banc et la CI)
 
