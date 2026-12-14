@@ -9644,7 +9644,7 @@
    "categorie": "parametres",
    "nom": "codex --profile, -p",
    "gabarit": "court",
-   "description": "L’option `--profile` applique un profil Codex à la session CLI.",
+   "description": "Superpose un fichier de profil à la configuration utilisateur de base.",
    "description_source": "Layer $CODEX_HOME/profile-name.config.toml on top of the base user config. (valeurs : string)",
    "usage": "codex --profile, -p",
    "usage_nature": "syntaxe",
@@ -9652,8 +9652,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Lancer `codex -p audit` dans tmux ; vérifier que le profil d’audit actif correspond aux réglages relevés dans l’état."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne déclare plus de profils Codex nommés ni de besoin de superposer leur configuration."
    },
    "sources": [
     {
@@ -9666,7 +9666,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Global flags",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -9683,36 +9683,61 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "L'option `--profile` (forme courte `-p`) de la CLI Codex superpose le fichier $CODEX_HOME/profile-name.config.toml à la configuration utilisateur de base ; elle prend une valeur de type string.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags",
+       "releve_le": "2026-10-16",
+       "caduc_si": "L'option `--profile`/`-p` change de comportement, de syntaxe ou disparaît de la liste des global flags de la documentation."
+      },
+      {
+       "affirmation": "Trois profils Codex sont utilisés au quotidien : `audit`, `rapide` et `securite` (observé).",
+       "source": "contexte:config.codex.profils",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus le profil `audit` parmi les profils utilisés au quotidien."
+      },
+      {
+       "affirmation": "Les modèles, niveaux d'effort et réglages exacts de chaque profil sont consignés dans `docs/data/etat.json`.",
+       "source": "contexte:config.codex.profils",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne renvoie plus à `docs/data/etat.json` pour les réglages des profils."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Lancer `codex -p audit` dans tmux ; vérifier que le profil d’audit actif correspond aux réglages relevés dans l’état."
+     },
+     "raison": "Réévaluation des rattachements périmés selon le contexte actuel de l’équipe."
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.profils": {
-     "sha1": "0354f7242eedd61fa297ddfe2e0a6973d4cb060f",
-     "pourquoi": "Le profil audit sert déjà aux audits."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI Codex sert aux missions de développement et aux relectures."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "L'option `--profile` (forme courte `-p`) de la CLI Codex superpose le fichier $CODEX_HOME/profile-name.config.toml à la configuration utilisateur de base ; elle prend une valeur de type string.",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags",
-     "releve_le": "2026-10-16",
-     "caduc_si": "L'option `--profile`/`-p` change de comportement, de syntaxe ou disparaît de la liste des global flags de la documentation."
-    },
-    {
-     "affirmation": "Trois profils Codex sont utilisés au quotidien : `audit`, `rapide` et `securite` (observé).",
-     "source": "contexte:config.codex.profils",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus le profil `audit` parmi les profils utilisés au quotidien."
-    },
-    {
-     "affirmation": "Les modèles, niveaux d'effort et réglages exacts de chaque profil sont consignés dans `docs/data/etat.json`.",
-     "source": "contexte:config.codex.profils",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne renvoie plus à `docs/data/etat.json` pour les réglages des profils."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "codex --profile, -p",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags"
+   }
   },
   {
    "id": "codex-parametres-codex-prompt",
@@ -9967,7 +9992,7 @@
    "categorie": "parametres",
    "nom": "codex resume --include-non-interactive",
    "gabarit": "court",
-   "description": "Inclut les sessions non interactives dans le sélecteur de reprise et dans la sélection `--last`.",
+   "description": "Inclut les sessions non interactives dans le sélecteur et la sélection `--last`.",
    "description_source": "Include non-interactive sessions in the picker and --last selection. (valeurs : boolean)",
    "usage": "codex resume --include-non-interactive",
    "usage_nature": "syntaxe",
@@ -9976,7 +10001,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Sur delta-ia, après une étape D70 terminée, essayer `codex resume --include-non-interactive` avec le binaire de l’app ; résultat attendu : la session codex exec apparaît dans le sélecteur."
+    "pourquoi": "Dans delta-ia, après une étape nocturne terminée, essayer `codex resume --include-non-interactive` ; résultat attendu pour mission-codex : retrouver le fil de cette étape dans le sélecteur."
    },
    "sources": [
     {
@@ -9989,7 +10014,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "codex resume",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -10026,54 +10051,105 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "L'option `--include-non-interactive` de `codex resume` inclut les sessions non interactives dans le sélecteur et dans la sélection `--last` ; c'est une valeur booléenne.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-resume",
+       "releve_le": "2026-10-16",
+       "caduc_si": "L'option `--include-non-interactive` change de comportement ou disparaît de la documentation de `codex resume`."
+      },
+      {
+       "affirmation": "La chaîne de nuit D70 utilise `codex exec` (étapes `codex-delta` et `codex-delta-kb`, config `--ignore-user-config`, profil de permissions `delta_auto`).",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus l'usage de `codex exec` par la chaîne D70 ou ses étapes changent."
+      },
+      {
+       "affirmation": "La chaîne D70 utilise le binaire livré avec l'app de bureau (`/usr/lib/chatgpt/resources/codex`), sans dépendre de l'app ouverte.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md indique que D70 utilise un autre binaire que celui de l'app de bureau."
+      },
+      {
+       "affirmation": "Toute vérification de syntaxe Codex par un agent se fait sur le binaire qu'utilise la session concernée : celui de l'app de bureau pour la chaîne D70.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md supprime ou modifie cette règle de vérification sur le binaire de la session."
+      },
+      {
+       "affirmation": "Le binaire du PATH et celui de l'app de bureau partagent le même `$CODEX_HOME` (`~/.codex`), donc les sessions restent cohérentes entre les deux.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Les deux binaires n'utilisent plus le même `$CODEX_HOME` selon CONTEXTE.md."
+      },
+      {
+       "affirmation": "Depuis le 02/10, l'activité Codex passe pour l'essentiel par la CLI sous tmux et par des missions non interactives.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus de missions non interactives dans l'activité Codex."
+      }
+     ],
+     "raison": "Réévaluation des rattachements périmés selon le contexte actuel de l’équipe."
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur delta-ia, après une étape D70 terminée, essayer `codex resume --include-non-interactive` avec le binaire de l’app ; résultat attendu : la session codex exec apparaît dans le sélecteur."
+     },
+     "raison": "Réévaluation des rattachements périmés selon le contexte actuel de l’équipe."
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "D70 utilise codex exec et le binaire livré avec l’app pour la chaîne."
+    "methode.chaine-nuit": {
+     "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+     "pourquoi": "Le minuteur enchaîne veille et base à 04 h."
+    },
+    "projet.delta-ia": {
+     "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+     "pourquoi": "Delta-ia publie la veille et la référence commune."
     }
    },
    "provenance": [
     {
-     "affirmation": "L'option `--include-non-interactive` de `codex resume` inclut les sessions non interactives dans le sélecteur et dans la sélection `--last` ; c'est une valeur booléenne.",
+     "affirmation": "Les sessions non interactives peuvent figurer dans le sélecteur.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-resume",
-     "releve_le": "2026-10-16",
-     "caduc_si": "L'option `--include-non-interactive` change de comportement ou disparaît de la documentation de `codex resume`."
+     "releve_le": "2026-12-14",
+     "caduc_si": "La syntaxe ou le comportement documenté de cette option change."
     },
     {
-     "affirmation": "La chaîne de nuit D70 utilise `codex exec` (étapes `codex-delta` et `codex-delta-kb`, config `--ignore-user-config`, profil de permissions `delta_auto`).",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus l'usage de `codex exec` par la chaîne D70 ou ses étapes changent."
+     "affirmation": "Le minuteur enchaîne veille et base à 04 h.",
+     "source": "contexte:methode.chaine-nuit",
+     "releve_le": "2026-12-14",
+     "caduc_si": "La pratique décrite dans cette section de CONTEXTE.md change."
     },
     {
-     "affirmation": "La chaîne D70 utilise le binaire livré avec l'app de bureau (`/usr/lib/chatgpt/resources/codex`), sans dépendre de l'app ouverte.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md indique que D70 utilise un autre binaire que celui de l'app de bureau."
-    },
-    {
-     "affirmation": "Toute vérification de syntaxe Codex par un agent se fait sur le binaire qu'utilise la session concernée : celui de l'app de bureau pour la chaîne D70.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md supprime ou modifie cette règle de vérification sur le binaire de la session."
-    },
-    {
-     "affirmation": "Le binaire du PATH et celui de l'app de bureau partagent le même `$CODEX_HOME` (`~/.codex`), donc les sessions restent cohérentes entre les deux.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Les deux binaires n'utilisent plus le même `$CODEX_HOME` selon CONTEXTE.md."
-    },
-    {
-     "affirmation": "Depuis le 02/10, l'activité Codex passe pour l'essentiel par la CLI sous tmux et par des missions non interactives.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus de missions non interactives dans l'activité Codex."
+     "affirmation": "Delta-ia publie la veille et la référence commune.",
+     "source": "contexte:projet.delta-ia",
+     "releve_le": "2026-12-14",
+     "caduc_si": "La pratique décrite dans cette section de CONTEXTE.md change."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex"
+    ],
+    "outil": "codex resume --include-non-interactive",
+    "niveau": "agir",
+    "action": "Dans delta-ia, après une étape nocturne terminée, essayer `codex resume --include-non-interactive` ; résultat attendu pour mission-codex : retrouver le fil de cette étape dans le sélecteur.",
+    "commande": "codex resume --include-non-interactive",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-resume"
+   }
   },
   {
    "id": "codex-parametres-codex-resume-last",
@@ -10081,7 +10157,7 @@
    "categorie": "parametres",
    "nom": "codex resume --last",
    "gabarit": "court",
-   "description": "L’option `codex resume --last` reprend la dernière session du répertoire de travail courant sans ouvrir le sélecteur.",
+   "description": "Reprend la conversation la plus récente du répertoire courant sans sélecteur.",
    "description_source": "Skip the picker and resume the most recent chat from the current working directory. (valeurs : boolean)",
    "usage": "codex resume --last",
    "usage_nature": "syntaxe",
@@ -10090,7 +10166,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Après avoir quitté un audit CLI dans trading-sim, exécuter `codex resume --last` depuis le même dossier et vérifier que le même fil reprend dans tmux."
+    "pourquoi": "Dans discipline, après avoir quitté une session de développement, essayer `codex resume --last` depuis le même répertoire ; résultat attendu pour mission-codex : retrouver ce fil et ses consignes."
    },
    "sources": [
     {
@@ -10103,7 +10179,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "codex resume",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -10144,62 +10220,105 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`codex resume --last` saute le sélecteur et reprend la conversation la plus récente du répertoire de travail courant.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-resume",
+       "releve_le": "2026-10-16",
+       "caduc_si": "l'option `--last` change de comportement ou disparaît de la documentation de `codex resume`"
+      },
+      {
+       "affirmation": "Depuis le 02/10, l'essentiel de l'activité Codex passe par la CLI sous tmux, avec quelques conversations nommées par rôle, dont l'audit et la console.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus l'usage de la CLI Codex sous tmux ni de conversations d'audit"
+      },
+      {
+       "affirmation": "trading-sim fait partie des projets approuvés dans Codex.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "trading-sim n'est plus listé parmi les projets approuvés de Codex dans CONTEXTE.md"
+      },
+      {
+       "affirmation": "Le rôle de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne présente plus Codex comme auditeur du travail de Claude sur trading-sim"
+      },
+      {
+       "affirmation": "trading-sim compte 17 rapports d'audit Codex dans `docs/audits/`.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus trading-sim ni ses audits Codex"
+      },
+      {
+       "affirmation": "L'objectif Codex en CLI + tmux + remote control est atteint le 02/10/2026, la reprise se faisant aujourd'hui par `codex resume <id>`.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la piste 12 disparaît de CONTEXTE.md ou la reprise ne passe plus par `codex resume`"
+      }
+     ],
+     "raison": "Réévaluation des rattachements périmés selon le contexte actuel de l’équipe."
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Après avoir quitté un audit CLI dans trading-sim, exécuter `codex resume --last` depuis le même dossier et vérifier que le même fil reprend dans tmux."
+     },
+     "raison": "Réévaluation des rattachements périmés selon le contexte actuel de l’équipe."
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI sous tmux est utilisée avec contrôle mobile ; D70 utilise le binaire distinct de l’app."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI Codex sert aux missions de développement et aux relectures."
     },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Le dépôt fait l’objet d’audits Codex formels."
-    },
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "La reprise sous tmux participe à l’objectif de pilotage Codex distant."
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "La fiabilité des files de fusion et des bancs concerne discipline."
     }
    },
    "provenance": [
     {
-     "affirmation": "`codex resume --last` saute le sélecteur et reprend la conversation la plus récente du répertoire de travail courant.",
+     "affirmation": "La reprise la plus récente se limite au répertoire courant.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-resume",
-     "releve_le": "2026-10-16",
-     "caduc_si": "l'option `--last` change de comportement ou disparaît de la documentation de `codex resume`"
+     "releve_le": "2026-12-14",
+     "caduc_si": "La syntaxe ou le comportement documenté de cette option change."
     },
     {
-     "affirmation": "Depuis le 02/10, l'essentiel de l'activité Codex passe par la CLI sous tmux, avec quelques conversations nommées par rôle, dont l'audit et la console.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus l'usage de la CLI Codex sous tmux ni de conversations d'audit"
+     "affirmation": "La CLI Codex sert aux missions de développement et aux relectures.",
+     "source": "contexte:config.codex",
+     "releve_le": "2026-12-14",
+     "caduc_si": "La pratique décrite dans cette section de CONTEXTE.md change."
     },
     {
-     "affirmation": "trading-sim fait partie des projets approuvés dans Codex.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "trading-sim n'est plus listé parmi les projets approuvés de Codex dans CONTEXTE.md"
-    },
-    {
-     "affirmation": "Le rôle de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne présente plus Codex comme auditeur du travail de Claude sur trading-sim"
-    },
-    {
-     "affirmation": "trading-sim compte 17 rapports d'audit Codex dans `docs/audits/`.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus trading-sim ni ses audits Codex"
-    },
-    {
-     "affirmation": "L'objectif Codex en CLI + tmux + remote control est atteint le 02/10/2026, la reprise se faisant aujourd'hui par `codex resume <id>`.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la piste 12 disparaît de CONTEXTE.md ou la reprise ne passe plus par `codex resume`"
+     "affirmation": "La fiabilité des files de fusion et des bancs concerne discipline.",
+     "source": "contexte:projet.discipline",
+     "releve_le": "2026-12-14",
+     "caduc_si": "La pratique décrite dans cette section de CONTEXTE.md change."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex"
+    ],
+    "outil": "codex resume --last",
+    "niveau": "agir",
+    "action": "Dans discipline, après avoir quitté une session de développement, essayer `codex resume --last` depuis le même répertoire ; résultat attendu pour mission-codex : retrouver ce fil et ses consignes.",
+    "commande": "codex resume --last",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-resume"
+   }
   },
   {
    "id": "codex-parametres-codex-resume-session-id",
@@ -10207,7 +10326,7 @@
    "categorie": "parametres",
    "nom": "codex resume SESSION_ID",
    "gabarit": "court",
-   "description": "L’identifiant de session reprend une conversation Codex déterminée.",
+   "description": "Reprend une conversation désignée par son UUID ou son nom.",
    "description_source": "Resume the specified session. Omit and use --last to continue the most recent session. (valeurs : uuid | session name)",
    "usage": "codex resume SESSION_ID",
    "usage_nature": "syntaxe",
@@ -10216,7 +10335,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Reprendre par `codex resume <SESSION_ID>` un audit trading-sim connu ; vérifier que le fil ciblé est celui de la mission."
+    "pourquoi": "Dans discipline, essayer `codex resume SESSION_ID` en remplaçant SESSION_ID par l’identifiant d’une session terminée de relecture ; résultat attendu pour relecteur-codex : retrouver exactement le fil choisi."
    },
    "sources": [
     {
@@ -10229,7 +10348,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "codex resume",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -10246,48 +10365,99 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`codex resume SESSION_ID` reprend la session indiquée ; SESSION_ID accepte un uuid ou un nom de session.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-resume",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la commande `codex resume` change de syntaxe, n'accepte plus d'identifiant de session ou disparaît de la documentation"
+      },
+      {
+       "affirmation": "Sans SESSION_ID, l'option `--last` permet de continuer la session la plus récente.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-resume",
+       "releve_le": "2026-10-16",
+       "caduc_si": "l'option `--last` est retirée ou change de comportement dans la documentation de `codex resume`"
+      },
+      {
+       "affirmation": "Le projet trading-sim compte 17 rapports d'audit Codex dans `docs/audits/` et consigne ses décisions de phase dans `docs/decisions/`.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus ce projet ou ne mentionne plus d'audits Codex dans trading-sim"
+      },
+      {
+       "affirmation": "Sur trading-sim, une modification locale de la spécification (passage à r3.5) reste non commitée, car l'audit correspondant l'a rejetée.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus cette modification r3.5 en attente ni le rejet par l'audit"
+      },
+      {
+       "affirmation": "Les difficultés visibles de trading-sim incluent des cycles longs de vérification formelle et un coût élevé en jetons des audits contradictoires.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne cite plus le coût des audits ni les cycles longs de vérification parmi les difficultés du projet"
+      }
+     ],
+     "raison": "Réévaluation des rattachements périmés selon le contexte actuel de l’équipe."
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Reprendre par `codex resume <SESSION_ID>` un audit trading-sim connu ; vérifier que le fil ciblé est celui de la mission."
+     },
+     "raison": "Réévaluation des rattachements périmés selon le contexte actuel de l’équipe."
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Les audits doivent rester rattachés à leur mission."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Les livraisons et relectures portent sur une révision identifiée."
+    },
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "La fiabilité des files de fusion et des bancs concerne discipline."
     }
    },
    "provenance": [
     {
-     "affirmation": "`codex resume SESSION_ID` reprend la session indiquée ; SESSION_ID accepte un uuid ou un nom de session.",
+     "affirmation": "Un UUID ou un nom désigne la session reprise.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-resume",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la commande `codex resume` change de syntaxe, n'accepte plus d'identifiant de session ou disparaît de la documentation"
+     "releve_le": "2026-12-14",
+     "caduc_si": "La syntaxe ou le comportement documenté de cette option change."
     },
     {
-     "affirmation": "Sans SESSION_ID, l'option `--last` permet de continuer la session la plus récente.",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-resume",
-     "releve_le": "2026-10-16",
-     "caduc_si": "l'option `--last` est retirée ou change de comportement dans la documentation de `codex resume`"
+     "affirmation": "Les livraisons et relectures portent sur une révision identifiée.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-14",
+     "caduc_si": "La pratique décrite dans cette section de CONTEXTE.md change."
     },
     {
-     "affirmation": "Le projet trading-sim compte 17 rapports d'audit Codex dans `docs/audits/` et consigne ses décisions de phase dans `docs/decisions/`.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus ce projet ou ne mentionne plus d'audits Codex dans trading-sim"
-    },
-    {
-     "affirmation": "Sur trading-sim, une modification locale de la spécification (passage à r3.5) reste non commitée, car l'audit correspondant l'a rejetée.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus cette modification r3.5 en attente ni le rejet par l'audit"
-    },
-    {
-     "affirmation": "Les difficultés visibles de trading-sim incluent des cycles longs de vérification formelle et un coût élevé en jetons des audits contradictoires.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne cite plus le coût des audits ni les cycles longs de vérification parmi les difficultés du projet"
+     "affirmation": "La fiabilité des files de fusion et des bancs concerne discipline.",
+     "source": "contexte:projet.discipline",
+     "releve_le": "2026-12-14",
+     "caduc_si": "La pratique décrite dans cette section de CONTEXTE.md change."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-codex"
+    ],
+    "outil": "codex resume SESSION_ID",
+    "niveau": "agir",
+    "action": "Dans discipline, essayer `codex resume SESSION_ID` en remplaçant SESSION_ID par l’identifiant d’une session terminée de relecture ; résultat attendu pour relecteur-codex : retrouver exactement le fil choisi.",
+    "commande": "codex resume SESSION_ID",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-resume"
+   }
   },
   {
    "id": "codex-parametres-codex-review-base",
@@ -10347,7 +10517,7 @@
    "categorie": "parametres",
    "nom": "codex review --commit",
    "gabarit": "court",
-   "description": "L’option de commit examine les changements introduits par un commit précis.",
+   "description": "Examine les changements introduits par le commit désigné.",
    "description_source": "Review the changes introduced by the specified commit. (valeurs : SHA)",
    "usage": "codex review --commit",
    "usage_nature": "syntaxe",
@@ -10356,7 +10526,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Sur le prochain commit d’audit trading-sim, essayer `codex review --commit <SHA>` ; vérifier que la revue ne porte que sur ce commit."
+    "pourquoi": "Dans discipline, essayer `codex review --commit SHA` en remplaçant SHA par le commit livré ; résultat attendu pour relecteur-codex : des constats limités au changement de cette révision, à rapprocher de la preuve du banc."
    },
    "sources": [
     {
@@ -10369,7 +10539,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "codex review",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -10386,48 +10556,99 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "L'option `--commit` de `codex review` examine les changements introduits par le commit spécifié, désigné par son SHA.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-review",
+       "releve_le": "2026-10-16",
+       "caduc_si": "L'option `--commit` disparaît de la documentation de `codex review` ou n'accepte plus un SHA."
+      },
+      {
+       "affirmation": "trading-sim compte 17 rapports d'audit Codex dans `docs/audits/`.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus d'audits Codex dans `docs/audits/` pour trading-sim."
+      },
+      {
+       "affirmation": "La méthode de trading-sim repose sur une spécification d'architecture versionnée et gelée (`TRADING-SIM-ARCHITECTURE-V1.0`) et sur des décisions de phase consignées dans `docs/decisions/`.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus de spécification versionnée pour trading-sim."
+      },
+      {
+       "affirmation": "Le dépôt privé trading-sim compte 20 commits en 60 jours, réalisés par salves ; une modification locale de la spécification (r3.5) reste non commitée car l'audit correspondant l'a rejetée.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus l'historique de commits ou le lien entre audits et commits de trading-sim."
+      },
+      {
+       "affirmation": "Les audits contradictoires de trading-sim ont un coût élevé en jetons, selon CONTEXTE.md.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne signale plus le coût en jetons des audits comme difficulté de trading-sim."
+      }
+     ],
+     "raison": "Réévaluation des rattachements périmés selon le contexte actuel de l’équipe."
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur le prochain commit d’audit trading-sim, essayer `codex review --commit <SHA>` ; vérifier que la revue ne porte que sur ce commit."
+     },
+     "raison": "Réévaluation des rattachements périmés selon le contexte actuel de l’équipe."
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Les audits reposent sur des changements versionnés."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Les livraisons et relectures portent sur une révision identifiée."
+    },
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "La fiabilité des files de fusion et des bancs concerne discipline."
     }
    },
    "provenance": [
     {
-     "affirmation": "L'option `--commit` de `codex review` examine les changements introduits par le commit spécifié, désigné par son SHA.",
+     "affirmation": "La revue peut cibler un commit.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-review",
-     "releve_le": "2026-10-16",
-     "caduc_si": "L'option `--commit` disparaît de la documentation de `codex review` ou n'accepte plus un SHA."
+     "releve_le": "2026-12-14",
+     "caduc_si": "La syntaxe ou le comportement documenté de cette option change."
     },
     {
-     "affirmation": "trading-sim compte 17 rapports d'audit Codex dans `docs/audits/`.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus d'audits Codex dans `docs/audits/` pour trading-sim."
+     "affirmation": "Les livraisons et relectures portent sur une révision identifiée.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-14",
+     "caduc_si": "La pratique décrite dans cette section de CONTEXTE.md change."
     },
     {
-     "affirmation": "La méthode de trading-sim repose sur une spécification d'architecture versionnée et gelée (`TRADING-SIM-ARCHITECTURE-V1.0`) et sur des décisions de phase consignées dans `docs/decisions/`.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus de spécification versionnée pour trading-sim."
-    },
-    {
-     "affirmation": "Le dépôt privé trading-sim compte 20 commits en 60 jours, réalisés par salves ; une modification locale de la spécification (r3.5) reste non commitée car l'audit correspondant l'a rejetée.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus l'historique de commits ou le lien entre audits et commits de trading-sim."
-    },
-    {
-     "affirmation": "Les audits contradictoires de trading-sim ont un coût élevé en jetons, selon CONTEXTE.md.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne signale plus le coût en jetons des audits comme difficulté de trading-sim."
+     "affirmation": "La fiabilité des files de fusion et des bancs concerne discipline.",
+     "source": "contexte:projet.discipline",
+     "releve_le": "2026-12-14",
+     "caduc_si": "La pratique décrite dans cette section de CONTEXTE.md change."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-codex"
+    ],
+    "outil": "codex review --commit",
+    "niveau": "agir",
+    "action": "Dans discipline, essayer `codex review --commit SHA` en remplaçant SHA par le commit livré ; résultat attendu pour relecteur-codex : des constats limités au changement de cette révision, à rapprocher de la preuve du banc.",
+    "commande": "codex review --commit SHA",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-review"
+   }
   },
   {
    "id": "codex-parametres-codex-review-prompt",
@@ -10435,7 +10656,7 @@
    "categorie": "parametres",
    "nom": "codex review PROMPT",
    "gabarit": "court",
-   "description": "L’argument de prompt fournit des consignes propres à une revue Codex.",
+   "description": "Fournit des consignes de revue, avec lecture de l’entrée standard pour `-`.",
    "description_source": "Custom review instructions. Use - to read the instructions from stdin. (valeurs : string | - (read stdin))",
    "usage": "codex review PROMPT",
    "usage_nature": "syntaxe",
@@ -10444,7 +10665,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Passer la portée d’une mission trading-sim à `codex review -` par l’entrée standard ; vérifier que la revue suit ces consignes."
+    "pourquoi": "Dans discipline, transmettre les critères d’une relecture indépendante à `codex review -` par l’entrée standard ; résultat attendu pour relecteur-codex : des constats rattachés à ces critères, sans combiner ce prompt avec une option de cible de revue."
    },
    "sources": [
     {
@@ -10457,7 +10678,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "codex review",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -10474,42 +10695,103 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "L'argument PROMPT de `codex review` fournit des consignes de revue personnalisées.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-review",
+       "releve_le": "2026-10-16",
+       "caduc_si": "l'argument PROMPT de `codex review` change de rôle ou disparaît de la documentation"
+      },
+      {
+       "affirmation": "Avec la valeur `-`, `codex review` lit les consignes de revue depuis l'entrée standard (stdin).",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-review",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la valeur `-` ne lit plus stdin ou n'est plus documentée pour `codex review`"
+      },
+      {
+       "affirmation": "Le dossier trading-sim contient des missions rédigées par ChatGPT, dont des fichiers `NEXT-CODEX-AUDIT-*`.",
+       "source": "contexte:projet.chatgpt-trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus les fichiers `NEXT-CODEX-AUDIT-*` dans trading-sim"
+      },
+      {
+       "affirmation": "Sur trading-sim, Codex fait l'audit adversarial, tandis que ChatGPT (« Work ») est l'architecte et l'arbitre.",
+       "source": "contexte:projet.chatgpt-trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md n'attribue plus l'audit adversarial de trading-sim à Codex"
+      }
+     ],
+     "raison": "Réévaluation des rattachements périmés selon le contexte actuel de l’équipe."
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Passer la portée d’une mission trading-sim à `codex review -` par l’entrée standard ; vérifier que la revue suit ces consignes."
+     },
+     "raison": "Réévaluation des rattachements périmés selon le contexte actuel de l’équipe."
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.chatgpt-trading-sim": {
-     "sha1": "b2d088d49e79f8b0e71fd1a93af7ae9b9cb79d73",
-     "pourquoi": "Les missions d’audit sont rédigées dans des fichiers dédiés."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Les livraisons et relectures portent sur une révision identifiée."
+    },
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "La fiabilité des files de fusion et des bancs concerne discipline."
+    },
+    "methode.organisation": {
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "Les relecteurs interviennent indépendamment de l’auteur."
     }
    },
    "provenance": [
     {
-     "affirmation": "L'argument PROMPT de `codex review` fournit des consignes de revue personnalisées.",
+     "affirmation": "Le tiret lit les consignes sur l’entrée standard.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-review",
-     "releve_le": "2026-10-16",
-     "caduc_si": "l'argument PROMPT de `codex review` change de rôle ou disparaît de la documentation"
+     "releve_le": "2026-12-14",
+     "caduc_si": "La syntaxe ou le comportement documenté de cette option change."
     },
     {
-     "affirmation": "Avec la valeur `-`, `codex review` lit les consignes de revue depuis l'entrée standard (stdin).",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-review",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la valeur `-` ne lit plus stdin ou n'est plus documentée pour `codex review`"
+     "affirmation": "Les livraisons et relectures portent sur une révision identifiée.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-14",
+     "caduc_si": "La pratique décrite dans cette section de CONTEXTE.md change."
     },
     {
-     "affirmation": "Le dossier trading-sim contient des missions rédigées par ChatGPT, dont des fichiers `NEXT-CODEX-AUDIT-*`.",
-     "source": "contexte:projet.chatgpt-trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus les fichiers `NEXT-CODEX-AUDIT-*` dans trading-sim"
+     "affirmation": "La fiabilité des files de fusion et des bancs concerne discipline.",
+     "source": "contexte:projet.discipline",
+     "releve_le": "2026-12-14",
+     "caduc_si": "La pratique décrite dans cette section de CONTEXTE.md change."
     },
     {
-     "affirmation": "Sur trading-sim, Codex fait l'audit adversarial, tandis que ChatGPT (« Work ») est l'architecte et l'arbitre.",
-     "source": "contexte:projet.chatgpt-trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md n'attribue plus l'audit adversarial de trading-sim à Codex"
+     "affirmation": "Les relecteurs interviennent indépendamment de l’auteur.",
+     "source": "contexte:methode.organisation",
+     "releve_le": "2026-12-14",
+     "caduc_si": "La pratique décrite dans cette section de CONTEXTE.md change."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-codex"
+    ],
+    "outil": "codex review PROMPT",
+    "niveau": "agir",
+    "action": "Dans discipline, transmettre les critères d’une relecture indépendante à `codex review -` par l’entrée standard ; résultat attendu pour relecteur-codex : des constats rattachés à ces critères, sans combiner ce prompt avec une option de cible de revue.",
+    "commande": "codex review -",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-review"
+   }
   },
   {
    "id": "codex-parametres-codex-review-strict-config",
@@ -10660,7 +10942,7 @@
    "categorie": "parametres",
    "nom": "codex review --uncommitted",
    "gabarit": "court",
-   "description": "L’option `--uncommitted` examine les changements indexés, non indexés et non suivis.",
+   "description": "Examine les changements indexés, non indexés et non suivis.",
    "description_source": "Review staged, unstaged, and untracked changes. (valeurs : boolean)",
    "usage": "codex review --uncommitted",
    "usage_nature": "syntaxe",
@@ -10668,8 +10950,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Dans trading-sim, lancer `codex review --uncommitted` sur la révision locale r3.5 ; vérifier que la revue couvre l’écart non commité."
+    "verdict": "ignorer",
+    "pourquoi": "La méthode de livraison de l’équipe porte sur des branches et révisions identifiées ; CONTEXTE.md ne décrit aucun besoin de revue des changements locaux non commités."
    },
    "sources": [
     {
@@ -10682,7 +10964,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "codex review",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -10699,36 +10981,61 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "L'option `--uncommitted` de `codex review` examine les changements indexés (staged), non indexés (unstaged) et non suivis (untracked).",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-review",
+       "releve_le": "2026-10-16",
+       "caduc_si": "L'option `--uncommitted` disparaît de la documentation de `codex review` ou ne couvre plus ces trois types de changements."
+      },
+      {
+       "affirmation": "Dans trading-sim, une modification locale de la spécification (passage à r3.5) reste non commitée, car l'audit correspondant l'a rejetée.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md n'indique plus que la révision r3.5 est non commitée dans trading-sim, ou ne décrit plus ce projet."
+      },
+      {
+       "affirmation": "La méthode de trading-sim repose sur des audits Codex : 17 rapports d'audit sont rangés dans `docs/audits/`.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus les audits Codex de trading-sim dans `docs/audits/`."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Dans trading-sim, lancer `codex review --uncommitted` sur la révision locale r3.5 ; vérifier que la revue couvre l’écart non commité."
+     },
+     "raison": "Réévaluation des rattachements périmés selon le contexte actuel de l’équipe."
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "La révision r3.5 locale reste non commitée."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Les livraisons et relectures portent sur une révision identifiée."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "L'option `--uncommitted` de `codex review` examine les changements indexés (staged), non indexés (unstaged) et non suivis (untracked).",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-review",
-     "releve_le": "2026-10-16",
-     "caduc_si": "L'option `--uncommitted` disparaît de la documentation de `codex review` ou ne couvre plus ces trois types de changements."
-    },
-    {
-     "affirmation": "Dans trading-sim, une modification locale de la spécification (passage à r3.5) reste non commitée, car l'audit correspondant l'a rejetée.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md n'indique plus que la révision r3.5 est non commitée dans trading-sim, ou ne décrit plus ce projet."
-    },
-    {
-     "affirmation": "La méthode de trading-sim repose sur des audits Codex : 17 rapports d'audit sont rangés dans `docs/audits/`.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus les audits Codex de trading-sim dans `docs/audits/`."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "codex review --uncommitted",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-review"
+   }
   },
   {
    "id": "codex-parametres-codex-sandbox-cd-c",
@@ -11075,7 +11382,7 @@
    "categorie": "parametres",
    "nom": "codex --sandbox, -s",
    "gabarit": "court",
-   "description": "L’option `--sandbox` choisit l’isolation des commandes générées par Codex.",
+   "description": "Choisit la politique d’isolation des commandes shell générées.",
    "description_source": "Select the sandbox policy for model-generated shell commands. (valeurs : read-only | workspace-write | danger-full-access)",
    "usage": "codex --sandbox, -s",
    "usage_nature": "syntaxe",
@@ -11084,7 +11391,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Dans un audit de lecture trading-sim, lancer `codex -s read-only` ; vérifier qu’une tentative d’écriture de test demande un refus ou reste bloquée."
+    "pourquoi": "Dans discipline, essayer `codex -s read-only` pour une relecture indépendante par relecteur-codex ; résultat attendu : produire des constats sans modification du dépôt."
    },
    "sources": [
     {
@@ -11097,7 +11404,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Global flags",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -11114,48 +11421,109 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "L'option `--sandbox` (forme courte `-s`) de `codex` sélectionne la politique de sandbox appliquée aux commandes shell générées par le modèle.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags",
+       "releve_le": "2026-10-16",
+       "caduc_si": "L'option `--sandbox`/`-s` change de nom, de rôle ou disparaît de la liste des global flags."
+      },
+      {
+       "affirmation": "Les valeurs acceptées par `--sandbox` sont `read-only`, `workspace-write` et `danger-full-access`.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La valeur `read-only` est retirée ou renommée, ou la liste des valeurs change dans la documentation."
+      },
+      {
+       "affirmation": "La méthode du projet trading-sim s'appuie sur des audits Codex : 17 rapports d'audit Codex sont rangés dans `docs/audits/`.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus les audits Codex de trading-sim ou le projet disparaît."
+      },
+      {
+       "affirmation": "Sur trading-sim, une politique de capacités dans `.claude/settings.json` interdit WebFetch, WebSearch, le navigateur et tous les connecteurs claude.ai.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus de politique de capacités restrictive pour trading-sim."
+      },
+      {
+       "affirmation": "Le projet trading-sim est en simulation uniquement : zéro argent réel, zéro ordre, zéro courtier.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md décrit trading-sim comme passant à des ordres ou de l'argent réel, ou ne décrit plus le projet."
+      }
+     ],
+     "raison": "Réévaluation des rattachements périmés selon le contexte actuel de l’équipe."
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Dans un audit de lecture trading-sim, lancer `codex -s read-only` ; vérifier qu’une tentative d’écriture de test demande un refus ou reste bloquée."
+     },
+     "raison": "Réévaluation des rattachements périmés selon le contexte actuel de l’équipe."
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Les audits du dépôt suivent des restrictions de capacités."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Les livraisons et relectures portent sur une révision identifiée."
+    },
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "La fiabilité des files de fusion et des bancs concerne discipline."
+    },
+    "methode.organisation": {
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "Les relecteurs interviennent indépendamment de l’auteur."
     }
    },
    "provenance": [
     {
-     "affirmation": "L'option `--sandbox` (forme courte `-s`) de `codex` sélectionne la politique de sandbox appliquée aux commandes shell générées par le modèle.",
+     "affirmation": "La politique d’isolation peut être choisie au lancement.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags",
-     "releve_le": "2026-10-16",
-     "caduc_si": "L'option `--sandbox`/`-s` change de nom, de rôle ou disparaît de la liste des global flags."
+     "releve_le": "2026-12-14",
+     "caduc_si": "La syntaxe ou le comportement documenté de cette option change."
     },
     {
-     "affirmation": "Les valeurs acceptées par `--sandbox` sont `read-only`, `workspace-write` et `danger-full-access`.",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La valeur `read-only` est retirée ou renommée, ou la liste des valeurs change dans la documentation."
+     "affirmation": "Les livraisons et relectures portent sur une révision identifiée.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-14",
+     "caduc_si": "La pratique décrite dans cette section de CONTEXTE.md change."
     },
     {
-     "affirmation": "La méthode du projet trading-sim s'appuie sur des audits Codex : 17 rapports d'audit Codex sont rangés dans `docs/audits/`.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus les audits Codex de trading-sim ou le projet disparaît."
+     "affirmation": "La fiabilité des files de fusion et des bancs concerne discipline.",
+     "source": "contexte:projet.discipline",
+     "releve_le": "2026-12-14",
+     "caduc_si": "La pratique décrite dans cette section de CONTEXTE.md change."
     },
     {
-     "affirmation": "Sur trading-sim, une politique de capacités dans `.claude/settings.json` interdit WebFetch, WebSearch, le navigateur et tous les connecteurs claude.ai.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus de politique de capacités restrictive pour trading-sim."
-    },
-    {
-     "affirmation": "Le projet trading-sim est en simulation uniquement : zéro argent réel, zéro ordre, zéro courtier.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md décrit trading-sim comme passant à des ordres ou de l'argent réel, ou ne décrit plus le projet."
+     "affirmation": "Les relecteurs interviennent indépendamment de l’auteur.",
+     "source": "contexte:methode.organisation",
+     "releve_le": "2026-12-14",
+     "caduc_si": "La pratique décrite dans cette section de CONTEXTE.md change."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-codex"
+    ],
+    "outil": "codex --sandbox, -s",
+    "niveau": "agir",
+    "action": "Dans discipline, essayer `codex -s read-only` pour une relecture indépendante par relecteur-codex ; résultat attendu : produire des constats sans modification du dépôt.",
+    "commande": "codex -s read-only",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags"
+   }
   },
   {
    "id": "codex-parametres-codex-search",
@@ -11163,7 +11531,7 @@
    "categorie": "parametres",
    "nom": "codex --search",
    "gabarit": "court",
-   "description": "Active la recherche web en direct avec `web_search = \"live\"` pour ce lancement, au lieu du mode `cached` par défaut.",
+   "description": "Active la recherche web en direct pour ce lancement.",
    "description_source": "Enable live web search (sets web_search = \"live\" instead of the default \"cached\" ). (valeurs : boolean)",
    "usage": "codex --search",
    "usage_nature": "syntaxe",
@@ -11172,7 +11540,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Pour la veille delta-ia, essayer `codex --search` pour recouper une nouveauté avec sa documentation officielle ; résultat attendu : une vérification en direct accompagnée de l'URL primaire, sans modifier le réglage persistant."
+    "pourquoi": "Dans delta-ia, essayer `codex --search` pour vérifier une nouveauté avec mission-codex ; résultat attendu : une réponse étayée par une URL primaire lue en direct, sans changement du réglage persistant."
    },
    "sources": [
     {
@@ -11185,7 +11553,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Global flags",
-   "maj_le": "2026-10-24",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -11266,30 +11634,81 @@
     {
      "date": "2026-10-24",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "L’option --search active la recherche en direct en réglant web_search sur live pour le lancement.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags",
+       "releve_le": "2026-10-24",
+       "caduc_si": "L’option ou son effet change."
+      },
+      {
+       "affirmation": "Sylvain attend de la veille des nouveautés et des commandes utilisables sur ses projets.",
+       "source": "contexte:usage.hors-machine",
+       "releve_le": "2026-10-24",
+       "caduc_si": "Les attentes de la veille changent."
+      }
+     ],
+     "raison": "Réévaluation des rattachements périmés selon le contexte actuel de l’équipe."
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Pour la veille delta-ia, essayer `codex --search` pour recouper une nouveauté avec sa documentation officielle ; résultat attendu : une vérification en direct accompagnée de l'URL primaire, sans modifier le réglage persistant."
+     },
+     "raison": "Réévaluation des rattachements périmés selon le contexte actuel de l’équipe."
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "La veille doit signaler les nouveautés et leur usage concret avec une syntaxe exacte."
+    "projet.delta-ia": {
+     "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+     "pourquoi": "Delta-ia collecte les changements des outils IA et publie une référence."
+    },
+    "config.codex.mcp": {
+     "sha1": "32a4a29bfe8ca1891e1aca20441225d684ba2d76",
+     "pourquoi": "Les changements de version sont rapprochés des besoins des missions."
     }
    },
    "provenance": [
     {
-     "affirmation": "L’option --search active la recherche en direct en réglant web_search sur live pour le lancement.",
+     "affirmation": "La recherche en direct peut être activée au lancement.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags",
-     "releve_le": "2026-10-24",
-     "caduc_si": "L’option ou son effet change."
+     "releve_le": "2026-12-14",
+     "caduc_si": "La syntaxe ou le comportement documenté de cette option change."
     },
     {
-     "affirmation": "Sylvain attend de la veille des nouveautés et des commandes utilisables sur ses projets.",
-     "source": "contexte:usage.hors-machine",
-     "releve_le": "2026-10-24",
-     "caduc_si": "Les attentes de la veille changent."
+     "affirmation": "Delta-ia collecte les changements des outils IA et publie une référence.",
+     "source": "contexte:projet.delta-ia",
+     "releve_le": "2026-12-14",
+     "caduc_si": "La pratique décrite dans cette section de CONTEXTE.md change."
+    },
+    {
+     "affirmation": "Les changements de version sont rapprochés des besoins des missions.",
+     "source": "contexte:config.codex.mcp",
+     "releve_le": "2026-12-14",
+     "caduc_si": "La pratique décrite dans cette section de CONTEXTE.md change."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex"
+    ],
+    "outil": "codex --search",
+    "niveau": "agir",
+    "action": "Dans delta-ia, essayer `codex --search` pour vérifier une nouveauté avec mission-codex ; résultat attendu : une réponse étayée par une URL primaire lue en direct, sans changement du réglage persistant.",
+    "commande": "codex --search",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags"
+   }
   },
   {
    "id": "codex-parametres-codex-sqlite-home",
@@ -11340,7 +11759,7 @@
    "categorie": "parametres",
    "nom": "codex --strict-config",
    "gabarit": "court",
-   "description": "L’option stricte refuse de lancer Codex quand un champ de configuration est inconnu.",
+   "description": "Signale les champs de configuration inconnus de la version utilisée.",
    "description_source": "Error when config.toml contains fields this Codex version does not recognize. Supported by runtime commands such as codex , exec , review , resume , fork , app-server , and exec-server . (valeurs : boolean)",
    "usage": "codex --strict-config",
    "usage_nature": "syntaxe",
@@ -11348,8 +11767,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Lancer `codex --strict-config -p audit` ; vérifier que le profil utilisé n’a aucune clé inconnue pour la CLI installée."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne déclare plus de profils nommés ni d’incident dû à une clé de configuration inconnue qui justifierait un essai ciblé."
    },
    "sources": [
     {
@@ -11362,7 +11781,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Global flags",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -11379,36 +11798,61 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "L'option `--strict-config` provoque une erreur quand config.toml contient des champs que la version installée de Codex ne reconnaît pas.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags",
+       "releve_le": "2026-10-16",
+       "caduc_si": "L'option `--strict-config` disparaît de la documentation ou ne signale plus les champs inconnus de config.toml."
+      },
+      {
+       "affirmation": "`--strict-config` est pris en charge par les commandes d'exécution comme `codex`, `exec`, `review`, `resume`, `fork`, `app-server` et `exec-server` ; sa valeur est un booléen.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation retire `codex` de la liste des commandes acceptant `--strict-config` ou change le type de l'option."
+      },
+      {
+       "affirmation": "Sylvain utilise au quotidien trois profils Codex : `audit`, `rapide` et `securite`.",
+       "source": "contexte:config.codex.profils",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus le profil `audit` parmi les profils utilisés au quotidien."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Lancer `codex --strict-config -p audit` ; vérifier que le profil utilisé n’a aucune clé inconnue pour la CLI installée."
+     },
+     "raison": "Réévaluation des rattachements périmés selon le contexte actuel de l’équipe."
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.profils": {
-     "sha1": "0354f7242eedd61fa297ddfe2e0a6973d4cb060f",
-     "pourquoi": "Le profil audit est utilisé et ses réglages doivent être pris en compte."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI Codex sert aux missions de développement et aux relectures."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "L'option `--strict-config` provoque une erreur quand config.toml contient des champs que la version installée de Codex ne reconnaît pas.",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags",
-     "releve_le": "2026-10-16",
-     "caduc_si": "L'option `--strict-config` disparaît de la documentation ou ne signale plus les champs inconnus de config.toml."
-    },
-    {
-     "affirmation": "`--strict-config` est pris en charge par les commandes d'exécution comme `codex`, `exec`, `review`, `resume`, `fork`, `app-server` et `exec-server` ; sa valeur est un booléen.",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation retire `codex` de la liste des commandes acceptant `--strict-config` ou change le type de l'option."
-    },
-    {
-     "affirmation": "Sylvain utilise au quotidien trois profils Codex : `audit`, `rapide` et `securite`.",
-     "source": "contexte:config.codex.profils",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus le profil `audit` parmi les profils utilisés au quotidien."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "codex --strict-config",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags"
+   }
   },
   {
    "id": "codex-parametres-codex-worktree",
