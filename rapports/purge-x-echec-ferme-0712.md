@@ -91,7 +91,15 @@ la tête livrée (m1 s'y applique avec un décalage de 28 lignes, même retrait)
 
 ## Mutants : résultats
 
-À remplir après le banc.
+Tête `df497dbe` (avant la correction du parcours ; CI, SHA exacts, joués par le pilote) — prédictions tenues exactement :
+
+| Pièce | Commit | Run | Résultat |
+|---|---|---|---|
+| tête | `df497dbe` | tests 49236481893, pages 49236481892 | tests success, pages success, `valider.py` 6 × 0 |
+| m1 | `600af886` | tests 49236482455 | failure ; FAILED seul `test_purge_illisible_nommee_et_chaine_rouge` |
+| m2 | `c9745016` | tests 49236482002 | failure ; FAILED `test_purge_du_temporaire_du_brut`, `test_purge_illisible_nommee_et_chaine_rouge`, `test_purge_qui_leve_rend_la_chaine_rouge` |
+
+Tête `cc1d08bb` (parcours corrigé, T-PURGE-DOSSIER, m3) : à remplir après le banc.
 
 ## Contrôles
 
