@@ -140,6 +140,18 @@ pilote) — prédictions tenues exactement :
 | m2 | `e1cb9db4` | tests 49252317374 | failure ; FAILED `test_purge_dossier_illisible_nomme_et_chaine_rouge` × 3, `test_purge_du_temporaire_du_brut`, `test_purge_illisible_nommee_et_chaine_rouge`, `test_purge_qui_leve_rend_la_chaine_rouge` |
 | m3 | `24414d57` | tests 49252318382 | failure ; FAILED seuls `test_purge_dossier_illisible_nomme_et_chaine_rouge` × 3 |
 
+Tête `5f9acc65` (seconde lecture : temporaires de collecte, brut sans clé, D138 et supervision ; m4, m5 ; CI, SHA exacts,
+joués par le pilote) — prédictions tenues exactement :
+
+| Pièce | Commit | Run | Résultat |
+|---|---|---|---|
+| tête | `5f9acc65` | tests 49255598209, pages 49255598187 | tests success, pages success, `valider.py` 6 × 0 |
+| m1 | `bc7b955b` | tests 49255598695 | failure ; FAILED seul `test_purge_illisible_nommee_et_chaine_rouge` |
+| m2 | `b7255907` | tests 49255597628 | failure ; FAILED les 8 témoins prévus : `test_purge_brut_sans_cle_nouveautes_nomme`, `test_purge_dossier_illisible_nomme_et_chaine_rouge` × 3, `test_purge_du_temporaire_de_collecte`, `test_purge_du_temporaire_du_brut`, `test_purge_illisible_nommee_et_chaine_rouge`, `test_purge_qui_leve_rend_la_chaine_rouge` |
+| m3 | `546bd814` | tests 49255598301 | failure ; FAILED seuls `test_purge_dossier_illisible_nomme_et_chaine_rouge` × 3 |
+| m4 | `56221398` | tests 49255598137 | failure ; FAILED seul `test_purge_du_temporaire_de_collecte` |
+| m5 | `3406b23e` | tests 49255598628 | failure ; FAILED seul `test_purge_brut_sans_cle_nouveautes_nomme` |
+
 ## Contrôles
 
 - `python3 -I -m py_compile` des `.py` touchés : vert.
