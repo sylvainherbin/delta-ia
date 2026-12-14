@@ -47,7 +47,7 @@
   "usage.hors-machine"
  ],
  "total": 713,
- "commentees": 536,
+ "commentees": 566,
  "entrees": [
   {
    "id": "claude-code-parametres-add-dir",
@@ -462,16 +462,16 @@
    "categorie": "parametres",
    "nom": "agentPushNotifEnabled",
    "gabarit": "court",
-   "description": "Réglage booléen (défaut `false`) qui autorise Claude à envoyer une notification push au téléphone quand il le juge utile, par exemple à la fin d'une longue tâche, en session locale seulement tant que Remote Control est connecté.",
+   "description": "Réglage qui autorise Claude à envoyer une notification push au téléphone quand il le juge utile, par exemple à la fin d'une longue tâche, en session locale seulement tant que Remote Control est connecté ; il apparaît dans `/config` sous « Push when Claude decides ».",
    "description_source": "Allow Claude to send a push notification to your phone when it decides one is worth sending, for example when a long task finishes. In a local session, Claude can send one while Remote Control is connected. Appears in /config as Push when Claude decides.",
    "usage": "{\n  \"agentPushNotifEnabled\": true\n}",
    "usage_nature": "syntaxe",
    "exemple": "{\n  \"agentPushNotifEnabled\": true\n}",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "utiliser",
-    "pourquoi": "La clé est déjà à `true` dans ton `~/.claude/settings.json` et sert ton pilotage depuis l'iPhone ; attention, la changer par `/config` (« Push when Claude decides ») enregistre aussi la valeur dans ton compte."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit ni Remote Control ni notification push dans les sessions de l'équipe ; le suivi des missions passe par OPÉRER."
    },
    "sources": [
     {
@@ -480,11 +480,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Remote, desktop, and notifications",
-   "maj_le": "2026-11-14",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -589,21 +589,28 @@
       }
      ],
      "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.interface": {
-     "sha1": "585bf9bde6f77d1a08b743563de158ea53fe1360",
-     "pourquoi": "settings.json : notifications push des agents activées (relevé du 07/10)."
-    },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Pilotage à distance depuis l'iPhone, notifications push."
+    "methode.operer": {
+     "sha1": "7b29e7bd04dfe2544a9c132ebcaff6c858ea1841",
+     "pourquoi": "Le moteur suit les missions et les preuves de livraison, sans notification push décrite."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "agentPushNotifEnabled",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/settings-reference#agentpushnotifenabled"
+   }
   },
   {
    "id": "claude-code-parametres-agents",
@@ -862,7 +869,7 @@
    "categorie": "parametres",
    "nom": "--allow-dangerously-skip-permissions",
    "gabarit": "court",
-   "description": "Option de lancement qui ajoute `bypassPermissions` au cycle Maj+Tab sans démarrer dans ce mode.",
+   "description": "Option de lancement qui ajoute `bypassPermissions` au cycle Maj+Tab sans démarrer dans ce mode ; tant qu'il est dans le cycle, la plupart des modifications et commandes tentées en mode plan peuvent s'exécuter sans demande, avant l'approbation du plan.",
    "description_source": "Add bypassPermissions to the Shift+Tab mode cycle without starting in it. While bypassPermissions is in the cycle of an interactive terminal session, most edits and commands Claude attempts in plan mode can run with no prompt, before you approve a plan. See permission modes — claude --permission-mode default --allow-dangerously-skip-permissions",
    "usage": "--allow-dangerously-skip-permissions",
    "usage_nature": "syntaxe",
@@ -871,7 +878,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Depuis le 06/10 toutes les sessions locales tournent déjà en `bypassPermissions`, sauf trading ; sur trading-sim, l'ajouter au cycle Maj+Tab irait contre la politique de capacités."
+    "pourquoi": "CONTEXTE.md ne décrit pas le mode de permission des sessions ; l'effet signalé (exécution sans demande en mode plan avant approbation) irait contre l'interdiction de contourner une garde."
    },
    "sources": [
     {
@@ -880,11 +887,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI flags",
-   "maj_le": "2026-11-25",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -905,20 +912,27 @@
     {
      "date": "2026-11-25",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.mode-auto": {
-     "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
-     "pourquoi": "bypassPermissions pour toutes les sessions locales sauf trading"
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "politique de capacités restrictive"
+    "methode.travail": {
+     "sha1": "d7ae52a8fbc2956e4c6a09e49ca30dbe889af42a",
+     "pourquoi": "Contournement d'une garde interdit : un mode qui exécute avant l'approbation du plan va à l'encontre."
     }
    },
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "--allow-dangerously-skip-permissions",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-parametres-allowallclaudeaimcps",
@@ -1067,7 +1081,7 @@
    "categorie": "parametres",
    "nom": "allowedHttpHookUrls",
    "gabarit": "court",
-   "description": "Réglage qui limite les URL que les hooks HTTP peuvent viser ; un tableau vide les bloque tous.",
+   "description": "Réglage qui limite les URL que les hooks HTTP peuvent viser : un hook couvert ne s'exécute que si son URL correspond à un motif de la liste fusionnée entre fichiers de réglages, posée en réglages gérés ou dans tout fichier de réglages.",
    "description_source": "Limit which URLs HTTP hooks can target. Set this key in managed settings to cover hooks your organization deploys, or in any settings file to cover other hooks. Claude Code runs a covered hook only if its URL matches a pattern in the list merged across settings files.",
    "usage": "{\n  \"allowedHttpHookUrls\": [\"https://hooks.example.com/*\", \"http://localhost:*\"]\n}",
    "usage_nature": "syntaxe",
@@ -1076,7 +1090,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Ton seul hook lance la commande `operer refus` (événement `PermissionDenied`) ; aucun hook HTTP n'est décrit dans CONTEXTE.md."
+    "pourquoi": "CONTEXTE.md ne décrit aucun hook HTTP dans les sessions de l'équipe."
    },
    "sources": [
     {
@@ -1085,11 +1099,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Hooks and automation",
-   "maj_le": "2026-11-18",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1106,16 +1120,22 @@
     {
      "date": "2026-11-18",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
-   "contexte_sections": {
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Un seul hook : PermissionDenied, qui lance `operer refus`."
-    }
-   },
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
+   "impact_equipe": {
+    "roles": [],
+    "outil": "allowedHttpHookUrls",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/settings-reference#allowedhttphookurls"
+   }
   },
   {
    "id": "claude-code-parametres-allowedmcpservers",
@@ -1123,7 +1143,7 @@
    "categorie": "parametres",
    "nom": "allowedMcpServers",
    "gabarit": "court",
-   "description": "Réglage géré qui dresse la liste des serveurs MCP autorisés ; tout serveur hors liste est bloqué, serveurs de plugins, `--mcp-config` et connecteurs claude.ai compris.",
+   "description": "Liste blanche des serveurs MCP autorisés : Claude Code bloque tout serveur hors liste, où qu'il soit défini, serveurs de plugins, `--mcp-config` et connecteurs claude.ai compris, sauf les serveurs que la page exempte du contrôle.",
    "description_source": "Allowlist the MCP servers people can add. Claude Code blocks any server that doesn't match an entry wherever it's defined, including plugin servers, servers a user passes with --mcp-config, and servers from claude.ai. For the servers it doesn't block, see Servers that skip the allowlist check.",
    "usage": "{\n  \"allowedMcpServers\": [\n    { \"serverCommand\": [\"npx\", \"-y\", \"@modelcontextprotocol/server-filesystem\"] }\n  ]\n}",
    "usage_nature": "syntaxe",
@@ -1132,7 +1152,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Réglage d'administration d'organisation, sans objet pour ton abonnement Max (20x) individuel."
+    "pourquoi": "Réglage de contrôle des serveurs ajoutés par des utilisateurs ; CONTEXTE.md ne décrit qu'un connecteur de référence consulté par les sessions, sans politique MCP à imposer."
    },
    "sources": [
     {
@@ -1141,11 +1161,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "MCP",
-   "maj_le": "2026-12-03",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1170,16 +1190,27 @@
     {
      "date": "2026-12-03",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "profil": {
-     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
-     "pourquoi": "Abonnement Claude Max (20x) individuel, sans organisation à administrer."
+    "config.claude-code.mcp": {
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Les sessions consultent un seul connecteur de référence, sans liste de serveurs à restreindre."
     }
    },
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "allowedMcpServers",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/settings-reference#allowedmcpservers"
+   }
   },
   {
    "id": "claude-code-parametres-allowedproviders",
@@ -1230,7 +1261,7 @@
    "categorie": "parametres",
    "nom": "--allowedTools",
    "gabarit": "court",
-   "description": "Option de lancement qui liste les outils exécutés sans demande de permission (hors lectures de chemins réseau), selon la syntaxe des règles de permission ; nommer un outil de suivi de tâches y inscrit aussi la session.",
+   "description": "Option de lancement qui liste les outils exécutés sans demande de permission, hors lectures de chemins réseau, selon la syntaxe des règles de permission ; pour restreindre les outils disponibles, la page renvoie à `--tools`.",
    "description_source": "Tools that execute without prompting for permission, apart from reads from network paths. See permission rule syntax for pattern matching. To restrict which tools are available, use --tools instead. If you name one of the task-tracking tools here, Claude Code also opts the session in — \"Bash(npm test)\" \"Read\"",
    "usage": "--allowedTools, --allowed-tools",
    "usage_nature": "syntaxe",
@@ -1239,7 +1270,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Toutes tes sessions locales tournent en bypassPermissions depuis le 06/10 (sauf trading) : une liste d'outils autorisés au lancement n'ajoute rien."
+    "pourquoi": "CONTEXTE.md ne décrit pas les autorisations de lancement des sessions ; la lecture seule de l'explorateur se règle par le champ `tools` du sous-agent, pas par cette option."
    },
    "sources": [
     {
@@ -1248,11 +1279,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI flags",
-   "maj_le": "2026-12-12",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1273,16 +1304,27 @@
     {
      "date": "2026-12-12",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "348415614e356a98053a789013951fce3ceb4a3f",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.mode-auto": {
-     "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
-     "pourquoi": "Sessions locales en bypassPermissions depuis le 06/10, sauf trading."
+    "config.claude-code.sous-agents": {
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "L'explorateur est en lecture seule : ses outils se fixent dans sa définition."
     }
    },
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "--allowedTools",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-parametres-alwaysthinkingenabled",
@@ -2517,7 +2559,7 @@
    "categorie": "parametres",
    "nom": "ANTHROPIC_FEDERATION_RULE_ID",
    "gabarit": "court",
-   "description": "Variable qui donne l'identifiant de règle de fédération d'identité de charge de travail, avec `ANTHROPIC_ORGANIZATION_ID`.",
+   "description": "Variable qui donne l'identifiant de règle de fédération d'identité de charge de travail (Workload Identity Federation), à poser avec `ANTHROPIC_ORGANIZATION_ID`.",
    "description_source": "Federation rule ID for Workload Identity Federation. Set it together with ANTHROPIC_ORGANIZATION_ID. See authentication precedence",
    "usage": "ANTHROPIC_FEDERATION_RULE_ID",
    "usage_nature": "syntaxe",
@@ -2526,7 +2568,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Réglage d'administration d'organisation ; tu es seul sur un abonnement Max."
+    "pourquoi": "Authentification d'organisation par fédération d'identité, que CONTEXTE.md ne décrit pas : les comptes de l'équipe sont des comptes Claude."
    },
    "sources": [
     {
@@ -2535,11 +2577,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-11-19",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2552,11 +2594,27 @@
     {
      "date": "2026-11-19",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
-   "contexte_sections": null,
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Plusieurs comptes Claude participent au développement, sans fédération d'identité décrite."
+    }
+   },
+   "impact_equipe": {
+    "roles": [],
+    "outil": "ANTHROPIC_FEDERATION_RULE_ID",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/env-vars"
+   }
   },
   {
    "id": "claude-code-parametres-anthropic-model",
@@ -3354,7 +3412,7 @@
    "categorie": "parametres",
    "nom": "attribution.pr",
    "gabarit": "court",
-   "description": "Sous-clé qui fixe le texte d'attribution des pull requests ; une chaîne vide le supprime.",
+   "description": "Sous-clé qui fixe le texte d'attribution que Claude Code ajoute aux descriptions de pull requests ; une chaîne vide le masque.",
    "description_source": "Set the attribution text Claude Code adds to pull request descriptions. Set it to an empty string to hide that text.",
    "usage": "{\n  \"attribution\": {\n    \"pr\": \"\"\n  }\n}",
    "usage_nature": "syntaxe",
@@ -3363,7 +3421,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "La mention par défaut ne gêne aucun de tes projets d'après CONTEXTE.md."
+    "pourquoi": "Les livraisons de l'équipe passent par des branches fusionnées par le chef d'intégration ; CONTEXTE.md ne décrit pas de pull request rédigée par Claude."
    },
    "sources": [
     {
@@ -3372,11 +3430,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Git and attribution",
-   "maj_le": "2026-12-04",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3389,11 +3447,27 @@
     {
      "date": "2026-12-04",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
-   "contexte_sections": null,
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Livraison en branche, fusion par le chef d'intégration, sans pull request décrite."
+    }
+   },
+   "impact_equipe": {
+    "roles": [],
+    "outil": "attribution.pr",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/settings-reference#attributionpr"
+   }
   },
   {
    "id": "claude-code-parametres-attribution-sessionurl",
@@ -3401,7 +3475,7 @@
    "categorie": "parametres",
    "nom": "attribution.sessionUrl",
    "gabarit": "court",
-   "description": "Sous-clé qui décide si Claude Code ajoute le lien de la session claude.ai (ligne `Claude-Session` dans les commits, lien dans les PR) quand il commite depuis une session cloud ou Remote Control ; vaut `true` par défaut.",
+   "description": "Sous-clé qui décide si Claude Code fait ajouter le lien de la session claude.ai (ligne `Claude-Session` dans les commits, URL dans les pull requests) aux commits faits depuis une session cloud ou Remote Control ; `false` l'omet.",
    "description_source": "Choose whether Claude Code tells Claude to add the claude.ai session link to commits and pull requests from a cloud or Remote Control session. The setting covers a Claude-Session trailer on commits and a URL in pull request descriptions. Set it to false to omit the link.",
    "usage": "{\n  \"attribution\": {\n    \"sessionUrl\": false\n  }\n}",
    "usage_nature": "syntaxe",
@@ -3409,8 +3483,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "carnet est un dépôt public et tes sessions tournent avec Remote Control : `{\"attribution\": {\"sessionUrl\": false}}` dans `~/projets/carnet/.claude/settings.json` retirerait le lien de session de ses commits ; vérifie qu'un commit suivant n'a plus de ligne `Claude-Session`."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun commit fait depuis une session cloud ou Remote Control ; si cela arrivait sur un dépôt publié, `false` retirerait le lien de session."
    },
    "sources": [
     {
@@ -3419,11 +3493,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Git and attribution",
-   "maj_le": "2026-11-20",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3541,21 +3615,28 @@
       }
      ],
      "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.carnet": {
-     "sha1": "fd08c925758ef0c7d719d220bc4e8c67d1442f19",
-     "pourquoi": "Dépôt public, sans secret ni donnée personnelle ; Claude Code y développe et y commite."
-    },
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables lancées avec `--remote-control <nom>`."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Les développeurs livrent depuis leur worktree, sans session cloud ni Remote Control décrite."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "attribution.sessionUrl",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/settings-reference#attributionsessionurl"
+   }
   },
   {
    "id": "claude-code-parametres-attributionproject",
@@ -3792,7 +3873,7 @@
    "categorie": "parametres",
    "nom": "autoCompactEnabled",
    "gabarit": "court",
-   "description": "Réglage qui active la compaction automatique quand le contexte approche de la limite ; le basculer dans `/config` l'écrit dans les réglages utilisateur.",
+   "description": "Réglage qui fait compacter automatiquement la conversation quand le contexte approche de la fenêtre d'auto-compaction ; le basculer dans `/config` (« Auto-compact ») l'écrit dans les réglages utilisateur.",
    "description_source": "Have Claude Code compact the conversation automatically when context approaches the auto-compact window. Appears in /config as Auto-compact, and toggling it there writes this key to your user settings.",
    "usage": "{\n  \"autoCompactEnabled\": false\n}",
    "usage_nature": "syntaxe",
@@ -3801,7 +3882,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "L'auto-compaction active par défaut convient à tes sessions longues ; la couper exposerait à des erreurs de contexte plein."
+    "pourquoi": "Le comportement par défaut convient ; CONTEXTE.md ne décrit aucun problème de compaction dans les sessions de mission."
    },
    "sources": [
     {
@@ -3810,11 +3891,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Memory and context",
-   "maj_le": "2026-12-02",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3827,11 +3908,22 @@
     {
      "date": "2026-12-02",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
-   "contexte_sections": null,
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
+   "impact_equipe": {
+    "roles": [],
+    "outil": "autoCompactEnabled",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/settings-reference#autocompactenabled"
+   }
   },
   {
    "id": "claude-code-parametres-autocompactwindow",
@@ -4397,7 +4489,7 @@
    "categorie": "parametres",
    "nom": "autoMode",
    "gabarit": "court",
-   "description": "Réglage `autoMode` qui ajoute ses propres règles de blocage et d'autorisation au classificateur du mode auto, par exemple les dépôts et domaines de confiance.",
+   "description": "Réglage qui ajoute ses propres règles de blocage et d'autorisation au classificateur du mode auto, par exemple les dépôts et domaines de confiance ; chaque tableau doit contenir la chaîne `$defaults`, faute de quoi les règles intégrées peuvent être remplacées.",
    "description_source": "Add your own rules to what the auto mode classifier blocks and allows. Use it to tell the classifier which repos, buckets, and domains your organization trusts, so it stops blocking routine internal operations. The classifier has built-in allow and deny rules. Include the literal string \"$defaults\" in every array you set, so your rules add to the built-in ones. If you leave it out, your rules can replace them.",
    "usage": "{\n  \"autoMode\": {\n    \"soft_deny\": [\"$defaults\", \"Never run terraform apply\"]\n  }\n}",
    "usage_nature": "syntaxe",
@@ -4406,7 +4498,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Le mode auto n'est plus le régime de tes sessions locales depuis le 06/10 (bypassPermissions, sauf trading) et la friction du classifieur est levée ; une règle `autoMode` n'aurait plus de blocage à lever."
+    "pourquoi": "CONTEXTE.md ne dit pas que les sessions de l'équipe tournent en mode auto ni qu'un blocage du classificateur les gêne."
    },
    "sources": [
     {
@@ -4415,11 +4507,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Permission settings",
-   "maj_le": "2026-11-18",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4440,16 +4532,22 @@
     {
      "date": "2026-11-18",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
-   "contexte_sections": {
-    "config.claude-code.mode-auto": {
-     "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
-     "pourquoi": "Sessions locales en bypassPermissions depuis le 06/10, sauf trading ; friction du classifieur levée."
-    }
-   },
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
+   "impact_equipe": {
+    "roles": [],
+    "outil": "autoMode",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/settings-reference#automode"
+   }
   },
   {
    "id": "claude-code-parametres-automode-classifyallshell",
@@ -4513,7 +4611,7 @@
    "categorie": "parametres",
    "nom": "autoScrollEnabled",
    "gabarit": "court",
-   "description": "Réglage qui fait suivre la fin de la conversation en rendu plein écran ; `false` garde la position de lecture.",
+   "description": "Réglage qui fait suivre la fin de la conversation au fil de la sortie en rendu plein écran ; `false` garde la position de lecture.",
    "description_source": "Follow new output to the bottom of the conversation in fullscreen rendering.",
    "usage": "{\n  \"autoScrollEnabled\": false\n}",
    "usage_nature": "syntaxe",
@@ -4522,7 +4620,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucun lien avec un projet ou une habitude décrits dans CONTEXTE.md ; le comportement par défaut convient."
+    "pourquoi": "Réglage d'affichage du rendu plein écran, sans lien avec un dépôt ou une pratique décrits dans CONTEXTE.md."
    },
    "sources": [
     {
@@ -4531,11 +4629,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Interface and terminal",
-   "maj_le": "2026-11-17",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4548,11 +4646,22 @@
     {
      "date": "2026-11-17",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
-   "contexte_sections": null,
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
+   "impact_equipe": {
+    "roles": [],
+    "outil": "autoScrollEnabled",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/settings-reference#autoscrollenabled"
+   }
   },
   {
    "id": "claude-code-parametres-autoupdateschannel",
@@ -4963,7 +5072,7 @@
    "categorie": "parametres",
    "nom": "--bare",
    "gabarit": "court",
-   "description": "Option de lancement en mode minimal, qui saute la découverte des hooks, skills, commandes, sous-agents, plugins, serveurs MCP, de la mémoire automatique et de CLAUDE.md pour accélérer les appels scriptés ; elle pose `CLAUDE_CODE_SIMPLE`.",
+   "description": "Option de mode minimal qui saute la découverte des hooks, skills, commandes, sous-agents, serveurs MCP, de la mémoire automatique et de CLAUDE.md pour accélérer les appels scriptés, avec les outils Bash, lecture et édition ; elle pose `CLAUDE_CODE_SIMPLE`.",
    "description_source": "Minimal mode: skip auto-discovery of your hooks and of skills, custom commands, subagents, MCP servers, auto memory, and CLAUDE.md so scripted calls start faster. Skills in a directory you pass with --add-dir still load. Claude has access to Bash, file read, and file edit tools. Sets CLAUDE_CODE_SIMPLE. See bare mode — claude --bare -p \"query\"",
    "usage": "--bare",
    "usage_nature": "syntaxe",
@@ -4972,7 +5081,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Tes sessions et la chaîne D70 reposent sur ce que ce mode saute : CLAUDE.md, la mémoire automatique, le hook `PermissionDenied` et les skills `/delta` et `/delta-kb`."
+    "pourquoi": "CONTEXTE.md ne décrit aucun appel scripté qui gagnerait à tout sauter ; l'explorateur et le relecteur sont des sous-agents que ce mode ne découvrirait pas."
    },
    "sources": [
     {
@@ -4981,11 +5090,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI flags",
-   "maj_le": "2026-12-04",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5018,20 +5127,27 @@
     {
      "date": "2026-12-04",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.interface": {
-     "sha1": "585bf9bde6f77d1a08b743563de158ea53fe1360",
-     "pourquoi": "Mémoire automatique très utilisée et hook PermissionDenied dans settings.json."
-    },
-    "methode.chaine-nuit": {
-     "sha1": "55ede10fc3a20e1689f47e5a626e0a1aa76ead9a",
-     "pourquoi": "La chaîne D70 lance les skills /delta et /delta-kb en mode non interactif."
+    "config.claude-code.sous-agents": {
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "Explorateur et relecteur sont des sous-agents, que le mode minimal ne charge pas."
     }
    },
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "--bare",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-parametres-bash-default-timeout-ms",
@@ -5360,7 +5476,7 @@
    "categorie": "parametres",
    "nom": "--betas",
    "gabarit": "court",
-   "description": "Option de lancement qui ajoute des en-têtes bêta aux requêtes, pour les utilisateurs d'une clé d'API seulement.",
+   "description": "Option qui ajoute des en-têtes bêta aux requêtes d'API avec `-p`, réservée aux utilisateurs d'une clé d'API.",
    "description_source": "Beta headers to include in API requests with the -p flag, for API key users only — claude -p \"query\" --betas context-1m-2025-08-07",
    "usage": "--betas",
    "usage_nature": "syntaxe",
@@ -5369,7 +5485,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Réglage d'API, de passerelle ou de fournisseur tiers ; tu utilises Claude Code avec ton abonnement Max, sans passerelle."
+    "pourquoi": "Réservée à l'authentification par clé d'API ; CONTEXTE.md décrit des comptes Claude."
    },
    "sources": [
     {
@@ -5378,11 +5494,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI flags",
-   "maj_le": "2026-12-03",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5395,11 +5511,27 @@
     {
      "date": "2026-12-03",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
-   "contexte_sections": null,
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "L'équipe travaille avec des comptes Claude, sans clé d'API décrite."
+    }
+   },
+   "impact_equipe": {
+    "roles": [],
+    "outil": "--betas",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-parametres-bg",
@@ -5518,7 +5650,7 @@
    "categorie": "parametres",
    "nom": "browserExternalPageTools",
    "gabarit": "court",
-   "description": "Réglage qui interdit à Claude de lire ou d'agir sur des pages externes dans le panneau navigateur de l'app de bureau.",
+   "description": "Réglage qui interdit à Claude d'utiliser ses outils pour lire ou agir sur des pages externes dans le panneau navigateur de l'app de bureau ; la CLI l'ignore.",
    "description_source": "Stop Claude from using its tools to read or act on external pages in the desktop app's Browser pane. People in your organization can still open external sites themselves, and local dev server previews in the Code tab keep working with Claude's tools. The desktop app reads this key; the terminal CLI ignores it.",
    "usage": "{\n  \"browserExternalPageTools\": \"disabled\"\n}",
    "usage_nature": "syntaxe",
@@ -5527,7 +5659,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Réglage d'administration d'organisation ; tu es seul sur un abonnement Max."
+    "pourquoi": "Réglage lu par l'app de bureau seulement ; l'équipe utilise Claude Code en CLI."
    },
    "sources": [
     {
@@ -5536,11 +5668,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Tools",
-   "maj_le": "2026-12-05",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5553,11 +5685,27 @@
     {
      "date": "2026-12-05",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
-   "contexte_sections": null,
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code est utilisé en CLI, que ce réglage ne concerne pas."
+    }
+   },
+   "impact_equipe": {
+    "roles": [],
+    "outil": "browserExternalPageTools",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/settings-reference#browserexternalpagetools"
+   }
   },
   {
    "id": "claude-code-parametres-ccr-force-bundle",
@@ -5565,7 +5713,7 @@
    "categorie": "parametres",
    "nom": "CCR_FORCE_BUNDLE",
    "gabarit": "court",
-   "description": "Variable qui force `claude --cloud` à téléverser le dépôt local au lieu de le cloner depuis son distant.",
+   "description": "Variable qui, à `1`, force `claude --cloud` à empaqueter et téléverser le dépôt local ; elle exige la récupération des drapeaux de fonctionnalités.",
    "description_source": "Set to 1 to force claude --cloud to bundle and upload your local repository. Requires feature-flag fetching",
    "usage": "CCR_FORCE_BUNDLE",
    "usage_nature": "syntaxe",
@@ -5574,7 +5722,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "CONTEXTE.md ne décrit aucune session cloud."
+    "pourquoi": "CONTEXTE.md ne décrit aucune session cloud : les preuves se font sur les bancs distants de l'équipe."
    },
    "sources": [
     {
@@ -5583,11 +5731,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-12-12",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5600,11 +5748,27 @@
     {
      "date": "2026-12-12",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
-   "contexte_sections": null,
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "env.machine": {
+     "sha1": "a7b3a140a35a85bca8b98789c29152e649d3570d",
+     "pourquoi": "Les suites se jouent sur trois bancs distants, pas dans des sessions cloud."
+    }
+   },
+   "impact_equipe": {
+    "roles": [],
+    "outil": "CCR_FORCE_BUNDLE",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/env-vars"
+   }
   },
   {
    "id": "claude-code-parametres-channels",
@@ -6093,7 +6257,7 @@
    "categorie": "parametres",
    "nom": "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE",
    "gabarit": "court",
-   "description": "Variable qui fixe le pourcentage de la fenêtre d'auto-compaction où la compaction se déclenche ; elle ne peut que l'abaisser.",
+   "description": "Variable qui fixe le pourcentage (1 à 100) de la fenêtre d'auto-compaction où la compaction se déclenche, pour la conversation principale et les sous-agents ; sur les modèles natifs à 1M hors cloud, elle porte la fenêtre par défaut à 1M.",
    "description_source": "Set the percentage (1-100) of the auto-compact window at which auto-compaction triggers. Lower values compact earlier in that window, and higher ones stop at its default threshold. It applies only in sessions that compact before the model's context limit. On native 1M models outside cloud sessions, it makes the default window 1M. Applies to both main conversations and subagents",
    "usage": "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE",
    "usage_nature": "syntaxe",
@@ -6102,7 +6266,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Doublonne `autoCompactWindow`, à essayer d'abord."
+    "pourquoi": "CONTEXTE.md ne décrit aucun problème de compaction ni de taille de contexte dans les sessions de mission à corriger par ce seuil."
    },
    "sources": [
     {
@@ -6111,11 +6275,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-12-02",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6128,11 +6292,22 @@
     {
      "date": "2026-12-02",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
-   "contexte_sections": null,
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
+   "impact_equipe": {
+    "roles": [],
+    "outil": "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/env-vars"
+   }
   },
   {
    "id": "claude-code-parametres-claude-ax-prepark-ms",
@@ -6387,7 +6562,7 @@
    "categorie": "parametres",
    "nom": "CLAUDE_CLIENT_PRESENCE_FILE",
    "gabarit": "court",
-   "description": "Variable qui désigne un fichier créé au déverrouillage de l'écran et supprimé au verrouillage ; tant qu'il existe, les notifications push de Remote Control sont suspendues.",
+   "description": "Variable qui désigne un fichier qu'un outil externe crée au déverrouillage de l'écran et supprime au verrouillage ; tant qu'il existe, les notifications push mobiles de Remote Control pour les demandes de permission et les questions sont sautées, sauf en mode serveur.",
    "description_source": "Path to a file that an external tool, such as a screen-lock listener, creates when you unlock your screen and deletes when you lock it. While the file exists, Claude Code skips Remote Control mobile push notifications for permission prompts and questions, except in server mode. Requires Claude Code v2.1.181 or later",
    "usage": "CLAUDE_CLIENT_PRESENCE_FILE",
    "usage_nature": "syntaxe",
@@ -6396,7 +6571,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Il faudrait un outil externe qui suit le verrouillage de l'écran, et tes notifications servent surtout quand tu es loin de la machine."
+    "pourquoi": "CONTEXTE.md ne décrit ni Remote Control ni notification mobile dans les sessions de l'équipe."
    },
    "sources": [
     {
@@ -6405,11 +6580,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-12-02",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6426,11 +6601,22 @@
     {
      "date": "2026-12-02",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
-   "contexte_sections": null,
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
+   "impact_equipe": {
+    "roles": [],
+    "outil": "CLAUDE_CLIENT_PRESENCE_FILE",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/env-vars"
+   }
   },
   {
    "id": "claude-code-parametres-claude-code-accessibility",
@@ -6722,7 +6908,7 @@
    "categorie": "parametres",
    "nom": "CLAUDE_CODE_ARTIFACT_COMMENTS",
    "gabarit": "court",
-   "description": "Variable qui empêche, à `0`, Claude de lire les commentaires d'un artefact et d'y répondre.",
+   "description": "Variable qui, à `0`, empêche l'outil Artifact de lire les commentaires d'un artefact et d'y répondre ; sans effet quand les artefacts sont coupés par `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`.",
    "description_source": "Set to 0 to stop the Artifact tool from reading and replying to comments on an artifact. Has no effect when CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC has turned artifacts off. Requires Claude Code v2.1.221 or later",
    "usage": "CLAUDE_CODE_ARTIFACT_COMMENTS",
    "usage_nature": "syntaxe",
@@ -6731,7 +6917,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucun lien avec un projet ou une habitude décrits dans CONTEXTE.md ; le comportement par défaut convient."
+    "pourquoi": "CONTEXTE.md ne décrit aucun artefact publié depuis Claude Code."
    },
    "sources": [
     {
@@ -6740,11 +6926,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-11-25",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6757,11 +6943,22 @@
     {
      "date": "2026-11-25",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
-   "contexte_sections": null,
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
+   "impact_equipe": {
+    "roles": [],
+    "outil": "CLAUDE_CODE_ARTIFACT_COMMENTS",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/env-vars"
+   }
   },
   {
    "id": "claude-code-parametres-claude-code-artifact-comments-autoreact",
@@ -6812,7 +7009,7 @@
    "categorie": "parametres",
    "nom": "CLAUDE_CODE_ARTIFACT_PUBLISH_EDITS",
    "gabarit": "court",
-   "description": "Variable (valeur 0) qui empêche Claude d'appliquer de petites modifications au fichier d'un artefact au moment de le publier : il édite alors le fichier avec ses outils d'édition, puis publie en une étape séparée (v2.1.300 ou plus).",
+   "description": "Variable qui, à `0`, empêche Claude d'appliquer de petites modifications au fichier local d'un artefact au moment de le publier (v2.1.300 ou plus).",
    "description_source": "Set to 0 to stop Claude from applying small changes to an artifact's local file as part of publishing it. Requires Claude Code v2.1.300 or later",
    "usage": "CLAUDE_CODE_ARTIFACT_PUBLISH_EDITS",
    "usage_nature": "syntaxe",
@@ -6821,7 +7018,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Le comportement par défaut (modification et publication en un appel) convient tant qu'aucun artefact publié depuis Claude Code ne pose problème dans CONTEXTE.md."
+    "pourquoi": "CONTEXTE.md ne décrit aucun artefact publié depuis Claude Code."
    },
    "sources": [
     {
@@ -6830,13 +7027,13 @@
      "officielle": true
     }
    ],
-   "commentee": false,
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {},
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-11-25",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-10-15",
@@ -6849,9 +7046,20 @@
     {
      "date": "2026-11-25",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "CLAUDE_CODE_ARTIFACT_PUBLISH_EDITS",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/env-vars"
+   }
   },
   {
    "id": "claude-code-parametres-claude-code-attribution-header",
@@ -7001,7 +7209,7 @@
    "categorie": "parametres",
    "nom": "CLAUDE_CODE_AUTO_COMPACT_WINDOW",
    "gabarit": "court",
-   "description": "Variable qui fixe la fenêtre d'auto-compaction, le remplissage du contexte qui déclenche la compaction, de 100000 à 1000000 jetons ; les valeurs à suffixe comme `200k` exigent la v2.1.304 ou plus.",
+   "description": "Variable qui fixe la fenêtre d'auto-compaction, le remplissage du contexte qui déclenche la compaction, à 100000 jetons ou plus ; les valeurs à suffixe comme `200k` exigent la v2.1.304 ou plus.",
    "description_source": "Set the auto-compact window, which is how full the context gets before compaction, to a token count of 100000 or more. Suffixed values such as 200k require v2.1.304 or later. For precedence over the other ways to set the window, see Set the auto-compact window",
    "usage": "CLAUDE_CODE_AUTO_COMPACT_WINDOW",
    "usage_nature": "syntaxe",
@@ -7009,8 +7217,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Essai : poser `CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000` dans un seul service `claude-session@<nom>` et vérifier que la compaction automatique survient vers 200 000 jetons, à la place de tes `/compact` manuels ; cela pourrait alléger tes limites hebdomadaires."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun problème de compaction dans les sessions de mission ; sans mesure, régler la fenêtre n'a pas de scénario d'essai."
    },
    "sources": [
     {
@@ -7019,11 +7227,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-12-04",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -7146,24 +7354,27 @@
     {
      "date": "2026-12-04",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Services claude-session@<nom> aux réglages de lancement propres à chaque rôle, où poser la variable."
-    },
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Relevé du 25/09 : /compact figure parmi les commandes tapées."
-    },
     "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Limites d'usage hebdomadaires : friction récurrente."
+     "sha1": "d7ae52a8fbc2956e4c6a09e49ca30dbe889af42a",
+     "pourquoi": "Toute correction traite une cause établie par une mesure : aucune mesure de compaction décrite."
     }
    },
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "CLAUDE_CODE_AUTO_COMPACT_WINDOW",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/env-vars"
+   }
   },
   {
    "id": "claude-code-parametres-claude-code-auto-connect-ide",
@@ -7266,7 +7477,7 @@
    "categorie": "parametres",
    "nom": "CLAUDE_CODE_AUTO_MODE_SERVER",
    "gabarit": "court",
-   "description": "Variable qui décide si Claude Code demande au serveur de juger les actions du mode auto ; `0` revient aux requêtes du classificateur propre à Claude Code (2.1.271 et plus, 2.1.281 et plus sur une connexion directe à l'API).",
+   "description": "Variable qui décide si Claude Code demande au serveur de juger les actions du mode auto ; `0` arrête ces demandes (v2.1.271 ou plus, v2.1.281 ou plus sur une connexion directe à l'API).",
    "description_source": "Controls whether Claude Code asks the server to review auto mode actions. Set to 0 to stop asking the server. On a direct connection to the Anthropic API, requires v2.1.281 or later. The linked section lists which sessions ask the server when the variable is unset, and from which version. Requires Claude Code v2.1.271 or later. If your self-hosted runners run PR Steward, see what PR Steward needs from them",
    "usage": "CLAUDE_CODE_AUTO_MODE_SERVER",
    "usage_nature": "syntaxe",
@@ -7275,7 +7486,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Tes sessions locales tournent en `bypassPermissions` depuis le 06/10, sans classificateur du mode auto à régler."
+    "pourquoi": "CONTEXTE.md ne dit pas que les sessions de l'équipe tournent en mode auto."
    },
    "sources": [
     {
@@ -7284,11 +7495,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-12-11",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -7317,16 +7528,22 @@
     {
      "date": "2026-12-11",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
-   "contexte_sections": {
-    "config.claude-code.mode-auto": {
-     "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
-     "pourquoi": "Toutes les sessions locales en `bypassPermissions` depuis le 06/10, sauf trading."
-    }
-   },
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
+   "impact_equipe": {
+    "roles": [],
+    "outil": "CLAUDE_CODE_AUTO_MODE_SERVER",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/env-vars"
+   }
   },
   {
    "id": "claude-code-parametres-claude-code-automount-roots",
@@ -7702,7 +7919,7 @@
    "categorie": "parametres",
    "nom": "CLAUDE_CODE_CHILD_SESSION",
    "gabarit": "court",
-   "description": "Variable posée à `1` dans les sous-processus lancés par Bash, Monitor, les hooks et la ligne d'état.",
+   "description": "Variable que Claude Code pose à `1` dans les sous-processus lancés par les outils Bash, PowerShell et Monitor, les hooks et la ligne d'état, mais pas dans les serveurs MCP stdio (v2.1.172 ou plus).",
    "description_source": "Set to 1 in subprocesses Claude Code spawns via the Bash, PowerShell, and Monitor tools, hook commands, and status line commands. Not set for stdio MCP server subprocesses. Requires Claude Code v2.1.172 or later",
    "usage": "CLAUDE_CODE_CHILD_SESSION",
    "usage_nature": "syntaxe",
@@ -7711,7 +7928,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Posée automatiquement ; rien à régler."
+    "pourquoi": "Variable posée automatiquement, rien à régler ; CONTEXTE.md ne décrit aucun script qui doive détecter qu'il tourne sous Claude Code."
    },
    "sources": [
     {
@@ -7720,11 +7937,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-12-07",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -7737,11 +7954,22 @@
     {
      "date": "2026-12-07",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
-   "contexte_sections": null,
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
+   "impact_equipe": {
+    "roles": [],
+    "outil": "CLAUDE_CODE_CHILD_SESSION",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/env-vars"
+   }
   },
   {
    "id": "claude-code-parametres-claude-code-client-key",
@@ -8020,7 +8248,7 @@
    "categorie": "parametres",
    "nom": "CLAUDE_CODE_DEBUG_LOGS_DIR",
    "gabarit": "court",
-   "description": "Variable qui remplace le chemin du fichier de journal de débogage, qui doit être activé à part.",
+   "description": "Variable qui remplace le chemin du journal de débogage (par défaut `~/.claude/debug/<session-id>.txt`), le mode débogage devant être activé à part par `--debug`, `/debug` ou `DEBUG`.",
    "description_source": "Override the debug log file path. Requires debug mode to be enabled separately via --debug, /debug, or the DEBUG environment variable. The --debug-file flag does both at once. Defaults to ~/.claude/debug/<session-id>.txt",
    "usage": "CLAUDE_CODE_DEBUG_LOGS_DIR",
    "usage_nature": "syntaxe",
@@ -8029,7 +8257,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucun lien avec un projet ou une habitude décrits dans CONTEXTE.md ; le comportement par défaut convient."
+    "pourquoi": "Le chemin par défaut convient ; CONTEXTE.md ne décrit aucun débogage de Claude Code à rediriger."
    },
    "sources": [
     {
@@ -8038,11 +8266,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-12-12",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -8055,11 +8283,22 @@
     {
      "date": "2026-12-12",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
-   "contexte_sections": null,
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
+   "impact_equipe": {
+    "roles": [],
+    "outil": "CLAUDE_CODE_DEBUG_LOGS_DIR",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/env-vars"
+   }
   },
   {
    "id": "claude-code-parametres-claude-code-disable-1m-context",
@@ -8681,7 +8920,7 @@
    "categorie": "parametres",
    "nom": "CLAUDE_CODE_DISABLE_AUTO_MEMORY",
    "gabarit": "court",
-   "description": "Variable qui désactive la mémoire automatique, ou la force à `0`.",
+   "description": "Variable qui, à `1`, désactive la mémoire automatique (Claude n'en crée ni n'en charge), et qui, à `0`, la force même quand `autoMemoryEnabled: false` la couperait.",
    "description_source": "Set to 1 to disable auto memory. Set to 0 to force auto memory on even when autoMemoryEnabled: false would otherwise disable it. When disabled, Claude does not create or load auto memory files",
    "usage": "CLAUDE_CODE_DISABLE_AUTO_MEMORY",
    "usage_nature": "syntaxe",
@@ -8690,7 +8929,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Ta mémoire automatique est très utilisée ; à ne pas désactiver."
+    "pourquoi": "CONTEXTE.md ne décrit pas l'usage de la mémoire automatique par l'équipe ; aucun réglage à changer."
    },
    "sources": [
     {
@@ -8699,11 +8938,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-12-05",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -8716,11 +8955,22 @@
     {
      "date": "2026-12-05",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
-   "contexte_sections": null,
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
+   "impact_equipe": {
+    "roles": [],
+    "outil": "CLAUDE_CODE_DISABLE_AUTO_MEMORY",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/env-vars"
+   }
   },
   {
    "id": "claude-code-parametres-claude-code-disable-background-tasks",
@@ -8898,16 +9148,16 @@
    "categorie": "parametres",
    "nom": "CLAUDE_CODE_DISABLE_BG_STABLE_PATH",
    "gabarit": "court",
-   "description": "Variable d'environnement propre à macOS avec l'installeur natif : à 1, le processus hôte de chaque session en arrière-plan part du binaire installé et non de ClaudeCode.app, ce qui peut faire redemander des autorisations (accès aux dossiers) après chaque mise à jour. Exige Claude Code 2.1.295 ou plus.",
+   "description": "Variable propre à macOS avec l'installeur natif : à `1`, le processus hôte de chaque session en arrière-plan part du binaire installé, ce qui peut faire redemander des autorisations après chaque mise à jour (v2.1.295 ou plus).",
    "description_source": "On macOS with the native installer, set to 1 to run each background session's host process from the installed binary, not ~/.local/share/claude/ClaudeCode.app. macOS may then ask again for permissions such as folder access, including after each update. Set it in the env block of user settings, a managed settings file, or an MDM policy, not your shell. Requires Claude Code v2.1.295 or later",
    "usage": "CLAUDE_CODE_DISABLE_BG_STABLE_PATH",
    "usage_nature": "syntaxe",
    "exemple": null,
-   "disponibilite": null,
+   "disponibilite": "macOS (installeur natif)",
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Elle ne concerne que macOS ; tes sessions tournent sur le K8 Plus, une machine Debian, donc elle n'a aucun effet chez toi."
+    "pourquoi": "Elle ne vise que macOS, exclu du périmètre de la base."
    },
    "sources": [
     {
@@ -8916,18 +9166,13 @@
      "officielle": true
     }
    ],
-   "commentee": false,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
-   "contexte_sections": {
-    "env.machine": {
-     "sha1": "32d47308f4c332cc00a692719ee6cfb6cd844fc9",
-     "pourquoi": "Machine de développement K8 Plus et apps de bureau en paquets Debian : la variable ne vise que macOS."
-    }
-   },
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-11-21",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-11-05",
@@ -8940,9 +9185,20 @@
     {
      "date": "2026-11-21",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "CLAUDE_CODE_DISABLE_BG_STABLE_PATH",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/env-vars"
+   }
   },
   {
    "id": "claude-code-parametres-claude-code-disable-bundled-skills",
@@ -9091,7 +9347,7 @@
    "categorie": "parametres",
    "nom": "CLAUDE_CODE_DISABLE_CRON",
    "gabarit": "court",
-   "description": "Variable qui, à `1`, désactive les tâches planifiées de session : la skill `/loop` et les outils cron disparaissent et les tâches déjà planifiées s'arrêtent, même en cours.",
+   "description": "Variable qui, à `1`, désactive les tâches planifiées de session : la skill `/loop` et l'outil `CronCreate` disparaissent et les tâches déjà planifiées cessent de se déclencher, même en cours de session.",
    "description_source": "Set to 1 to disable session-scoped scheduled tasks. The /loop skill and CronCreate become unavailable and any already-scheduled tasks stop firing, including tasks that are already running mid-session",
    "usage": "CLAUDE_CODE_DISABLE_CRON",
    "usage_nature": "syntaxe",
@@ -9100,7 +9356,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Tes tâches récurrentes passent par des timers systemd (chaîne de nuit, `operer-tic`), et rien dans CONTEXTE.md ne demande de couper `/loop`."
+    "pourquoi": "La chaîne de nuit a son propre minuteur et CONTEXTE.md ne décrit aucune boucle de session à couper."
    },
    "sources": [
     {
@@ -9109,11 +9365,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-11-12",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -9134,20 +9390,27 @@
     {
      "date": "2026-11-12",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "methode.chaine-nuit": {
-     "sha1": "55ede10fc3a20e1689f47e5a626e0a1aa76ead9a",
-     "pourquoi": "Chaîne de nuit lancée par le timer delta-passage.timer."
-    },
-    "methode.operer": {
-     "sha1": "425acd49cde7e0dfcd53b9c32b7bc485b64fa04f",
-     "pourquoi": "Timer operer-tic toutes les 5 minutes."
+     "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+     "pourquoi": "Le minuteur lance les passages à 04 h 00, hors tâches planifiées de session."
     }
    },
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "CLAUDE_CODE_DISABLE_CRON",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/env-vars"
+   }
   },
   {
    "id": "claude-code-parametres-claude-code-disable-dangerous-rm-timeout",
@@ -9711,7 +9974,7 @@
    "categorie": "parametres",
    "nom": "CLAUDE_CODE_DISABLE_LEGACY_MODEL_REMAP",
    "gabarit": "court",
-   "description": "Variable qui empêche, sur l'API Anthropic, le renvoi automatique d'Opus 4 et d'Opus 4.1 vers la version actuelle d'Opus, pour garder volontairement un ancien modèle. Le renvoi ne s'exécute pas sur Bedrock, Google Cloud Agent Platform ni Microsoft Foundry.",
+   "description": "Variable qui empêche, sur l'API Anthropic, le renvoi automatique d'Opus 4 et d'Opus 4.1 vers la version actuelle d'Opus ; ce renvoi ne s'exécute pas chez les fournisseurs cloud.",
    "description_source": "Set to 1 to prevent automatic remapping of Opus 4 and Opus 4.1 to the current Opus version on the Anthropic API. The remap doesn't run on Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry",
    "usage": "CLAUDE_CODE_DISABLE_LEGACY_MODEL_REMAP",
    "usage_nature": "syntaxe",
@@ -9720,7 +9983,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "CONTEXTE.md ne décrit aucun usage d'Opus 4 ni d'Opus 4.1 à épingler."
+    "pourquoi": "Le tableau des rôles emploie claude-opus-5-5, pas Opus 4 ni Opus 4.1 : aucun ancien modèle à épingler."
    },
    "sources": [
     {
@@ -9729,11 +9992,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-11-15",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -9754,11 +10017,27 @@
     {
      "date": "2026-11-15",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
-   "contexte_sections": {},
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Couples de l'équipe en claude-opus-5-5, sans Opus 4 ni 4.1."
+    }
+   },
+   "impact_equipe": {
+    "roles": [],
+    "outil": "CLAUDE_CODE_DISABLE_LEGACY_MODEL_REMAP",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/env-vars"
+   }
   },
   {
    "id": "claude-code-parametres-claude-code-disable-mcp-task-background",
@@ -9766,7 +10045,7 @@
    "categorie": "parametres",
    "nom": "CLAUDE_CODE_DISABLE_MCP_TASK_BACKGROUND",
    "gabarit": "court",
-   "description": "Variable d'environnement à 1 : Claude attend le résultat d'une tâche MCP en session interactive au lieu de la laisser passer en arrière-plan (par défaut après deux minutes, si l'arrière-plan automatique est actif). Exige Claude Code 2.1.304 ou plus.",
+   "description": "Variable qui, à `1`, fait attendre à Claude le résultat d'une tâche MCP en session interactive ; si l'arrière-plan automatique est actif, l'appel y passe quand même après deux minutes par défaut (v2.1.304 ou plus).",
    "description_source": "Set to 1 so that Claude waits for the result of an MCP task in an interactive terminal session. While automatic backgrounding is on, it still moves the call to the background after two minutes by default. Requires Claude Code v2.1.304 or later",
    "usage": "CLAUDE_CODE_DISABLE_MCP_TASK_BACKGROUND",
    "usage_nature": "syntaxe",
@@ -9775,7 +10054,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "CONTEXTE.md ne décrit aucun serveur MCP qui renvoie des tâches MCP longues ; le seul serveur MCP décrit pour Claude Code est delta-ia."
+    "pourquoi": "Le connecteur de référence consulté par les sessions renvoie des fiches, pas des tâches MCP longues, d'après CONTEXTE.md."
    },
    "sources": [
     {
@@ -9784,18 +10063,18 @@
      "officielle": true
     }
    ],
-   "commentee": false,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "Serveur MCP delta-ia en portée locale et connecteurs de compte, sans tâche MCP décrite."
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Connecteur de référence consulté avant un choix, sans tâche MCP longue décrite."
     }
    },
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-11-25",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-10-24",
@@ -9808,9 +10087,20 @@
     {
      "date": "2026-11-25",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "CLAUDE_CODE_DISABLE_MCP_TASK_BACKGROUND",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/env-vars"
+   }
   },
   {
    "id": "claude-code-parametres-claude-code-disable-model-access-fallback",
@@ -10055,7 +10345,7 @@
    "categorie": "parametres",
    "nom": "CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK",
    "gabarit": "court",
-   "description": "Variable qui désactive le repli sans flux quand une requête en flux échoue en cours de route.",
+   "description": "Variable qui, à `1`, désactive le repli sans flux quand une requête en flux échoue en cours de route, utile quand un proxy ou une passerelle fait exécuter deux fois un outil.",
    "description_source": "Set to 1 to disable the non-streaming fallback when a streaming request fails mid-stream. Useful when a proxy or gateway causes the fallback to produce duplicate tool execution",
    "usage": "CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK",
    "usage_nature": "syntaxe",
@@ -10064,7 +10354,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Réglage d'API, de passerelle ou de fournisseur tiers ; tu utilises Claude Code avec ton abonnement Max, sans passerelle."
+    "pourquoi": "CONTEXTE.md ne décrit ni proxy ni passerelle devant Claude Code, ni outil exécuté en double."
    },
    "sources": [
     {
@@ -10073,11 +10363,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-11-15",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -10090,11 +10380,22 @@
     {
      "date": "2026-11-15",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
-   "contexte_sections": null,
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
+   "impact_equipe": {
+    "roles": [],
+    "outil": "CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/env-vars"
+   }
   },
   {
    "id": "claude-code-parametres-claude-code-disable-notification-presence-check",
@@ -10102,7 +10403,7 @@
    "categorie": "parametres",
    "nom": "CLAUDE_CODE_DISABLE_NOTIFICATION_PRESENCE_CHECK",
    "gabarit": "court",
-   "description": "Variable qui envoie les notifications même quand on est actif au terminal.",
+   "description": "Variable qui, à `1`, maintient la notification de bureau de l'outil PushNotification même quand on tape au terminal ou qu'il a le focus ; les serveurs d'Anthropic peuvent encore supprimer la notification mobile (v2.1.193 ou plus).",
    "description_source": "Set to 1 to keep receiving the PushNotification tool's desktop notification while you are typing in or focused on the terminal. Anthropic's servers can still suppress the tool's mobile push when they detect that you are active. Requires Claude Code v2.1.193 or later",
    "usage": "CLAUDE_CODE_DISABLE_NOTIFICATION_PRESENCE_CHECK",
    "usage_nature": "syntaxe",
@@ -10111,7 +10412,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucun lien avec un projet ou une habitude décrits dans CONTEXTE.md ; le comportement par défaut convient."
+    "pourquoi": "CONTEXTE.md ne décrit aucune notification de Claude Code dans les sessions de l'équipe."
    },
    "sources": [
     {
@@ -10120,11 +10421,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-12-02",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -10141,11 +10442,22 @@
     {
      "date": "2026-12-02",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
-   "contexte_sections": null,
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
+   "impact_equipe": {
+    "roles": [],
+    "outil": "CLAUDE_CODE_DISABLE_NOTIFICATION_PRESENCE_CHECK",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/env-vars"
+   }
   },
   {
    "id": "claude-code-parametres-claude-code-disable-official-marketplace-autoinstall",
