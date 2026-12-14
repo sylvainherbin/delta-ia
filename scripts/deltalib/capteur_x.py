@@ -25,6 +25,7 @@ import subprocess
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import NamedTuple
 
 import requests
 
@@ -322,27 +323,52 @@ def publier_ids(racine: Path) -> tuple[int, str, str]:
 
 # ------------------------------------------------------------------------------------------------ purge
 
-def purger(racine: Path) -> list[str]:
-    """Fin de passage : le texte des posts ne reste pas. Supprime `raw/x-liste.json` et vide le `contenu` des éléments de source
-    `x-liste-*` dans les bruts du jour et dans l'historique du brut (D72). `raw/x-cout.jsonl` (chiffres) reste.
-    Retourne les chemins touchés."""
+class Purge(NamedTuple):
+    """Compte de la purge : `touches`, les chemins purgés ; `restes`, un « chemin relatif : motif » par fichier non purgé ou dont
+    le texte peut rester. Ni l'un ni l'autre ne porte le texte d'un post. Une purge complète a `restes` vide."""
+    touches: list[str]
+    restes: list[str]
+
+
+def purger(racine: Path) -> Purge:
+    """Fin de passage : le texte des posts ne reste pas. Supprime `raw/x-liste.json` et son temporaire `raw/x-liste.json.tmp`
+    (laissé si le renommage d'`ecrire` a échoué), et vide le `contenu` des éléments de source `x-liste-*` dans les bruts du
+    jour et dans l'historique du brut (D72). `raw/x-cout.jsonl` (chiffres) reste.
+    Ne s'arrête pas au premier échec : chaque brut illisible ou au format inattendu, chaque écriture ou suppression impossible
+    est rendu dans `restes`, avec le seul nom de l'exception (jamais son message, qui peut citer un chemin absolu)."""
     touches: list[str] = []
-    brut = racine / FICHIER_BRUT
-    if brut.exists():
-        brut.unlink()
-        touches.append(str(FICHIER_BRUT))
-    candidats = list((racine / "raw").glob("*-nouveautes.json")) + list((racine / "raw" / "historique").glob("*/*-nouveautes-*.json"))
+    restes: list[str] = []
+    for fichier in (FICHIER_BRUT, FICHIER_BRUT.with_suffix(".json.tmp")):
+        try:
+            (racine / fichier).unlink()
+        except FileNotFoundError:
+            continue
+        except OSError as e:
+            restes.append(f"{fichier} : suppression impossible ({type(e).__name__})")
+            continue
+        touches.append(str(fichier))
+    candidats = sorted((racine / "raw").glob("*-nouveautes.json")) + sorted((racine / "raw" / "historique").glob("*/*-nouveautes-*.json"))
     for chemin in candidats:
+        relatif = str(chemin.relative_to(racine))
         try:
             donnees = json.loads(chemin.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except (OSError, ValueError) as e:
+            restes.append(f"{relatif} : illisible ({type(e).__name__})")
+            continue
+        nouveautes = donnees.get("nouveautes", []) if isinstance(donnees, dict) else None
+        if not isinstance(nouveautes, list):
+            restes.append(f"{relatif} : illisible (format inattendu)")
             continue
         change = False
-        for e in donnees.get("nouveautes", []) if isinstance(donnees, dict) else []:
+        for e in nouveautes:
             if isinstance(e, dict) and str(e.get("source_id", "")).startswith("x-liste-") and e.get("contenu"):
                 e["contenu"], e["empreinte"] = "", None
                 change = True
         if change:
-            chemin.write_text(json.dumps(donnees, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            touches.append(str(chemin.relative_to(racine)))
-    return touches
+            try:
+                chemin.write_text(json.dumps(donnees, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            except OSError as e:
+                restes.append(f"{relatif} : écriture impossible ({type(e).__name__})")
+                continue
+            touches.append(relatif)
+    return Purge(touches, restes)

@@ -312,12 +312,12 @@ def test_purge_supprime_le_brut_et_vide_le_texte_des_posts_x_seulement(tmp_path)
             {"id": "c-1", "source_id": "claude-code-changelog", "contenu": "notes de version"}]}))
     nouveautes(raw / "claude-nouveautes.json")
     nouveautes(raw / "historique" / "2026-10-22" / "claude-nouveautes-0400.json")
-    touches = capteur_x.purger(tmp_path)
-    assert len(touches) == 3 and not (raw / "x-liste.json").exists() and (raw / "x-cout.jsonl").exists()
+    touches, restes = capteur_x.purger(tmp_path)
+    assert len(touches) == 3 and restes == [] and not (raw / "x-liste.json").exists() and (raw / "x-cout.jsonl").exists()
     for chemin in (raw / "claude-nouveautes.json", raw / "historique" / "2026-10-22" / "claude-nouveautes-0400.json"):
         n = {e["id"]: e for e in json.loads(chemin.read_text())["nouveautes"]}
         assert n["x-1"]["contenu"] == "" and n["x-1"]["empreinte"] is None and n["c-1"]["contenu"] == "notes de version"
-    assert capteur_x.purger(tmp_path) == []
+    assert capteur_x.purger(tmp_path) == ([], [])
 
 
 # ------------------------------------------------------------------------------------------------ chaîne
@@ -353,6 +353,117 @@ def test_purge_de_fin_de_chaine(tmp_path):
     (tmp_path / "raw" / "x-liste.json").write_text("{}")
     orc.Chaine(tmp_path, orc.charger_config(), []).purge_x()
     assert not (tmp_path / "raw" / "x-liste.json").exists()
+
+
+# ------------------------------------------------------------------------------------------------ purge en échec fermé
+
+TEXTE_POST = "texte du post à ne jamais journaliser"
+HISTORIQUE = "raw/historique/2026-12-07"
+
+
+def avec_texte_x(chemin):
+    chemin.parent.mkdir(parents=True, exist_ok=True)
+    chemin.write_text(json.dumps({"nouveautes": [
+        {"id": "x-1", "source_id": "x-liste-openai", "contenu": TEXTE_POST, "empreinte": "abc"},
+        {"id": "c-1", "source_id": "claude-code-changelog", "contenu": "notes de version"}]}))
+
+
+def chaine_seule(racine, etapes=()):
+    """Chaîne de l'utilisateur injecté réduite à sa fin : relevé X neutre (aucun réseau ni trousseau), journal réel dans
+    `<racine>/rapports/passages.log`. Rend (code de la chaîne, {périmètre: (code, cause)})."""
+    c = orc.Chaine(racine, orc.charger_config(), list(etapes))
+    c.releve_x = lambda: None
+    code = c.executer()
+    lignes = [l.split(" | ") for l in (racine / "rapports" / "passages.log").read_text(encoding="utf-8").splitlines()]
+    return code, {l[2]: (int(l[5]), l[6] if len(l) > 6 else "") for l in lignes if l[1] == "orchestrateur"}
+
+
+def test_purge_illisible_nommee_et_chaine_rouge(tmp_path):
+    """T-PURGE-ILLISIBLE : un brut d'historique illisible est nommé (chemin relatif, motif, sans texte), la purge ne s'arrête
+    pas au premier, et la chaîne finit en code 1 avec une cause qui nomme la purge. Mutant m1 (`continue` muet) : rouge."""
+    illisible = tmp_path / HISTORIQUE / "claude-nouveautes-040000.json"
+    illisible.parent.mkdir(parents=True)
+    illisible.write_text('{"nouveautes": [{"source_id": "x-liste-anthropic", "contenu": "' + TEXTE_POST)   # tronqué
+    format_inattendu = tmp_path / HISTORIQUE / "openai-nouveautes-040000.json"
+    format_inattendu.write_text(json.dumps({"nouveautes": {"x-1": TEXTE_POST}}))
+    lisible = tmp_path / "raw" / "claude-nouveautes.json"
+    avec_texte_x(lisible)
+    touches, restes = capteur_x.purger(tmp_path)
+    assert restes == [f"{HISTORIQUE}/claude-nouveautes-040000.json : illisible (JSONDecodeError)",
+                      f"{HISTORIQUE}/openai-nouveautes-040000.json : illisible (format inattendu)"]
+    assert touches == ["raw/claude-nouveautes.json"] and TEXTE_POST not in lisible.read_text()   # le suivant est purgé
+    code, lignes = chaine_seule(tmp_path)
+    assert code == 1 and lignes["chaine"][0] == 1 and "purge du texte X en échec" in lignes["chaine"][1]
+    assert lignes["capteur-x-purge"][0] == 1
+    cause = lignes["capteur-x-purge"][1]
+    assert f"{HISTORIQUE}/claude-nouveautes-040000.json : illisible" in cause and "2 fichier(s) non purgé(s)" in cause
+    assert TEXTE_POST not in cause and str(tmp_path) not in cause
+
+
+def test_purge_ecriture_impossible_nommee(tmp_path, monkeypatch):
+    """Un brut lisible dont la réécriture échoue est nommé ; les autres sont purgés quand même."""
+    avec_texte_x(tmp_path / "raw" / "claude-nouveautes.json")
+    avec_texte_x(tmp_path / HISTORIQUE / "claude-nouveautes-040000.json")
+    vrai = type(tmp_path).write_text
+    def ecrit(self, *a, **k):
+        if self.parent.name == "raw":
+            raise PermissionError(13, "refus", str(self))
+        return vrai(self, *a, **k)
+    monkeypatch.setattr(type(tmp_path), "write_text", ecrit)
+    touches, restes = capteur_x.purger(tmp_path)
+    assert restes == ["raw/claude-nouveautes.json : écriture impossible (PermissionError)"]
+    assert touches == [f"{HISTORIQUE}/claude-nouveautes-040000.json"]
+
+
+def test_purge_qui_leve_rend_la_chaine_rouge(tmp_path, monkeypatch):
+    """T-PURGE-LEVE : `purger` qui lève donne `capteur-x-purge` non nul (motif sans message d'exception) et la chaîne en code 1.
+    Mutant m2 (purge hors du calcul de la chaîne) : rouge."""
+    def leve(racine):
+        raise OSError(f"{racine}/raw : {TEXTE_POST}")
+    monkeypatch.setattr(capteur_x, "purger", leve)
+    code, lignes = chaine_seule(tmp_path)
+    assert code == 1 and lignes["capteur-x-purge"] == (1, "purge du texte X impossible (OSError)")
+    assert lignes["chaine"] == (1, "étapes terminées, purge du texte X en échec")
+
+
+def test_purge_en_echec_apres_une_etape_en_echec_reste_lancee_et_nommee(tmp_path, monkeypatch):
+    """La purge reste lancée après l'échec d'une étape, et la cause de la chaîne nomme les deux."""
+    def leve(racine):
+        raise OSError("disque")
+    monkeypatch.setattr(capteur_x, "purger", leve)
+    e = orc.Etape(nom="delta", agent="claude", commande=[], delai_s=1)
+    monkeypatch.setattr(orc.Chaine, "executer_etape", lambda self, etape: self._fin(etape, 1, False, True, "échec simulé"))
+    code, lignes = chaine_seule(tmp_path, etapes=[e])
+    assert code == 1 and lignes["delta"][0] == 1 and lignes["capteur-x-purge"][0] == 1
+    assert lignes["chaine"] == (1, "au moins une étape en échec ; purge du texte X en échec")
+
+
+def test_purge_du_temporaire_du_brut(tmp_path):
+    """T-PURGE-TMP : `raw/x-liste.json.tmp` laissé par un renommage raté est purgé ; s'il ne peut pas l'être, il est nommé
+    et la chaîne est rouge."""
+    tmp = tmp_path / "raw" / "x-liste.json.tmp"
+    tmp.parent.mkdir()
+    tmp.write_text(json.dumps({"posts": [{"texte": TEXTE_POST}]}))
+    assert capteur_x.purger(tmp_path) == (["raw/x-liste.json.tmp"], []) and not tmp.exists()
+    tmp.mkdir()   # un dossier non vide ne se supprime pas par unlink
+    (tmp / "reste").write_text(TEXTE_POST)
+    touches, restes = capteur_x.purger(tmp_path)
+    assert touches == [] and len(restes) == 1 and restes[0].startswith("raw/x-liste.json.tmp : suppression impossible (")
+    code, lignes = chaine_seule(tmp_path)
+    assert code == 1 and "raw/x-liste.json.tmp : suppression impossible" in lignes["capteur-x-purge"][1]
+    assert lignes["chaine"][0] == 1
+
+
+def test_purge_complete_laisse_la_chaine_a_zero(tmp_path):
+    """T-PURGE-OK : purge complète, aucune ligne `capteur-x-purge`, chaîne à 0 avec sa cause habituelle."""
+    (tmp_path / "raw").mkdir()
+    (tmp_path / "raw" / "x-liste.json").write_text(json.dumps({"posts": [{"texte": TEXTE_POST}]}))
+    avec_texte_x(tmp_path / "raw" / "claude-nouveautes.json")
+    avec_texte_x(tmp_path / HISTORIQUE / "claude-nouveautes-040000.json")
+    code, lignes = chaine_seule(tmp_path)
+    assert code == 0 and lignes["chaine"] == (0, "toutes les étapes terminées sans échec") and "capteur-x-purge" not in lignes
+    assert not (tmp_path / "raw" / "x-liste.json").exists()
+    assert all(TEXTE_POST not in f.read_text() for f in (tmp_path / "raw").rglob("*.json"))
 
 
 # ------------------------------------------------------------------------------------------------ IDs publics et publication isolée

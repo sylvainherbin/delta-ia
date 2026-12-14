@@ -1331,13 +1331,23 @@ class Chaine:
             print(f"capteur X : {message}", flush=True)
             journaliser(self.racine, "capteur-x-publication", commit, publication, message)
 
-    def purge_x(self) -> None:
-        """Fin de chaîne : purge du texte dans raw/ ; les seuls IDs publics restent (décisions des 22 et 23/10/2026)."""
-        if self.cfg["chaine"].get("capteur_x"):
-            try:
-                capteur_x.purger(self.racine)
-            except Exception:
-                journaliser(self.racine, "capteur-x-purge", "aucun", 1, "purge du texte X impossible")
+    def purge_x(self) -> str | None:
+        """Fin de chaîne : purge du texte dans raw/ ; les seuls IDs publics restent (décisions des 22 et 23/10/2026). Échec
+        fermé : une purge qui lève ou qui laisse un fichier (`capteur_x.purger`, `restes`) donne une ligne `capteur-x-purge` en
+        code 1 avec la cause (chemins relatifs au dépôt et motifs, jamais de texte), et la cause est rendue pour la ligne
+        `chaine`. Sinon None, sans ligne."""
+        if not self.cfg["chaine"].get("capteur_x"):
+            return None
+        try:
+            restes = capteur_x.purger(self.racine).restes
+        except Exception as e:
+            cause = f"purge du texte X impossible ({type(e).__name__})"
+        else:
+            if not restes:
+                return None
+            cause = f"purge du texte X incomplète, {len(restes)} fichier(s) non purgé(s) : " + " ; ".join(restes)
+        journaliser(self.racine, "capteur-x-purge", "aucun", 1, cause)
+        return cause
 
     def executer(self) -> int:
         self.git_depart = empreinte_git(self.racine)
@@ -1360,17 +1370,22 @@ class Chaine:
                 arret_par = issue.etape
         for etape in [e for e in self.etapes if e.supervision]:  # toujours, même après un échec
             self.executer_etape(etape)
-        self.purge_x()
+        echec_purge = self.purge_x()
         echec_etape = any(not i.ok for i in self.issues)
         echec = echec_etape or bool(erreur_selection)
+        # La purge ne touche que raw/ (ignoré par git) : son échec ne retient pas la référence, qui ferait refuser les unités.
         if not echec:  # SUITE 4, point 2 : référence des unités commun et selection, lue avant leur git status
             cause = ecrire_reference_git(self.racine)
             if cause:
                 journaliser(self.racine, "empreinte-git", "aucun", 1, cause)
-        journaliser(self.racine, "chaine", "aucun", 1 if echec else 0,
-                    "au moins une étape en échec" if echec_etape else
-                    "étapes terminées, publication de la sélection en échec" if echec else
-                    "toutes les étapes terminées sans échec")
+        cause = ("au moins une étape en échec" if echec_etape else
+                 "étapes terminées, publication de la sélection en échec" if echec else
+                 "étapes terminées, purge du texte X en échec" if echec_purge else
+                 "toutes les étapes terminées sans échec")
+        if echec and echec_purge:
+            cause += " ; purge du texte X en échec"
+        echec = echec or bool(echec_purge)
+        journaliser(self.racine, "chaine", "aucun", 1 if echec else 0, cause)
         return 1 if echec else 0
 
 

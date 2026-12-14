@@ -5,7 +5,8 @@
                               écrit aussi docs/data/actu/x-ids.json (maj + ids, aucun texte) si le relevé réussit ;
                               code 0 même en échec du relevé (le statut est dans le brut : l'analyseur `x_liste` le remonte dans
                               sources_en_echec)
-  capteur_x.py --purger       fin de passage : supprime le brut et vide le texte des posts dans raw/ (D72 compris)
+  capteur_x.py --purger       fin de passage : supprime le brut et vide le texte des posts dans raw/ (D72 compris) ;
+                              code 1 si un fichier n'a pas pu être purgé (nommé sur la sortie d'erreur, avec son motif)
 
 Jeton : trousseau (`secret-tool lookup service x compte delta`), jamais sur disque ni affiché.
 Avec --ids-en-attente, prépare raw/x-ids.json : l’orchestrateur publie par commit dédié avant les étapes.
@@ -30,9 +31,12 @@ def main(argv=None) -> int:
     p.add_argument("--ids-en-attente", action="store_true", help=argparse.SUPPRESS)
     a = p.parse_args(argv)
     if a.purger:
-        for t in capteur_x.purger(a.racine):
+        purge = capteur_x.purger(a.racine)
+        for t in purge.touches:
             print(f"purgé : {t}")
-        return 0
+        for r in purge.restes:
+            print(f"non purgé : {r}", file=sys.stderr)
+        return 1 if purge.restes else 0
     b = capteur_x.lancer(a.racine, fichier_ids=capteur_x.FICHIER_IDS_ATTENTE if a.ids_en_attente else capteur_x.FICHIER_IDS)
     l = b["lectures"]
     print(f"capteur X : {b['statut']} — {len(b['posts'])} posts"
