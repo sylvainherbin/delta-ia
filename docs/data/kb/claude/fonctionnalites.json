@@ -2439,7 +2439,7 @@
    "categorie": "fonctionnalites",
    "nom": "Explore the context window",
    "gabarit": "complet",
-   "description": "Simulation interactive du remplissage de la fenêtre de contexte : ce qui se charge avant le premier message (CLAUDE.md, mémoire automatique, noms d'outils MCP, descriptions de skills), ce qu'ajoute chaque lecture, règle ou hook, et ce qui survit à `/compact`. Après compaction, le corps des skills invoquées revient tronqué à 5 000 jetons par skill et 25 000 au total ; `/context` donne la répartition réelle de la session.",
+   "description": "Simulation interactive du remplissage de la fenêtre de contexte au cours d'une session : ce qui se charge avant le premier message (CLAUDE.md, mémoire automatique, descriptions de skills), ce qu'ajoutent chaque lecture, règle ou hook, et ce qui survit à `/compact`. Après compaction, le CLAUDE.md racine et la mémoire sont rechargés depuis le disque, mais les règles à `paths:` et les CLAUDE.md imbriqués sont résumés, et les corps de skills longs sont tronqués en gardant leur début ; `/context` donne la répartition réelle de la session.",
    "description_source": "An interactive simulation of how Claude Code's context window fills during a session. See what loads automatically, what each file read costs, and when rules and hooks fire.",
    "usage": "--append-system-prompt",
    "usage_nature": "syntaxe",
@@ -2448,7 +2448,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Essai dans une session chef : lancer `/context` pour voir ce que pèsent tes quelque 70 mémoires automatiques et tes CLAUDE.md ; résultat attendu, la répartition par catégorie avec des suggestions, utile contre les limites hebdomadaires. La troncature des skills après compaction concerne tes skills longues : les consignes clés doivent être en tête de `SKILL.md`."
+    "pourquoi": "Essai pour un développeur Claude au début d'une mission dans son worktree : lancer `/context` avant le premier fichier lu ; résultat attendu, le poids de CLAUDE.md, de la mémoire et des skills par catégorie, avec des suggestions, à rapprocher des limites de compte qui servent à planifier le travail. Une consigne de mission qui doit survivre à la compaction va dans le CLAUDE.md racine, pas dans une règle à `paths:`."
    },
    "sources": [
     {
@@ -2461,7 +2461,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-24",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2532,41 +2532,94 @@
     {
      "date": "2026-10-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/context` donne la répartition réelle du contexte par catégorie avec des suggestions ; après compaction, le corps des skills invoquées revient plafonné à 5 000 jetons par skill et 25 000 au total.",
+       "source": "https://code.claude.com/docs/en/context-window",
+       "releve_le": "2026-10-24",
+       "caduc_si": "`/context` ou les plafonds de réinjection des skills changent"
+      },
+      {
+       "affirmation": "Environ 70 mémoires automatiques dans ~/projets et 7 dans ~ au 04/10.",
+       "source": "contexte:config.claude-code.interface",
+       "releve_le": "2026-10-24",
+       "caduc_si": "le nombre de mémoires change nettement"
+      },
+      {
+       "affirmation": "Les limites d'usage hebdomadaire et Fable sont une friction récurrente.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-24",
+       "caduc_si": "la friction disparaît du relevé"
+      }
+     ],
+     "raison": "section:config.claude-code.interface"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Essai dans une session chef : lancer `/context` pour voir ce que pèsent tes quelque 70 mémoires automatiques et tes CLAUDE.md ; résultat attendu, la répartition par catégorie avec des suggestions, utile contre les limites hebdomadaires. La troncature des skills après compaction concerne tes skills longues : les consignes clés doivent être en tête de `SKILL.md`."
+     },
+     "raison": "section:config.claude-code.interface"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.interface": {
-     "sha1": "585bf9bde6f77d1a08b743563de158ea53fe1360",
-     "pourquoi": "Mémoire automatique très utilisée : environ 70 mémoires dans ~/projets et 7 dans ~ au 04/10."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Le développeur livre une branche depuis son worktree : la mesure se fait au début de la mission."
     },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Limites d'usage hebdomadaire et Fable parmi les frictions récurrentes."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Les limites de chaque compte servent à planifier le travail : le poids du contexte de départ y entre."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "`/context` donne la répartition réelle du contexte par catégorie avec des suggestions ; après compaction, le corps des skills invoquées revient plafonné à 5 000 jetons par skill et 25 000 au total.",
+     "affirmation": "`/context` donne la répartition réelle du contexte par catégorie avec des suggestions, dont les fichiers CLAUDE.md et de mémoire automatique chargés.",
      "source": "https://code.claude.com/docs/en/context-window",
-     "releve_le": "2026-10-24",
-     "caduc_si": "`/context` ou les plafonds de réinjection des skills changent"
+     "releve_le": "2026-12-14",
+     "caduc_si": "`/context` disparaît de la page ou ne détaille plus le contexte par catégorie."
     },
     {
-     "affirmation": "Environ 70 mémoires automatiques dans ~/projets et 7 dans ~ au 04/10.",
-     "source": "contexte:config.claude-code.interface",
-     "releve_le": "2026-10-24",
-     "caduc_si": "le nombre de mémoires change nettement"
+     "affirmation": "Après compaction, les règles à `paths:` et les CLAUDE.md imbriqués sont résumés avec la conversation ; une règle qui doit persister va dans le CLAUDE.md racine ; les corps de skills longs sont tronqués en gardant le début du fichier.",
+     "source": "https://code.claude.com/docs/en/context-window",
+     "releve_le": "2026-12-14",
+     "caduc_si": "La page change ce qui survit à la compaction."
     },
     {
-     "affirmation": "Les limites d'usage hebdomadaire et Fable sont une friction récurrente.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-24",
-     "caduc_si": "la friction disparaît du relevé"
+     "affirmation": "Plusieurs comptes Claude participent au développement ; leurs limites et remises servent à planifier le travail.",
+     "source": "contexte:config.claude-code",
+     "releve_le": "2026-12-14",
+     "caduc_si": "CONTEXTE.md ne lie plus la planification du travail aux limites des comptes."
+    },
+    {
+     "affirmation": "Un développeur livre une branche depuis son worktree.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-14",
+     "caduc_si": "Les missions ne se font plus en worktree."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "/context",
+    "niveau": "agir",
+    "action": "Au début d'une mission, lancer `/context` et noter ce que pèsent CLAUDE.md, mémoire et skills avant le premier fichier lu.",
+    "commande": "/context",
+    "url": "https://code.claude.com/docs/en/context-window"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-cross-session-messaging",
@@ -3347,7 +3400,7 @@
    "categorie": "fonctionnalites",
    "nom": "Fullscreen rendering",
    "gabarit": "complet",
-   "description": "Mode de rendu sans scintillement, avec souris et mémoire stable dans les longues conversations, en aperçu de recherche. `CLAUDE_CODE_NO_FLICKER=1 claude` l'active pour un lancement ; `/tui fullscreen` l'enregistre dans le réglage `tui` et relance la conversation.",
+   "description": "Mode de rendu de la CLI, en aperçu de recherche, sans scintillement, avec souris et une mémoire constante quelle que soit la longueur de la conversation, car seuls les messages visibles sont rendus. `CLAUDE_CODE_NO_FLICKER=1 claude` l'active pour un lancement ; `/tui fullscreen` enregistre le réglage `tui` et relance la conversation, `/tui default` revient au rendu classique.",
    "description_source": "Enable a smoother, flicker-free rendering mode with mouse support and stable memory usage in long conversations.",
    "usage": "CLAUDE_CODE_NO_FLICKER=1 claude",
    "usage_nature": "syntaxe",
@@ -3355,8 +3408,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Tes sessions durables tournent sous tmux, où la page signale le gain le plus net, et des sessions sont lancées à la demande pour économiser la RAM : lance une seule session avec `CLAUDE_CODE_NO_FLICKER=1` et compare sa mémoire au fil d'une longue conversation. `/tui fullscreen` enregistre le réglage pour la suite ; sous tmux, la molette exige le mode souris, et les versions jusqu'à 3.6 scintillent davantage."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit ni gêne d'affichage ni mémoire des sessions Claude Code : la mémoire suivie par l'équipe est celle du moteur OPÉRER, que ce rendu ne touche pas. Effet de bord à connaître : `/tui fullscreen` enregistre le réglage pour les sessions suivantes, la variable ne vaut que pour un lancement."
    },
    "sources": [
     {
@@ -3369,7 +3422,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-27",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3445,43 +3498,68 @@
     {
      "date": "2026-10-27",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le rendu fullscreen supprime le scintillement, ajoute la souris et garde la mémoire constante quelle que soit la longueur de la conversation ; `CLAUDE_CODE_NO_FLICKER=1 claude` l'active.",
+       "source": "https://code.claude.com/docs/en/fullscreen",
+       "releve_le": "2026-10-27",
+       "caduc_si": "La page retire ce mode, change la variable ou ne promet plus une mémoire stable."
+      },
+      {
+       "affirmation": "`/tui fullscreen` enregistre le réglage `tui` et relance la conversation intacte ; le mode est en aperçu de recherche.",
+       "source": "https://code.claude.com/docs/en/fullscreen",
+       "releve_le": "2026-10-27",
+       "caduc_si": "`/tui` cesse d'enregistrer le réglage ou le mode sort d'aperçu."
+      },
+      {
+       "affirmation": "Sous tmux, la molette exige le mode souris de tmux, et les versions jusqu'à la série 3.6 n'ont pas la sortie synchronisée, d'où plus de scintillement.",
+       "source": "https://code.claude.com/docs/en/fullscreen",
+       "releve_le": "2026-10-27",
+       "caduc_si": "La documentation retire ces réserves sur tmux."
+      },
+      {
+       "affirmation": "Chaque session durable est un service `claude-session@<nom>` qui exécute `claude --resume` dans une session tmux dédiée ; les sessions peu utilisées se lancent à la demande pour économiser environ 300 Mio de RAM chacune.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-27",
+       "caduc_si": "Les sessions durables quittent tmux ou toutes redémarrent automatiquement."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Tes sessions durables tournent sous tmux, où la page signale le gain le plus net, et des sessions sont lancées à la demande pour économiser la RAM : lance une seule session avec `CLAUDE_CODE_NO_FLICKER=1` et compare sa mémoire au fil d'une longue conversation. `/tui fullscreen` enregistre le réglage pour la suite ; sous tmux, la molette exige le mode souris, et les versions jusqu'à 3.6 scintillent davantage."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables sous tmux ; sessions peu utilisées lancées à la demande pour économiser environ 300 Mio de RAM."
+    "methode.operer": {
+     "sha1": "7b29e7bd04dfe2544a9c132ebcaff6c858ea1841",
+     "pourquoi": "La mémoire suivie est celle du tic du moteur OPÉRER, pas celle du terminal de Claude Code."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "Le rendu fullscreen supprime le scintillement, ajoute la souris et garde la mémoire constante quelle que soit la longueur de la conversation ; `CLAUDE_CODE_NO_FLICKER=1 claude` l'active.",
-     "source": "https://code.claude.com/docs/en/fullscreen",
-     "releve_le": "2026-10-27",
-     "caduc_si": "La page retire ce mode, change la variable ou ne promet plus une mémoire stable."
-    },
-    {
-     "affirmation": "`/tui fullscreen` enregistre le réglage `tui` et relance la conversation intacte ; le mode est en aperçu de recherche.",
-     "source": "https://code.claude.com/docs/en/fullscreen",
-     "releve_le": "2026-10-27",
-     "caduc_si": "`/tui` cesse d'enregistrer le réglage ou le mode sort d'aperçu."
-    },
-    {
-     "affirmation": "Sous tmux, la molette exige le mode souris de tmux, et les versions jusqu'à la série 3.6 n'ont pas la sortie synchronisée, d'où plus de scintillement.",
-     "source": "https://code.claude.com/docs/en/fullscreen",
-     "releve_le": "2026-10-27",
-     "caduc_si": "La documentation retire ces réserves sur tmux."
-    },
-    {
-     "affirmation": "Chaque session durable est un service `claude-session@<nom>` qui exécute `claude --resume` dans une session tmux dédiée ; les sessions peu utilisées se lancent à la demande pour économiser environ 300 Mio de RAM chacune.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-27",
-     "caduc_si": "Les sessions durables quittent tmux ou toutes redémarrent automatiquement."
-    }
-   ],
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "CLAUDE_CODE_NO_FLICKER",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/fullscreen"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-github-actions",
@@ -3585,16 +3663,16 @@
    "categorie": "fonctionnalites",
    "nom": "Keep Claude working toward a goal",
    "gabarit": "complet",
-   "description": "`/goal <condition>` fixe une condition d'achèvement : après chaque tour, un petit modèle rapide vérifie si elle est remplie, et Claude continue sans nouveau prompt jusqu'à ce qu'elle le soit, qu'elle soit jugée impossible ou qu'une erreur l'annule. Convient au travail long à état final vérifiable, par exemple une suite de tests à faire passer.",
+   "description": "`/goal <condition>` fixe une condition d'achèvement : après chaque tour, un modèle évaluateur distinct vérifie sur la conversation si elle est remplie, et Claude enchaîne les tours sans nouveau prompt jusqu'à ce qu'elle le soit, qu'elle soit jugée impossible ou qu'une erreur à corriger l'annule. L'évaluateur ne lance aucune commande : la condition doit être démontrée dans la sortie de Claude (résultat de tests, code de sortie) ; `/goal` sans argument donne l'état, `/goal clear` l'annule, et le mode de permission reste inchangé.",
    "description_source": "Set a completion condition with /goal and Claude keeps working until it's met, a model judges it impossible, or an error you have to fix clears the goal.",
    "usage": "/goal all tests in test/auth pass and the lint step is clean",
    "usage_nature": "syntaxe",
-   "exemple": "/goal clear",
+   "exemple": "/goal all tests in test/auth pass and the lint step is clean",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Sur trading-sim, `/goal` convient à une étape déjà validée par Sylvain dont la fin se vérifie par `unittest` : la session tourne sans relance depuis l'iPhone ; un jalon à valider reste soumis à son go."
+    "pourquoi": "Essai pour un développeur Claude sur une mission de discipline : poser en `/goal` les critères de réception, avec « aucun test existant modifié ni affaibli » et `or stop after 20 turns` ; résultat attendu, la session enchaîne jusqu'à ce que la vérification locale le montre, la preuve restant celle du banc. La page conseille d'inscrire ce type de contrainte dans la condition."
    },
    "sources": [
     {
@@ -3607,7 +3685,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3628,52 +3706,135 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/goal` fixe une condition d'achèvement : Claude continue de travailler jusqu'à ce qu'elle soit remplie, qu'un modèle la juge impossible ou qu'une erreur à corriger annule l'objectif.",
+       "source": "https://code.claude.com/docs/en/goal",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande /goal change de comportement ou disparaît de la documentation."
+      },
+      {
+       "affirmation": "La documentation donne pour exemple d'usage `/goal all tests in test/auth pass and the lint step is clean`, une condition fondée sur le passage d'une suite de tests.",
+       "source": "https://code.claude.com/docs/en/goal",
+       "releve_le": "2026-10-16",
+       "caduc_si": "L'exemple disparaît ou la syntaxe de /goal change."
+      },
+      {
+       "affirmation": "trading-sim utilise Python 3.12 et la bibliothèque standard, avec des tests `unittest`.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus trading-sim ou ce projet abandonne unittest."
+      },
+      {
+       "affirmation": "trading-sim est en VALIDATIONS_CHOISIES : un tour de revue par jalon, et Sylvain seul donne le go.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "trading-sim passe en FULL_AUTO ou la règle de validation par jalon disparaît de CONTEXTE.md."
+      },
+      {
+       "affirmation": "L'iPhone est l'interface principale de Sylvain (Remote Control, notifications push) ; il préfère recevoir un résultat livré plutôt qu'une consigne à recopier.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus le pilotage à distance depuis l'iPhone."
+      }
+     ],
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur trading-sim, `/goal` convient à une étape déjà validée par Sylvain dont la fin se vérifie par `unittest` : la session tourne sans relance depuis l'iPhone ; un jalon à valider reste soumis à son go."
+     },
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Essai pour un développeur Claude sur une mission de discipline : poser en `/goal` les critères de réception de la mission, avec la contrainte « aucun test existant modifié ni affaibli » et une borne `or stop after 20 turns` ; résultat attendu, la session enchaîne jusqu'à ce que la vérification locale le montre, la preuve restant celle du banc sur la révision livrée. La page recommande d'inscrire ce type de contrainte dans la condition, ce qui recoupe l'interdiction des tests affaiblis."
+     },
+     "raison": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "tests unittest, jalons validés par Sylvain"
+    "config.claude-code.regles-globales": {
+     "sha1": "8addb18efe54c99ac4386d81e85e8e2c7f677b27",
+     "pourquoi": "Une mission donne un but vérifiable et des critères de réception : la forme attendue d'une condition /goal."
     },
     "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "trading-sim en validations choisies, un tour de revue par jalon"
+     "sha1": "d7ae52a8fbc2956e4c6a09e49ca30dbe889af42a",
+     "pourquoi": "Tests affaiblis interdits : contrainte à inscrire dans la condition."
+    },
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "La preuve vient du banc sur la révision livrée, pas de l'évaluateur de /goal."
     }
    },
    "provenance": [
     {
-     "affirmation": "`/goal` fixe une condition d'achèvement : Claude continue de travailler jusqu'à ce qu'elle soit remplie, qu'un modèle la juge impossible ou qu'une erreur à corriger annule l'objectif.",
+     "affirmation": "Après chaque tour, un modèle vérifie la condition ; Claude continue sans prompt jusqu'à ce qu'elle soit remplie, jugée impossible ou annulée par une erreur à corriger.",
      "source": "https://code.claude.com/docs/en/goal",
-     "releve_le": "2026-10-16",
+     "releve_le": "2026-12-14",
      "caduc_si": "La commande /goal change de comportement ou disparaît de la documentation."
     },
     {
-     "affirmation": "La documentation donne pour exemple d'usage `/goal all tests in test/auth pass and the lint step is clean`, une condition fondée sur le passage d'une suite de tests.",
+     "affirmation": "L'évaluateur ne lance pas de commande et ne lit pas de fichier ; une bonne condition porte un état final mesurable, une vérification déclarée et les contraintes à respecter, par exemple qu'aucun autre fichier de test ne soit modifié.",
      "source": "https://code.claude.com/docs/en/goal",
-     "releve_le": "2026-10-16",
-     "caduc_si": "L'exemple disparaît ou la syntaxe de /goal change."
+     "releve_le": "2026-12-14",
+     "caduc_si": "La page change le fonctionnement de l'évaluateur ou ses conseils de rédaction."
     },
     {
-     "affirmation": "trading-sim utilise Python 3.12 et la bibliothèque standard, avec des tests `unittest`.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus trading-sim ou ce projet abandonne unittest."
+     "affirmation": "Une clause de tours ou de durée, comme `or stop after 20 turns`, borne l'objectif ; la condition tient en 4 000 caractères au plus.",
+     "source": "https://code.claude.com/docs/en/goal",
+     "releve_le": "2026-12-14",
+     "caduc_si": "La limite de longueur ou la prise en compte des clauses de borne change."
     },
     {
-     "affirmation": "trading-sim est en VALIDATIONS_CHOISIES : un tour de revue par jalon, et Sylvain seul donne le go.",
+     "affirmation": "Une mission donne un but vérifiable et les critères de réception.",
+     "source": "contexte:config.claude-code.regles-globales",
+     "releve_le": "2026-12-14",
+     "caduc_si": "Les missions ne portent plus de critères de réception."
+    },
+    {
+     "affirmation": "L'équipe interdit les rustines, les tests affaiblis et le contournement d'une garde.",
      "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "trading-sim passe en FULL_AUTO ou la règle de validation par jalon disparaît de CONTEXTE.md."
+     "releve_le": "2026-12-14",
+     "caduc_si": "CONTEXTE.md retire cette interdiction."
     },
     {
-     "affirmation": "L'iPhone est l'interface principale de Sylvain (Remote Control, notifications push) ; il préfère recevoir un résultat livré plutôt qu'une consigne à recopier.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus le pilotage à distance depuis l'iPhone."
+     "affirmation": "Le banc fournit la preuve sur la révision livrée.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-14",
+     "caduc_si": "La preuve de livraison ne vient plus du banc."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "/goal",
+    "niveau": "agir",
+    "action": "Sur une mission de discipline, poser les critères de réception en `/goal` avec la contrainte « aucun test existant modifié » et une borne de tours, puis comparer le résultat à la preuve du banc.",
+    "commande": "/goal",
+    "url": "https://code.claude.com/docs/en/goal"
+   },
+   "exemple_origine": "source"
   },
   {
    "id": "claude-code-fonctionnalites-page-headless",
@@ -3724,16 +3885,16 @@
    "categorie": "fonctionnalites",
    "nom": "Automate actions with hooks",
    "gabarit": "complet",
-   "description": "Les hooks sont des commandes shell (ou requêtes HTTP, prompts, sous-agents) que Claude Code exécute à des moments précis : avant ou après un outil, en attente d'une saisie, en fin de tour. Ils rendent un comportement déterministe au lieu de compter sur le modèle ; un hook `PreToolUse` qui sort en code 2 bloque l'action et renvoie son message d'erreur à Claude.",
+   "description": "Les hooks sont des commandes shell, requêtes HTTP, prompts ou agents que Claude Code exécute à des moments précis : avant ou après un outil, en attente de saisie, en fin de tour, après compaction. Ils rendent un comportement déterministe au lieu de compter sur le modèle ; un hook `PreToolUse` passe avant tout contrôle du mode de permission, et en code de sortie 2 il bloque l'action et renvoie son message à Claude, y compris en `bypassPermissions`.",
    "description_source": "Run shell commands automatically when Claude Code edits files, finishes tasks, or needs input. Format code, send notifications, validate commands, and enforce project rules.",
    "usage": "{\n  \"hooks\": {\n    \"Notification\": [\n      {\n        \"matcher\": \"\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"osascript -e 'display notification \\\"Claude Code needs your attention\\\" with title \\\"Claude Code\\\"'\"\n          }\n        ]\n      }\n…",
    "usage_nature": "syntaxe",
    "exemple": "{\n  \"hooks\": {\n    \"Notification\": [\n      {\n        \"matcher\": \"\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"notify-send 'Claude Code' 'Claude Code needs your attention'\"\n          }\n        ]\n      }\n    ]\n  }\n}",
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "D'après la page, `PermissionDenied` ne se déclenche que sur un refus du mode auto : en `bypassPermissions`, ton seul hook (`operer refus`) ne verrait probablement plus de refus. Essai pour la piste 3 : un hook `PreToolUse` sur `Read` qui compare une mission à son `.sha256` et sort en code 2 en cas d'écart ; résultat attendu, lecture bloquée avec le motif."
+    "pourquoi": "Essai pour une session de développement Claude : un hook `PreToolUse` sur `Bash` qui sort en code 2 quand la commande contient `git commit` entre 03 h 30 et 08 h 00 ; résultat attendu, le commit est refusé avec son motif quel que soit le mode de permission, ce qui rendrait mécanique la fenêtre réservée à la chaîne de nuit. Le hook irait dans les réglages des sessions de développement, pas dans ceux de la chaîne, qui commite dans cette fenêtre."
    },
    "sources": [
     {
@@ -3746,7 +3907,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-24",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3820,61 +3981,101 @@
     {
      "date": "2026-10-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`PermissionDenied` se déclenche quand le mode auto refuse un appel d'outil ; un hook `PreToolUse` qui sort en code 2 bloque l'action et renvoie stderr à Claude.",
+       "source": "https://code.claude.com/docs/en/hooks-guide",
+       "releve_le": "2026-10-24",
+       "caduc_si": "le déclencheur de `PermissionDenied` ou la sémantique du code 2 change"
+      },
+      {
+       "affirmation": "Le seul hook est `PermissionDenied`, qui lance `operer refus`.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-24",
+       "caduc_si": "d'autres hooks sont ajoutés ou celui-ci est retiré"
+      },
+      {
+       "affirmation": "Toutes les sessions locales sauf trading tournent en bypassPermissions depuis le 06/10.",
+       "source": "contexte:config.claude-code.mode-auto",
+       "releve_le": "2026-10-24",
+       "caduc_si": "le régime des permissions change"
+      },
+      {
+       "affirmation": "La vérification SHA-256 des missions, faite à la main, pourrait devenir un hook (piste 3).",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-24",
+       "caduc_si": "la piste 3 est close"
+      },
+      {
+       "affirmation": "Les missions portent leur empreinte SHA-256 dans un fichier `.sha256` séparé.",
+       "source": "contexte:projet.chatgpt-trading-sim",
+       "releve_le": "2026-10-24",
+       "caduc_si": "la convention d'empreinte change"
+      }
+     ],
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "D'après la page, `PermissionDenied` ne se déclenche que sur un refus du mode auto : en `bypassPermissions`, ton seul hook (`operer refus`) ne verrait probablement plus de refus. Essai pour la piste 3 : un hook `PreToolUse` sur `Read` qui compare une mission à son `.sha256` et sort en code 2 en cas d'écart ; résultat attendu, lecture bloquée avec le motif."
+     },
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Un seul hook au 07/10 : `PermissionDenied` dans `~/.claude/settings.json`, qui lance `operer refus`."
+    "methode.chaine-nuit": {
+     "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+     "pourquoi": "Fenêtre de 03 h 30 à 08 h 00 réservée à la chaîne : règle candidate à un blocage par hook."
     },
-    "config.claude-code.mode-auto": {
-     "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
-     "pourquoi": "Toutes les sessions locales en bypassPermissions depuis le 06/10, sauf trading."
-    },
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 3 : vérification SHA-256 des missions refaite à la main, candidate à un hook."
-    },
-    "projet.chatgpt-trading-sim": {
-     "sha1": "b2d088d49e79f8b0e71fd1a93af7ae9b9cb79d73",
-     "pourquoi": "Missions hachées, empreinte SHA-256 dans un fichier `.sha256` séparé."
+    "methode.travail": {
+     "sha1": "d7ae52a8fbc2956e4c6a09e49ca30dbe889af42a",
+     "pourquoi": "Contournement d'une garde interdit : un blocage par hook tient dans tous les modes de permission."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "`PermissionDenied` se déclenche quand le mode auto refuse un appel d'outil ; un hook `PreToolUse` qui sort en code 2 bloque l'action et renvoie stderr à Claude.",
+     "affirmation": "Un hook `PreToolUse` qui sort en code 2 bloque l'action et son message stderr revient à Claude comme retour.",
      "source": "https://code.claude.com/docs/en/hooks-guide",
-     "releve_le": "2026-10-24",
-     "caduc_si": "le déclencheur de `PermissionDenied` ou la sémantique du code 2 change"
+     "releve_le": "2026-12-14",
+     "caduc_si": "La sémantique du code 2 pour PreToolUse change."
     },
     {
-     "affirmation": "Le seul hook est `PermissionDenied`, qui lance `operer refus`.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-24",
-     "caduc_si": "d'autres hooks sont ajoutés ou celui-ci est retiré"
+     "affirmation": "Les hooks `PreToolUse` passent avant tout contrôle du mode de permission ; un refus `deny` bloque l'outil même en `bypassPermissions` ou avec `--dangerously-skip-permissions`.",
+     "source": "https://code.claude.com/docs/en/hooks-guide",
+     "releve_le": "2026-12-14",
+     "caduc_si": "La documentation retire cette garantie de blocage dans tous les modes."
     },
     {
-     "affirmation": "Toutes les sessions locales sauf trading tournent en bypassPermissions depuis le 06/10.",
-     "source": "contexte:config.claude-code.mode-auto",
-     "releve_le": "2026-10-24",
-     "caduc_si": "le régime des permissions change"
-    },
-    {
-     "affirmation": "La vérification SHA-256 des missions, faite à la main, pourrait devenir un hook (piste 3).",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-24",
-     "caduc_si": "la piste 3 est close"
-    },
-    {
-     "affirmation": "Les missions portent leur empreinte SHA-256 dans un fichier `.sha256` séparé.",
-     "source": "contexte:projet.chatgpt-trading-sim",
-     "releve_le": "2026-10-24",
-     "caduc_si": "la convention d'empreinte change"
+     "affirmation": "La fenêtre de 03 h 30 à 08 h 00 est réservée à la chaîne de nuit.",
+     "source": "contexte:methode.chaine-nuit",
+     "releve_le": "2026-12-14",
+     "caduc_si": "La fenêtre réservée à la chaîne change ou disparaît."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "chef-dev",
+     "dev-claude"
+    ],
+    "outil": "hooks PreToolUse",
+    "niveau": "agir",
+    "action": "Ajouter aux réglages des sessions de développement un hook `PreToolUse` sur `Bash` qui refuse `git commit` de 03 h 30 à 08 h 00, puis vérifier qu'un commit tenté dans cette fenêtre est refusé avec son motif.",
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/hooks-guide"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-how-claude-code-works",
@@ -5635,16 +5836,16 @@
    "categorie": "fonctionnalites",
    "nom": "Automate work with scheduled tasks",
    "gabarit": "complet",
-   "description": "Une tâche planifiée cloud (anciennement routine) enregistre un prompt, des dépôts et des connecteurs, puis s'exécute sur l'infrastructure d'Anthropic selon un déclencheur : planning, appel HTTP avec jeton, ou événement GitHub de pull request ou de release. Aperçu de recherche sur Pro, Max, Team et Enterprise, géré sur claude.ai/code/routines ou par `/schedule` ; chaque exécution puise dans le forfait, et sans crédits d'usage les exécutions sont refusées une fois la limite atteinte.",
+   "description": "Une tâche planifiée cloud (anciennement routine) enregistre un prompt, des dépôts et des connecteurs, puis s'exécute sur l'infrastructure d'Anthropic selon un planning, un appel HTTP ou un événement GitHub. Aperçu de recherche, géré sur claude.ai/code/routines ou par `/schedule` ; chaque exécution puise dans l'usage du forfait comme une session interactive, et sans crédits d'usage les exécutions sont refusées une fois la limite atteinte.",
    "description_source": "Put Claude Code on autopilot. Create scheduled tasks, formerly routines, that run in the cloud on a schedule, on API calls, or on GitHub events.",
    "usage": "/schedule tomorrow at 9am, summarize yesterday's merged PRs",
    "usage_nature": "syntaxe",
    "exemple": "/schedule tomorrow at 9am, summarize yesterday's merged PRs",
-   "disponibilite": "Pro, Max, Team et Enterprise",
+   "disponibilite": "Pro, Max, Ultra, Team et Enterprise",
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "carnet n'a pas de CI ; comme tu commites directement, sans PR, seul un déclencheur de planning conviendrait : par `/schedule`, une tâche nocturne qui lance `node --test` sur le clone et signale les échecs. Elle puiserait dans ton Max (20x), sans crédit cloud depuis le 21/10 : à réserver à une semaine où le quota hebdomadaire laisse de la marge."
+    "verdict": "ignorer",
+    "pourquoi": "La chaîne de l'équipe tourne sur un minuteur local à 04 h 00 et les preuves viennent des bancs distants : aucun usage décrit ne passe par une exécution cloud. Côté compte, une tâche planifiée consommerait les mêmes limites que les sessions de développement ; le responsable du compte n'a rien à activer, et les crédits d'usage n'ont pas à être ouverts pour elle."
    },
    "sources": [
     {
@@ -5657,7 +5858,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-24",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5729,62 +5930,79 @@
     {
      "date": "2026-10-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Déclencheurs : planning, appel API, ou événements GitHub de pull request et de release ; les exécutions puisent dans le forfait et sont refusées à la limite sans crédits d'usage.",
+       "source": "https://code.claude.com/docs/en/routines",
+       "releve_le": "2026-10-24",
+       "caduc_si": "les déclencheurs GitHub couvrent le push ou la facturation change"
+      },
+      {
+       "affirmation": "carnet n'a pas de CI ; ses tests `node --test` ne tournent qu'en local.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-24",
+       "caduc_si": "une CI est ajoutée à carnet"
+      },
+      {
+       "affirmation": "Pas de CI sur carnet (piste 10).",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-24",
+       "caduc_si": "la piste 10 est close"
+      },
+      {
+       "affirmation": "Les routines planifiées sont une fonction à explorer.",
+       "source": "contexte:usage.hors-machine",
+       "releve_le": "2026-10-24",
+       "caduc_si": "Sylvain les écarte"
+      },
+      {
+       "affirmation": "Max (20x) à l'essai ; aucun crédit Claude Code cloud (21/10).",
+       "source": "contexte:profil",
+       "releve_le": "2026-10-24",
+       "caduc_si": "le forfait change ou un crédit cloud est repris",
+       "revoir_le": "2026-11-03"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "carnet n'a pas de CI ; comme tu commites directement, sans PR, seul un déclencheur de planning conviendrait : par `/schedule`, une tâche nocturne qui lance `node --test` sur le clone et signale les échecs. Elle puiserait dans ton Max (20x), sans crédit cloud depuis le 21/10 : à réserver à une semaine où le quota hebdomadaire laisse de la marge."
+     },
+     "raison": "section:projet.carnet"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.carnet": {
-     "sha1": "fd08c925758ef0c7d719d220bc4e8c67d1442f19",
-     "pourquoi": "Pas de CI, tests `node --test` seulement en local ; commits très fréquents."
+    "methode.chaine-nuit": {
+     "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+     "pourquoi": "Minuteur local à 04 h 00 : la planification de l'équipe ne passe pas par le cloud."
     },
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 10 : carnet a des tests qui ne tournent qu'en local, pas de CI."
-    },
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Routines planifiées : fonction de Claude à explorer."
-    },
-    "profil": {
-     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
-     "pourquoi": "Max (20x) à l'essai ; aucun crédit Claude Code cloud depuis le 21/10."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Les limites de chaque compte servent à planifier : une exécution cloud les consommerait."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "Déclencheurs : planning, appel API, ou événements GitHub de pull request et de release ; les exécutions puisent dans le forfait et sont refusées à la limite sans crédits d'usage.",
-     "source": "https://code.claude.com/docs/en/routines",
-     "releve_le": "2026-10-24",
-     "caduc_si": "les déclencheurs GitHub couvrent le push ou la facturation change"
-    },
-    {
-     "affirmation": "carnet n'a pas de CI ; ses tests `node --test` ne tournent qu'en local.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-24",
-     "caduc_si": "une CI est ajoutée à carnet"
-    },
-    {
-     "affirmation": "Pas de CI sur carnet (piste 10).",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-24",
-     "caduc_si": "la piste 10 est close"
-    },
-    {
-     "affirmation": "Les routines planifiées sont une fonction à explorer.",
-     "source": "contexte:usage.hors-machine",
-     "releve_le": "2026-10-24",
-     "caduc_si": "Sylvain les écarte"
-    },
-    {
-     "affirmation": "Max (20x) à l'essai ; aucun crédit Claude Code cloud (21/10).",
-     "source": "contexte:profil",
-     "releve_le": "2026-10-24",
-     "caduc_si": "le forfait change ou un crédit cloud est repris",
-     "revoir_le": "2026-11-03"
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "/schedule",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/routines"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-sandboxing",
@@ -5958,7 +6176,7 @@
    "categorie": "fonctionnalites",
    "nom": "Run prompts on a schedule",
    "gabarit": "complet",
-   "description": "Dans une session Claude Code ouverte, `/loop` relance un prompt à intervalle fixe (`/loop 5m …`, converti en cron) ou à un intervalle que Claude choisit entre une minute et une heure, et les outils cron posent aussi des rappels ponctuels. Les tâches sont liées à la session et expirent au bout de sept jours ; une reprise par `--resume` restaure les tâches à intervalle fixe, mais pas un `/loop` à intervalle libre, qu'il faut relancer.",
+   "description": "Dans une session Claude Code ouverte, `/loop` relance un prompt à intervalle fixe (`/loop 5m …`, converti en cron) ou à un intervalle que Claude choisit, et les outils cron posent aussi des rappels ponctuels. Les tâches sont liées à la session et les tâches récurrentes expirent 30 jours après leur création (7 jours avant la v2.1.330) ; une reprise par `--resume` restaure les tâches non expirées, mais une boucle à intervalle libre doit être relancée.",
    "description_source": "Use /loop and the cron scheduling tools to run prompts repeatedly, poll for status, or set one-time reminders within a Claude Code session.",
    "usage": "/loop 5m check if the deployment finished and tell me what happened",
    "usage_nature": "syntaxe",
@@ -5966,8 +6184,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Sur trading-sim, dont les campagnes exhaustives sont longues, un `/loop 15m` lancé dans la session qui exécute la campagne en suivrait l'avancement et signalerait la fin. Tes sessions durables étant reprises par `claude --resume`, préfère un intervalle fixe : un `/loop` sans intervalle n'est pas restauré à la reprise."
+    "verdict": "ignorer",
+    "pourquoi": "Le moteur OPÉRER suit déjà les missions et les preuves de livraison, et la chaîne de nuit a son minuteur : CONTEXTE.md ne décrit aucune attente manuelle qu'une boucle de session remplacerait. Chaque tour de boucle consommerait en outre les limites du compte de la session."
    },
    "sources": [
     {
@@ -5980,7 +6198,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-29",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6060,47 +6278,72 @@
     {
      "date": "2026-10-29",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/loop` relance un prompt tant que la session reste ouverte, à intervalle fixe converti en cron ou à un intervalle choisi par Claude ; les tâches expirent après sept jours.",
+       "source": "https://code.claude.com/docs/en/scheduled-tasks",
+       "releve_le": "2026-10-29",
+       "caduc_si": "La documentation retire `/loop`, change son fonctionnement par intervalle ou la durée d'expiration."
+      },
+      {
+       "affirmation": "À la reprise par `claude --resume`, Claude Code restaure les tâches planifiées non expirées, sauf un `/loop` à intervalle libre, qu'il faut relancer.",
+       "source": "https://code.claude.com/docs/en/scheduled-tasks",
+       "releve_le": "2026-10-29",
+       "caduc_si": "La documentation change ce qui est restauré à la reprise d'une session."
+      },
+      {
+       "affirmation": "Parmi les difficultés visibles de trading-sim figure une machine lente pour les campagnes exhaustives.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-29",
+       "caduc_si": "CONTEXTE.md ne décrit plus de campagnes longues sur trading-sim."
+      },
+      {
+       "affirmation": "Chaque session Claude Code durable est un service systemd `claude-session@<nom>` qui exécute `claude --resume <id> --remote-control <nom>` dans une session tmux dédiée.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-29",
+       "caduc_si": "Les sessions durables cessent d'être reprises par `claude --resume`."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur trading-sim, dont les campagnes exhaustives sont longues, un `/loop 15m` lancé dans la session qui exécute la campagne en suivrait l'avancement et signalerait la fin. Tes sessions durables étant reprises par `claude --resume`, préfère un intervalle fixe : un `/loop` sans intervalle n'est pas restauré à la reprise."
+     },
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Projet prioritaire dont les campagnes exhaustives sont longues : un suivi périodique de leur état y sert."
+    "methode.operer": {
+     "sha1": "7b29e7bd04dfe2544a9c132ebcaff6c858ea1841",
+     "pourquoi": "Le moteur suit les missions et les preuves de livraison : aucun sondage manuel décrit."
     },
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables relancées par `claude --resume` sous systemd et tmux : seules les tâches à intervalle fixe survivent à la reprise."
+    "methode.chaine-nuit": {
+     "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+     "pourquoi": "Les passages sont lancés par un minuteur à 04 h 00."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "`/loop` relance un prompt tant que la session reste ouverte, à intervalle fixe converti en cron ou à un intervalle choisi par Claude ; les tâches expirent après sept jours.",
-     "source": "https://code.claude.com/docs/en/scheduled-tasks",
-     "releve_le": "2026-10-29",
-     "caduc_si": "La documentation retire `/loop`, change son fonctionnement par intervalle ou la durée d'expiration."
-    },
-    {
-     "affirmation": "À la reprise par `claude --resume`, Claude Code restaure les tâches planifiées non expirées, sauf un `/loop` à intervalle libre, qu'il faut relancer.",
-     "source": "https://code.claude.com/docs/en/scheduled-tasks",
-     "releve_le": "2026-10-29",
-     "caduc_si": "La documentation change ce qui est restauré à la reprise d'une session."
-    },
-    {
-     "affirmation": "Parmi les difficultés visibles de trading-sim figure une machine lente pour les campagnes exhaustives.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-29",
-     "caduc_si": "CONTEXTE.md ne décrit plus de campagnes longues sur trading-sim."
-    },
-    {
-     "affirmation": "Chaque session Claude Code durable est un service systemd `claude-session@<nom>` qui exécute `claude --resume <id> --remote-control <nom>` dans une session tmux dédiée.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-29",
-     "caduc_si": "Les sessions durables cessent d'être reprises par `claude --resume`."
-    }
-   ],
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "/loop",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/scheduled-tasks"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-security-guidance",
@@ -6459,7 +6702,7 @@
    "categorie": "fonctionnalites",
    "nom": "Customize your status line",
    "gabarit": "complet",
-   "description": "La ligne d'état est une barre en bas de Claude Code qui exécute un script : elle reçoit en JSON les données de la session (modèle, contexte utilisé, coût, dossier) et affiche ce que le script imprime. `/statusline <description>` fait écrire ce script par Claude ; on peut aussi poser soi-même un champ `statusLine` dans les réglages utilisateur ou de projet.",
+   "description": "La ligne d'état est une barre en bas de Claude Code qui exécute un script : il reçoit en JSON les données de la session (modèle, niveau d'effort `effort.level`, contexte utilisé, coût et, pour les abonnés Pro, Max et Ultra, les pourcentages `rate_limits` des fenêtres de 5 heures et 7 jours avec leur remise à zéro) et affiche ce qu'il imprime. `/statusline <description>` fait écrire le script par Claude dans `~/.claude/` et modifie les réglages utilisateur ; on peut aussi poser soi-même le champ `statusLine` dans les réglages de projet.",
    "description_source": "Configure a custom status bar to monitor context window usage, costs, and git status in Claude Code",
    "usage": "/statusline show model name and context percentage with a progress bar",
    "usage_nature": "syntaxe",
@@ -6468,7 +6711,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Afficher modèle et pourcentage de contexte dans tes sessions durables sous tmux, qui ont chacune leur modèle, aiderait à suivre la consommation des limites d'usage. Effet de bord : `/statusline` écrit un script dans `~/.claude/` et modifie les réglages utilisateur, donc toutes les sessions ; pour l'essayer sur un seul projet, pose `statusLine` à la main dans son `.claude/settings.json`."
+    "pourquoi": "Essai pour un développeur Claude et un relecteur Sonnet : une ligne d'état affichant `model.display_name` et `effort.level` montrerait au lancement si la session suit le tableau des rôles (claude-opus-5-5 high en mission, claude-sonnet-5-5 high en relecture). Effet de bord : `/statusline` écrit dans `~/.claude/` pour toutes les sessions ; pour un essai limité, pose `statusLine` à la main dans les réglages de projet."
    },
    "sources": [
     {
@@ -6481,7 +6724,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-29",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6556,47 +6799,104 @@
     {
      "date": "2026-10-29",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La commande `/statusline` accepte une description en langage naturel ; Claude Code génère un script dans `~/.claude/` et met à jour les réglages automatiquement.",
+       "source": "https://code.claude.com/docs/en/statusline",
+       "releve_le": "2026-10-29",
+       "caduc_si": "La commande `/statusline` disparaît ou n'écrit plus dans `~/.claude/`."
+      },
+      {
+       "affirmation": "Le champ `statusLine` se pose à la main dans les réglages utilisateur (`~/.claude/settings.json`) ou de projet ; `command` peut être une commande en ligne, par exemple avec `jq` pour afficher modèle et pourcentage de contexte.",
+       "source": "https://code.claude.com/docs/en/statusline",
+       "releve_le": "2026-10-29",
+       "caduc_si": "La documentation change le format du champ `statusLine` ou ses portées."
+      },
+      {
+       "affirmation": "Chaque session Claude Code durable tourne sous tmux, avec selon le rôle un modèle, un effort et des réglages de lancement propres.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-29",
+       "caduc_si": "CONTEXTE.md ne décrit plus de sessions durables sous tmux avec un modèle par rôle."
+      },
+      {
+       "affirmation": "Les limites d'usage (hebdomadaire et Fable) figurent parmi les frictions récurrentes observées.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-29",
+       "caduc_si": "CONTEXTE.md retire les limites d'usage des frictions récurrentes."
+      }
+     ],
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Afficher modèle et pourcentage de contexte dans tes sessions durables sous tmux, qui ont chacune leur modèle, aiderait à suivre la consommation des limites d'usage. Effet de bord : `/statusline` écrit un script dans `~/.claude/` et modifie les réglages utilisateur, donc toutes les sessions ; pour l'essayer sur un seul projet, pose `statusLine` à la main dans son `.claude/settings.json`."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Essai pour un développeur Claude et un relecteur Sonnet : une ligne d'état qui affiche `model.display_name` et `effort.level` montrerait au lancement si la session tourne avec le couple du tableau des rôles (claude-opus-5-5 high en mission de code, claude-sonnet-5-5 high en relecture de diff). Effet de bord : `/statusline` écrit dans `~/.claude/` et vaut pour toutes les sessions ; pour un essai limité, pose `statusLine` à la main dans les réglages de projet."
+     },
+     "raison": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables sous tmux, avec un modèle et un effort propres à chaque rôle."
-    },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Les limites d'usage figurent parmi les frictions récurrentes."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Couples modèle × effort par rôle : ce que la ligne d'état permettrait de vérifier au lancement."
     }
    },
    "provenance": [
     {
-     "affirmation": "La commande `/statusline` accepte une description en langage naturel ; Claude Code génère un script dans `~/.claude/` et met à jour les réglages automatiquement.",
+     "affirmation": "Le script de la ligne d'état reçoit `model.display_name` et `effort.level`, le niveau d'effort de la session ; `rate_limits` n'apparaît que pour les abonnés Pro, Max et Ultra, après la première réponse.",
      "source": "https://code.claude.com/docs/en/statusline",
-     "releve_le": "2026-10-29",
-     "caduc_si": "La commande `/statusline` disparaît ou n'écrit plus dans `~/.claude/`."
+     "releve_le": "2026-12-14",
+     "caduc_si": "Ces champs disparaissent du JSON transmis à la ligne d'état."
     },
     {
-     "affirmation": "Le champ `statusLine` se pose à la main dans les réglages utilisateur (`~/.claude/settings.json`) ou de projet ; `command` peut être une commande en ligne, par exemple avec `jq` pour afficher modèle et pourcentage de contexte.",
+     "affirmation": "`/statusline` génère un script dans `~/.claude/` et met à jour les réglages ; le champ `statusLine` peut aussi se poser à la main dans les réglages utilisateur ou de projet.",
      "source": "https://code.claude.com/docs/en/statusline",
-     "releve_le": "2026-10-29",
-     "caduc_si": "La documentation change le format du champ `statusLine` ou ses portées."
+     "releve_le": "2026-12-14",
+     "caduc_si": "`/statusline` n'écrit plus dans `~/.claude/` ou le champ `statusLine` change de portée."
     },
     {
-     "affirmation": "Chaque session Claude Code durable tourne sous tmux, avec selon le rôle un modèle, un effort et des réglages de lancement propres.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-29",
-     "caduc_si": "CONTEXTE.md ne décrit plus de sessions durables sous tmux avec un modèle par rôle."
-    },
-    {
-     "affirmation": "Les limites d'usage (hebdomadaire et Fable) figurent parmi les frictions récurrentes observées.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-29",
-     "caduc_si": "CONTEXTE.md retire les limites d'usage des frictions récurrentes."
+     "affirmation": "Le tableau des rôles fixe claude-opus-5-5 high pour la mission de code du développeur Claude et claude-sonnet-5-5 high pour la relecture de diff du relecteur Sonnet.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-14",
+     "caduc_si": "Le tableau des rôles change ces couples."
     }
    ],
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude",
+     "relecteur-sonnet"
+    ],
+    "outil": "statusLine",
+    "niveau": "agir",
+    "action": "Poser dans les réglages de projet une ligne d'état qui affiche le modèle et `effort.level`, puis vérifier au lancement que le couple affiché est celui du tableau des rôles.",
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/statusline"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-sub-agents",
@@ -6832,7 +7132,7 @@
    "categorie": "fonctionnalites",
    "nom": "Configure your terminal for Claude Code",
    "gabarit": "complet",
-   "description": "Page de dépannage du terminal, classée par symptôme : Maj+Entrée qui envoie au lieu d'aller à la ligne, signal sonore ou notification en fin de tâche (`preferredNotifChannel`), configuration de tmux, thème de couleurs et mode Vim. Sous tmux, quatre lignes de `~/.tmux.conf` (`allow-passthrough`, `focus-events`, `extended-keys`) laissent passer Maj+Entrée, les notifications et la barre de progression.",
+   "description": "Page de dépannage du terminal, classée par symptôme : Maj+Entrée qui envoie au lieu d'aller à la ligne, signal sonore ou notification en fin de tâche (`preferredNotifChannel`), configuration de tmux, thème de couleurs et mode Vim. Sous tmux, des lignes de `~/.tmux.conf` (`allow-passthrough`, `focus-events`, `extended-keys`) laissent passer Maj+Entrée et les notifications.",
    "description_source": "Fix Shift+Enter for newlines, get a terminal bell when Claude finishes, configure tmux, match the color theme, and enable Vim mode in the Claude Code CLI.",
    "usage": "{\n  \"preferredNotifChannel\": \"terminal_bell\"\n}",
    "usage_nature": "syntaxe",
@@ -6840,8 +7140,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Tes sessions durables tournent sous `tmux -L <nom>` : si tu t'y attaches sur la machine et que Maj+Entrée envoie le message, ajoute les lignes de la section tmux à `~/.tmux.conf` puis vérifie que le saut de ligne fonctionne. Les notifications push que tu reçois sur l'iPhone ne dépendent pas de ce réglage du terminal."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit ni le terminal ni le multiplexeur des sessions de l'équipe, ni une gêne de saisie ou de notification : aucun réglage à changer d'après les données disponibles."
    },
    "sources": [
     {
@@ -6854,7 +7154,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-29",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6927,47 +7227,68 @@
     {
      "date": "2026-10-29",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Sous tmux, Maj+Entrée envoie par défaut au lieu d'insérer un saut de ligne, et les notifications et la barre de progression n'atteignent pas le terminal extérieur ; la page donne les lignes de `~/.tmux.conf` qui corrigent cela.",
+       "source": "https://code.claude.com/docs/en/terminal-config",
+       "releve_le": "2026-10-29",
+       "caduc_si": "La section tmux de la page disparaît ou ses lignes de configuration changent."
+      },
+      {
+       "affirmation": "Le réglage `\"preferredNotifChannel\": \"terminal_bell\"` fait sonner le terminal à la place d'une notification de bureau.",
+       "source": "https://code.claude.com/docs/en/terminal-config",
+       "releve_le": "2026-10-29",
+       "caduc_si": "L'option `preferredNotifChannel` ou la valeur `terminal_bell` change ou disparaît."
+      },
+      {
+       "affirmation": "Chaque session Claude Code durable tourne dans une session tmux dédiée (`tmux -L <nom>`) et est pilotée depuis l'iPhone par Remote Control.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-29",
+       "caduc_si": "Les sessions durables cessent de tourner sous tmux."
+      },
+      {
+       "affirmation": "Le settings.json de Claude Code de Sylvain active les notifications push des agents.",
+       "source": "contexte:config.claude-code.interface",
+       "releve_le": "2026-10-29",
+       "caduc_si": "CONTEXTE.md n'indique plus de notifications push actives."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Tes sessions durables tournent sous `tmux -L <nom>` : si tu t'y attaches sur la machine et que Maj+Entrée envoie le message, ajoute les lignes de la section tmux à `~/.tmux.conf` puis vérifie que le saut de ligne fonctionne. Les notifications push que tu reçois sur l'iPhone ne dépendent pas de ce réglage du terminal."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions Claude Code lancées dans des serveurs `tmux -L <nom>` et pilotées depuis l'iPhone."
-    },
-    "config.claude-code.interface": {
-     "sha1": "585bf9bde6f77d1a08b743563de158ea53fe1360",
-     "pourquoi": "Notifications push des agents déjà actives dans settings.json."
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Décrit les rôles des sessions Claude et Codex, sans terminal ni multiplexeur."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "Sous tmux, Maj+Entrée envoie par défaut au lieu d'insérer un saut de ligne, et les notifications et la barre de progression n'atteignent pas le terminal extérieur ; la page donne les lignes de `~/.tmux.conf` qui corrigent cela.",
-     "source": "https://code.claude.com/docs/en/terminal-config",
-     "releve_le": "2026-10-29",
-     "caduc_si": "La section tmux de la page disparaît ou ses lignes de configuration changent."
-    },
-    {
-     "affirmation": "Le réglage `\"preferredNotifChannel\": \"terminal_bell\"` fait sonner le terminal à la place d'une notification de bureau.",
-     "source": "https://code.claude.com/docs/en/terminal-config",
-     "releve_le": "2026-10-29",
-     "caduc_si": "L'option `preferredNotifChannel` ou la valeur `terminal_bell` change ou disparaît."
-    },
-    {
-     "affirmation": "Chaque session Claude Code durable tourne dans une session tmux dédiée (`tmux -L <nom>`) et est pilotée depuis l'iPhone par Remote Control.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-29",
-     "caduc_si": "Les sessions durables cessent de tourner sous tmux."
-    },
-    {
-     "affirmation": "Le settings.json de Claude Code de Sylvain active les notifications push des agents.",
-     "source": "contexte:config.claude-code.interface",
-     "releve_le": "2026-10-29",
-     "caduc_si": "CONTEXTE.md n'indique plus de notifications push actives."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "preferredNotifChannel",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/terminal-config"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-tools-reference",
@@ -6975,7 +7296,7 @@
    "categorie": "fonctionnalites",
    "nom": "Tools reference",
    "gabarit": "complet",
-   "description": "Table des outils intégrés de Claude Code (Agent, Artifact, Bash, CronCreate, Edit, Read, RemoteTrigger, SendMessage, WebFetch…), avec leur rôle et le fait qu'ils demandent ou non une autorisation en mode manuel. Les noms sont les chaînes exactes à employer dans `permissions.allow` et `permissions.deny`, `--allowedTools` et `--disallowedTools`, les outils d'un sous-agent et les matchers de hooks, au format `ToolName(specifier)`. La page précise aussi que `Glob` et `Grep` sont absents par défaut sous Linux.",
+   "description": "Table des outils intégrés de Claude Code (Agent, Bash, Edit, Read, SendMessage, WebFetch…), avec leur rôle et le fait qu'ils demandent ou non une autorisation en mode manuel ; leurs noms sont les chaînes exactes des règles `permissions.allow` et `permissions.deny`, des listes `tools` des sous-agents et des matchers de hooks. Sous Linux, `Glob` et `Grep` sont absents par défaut et Claude cherche par `find` et `grep` via `Bash`, sauf notamment pour un sous-agent dont le champ `tools` les liste sans `Bash`.",
    "description_source": "Reference for the tools Claude Code can use, including permission requirements and per-tool behavior.",
    "usage": "{\n  \"env\": {\n    \"CLAUDE_CODE_USE_POWERSHELL_TOOL\": \"1\"\n  }\n}",
    "usage_nature": "syntaxe",
@@ -6984,7 +7305,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Le `.claude/settings.json` de trading-sim refuse WebFetch, WebSearch, le navigateur et les connecteurs claude.ai ; compare sa liste `deny` à cette table pour repérer les outils qui envoient des données hors de la machine sans y figurer (Artifact, RemoteTrigger, SendUserFile, PushNotification), puis soumets l'écart à Work (résultat attendu : une liste de noms d'outils à ajouter ou non)."
+    "pourquoi": "Essai sur la définition de l'explorateur, qui relève les faits en lecture seule : vérifier que son champ `tools` liste `Read`, `Grep` et `Glob` sans `Bash` ; résultat attendu, l'explorateur cherche par Grep et Glob et ne peut lancer aucune commande shell. Si `Bash` y figurait, ses recherches passeraient par le shell et sa lecture seule ne reposerait plus que sur les règles de permission."
    },
    "sources": [
     {
@@ -6997,7 +7318,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-11-27",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -7057,37 +7378,84 @@
     {
      "date": "2026-11-27",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Les noms d'outils de la table sont les chaînes exactes utilisées dans les règles de permission (permissions.allow, permissions.deny), les listes d'outils des sous-agents et les matchers de hooks.",
+       "source": "https://code.claude.com/docs/en/tools-reference",
+       "releve_le": "2026-11-27",
+       "caduc_si": "la page cesse de lister les noms d'outils ou les règles de permission changent de format (ToolName(specifier))"
+      },
+      {
+       "affirmation": "Artifact publie un fichier HTML ou Markdown sur claude.ai ; RemoteTrigger crée et lance des tâches planifiées cloud sur claude.ai sans autorisation ; SendUserFile et PushNotification passent par l'infrastructure d'Anthropic.",
+       "source": "https://code.claude.com/docs/en/tools-reference",
+       "releve_le": "2026-11-27",
+       "caduc_si": "un de ces outils est retiré de la table ou change de comportement ou d'exigence d'autorisation"
+      },
+      {
+       "affirmation": "Le .claude/settings.json de trading-sim interdit WebFetch, WebSearch, le navigateur et tous les connecteurs claude.ai.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-11-27",
+       "caduc_si": "la politique de capacités de trading-sim change dans CONTEXTE.md"
+      }
+     ],
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Le `.claude/settings.json` de trading-sim refuse WebFetch, WebSearch, le navigateur et les connecteurs claude.ai ; compare sa liste `deny` à cette table pour repérer les outils qui envoient des données hors de la machine sans y figurer (Artifact, RemoteTrigger, SendUserFile, PushNotification), puis soumets l'écart à Work (résultat attendu : une liste de noms d'outils à ajouter ou non)."
+     },
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "politique de capacités : WebFetch, WebSearch, navigateur et connecteurs claude.ai refusés dans .claude/settings.json"
+    "config.claude-code.sous-agents": {
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "L'explorateur relève les faits en lecture seule : sa liste d'outils doit le garantir."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "Les noms d'outils de la table sont les chaînes exactes utilisées dans les règles de permission (permissions.allow, permissions.deny), les listes d'outils des sous-agents et les matchers de hooks.",
+     "affirmation": "Les noms de la table sont les chaînes exactes des règles de permission, des listes d'outils des sous-agents et des matchers de hooks.",
      "source": "https://code.claude.com/docs/en/tools-reference",
-     "releve_le": "2026-11-27",
-     "caduc_si": "la page cesse de lister les noms d'outils ou les règles de permission changent de format (ToolName(specifier))"
+     "releve_le": "2026-12-14",
+     "caduc_si": "La page cesse de lister les noms d'outils ou les règles de permission changent de format."
     },
     {
-     "affirmation": "Artifact publie un fichier HTML ou Markdown sur claude.ai ; RemoteTrigger crée et lance des tâches planifiées cloud sur claude.ai sans autorisation ; SendUserFile et PushNotification passent par l'infrastructure d'Anthropic.",
+     "affirmation": "Sous macOS, Linux et WSL, Glob et Grep sont absents par défaut et les recherches passent par Bash ; un sous-agent qui les liste dans `tools` sans `Bash` les récupère pour lui seul.",
      "source": "https://code.claude.com/docs/en/tools-reference",
-     "releve_le": "2026-11-27",
-     "caduc_si": "un de ces outils est retiré de la table ou change de comportement ou d'exigence d'autorisation"
+     "releve_le": "2026-12-14",
+     "caduc_si": "La page change le jeu d'outils par défaut sous Linux ou la règle propre aux sous-agents."
     },
     {
-     "affirmation": "Le .claude/settings.json de trading-sim interdit WebFetch, WebSearch, le navigateur et tous les connecteurs claude.ai.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-11-27",
-     "caduc_si": "la politique de capacités de trading-sim change dans CONTEXTE.md"
+     "affirmation": "L'explorateur relève les faits en lecture seule.",
+     "source": "contexte:config.claude-code.sous-agents",
+     "releve_le": "2026-12-14",
+     "caduc_si": "Le rôle de l'explorateur change dans CONTEXTE.md."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "Agent (champ tools)",
+    "niveau": "agir",
+    "action": "Vérifier que la définition de l'explorateur liste `Read`, `Grep` et `Glob` dans `tools` sans `Bash`, puis demander à l'explorateur quels outils il a.",
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/tools-reference"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-ultrareview",
@@ -7095,16 +7463,16 @@
    "categorie": "fonctionnalites",
    "nom": "Find bugs with ultrareview",
    "gabarit": "complet",
-   "description": "`/code-review ultra` lance une revue de code approfondie dans une session cloud : une flotte d'agents examine la branche ou une PR et chaque bogue signalé est reproduit et vérifié indépendamment. Pour une branche, Claude Code empaquette l'état du dépôt et l'envoie dans un bac à sable cloud ; une boîte de dialogue affiche la portée, les essais gratuits restants et le coût estimé.",
+   "description": "`/code-review ultra` lance une revue de code approfondie dans une session cloud : une flotte d'agents examine la branche ou une PR GitHub, et chaque bogue signalé est reproduit et vérifié indépendamment. Pour une branche, Claude Code empaquette l'état du dépôt et l'envoie dans un bac à sable cloud ; une boîte de dialogue affiche la portée et les essais gratuits restants ou le coût estimé avant le lancement, et `claude ultrareview` fait la même revue sans session interactive.",
    "description_source": "Run a deep, multi-agent code review in the cloud with /code-review ultra to find and verify bugs before you merge.",
    "usage": "/code-review ultra",
    "usage_nature": "syntaxe",
-   "exemple": "/code-review ultra 1234",
-   "disponibilite": null,
+   "exemple": "/code-review ultra",
+   "disponibilite": "Pro, Max et Ultra (3 essais gratuits, puis crédits d'usage)",
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Complément possible aux audits Codex de trading-sim, sur une PR avant fusion ; la revue d'une branche téléverse le dépôt privé dans le cloud, à confronter à la politique de capacités du projet et à valider avec Work, et la boîte de dialogue donne les essais gratuits restants."
+    "pourquoi": "Essai sur une branche de delta-ia en relecture : lancer `/code-review ultra` et comparer ses bogues vérifiés aux constats du relecteur Sonnet sur la même révision. Compte : 3 essais gratuits définitifs, puis 5 à 25 $ par revue en crédits d'usage ; avant l'essai, le responsable du compte vérifie par `/usage-credits` que les crédits restent coupés, ce qui bloque toute revue payante."
    },
    "sources": [
     {
@@ -7117,7 +7485,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-14",
    "historique": [
     {
      "date": "2026-09-23",
@@ -7138,64 +7506,143 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La commande /code-review ultra lance dans le cloud une revue de code approfondie et multi-agents, destinée à trouver et vérifier des bogues avant la fusion (merge).",
+       "source": "https://code.claude.com/docs/en/ultrareview",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande /code-review ultra change de syntaxe, ne s'exécute plus dans le cloud ou disparaît de la documentation."
+      },
+      {
+       "affirmation": "Sur trading-sim, Codex fait l'audit adversarial, tandis que Claude Code exécute les noyaux et les campagnes.",
+       "source": "contexte:projet.chatgpt-trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne confie plus l'audit adversarial de trading-sim à Codex."
+      },
+      {
+       "affirmation": "Sur trading-sim, ChatGPT, appelé « Work », est l'architecte et l'arbitre.",
+       "source": "contexte:projet.chatgpt-trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus Work comme architecte et arbitre de trading-sim."
+      },
+      {
+       "affirmation": "trading-sim compte 17 rapports d'audit Codex dans docs/audits/.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus de rapports d'audit Codex dans docs/audits/ pour trading-sim."
+      },
+      {
+       "affirmation": "Le dépôt de trading-sim est privé.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md indique que le dépôt trading-sim devient public ou ne décrit plus ce projet."
+      },
+      {
+       "affirmation": "La politique de capacités de trading-sim : .claude/settings.json y interdit WebFetch, WebSearch, le navigateur et tous les connecteurs claude.ai.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus cette politique de capacités dans .claude/settings.json pour trading-sim."
+      },
+      {
+       "affirmation": "Parmi les difficultés visibles de trading-sim figure le coût élevé en jetons des audits contradictoires (déduit).",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus le coût en jetons des audits contradictoires comme difficulté de trading-sim."
+      }
+     ],
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Complément possible aux audits Codex de trading-sim, sur une PR avant fusion ; la revue d'une branche téléverse le dépôt privé dans le cloud, à confronter à la politique de capacités du projet et à valider avec Work, et la boîte de dialogue donne les essais gratuits restants."
+     },
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Essai sur une branche de delta-ia livrée en relecture : lancer `/code-review ultra` et comparer ses bogues vérifiés aux constats du relecteur Sonnet sur la même révision, pour savoir si la revue cloud trouve ce que la relecture indépendante manque. Compte : 3 essais gratuits par compte, définitifs, puis en général 5 à 25 $ par revue en crédits d'usage ; le responsable du compte vérifie avec `/usage-credits`, avant tout essai, que les crédits restent coupés tant qu'aucune revue payante n'est décidée, ce qui bloque le lancement payant."
+     },
+     "raison": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-14",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "audits adversariaux, dépôt privé, politique de capacités"
+    "config.claude-code.sous-agents": {
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "Le relecteur indépendant vérifie un diff borné sur la révision : point de comparaison de l'essai."
     },
-    "projet.chatgpt-trading-sim": {
-     "sha1": "b2d088d49e79f8b0e71fd1a93af7ae9b9cb79d73",
-     "pourquoi": "Work arbitre, Codex audite"
+    "projet.delta-ia": {
+     "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+     "pourquoi": "Dépôt retenu pour l'essai de revue cloud."
+    },
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Limites et remises des comptes servent à planifier : essais gratuits et crédits d'usage en relèvent."
     }
    },
    "provenance": [
     {
-     "affirmation": "La commande /code-review ultra lance dans le cloud une revue de code approfondie et multi-agents, destinée à trouver et vérifier des bogues avant la fusion (merge).",
+     "affirmation": "`/code-review ultra` lance dans le cloud une flotte d'agents qui trouvent et vérifient les bogues d'une branche ou d'une PR ; la revue d'une branche envoie un paquet du dépôt dans un bac à sable cloud.",
      "source": "https://code.claude.com/docs/en/ultrareview",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La commande /code-review ultra change de syntaxe, ne s'exécute plus dans le cloud ou disparaît de la documentation."
+     "releve_le": "2026-12-14",
+     "caduc_si": "La commande change de syntaxe, ne s'exécute plus dans le cloud ou disparaît de la documentation."
     },
     {
-     "affirmation": "Sur trading-sim, Codex fait l'audit adversarial, tandis que Claude Code exécute les noyaux et les campagnes.",
-     "source": "contexte:projet.chatgpt-trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne confie plus l'audit adversarial de trading-sim à Codex."
+     "affirmation": "Pro, Max et Ultra ont 3 essais gratuits par compte, qui ne se renouvellent pas ; ensuite une revue coûte en général 5 à 25 $ en crédits d'usage, et sans crédits d'usage activés le lancement payant est bloqué.",
+     "source": "https://code.claude.com/docs/en/ultrareview",
+     "releve_le": "2026-12-14",
+     "caduc_si": "La tarification, le nombre d'essais gratuits ou le blocage sans crédits change.",
+     "revoir_le": "2027-01-14"
     },
     {
-     "affirmation": "Sur trading-sim, ChatGPT, appelé « Work », est l'architecte et l'arbitre.",
-     "source": "contexte:projet.chatgpt-trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus Work comme architecte et arbitre de trading-sim."
+     "affirmation": "`/usage-credits` permet de vérifier ou de changer le réglage des crédits d'usage.",
+     "source": "https://code.claude.com/docs/en/ultrareview",
+     "releve_le": "2026-12-14",
+     "caduc_si": "La commande `/usage-credits` disparaît de la page."
     },
     {
-     "affirmation": "trading-sim compte 17 rapports d'audit Codex dans docs/audits/.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus de rapports d'audit Codex dans docs/audits/ pour trading-sim."
+     "affirmation": "Le relecteur indépendant vérifie un diff borné sur la révision, selon les critères indiqués par l'équipe.",
+     "source": "contexte:config.claude-code.sous-agents",
+     "releve_le": "2026-12-14",
+     "caduc_si": "Le rôle du relecteur change dans CONTEXTE.md."
     },
     {
-     "affirmation": "Le dépôt de trading-sim est privé.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md indique que le dépôt trading-sim devient public ou ne décrit plus ce projet."
-    },
-    {
-     "affirmation": "La politique de capacités de trading-sim : .claude/settings.json y interdit WebFetch, WebSearch, le navigateur et tous les connecteurs claude.ai.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus cette politique de capacités dans .claude/settings.json pour trading-sim."
-    },
-    {
-     "affirmation": "Parmi les difficultés visibles de trading-sim figure le coût élevé en jetons des audits contradictoires (déduit).",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus le coût en jetons des audits contradictoires comme difficulté de trading-sim."
+     "affirmation": "Plusieurs comptes Claude participent au développement ; leurs limites et remises servent à planifier le travail.",
+     "source": "contexte:config.claude-code",
+     "releve_le": "2026-12-14",
+     "caduc_si": "CONTEXTE.md ne lie plus la planification aux limites des comptes."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-sonnet",
+     "chef-dev"
+    ],
+    "outil": "/code-review ultra",
+    "niveau": "agir",
+    "action": "Sur une branche de delta-ia livrée en relecture, lancer `/code-review ultra` sur un essai gratuit et comparer ses constats à ceux du relecteur Sonnet.",
+    "commande": "/code-review ultra",
+    "url": "https://code.claude.com/docs/en/ultrareview"
+   },
+   "exemple_origine": "source"
   },
   {
    "id": "claude-code-fonctionnalites-page-voice-dictation",
