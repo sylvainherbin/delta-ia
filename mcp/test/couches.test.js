@@ -14,6 +14,12 @@ const DOCS = path.resolve(ICI, "../../docs");
 const lireJson = (f) => JSON.parse(fs.readFileSync(path.join(DOCS, f), "utf8"));
 const INDEX = lireJson("commun/v1/index.json");
 const GEN = INDEX.generation;
+// Jour de veille le plus récent qui porte au moins une publication. Un jour sans publication est un état légitime du
+// contrat (passage du jour à 0 élément : claude le 2026-12-13) ; un témoin qui a besoin d'éléments ne le prend jamais
+// de jours[0] ni du dernier jour.
+const dernierJourPublie = (veille) => veille.jours.map((j) => j.date)
+  .filter((d) => veille.entrees.some((e) => (e.publications || []).some((p) => p && p.jour === d))).sort().at(-1);
+const lendemain = (d) => new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
 
 // Serveur de docs/ : `remplacements` = chemin relatif à docs/ → objet, texte, ou null (404).
 async function servir(remplacements = {}) {
@@ -75,10 +81,15 @@ test("génération commune réelle : les six appels sont lisibles, étiquetés c
 });
 
 test("résumé commun : éléments factuels du jour, impact nul (null) sans liste faussement vide, identifiants de suivi", async () => {
-  const s = await donnees("resume_du_jour");
   const veille = lireJson(`commun/v1/${GEN}/veille/claude.json`);
-  const jour = veille.jours.map((j) => j.date).sort().at(-1);
+  // sans date : le jour le plus récent de la veille, même vide, avec son compte exact (témoin du dernier jour vide plus bas)
+  const dernier = veille.jours.map((j) => j.date).sort().at(-1);
+  const defaut = (await donnees("resume_du_jour")).perimetres.find((p) => p.perimetre === "claude");
+  assert.equal(defaut.date, dernier);
+  assert.equal(defaut.total, veille.entrees.filter((e) => e.publications.some((p) => p.jour === dernier)).length);
+  const jour = dernierJourPublie(veille);
   const attendus = veille.entrees.filter((e) => e.publications.some((p) => p.jour === jour)).length;
+  const s = await donnees("resume_du_jour", { date: jour });
   const claude = s.perimetres.find((p) => p.perimetre === "claude");
   assert.equal(claude.date, jour);
   assert.equal(claude.total, attendus);
@@ -91,6 +102,40 @@ test("résumé commun : éléments factuels du jour, impact nul (null) sans list
   }
   const date = veille.jours.map((j) => j.date).sort()[0];
   assert.equal((await donnees("resume_du_jour", { date })).perimetres.find((p) => p.perimetre === "claude").date, date);
+});
+
+// Route commune servie avec `veille/<p>.json` remplacée : manifeste et index réécrits à ses empreintes.
+function veilleServie(p, doc) {
+  const octets = Buffer.from(JSON.stringify(doc));
+  const manifeste = lireJson(`commun/v1/${GEN}/manifest.json`);
+  manifeste.fichiers = manifeste.fichiers.map((f) => f.chemin === `veille/${p}.json`
+    ? { ...f, taille: octets.length, sha256: createHash("sha256").update(octets).digest("hex") } : f);
+  const texteManifeste = JSON.stringify(manifeste);
+  const index = { ...INDEX, manifest_sha256: createHash("sha256").update(texteManifeste).digest("hex") };
+  return { "commun/v1/index.json": index, [`commun/v1/${GEN}/manifest.json`]: texteManifeste, [`commun/v1/${GEN}/veille/${p}.json`]: octets.toString() };
+}
+
+test("dernier jour vide (main rouge du 13/12) : jour rendu, total 0, liste vide, ni absent ni erreur ; le dernier jour publié reste lisible", async () => {
+  // Génération construite ici : quelles que soient les données publiées, son dernier jour claude n'a aucune publication.
+  const veille = lireJson(`commun/v1/${GEN}/veille/claude.json`);
+  const publie = dernierJourPublie(veille);
+  const vide = lendemain([...veille.jours.map((j) => j.date), ...veille.entrees.flatMap((e) => (e.publications || []).map((p) => p.jour))].sort().at(-1));
+  const doc = { ...veille, jours: [{ date: vide, genere_le: `${vide}T03:00:00+00:00` }, ...veille.jours] };
+  assert.ok(publie && publie < vide);
+  assert.equal(dernierJourPublie(doc), publie, "la fixture prend le dernier jour publié, jamais jours[0] vide");
+  const attendus = veille.entrees.filter((e) => e.publications.some((p) => p.jour === publie)).length;
+  await avec(veilleServie("claude", doc), async () => {
+    const r = await appeler("resume_du_jour");
+    assert.equal(r.isError, false, r.content[0].text.slice(0, 200));
+    const claude = r.structuredContent.perimetres.find((p) => p.perimetre === "claude");
+    assert.equal(claude.date, vide);
+    assert.equal(Object.hasOwn(claude, "absent"), false, "jour vide ≠ jour absent");
+    assert.deepEqual([claude.total, claude.affichees, claude.elements], [0, 0, []]);
+    const p = (await donnees("resume_du_jour", { date: publie })).perimetres.find((x) => x.perimetre === "claude");
+    assert.equal(p.date, publie);
+    assert.equal(p.total, attendus);
+    assert.ok(p.elements.length > 0 && p.elements.length === Math.min(attendus, 30));
+  });
 });
 
 test("résumé commun : plus de 30 éléments un même jour = troncature annoncée (total, affichees, avis)", async () => {

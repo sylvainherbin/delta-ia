@@ -24,7 +24,11 @@ const AGENTS = "kb:claude:claude-code-commandes-agents";
 const ADVISOR = "kb:claude:claude-code-commandes-advisor";
 const COUPLE = "kb:delta:modeles:modele-gpt-6-1-sol-high";
 const veilleClaude = lireGen("veille/claude.json");
-const JOUR = veilleClaude.jours[0].date;
+// Jour de veille le plus récent qui porte au moins une publication. Un jour sans publication est un état légitime du
+// contrat (passage du jour à 0 élément : claude le 2026-12-13) ; la fixture ne le prend jamais de jours[0].
+const dernierJourPublie = (veille) => veille.jours.map((j) => j.date)
+  .filter((d) => veille.entrees.some((e) => (e.publications || []).some((p) => p && p.jour === d))).sort().at(-1);
+const JOUR = dernierJourPublie(veilleClaude);
 const ELEMENT = veilleClaude.entrees.find((e) => e.publications.some((p) => p.jour === JOUR));
 const empreinteDe = (identite) => {
   for (const rel of ["kb/claude/commandes.json", "kb/modeles.json", "versions.json", "veille/claude.json"])
@@ -209,6 +213,46 @@ function changerFait(i, identite, rel = "kb/claude/commandes.json") {
   ecrire(path.join(i.etat, "commun-actif.json"), { ...actif, generation: nouvelle, manifest_sha256: sha(m), precedente: GEN });
   return { nouvelle, fichier: path.join(dossier, rel), octets };
 }
+
+// Miroir dont le dernier jour de veille claude n'a aucune publication (état du 2026-12-13), même génération :
+// veille, manifeste et pointeur réécrits à leurs empreintes. Rend le jour vide et la veille écrite.
+function ajouterJourVide(i) {
+  const dossier = path.join(i.cache, "commun", GEN), rel = "veille/claude.json";
+  const doc = JSON.parse(fs.readFileSync(path.join(dossier, rel), "utf8"));
+  const dernier = [...doc.jours.map((j) => j.date), ...doc.entrees.flatMap((e) => (e.publications || []).map((p) => p.jour))].sort().at(-1);
+  const vide = new Date(Date.parse(`${dernier}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
+  doc.jours = [{ date: vide, genere_le: `${vide}T03:00:00+00:00` }, ...doc.jours];
+  const octets = Buffer.from(JSON.stringify(doc));
+  fs.writeFileSync(path.join(dossier, rel), octets);
+  const manifeste = JSON.parse(fs.readFileSync(path.join(dossier, "manifest.json"), "utf8"));
+  Object.assign(manifeste.fichiers.find((f) => f.chemin === rel), { taille: octets.length, sha256: sha(octets) });
+  const m = Buffer.from(JSON.stringify(manifeste));
+  fs.writeFileSync(path.join(dossier, "manifest.json"), m);
+  const actif = JSON.parse(fs.readFileSync(path.join(i.etat, "commun-actif.json"), "utf8"));
+  ecrire(path.join(i.etat, "commun-actif.json"), { ...actif, manifest_sha256: sha(m) });
+  return { vide, doc };
+}
+
+test("dernier jour vide au miroir (main rouge du 13/12) : résumé du jour vide et compté, sans erreur ; l'avis du dernier jour publié reste rendu", async () => {
+  const i = instance();
+  try {
+    const { vide, doc } = ajouterJourVide(i);
+    assert.ok(JOUR < vide);
+    assert.equal(dernierJourPublie(doc), JOUR, "la fixture prend le dernier jour publié, jamais jours[0] vide");
+    const ctx = ctxLocal(i);
+    const r = await appeler("resume_du_jour", {}, ctx);
+    assert.equal(r.isError, false, r.content[0].text.slice(0, 200));
+    const claude = r.structuredContent.perimetres.find((x) => x.perimetre === "claude");
+    assert.equal(claude.date, vide);
+    assert.equal(Object.hasOwn(claude, "absent"), false, "jour vide ≠ jour absent");
+    assert.deepEqual([claude.total, claude.elements], [0, []]);
+    assert.deepEqual(claude.compte, { fort: 0, moyen: 0, faible: 0, nul: 0, inconnu: 0 });
+    const jour = await avisDuJour(ctx);
+    assert.equal(jour.date, JOUR);
+    assert.equal(jour.elements[0].identite, ELEMENT.identite);
+    assert.equal(jour.elements[0].personnel.impact, "fort");
+  } finally { fs.rmSync(i.home, { recursive: true, force: true }); }
+});
 const proposees = async (ctx) => (await donnees("a_tester", { limite: 20 }, ctx)).essais_base.entrees.map((e) => e.identite);
 const actionsProposees = async (ctx) => (await donnees("a_tester", { limite: 20 }, ctx)).actions.map((a) => a.identite);
 const avisDuJour = async (ctx) => (await donnees("resume_du_jour", { date: JOUR }, ctx)).perimetres.find((x) => x.perimetre === "claude");
@@ -400,7 +444,7 @@ test("sans profil personnel : aucun conseil, aucun essai, aucune version install
   assert.ok((await donnees("etat_versions", {}, ctx)).outils.every((o) => o.installee === null && o.statut === "inconnu"));
   const t = await donnees("a_tester", {}, ctx);
   assert.equal(t.total, 0);
-  const jour = (await donnees("resume_du_jour", {}, ctx)).perimetres.find((x) => x.perimetre === "claude");
+  const jour = (await donnees("resume_du_jour", { date: JOUR }, ctx)).perimetres.find((x) => x.perimetre === "claude");
   assert.equal(jour.tri, "publication");
   assert.ok(jour.elements.length > 0 && jour.elements.every((e) => e.personnel.statut === "non_personnalise" && e.personnel.impact === null));
   const c = (await donnees("fiche_reference", { id: "modele-gpt-6-1-sol-high" }, ctx)).fiche.constats_instance;

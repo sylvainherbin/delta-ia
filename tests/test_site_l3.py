@@ -340,6 +340,23 @@ def dernier_jour(p):
     return sorted(j["date"] for j in idx["jours"])[-1]
 
 
+def veille_commune(p):
+    return json.loads((DOCS / "commun" / "v1" / GENERATION / "veille" / f"{p}.json").read_text(encoding="utf-8"))
+
+
+def elements_du_dernier_jour(veilles):
+    """Éléments que l'onglet Aujourd'hui de la couche commune liste : publications du jour le plus récent de chaque
+    périmètre (jours annoncés et jours publiés, comme adapterVeille d'app.js). Un dernier jour sans publication est
+    légitime (passage du jour à 0 élément : les trois périmètres le 27/11, claude le 13/12) : il compte 0."""
+    total = 0
+    for veille in veilles.values():
+        pubs = [pub["jour"] for e in veille["entrees"] for pub in e.get("publications") or []
+                if pub and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(pub.get("jour") or ""))]
+        dates = [j["date"] for j in veille["jours"] if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(j.get("date") or ""))] + pubs
+        total += pubs.count(max(dates)) if dates else 0
+    return total
+
+
 def horloge_des_donnees():
     """Une heure après le dernier passage publié : la bannière « n'a pas tourné depuis N h » ne dépend plus du jour du test."""
     maj = [datetime.fromisoformat(json.loads((DOCS / "data" / p / "index.json").read_text(encoding="utf-8"))["maj_le"])
@@ -510,7 +527,8 @@ def test_generation_commune_reelle():
         auj = e["#aujourdhui"]["texte"]
         assert d["personnel.aujourdhui"] in auj and d["outils.titre_publiees"].upper() in auj and d["comptes.titre_haut"] not in auj
         assert d["synthese.commun_absente"].split("{n}")[0] in auj
-        assert re.search(re.escape(d["elements.titre"].split("{n}")[0]) + r"[1-9]", auj), "éléments du jour listés"
+        n = elements_du_dernier_jour({p: veille_commune(p) for p in ("claude", "openai", "actu")})
+        assert d["elements.titre"].replace("{n}", str(n)) in auj, "éléments du jour listés, compte exact (0 si le dernier jour est vide)"
         fiche = e["#reference?id=codex-parametres-windows-sandbox"]["texte"]
         assert windows["textes"]["description"][langue]["texte"][:60] in fiche
         assert d["kb.avis_indisponible"] in fiche and d["kb.systemes"].replace("{liste}", "windows") in fiche
@@ -520,6 +538,32 @@ def test_generation_commune_reelle():
         assert d["personnel.semaine"] in e["#semaine"]["texte"]
         assert d["personnel.a_tester"] in e["#a-tester"]["texte"]
         assert d["changelogs.sous_titre"] in e["#changelogs"]["texte"]
+
+
+def test_dernier_jour_commun_vide_liste_zero_element_sans_erreur():
+    """Génération construite ici (27/11, 13/12) : le dernier jour de chaque périmètre n'a aucune publication. Le site le
+    rend comme jour du résumé, à 0 élément, sans erreur ni repli sur un jour antérieur ; une publication ajoutée ce jour-là
+    est listée seule. Indépendant des données publiées."""
+    veilles = {}
+    for p in ("claude", "openai", "actu"):
+        veille = veille_commune(p)
+        dates = [j["date"] for j in veille["jours"]] + [pub["jour"] for e in veille["entrees"] for pub in e.get("publications") or []]
+        vide = (datetime.fromisoformat(max(dates)) + timedelta(days=1)).date().isoformat()
+        veilles[p] = dict(veille, jours=[{"date": vide, "genere_le": f"{vide}T03:00:00+00:00"}] + veille["jours"])
+    assert elements_du_dernier_jour(veilles) == 0
+    publiee = json.loads(json.dumps(veilles["claude"]))
+    entree = next(e for e in publiee["entrees"] if e.get("publications"))
+    entree["publications"].append(dict(entree["publications"][0], jour=publiee["jours"][0]["date"]))
+    assert elements_du_dernier_jour(dict(veilles, claude=publiee)) == 1
+    for cas, claude, n in (("vide", veilles["claude"], 0), ("une publication", publiee, 1)):
+        remplacer = {f"commun/v1/{GENERATION}/veille/{p}.json": v for p, v in dict(veilles, claude=claude).items()}
+        for langue in ("en", "fr"):
+            d = TEXTES[langue]
+            r = executer(langue=langue, recherche="?couche=commun", ancres=["#aujourdhui"], remplacer=remplacer)
+            auj = r["etapes"][0]["texte"]
+            assert GENERATION in r["etapes"][0]["couche"], cas
+            assert d["elements.titre"].replace("{n}", str(n)) in auj, (cas, langue, auj[:400])
+            assert not r["erreurs"], (cas, r["erreurs"])
 
 
 def test_couche_commune_illisible_ou_schema_inconnu_sans_repli_sur_l_ancienne_route():
