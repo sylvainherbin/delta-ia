@@ -99,7 +99,15 @@ Tête `df497dbe` (avant la correction du parcours ; CI, SHA exacts, joués par l
 | m1 | `600af886` | tests 49236482455 | failure ; FAILED seul `test_purge_illisible_nommee_et_chaine_rouge` |
 | m2 | `c9745016` | tests 49236482002 | failure ; FAILED `test_purge_du_temporaire_du_brut`, `test_purge_illisible_nommee_et_chaine_rouge`, `test_purge_qui_leve_rend_la_chaine_rouge` |
 
-Tête `cc1d08bb` (parcours corrigé, T-PURGE-DOSSIER, m3) : à remplir après le banc.
+Tête `37895965` (`cc1d08bb`, parcours corrigé, T-PURGE-DOSSIER, m3, plus le rapport seul ; CI, SHA exacts, joués par le
+pilote) — prédictions tenues exactement :
+
+| Pièce | Commit | Run | Résultat |
+|---|---|---|---|
+| tête | `37895965` | tests 49252319446, pages 49252319518 | tests success, pages success, `valider.py` 6 × 0 |
+| m1 | `09d54f5d` | tests 49252318624 | failure ; FAILED seul `test_purge_illisible_nommee_et_chaine_rouge` |
+| m2 | `e1cb9db4` | tests 49252317374 | failure ; FAILED `test_purge_dossier_illisible_nomme_et_chaine_rouge` × 3, `test_purge_du_temporaire_du_brut`, `test_purge_illisible_nommee_et_chaine_rouge`, `test_purge_qui_leve_rend_la_chaine_rouge` |
+| m3 | `24414d57` | tests 49252318382 | failure ; FAILED seuls `test_purge_dossier_illisible_nomme_et_chaine_rouge` × 3 |
 
 ## Contrôles
 
