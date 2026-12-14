@@ -455,6 +455,49 @@ def test_purge_du_temporaire_du_brut(tmp_path):
     assert lignes["chaine"][0] == 1
 
 
+def test_purge_du_temporaire_de_collecte(tmp_path):
+    """T-PURGE-TMP-COLLECTE : `raw/<p>-nouveautes.json.tmp` laissé par un renommage raté d'`ecrire_json` porte la charge du
+    brut ; il est supprimé, quel que soit le périmètre (motif du producteur, pas de liste en dur). S'il ne peut pas l'être,
+    il est nommé et la chaîne est rouge. Mutant m4 (temporaire de collecte ignoré) : rouge."""
+    tmp = tmp_path / "raw" / "claude-nouveautes.json.tmp"
+    avec_texte_x(tmp)
+    autre = tmp_path / "raw" / "perimetre-futur-nouveautes.json.tmp"
+    avec_texte_x(autre)
+    assert capteur_x.purger(tmp_path) == (["raw/claude-nouveautes.json.tmp", "raw/perimetre-futur-nouveautes.json.tmp"], [])
+    assert not tmp.exists() and not autre.exists()
+    tmp.mkdir()   # un dossier non vide ne se supprime pas par unlink
+    (tmp / "reste").write_text(TEXTE_POST)
+    touches, restes = capteur_x.purger(tmp_path)
+    assert touches == [] and len(restes) == 1
+    assert restes[0].startswith("raw/claude-nouveautes.json.tmp : suppression impossible (")
+    code, lignes = chaine_seule(tmp_path)
+    assert code == 1 and lignes["chaine"] == (1, "étapes terminées, purge du texte X en échec")
+    assert "raw/claude-nouveautes.json.tmp : suppression impossible" in lignes["capteur-x-purge"][1]
+    assert TEXTE_POST not in lignes["capteur-x-purge"][1]
+
+
+def test_purge_brut_sans_cle_nouveautes_nomme(tmp_path):
+    """T-PURGE-SANS-CLE : un brut dict sans clé `nouveautes` n'est pas reconnu : nommé « format inattendu », chaîne rouge.
+    Un brut valide à liste vide (`{"nouveautes": []}`) reste vert. Mutant m5 (clé absente = liste vide) : rouge."""
+    rouge = tmp_path / "rouge"
+    sans_cle = rouge / "raw" / "claude-nouveautes.json"
+    sans_cle.parent.mkdir(parents=True)
+    sans_cle.write_text(json.dumps({"perimetre": "claude", "elements": [{"source_id": "x-liste-openai", "contenu": TEXTE_POST}]}))
+    (rouge / "raw" / "openai-nouveautes.json").write_text(json.dumps({"nouveautes": []}))
+    assert capteur_x.purger(rouge) == ([], ["raw/claude-nouveautes.json : illisible (format inattendu)"])
+    code, lignes = chaine_seule(rouge)
+    assert code == 1 and lignes["chaine"] == (1, "étapes terminées, purge du texte X en échec")
+    assert lignes["capteur-x-purge"] == (1, "purge du texte X incomplète, 1 chemin(s) non purgé(s) : "
+                                            "raw/claude-nouveautes.json : illisible (format inattendu)")
+    vert = tmp_path / "vert"
+    (vert / "raw").mkdir(parents=True)
+    for p in ("claude", "openai"):
+        (vert / "raw" / f"{p}-nouveautes.json").write_text(json.dumps({"nouveautes": []}))
+    assert capteur_x.purger(vert) == ([], [])
+    code, lignes = chaine_seule(vert)
+    assert code == 0 and lignes["chaine"] == (0, "toutes les étapes terminées sans échec") and "capteur-x-purge" not in lignes
+
+
 @pytest.mark.parametrize("illisible, mode, nomme", [(HISTORIQUE, 0, HISTORIQUE), ("raw/historique", 0, "raw/historique"),
                                                     ("raw/historique", 0o400, HISTORIQUE)])
 def test_purge_dossier_illisible_nomme_et_chaine_rouge(tmp_path, illisible, mode, nomme):

@@ -41,6 +41,8 @@ FICHIER_BRUT = Path("raw") / "x-liste.json"
 FICHIER_COUT = Path("raw") / "x-cout.jsonl"
 FICHIER_IDS = Path("docs/data/actu/x-ids.json")
 FICHIER_IDS_ATTENTE = Path("raw/x-ids.json")
+MOTIF_BRUT_JOUR = "*-nouveautes.json"        # brut du jour de chaque périmètre : raw/<p>-nouveautes.json (scripts/fetch.py)
+MOTIF_TMP_JOUR = MOTIF_BRUT_JOUR + ".tmp"   # son temporaire (deltalib/etat.py, ecrire_json), laissé si le renommage échoue
 EPOCH_X_MS = 1288834974657   # origine des identifiants « snowflake » de X : la date d'un post se lit dans son identifiant
 STATUTS = ("ok", "jeton_absent", "jeton_refuse", "acces_refuse", "credits_epuises", "limite_atteinte", "illisible", "erreur")
 TARIF_POST_USD = 0.005       # docs.x.com/x-api/getting-started/pricing, lu le 22/10/2026 (« Posts: Read », par ressource retournée)
@@ -348,14 +350,19 @@ def _entrees(racine: Path, dossier: Path, motif: str, restes: list[str]) -> list
 
 def purger(racine: Path) -> Purge:
     """Fin de passage : le texte des posts ne reste pas. Supprime `raw/x-liste.json` et son temporaire `raw/x-liste.json.tmp`
-    (laissé si le renommage d'`ecrire` a échoué), et vide le `contenu` des éléments de source `x-liste-*` dans les bruts du
-    jour et dans l'historique du brut (D72). `raw/x-cout.jsonl` (chiffres) reste.
+    (laissé si le renommage d'`ecrire` a échoué), les temporaires des bruts du jour `raw/<p>-nouveautes.json.tmp` (laissés
+    si le renommage d'`etat.ecrire_json` a échoué, même charge que le brut), et vide le `contenu` des éléments de source
+    `x-liste-*` dans les bruts du jour et dans l'historique du brut (D72). `raw/x-cout.jsonl` (chiffres) reste.
     Ne s'arrête pas au premier échec : chaque dossier qu'elle ne peut pas lister, chaque brut illisible ou au format
-    inattendu, chaque écriture ou suppression impossible est rendu dans `restes`, avec le seul nom de l'exception (jamais
-    son message, qui peut citer un chemin absolu)."""
+    inattendu (clé `nouveautes` absente comprise), chaque écriture ou suppression impossible est rendu dans `restes`, avec le
+    seul nom de l'exception (jamais son message, qui peut citer un chemin absolu)."""
     touches: list[str] = []
     restes: list[str] = []
-    for fichier in (FICHIER_BRUT, FICHIER_BRUT.with_suffix(".json.tmp")):
+    raw = racine / "raw"
+    du_jour = _entrees(racine, raw, MOTIF_BRUT_JOUR + "*", restes)   # bruts du jour et leurs temporaires, une seule lecture
+    temporaires = [FICHIER_BRUT, FICHIER_BRUT.with_suffix(".json.tmp")]
+    temporaires += [p.relative_to(racine) for p in du_jour if fnmatch.fnmatchcase(p.name, MOTIF_TMP_JOUR)]
+    for fichier in temporaires:
         try:
             (racine / fichier).unlink()
         except FileNotFoundError:
@@ -364,8 +371,7 @@ def purger(racine: Path) -> Purge:
             restes.append(f"{fichier} : suppression impossible ({type(e).__name__})")
             continue
         touches.append(str(fichier))
-    raw = racine / "raw"
-    candidats = _entrees(racine, raw, "*-nouveautes.json", restes)
+    candidats = [p for p in du_jour if fnmatch.fnmatchcase(p.name, MOTIF_BRUT_JOUR)]
     for jour in _entrees(racine, raw / "historique", "*", restes):
         try:   # stat explicite : Path.is_dir taira toute OSError à partir de Python 3.14
             if not stat.S_ISDIR(jour.stat().st_mode):
@@ -383,7 +389,7 @@ def purger(racine: Path) -> Purge:
         except (OSError, ValueError) as e:
             restes.append(f"{relatif} : illisible ({type(e).__name__})")
             continue
-        nouveautes = donnees.get("nouveautes", []) if isinstance(donnees, dict) else None
+        nouveautes = donnees.get("nouveautes") if isinstance(donnees, dict) else None   # clé absente : brut non reconnu
         if not isinstance(nouveautes, list):
             restes.append(f"{relatif} : illisible (format inattendu)")
             continue
