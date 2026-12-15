@@ -13153,16 +13153,16 @@
    "categorie": "parametres",
    "nom": "features.mcp_lazy_stdio_startup",
    "gabarit": "court",
-   "description": "Démarre par défaut au premier appel les serveurs MCP stdio admissibles dont les outils sont en cache ; false les démarre dès la création du fil.",
+   "description": "Démarre par défaut au premier appel les serveurs MCP stdio admissibles dont la liste d’outils est en cache ; false les démarre dès la création du fil.",
    "description_source": "Type : boolean. Start eligible stdio MCP servers on the first tool call when their tool list is cached. Defaults to true. Set to false to start them when the thread starts.",
    "usage": "features.mcp_lazy_stdio_startup",
    "usage_nature": "syntaxe",
-   "exemple": "[features]\nmcp_lazy_stdio_startup = false",
+   "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Pour découvrir ce réglage dans le flux d’audit sous tmux après mise à jour de la CLI, lancer `codex -c 'features.mcp_lazy_stdio_startup=false'` : résultat attendu, les MCP stdio démarrent à la création du fil, sans modifier config.toml ni présumer un gain de temps."
+    "verdict": "ignorer",
+    "pourquoi": "Le contexte de l’équipe cite la CLI Codex, mais ne documente aucun besoin de démarrage anticipé des serveurs MCP stdio ni de mesure reliant ce réglage au coût du tic d’OPÉRER."
    },
    "sources": [
     {
@@ -13172,17 +13172,21 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Codex est utilisé sous tmux pour les audits et les missions CLI."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI est utilisée pour les missions et les relectures ; aucun besoin de démarrage anticipé MCP n’est déclaré."
+    },
+    "optimisation.pistes": {
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Le coût du tic d’OPÉRER est prioritaire, sans lien établi avec ce réglage de démarrage Codex."
     }
    },
    "retiree": false,
    "origine": "oa-config",
    "groupe": "config.toml",
-   "maj_le": "2026-11-25",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-11-25",
@@ -13195,30 +13199,54 @@
     {
      "date": "2026-11-25",
      "changement": "exemple ajouté"
-    }
-   ],
-   "provenance": [
-    {
-     "affirmation": "features.mcp_lazy_stdio_startup vaut true par défaut ; false démarre les serveurs stdio à la création du fil.",
-     "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
-     "releve_le": "2026-11-25",
-     "caduc_si": "La documentation change le défaut, les conditions ou le moment du démarrage."
     },
     {
-     "affirmation": "Les surcharges -c key=value prennent la priorité pour cette invocation.",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags",
-     "releve_le": "2026-11-25",
-     "caduc_si": "La syntaxe ou la portée des surcharges CLI change."
+     "date": "2026-12-15",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "features.mcp_lazy_stdio_startup vaut true par défaut ; false démarre les serveurs stdio à la création du fil.",
+       "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+       "releve_le": "2026-11-25",
+       "caduc_si": "La documentation change le défaut, les conditions ou le moment du démarrage."
+      },
+      {
+       "affirmation": "Les surcharges -c key=value prennent la priorité pour cette invocation.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#global-flags",
+       "releve_le": "2026-11-25",
+       "caduc_si": "La syntaxe ou la portée des surcharges CLI change."
+      },
+      {
+       "affirmation": "Sylvain utilise Codex en CLI sous tmux pour les audits.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-11-25",
+       "caduc_si": "Le contexte change concernant ce flux."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
     },
     {
-     "affirmation": "Sylvain utilise Codex en CLI sous tmux pour les audits.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-11-25",
-     "caduc_si": "Le contexte change concernant ce flux."
+     "date": "2026-12-15",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Pour découvrir ce réglage dans le flux d’audit sous tmux après mise à jour de la CLI, lancer `codex -c 'features.mcp_lazy_stdio_startup=false'` : résultat attendu, les MCP stdio démarrent à la création du fil, sans modifier config.toml ni présumer un gain de temps."
+     },
+     "raison": "section:config.codex.interface"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
-   "exemple_origine": "compose",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex CLI",
+    "niveau": "sans_objet",
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+    "action": null
+   }
   },
   {
    "id": "codex-parametres-features-memories",
@@ -13999,16 +14027,16 @@
    "categorie": "parametres",
    "nom": "features.prevent_idle_sleep",
    "gabarit": "court",
-   "description": "`features.prevent_idle_sleep` empêche la mise en veille pendant un tour actif ; ce réglage booléen expérimental est désactivé par défaut.",
+   "description": "Empêche la mise en veille de la machine pendant un tour actif ; ce booléen expérimental est désactivé par défaut.",
    "description_source": "Type : boolean. Prevent the machine from sleeping while a turn is actively running (experimental; off by default).",
    "usage": "features.prevent_idle_sleep",
    "usage_nature": "syntaxe",
-   "exemple": "[features]\nprevent_idle_sleep = true",
+   "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Pour un audit long de trading-sim sur le K8, essayer `codex -c features.prevent_idle_sleep=true`, laisser la machine inactive et vérifier qu’elle reste éveillée pendant le tour ; cette surcharge ne modifie pas le fichier de réglage."
+    "verdict": "ignorer",
+    "pourquoi": "Le contexte décrit les bancs distants de l’équipe, mais ne signale aucun arrêt de mission Codex causé par la mise en veille qui justifierait un essai de ce réglage."
    },
    "sources": [
     {
@@ -14021,7 +14049,7 @@
    "retiree": false,
    "origine": "oa-config",
    "groupe": "config.toml",
-   "maj_le": "2026-10-25",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-09-23",
@@ -14100,45 +14128,65 @@
     {
      "date": "2026-10-25",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Ce booléen expérimental, désactivé par défaut, empêche la veille pendant un tour actif.",
+       "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+       "releve_le": "2026-10-25",
+       "caduc_si": "La référence retire le réglage ou modifie son comportement, son type ou sa valeur par défaut."
+      },
+      {
+       "affirmation": "Le K8 est la machine de développement et de fabrication ; le HP est une instance cliente Beta et une machine d’essai.",
+       "source": "contexte:env.machine",
+       "releve_le": "2026-10-25",
+       "caduc_si": "Le rôle de ces machines change dans CONTEXTE.md."
+      },
+      {
+       "affirmation": "Codex est utilisé en CLI sous tmux pour auditer le travail de Claude, notamment sur trading-sim.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-25",
+       "caduc_si": "Le mode d’accès à Codex ou son rôle d’audit change."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Pour un audit long de trading-sim sur le K8, essayer `codex -c features.prevent_idle_sleep=true`, laisser la machine inactive et vérifier qu’elle reste éveillée pendant le tour ; cette surcharge ne modifie pas le fichier de réglage."
+     },
+     "raison": "section:config.codex.interface"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Les audits Codex passent par la CLI sous tmux, pilotée depuis l’iPhone."
-    },
     "env.machine": {
-     "sha1": "32d47308f4c332cc00a692719ee6cfb6cd844fc9",
-     "pourquoi": "Le K8 est la machine de développement ; le HP sert aux essais clients."
+     "sha1": "a7b3a140a35a85bca8b98789c29152e649d3570d",
+     "pourquoi": "L’environnement utilise trois bancs distants ; aucun problème de mise en veille n’est déclaré."
     },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Les audits et campagnes longs fournissent un scénario de vérification de la veille."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "Les missions et relectures utilisent la CLI, sans besoin déclaré d’empêcher la mise en veille."
     }
    },
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "Ce booléen expérimental, désactivé par défaut, empêche la veille pendant un tour actif.",
-     "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
-     "releve_le": "2026-10-25",
-     "caduc_si": "La référence retire le réglage ou modifie son comportement, son type ou sa valeur par défaut."
-    },
-    {
-     "affirmation": "Le K8 est la machine de développement et de fabrication ; le HP est une instance cliente Beta et une machine d’essai.",
-     "source": "contexte:env.machine",
-     "releve_le": "2026-10-25",
-     "caduc_si": "Le rôle de ces machines change dans CONTEXTE.md."
-    },
-    {
-     "affirmation": "Codex est utilisé en CLI sous tmux pour auditer le travail de Claude, notamment sur trading-sim.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-25",
-     "caduc_si": "Le mode d’accès à Codex ou son rôle d’audit change."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex CLI",
+    "niveau": "sans_objet",
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+    "action": null
+   }
   },
   {
    "id": "codex-parametres-features-remote-plugin",
@@ -15688,16 +15736,16 @@
    "categorie": "parametres",
    "nom": "Hook PreToolUse",
    "gabarit": "court",
-   "description": "Le hook `PreToolUse` peut inspecter et, pour les chemins pris en charge, bloquer ou réécrire une commande, une édition ou un appel d’outil avant son exécution.",
+   "description": "Le hook PreToolUse intercepte les appels Bash, les éditions par apply_patch, les appels MCP et d’autres outils locaux selon la couverture documentée, et peut refuser les appels pris en charge.",
    "description_source": "PreToolUse can intercept Bash, file edits performed through apply_patch, MCP tool calls, and other local function tools. See Tool coverage for the supported paths and exceptions.",
    "usage": "{\n  \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"deny\",\n    \"permissionDecisionReason\": \"Destructive command blocked by hook.\"\n  }\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
    "disponibilite": null,
-   "statut_usage": "non_utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Sur une copie de trading-sim, tester un hook Bash qui refuse une commande d’audit sans `PYTHONDONTWRITEBYTECODE=1` et accepte une commande conforme, en vérifiant aussi le comportement en cas d’échec du hook."
+    "verdict": "ignorer",
+    "pourquoi": "Les missions de l’équipe suivent des contrôles de livraison et de relecture, mais le contexte ne décrit aucun contrôle précis à déplacer vers un hook Codex PreToolUse."
    },
    "sources": [
     {
@@ -15710,7 +15758,7 @@
    "retiree": false,
    "origine": "oa-hooks",
    "groupe": "Hooks",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-09-23",
@@ -15747,58 +15795,79 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "PreToolUse peut intercepter les commandes Bash, les éditions de fichiers passant par apply_patch, les appels d'outils MCP et d'autres outils de fonction locaux ; la page Tool coverage précise les chemins pris en charge et les exceptions.",
+       "source": "https://learn.chatgpt.com/docs/hooks#pretooluse",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation retire Bash des chemins interceptés par PreToolUse ou supprime l'événement."
+      },
+      {
+       "affirmation": "Un hook PreToolUse peut renvoyer un objet hookSpecificOutput avec hookEventName « PreToolUse », permissionDecision « deny » et un permissionDecisionReason pour bloquer une commande.",
+       "source": "https://learn.chatgpt.com/docs/hooks#pretooluse",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le format de sortie hookSpecificOutput ou la valeur permissionDecision « deny » change ou disparaît de la documentation."
+      },
+      {
+       "affirmation": "Au relevé du 07/10, Sylvain n'a qu'un seul hook, PermissionDenied dans ~/.claude/settings.json, qui lance operer refus ; il n'a aucun hook Codex.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md signale un hook Codex installé ou un autre hook ajouté."
+      },
+      {
+       "affirmation": "Le contrôle PYTHONDONTWRITEBYTECODE=1, répété à la main, est cité comme une piste pouvant devenir un hook, tout comme la vérification SHA-256 des missions.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md retire cette piste ou indique que le contrôle PYTHONDONTWRITEBYTECODE=1 est déjà automatisé."
+      },
+      {
+       "affirmation": "trading-sim est un projet de Sylvain, sans .venv, où les vérifications numériques abondent.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus le projet trading-sim."
+      },
+      {
+       "affirmation": "Dans l'usage observé de Sylvain, Bash est l'outil très dominant, avec environ 2 900 appels au relevé du 25/09.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Un nouveau relevé d'usage dans CONTEXTE.md montre que Bash n'est plus l'outil dominant."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur une copie de trading-sim, tester un hook Bash qui refuse une commande d’audit sans `PYTHONDONTWRITEBYTECODE=1` et accepte une commande conforme, en vérifiant aussi le comportement en cas d’échec du hook."
+     },
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Le contexte constate un seul hook Claude et aucun hook Codex."
-    },
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Les contrôles SHA-256 et PYTHONDONTWRITEBYTECODE=1 restent des pistes de hooks."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "La livraison, la preuve au banc et la relecture sont décrites, sans contrôle attribué à un hook Codex."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "PreToolUse peut intercepter les commandes Bash, les éditions de fichiers passant par apply_patch, les appels d'outils MCP et d'autres outils de fonction locaux ; la page Tool coverage précise les chemins pris en charge et les exceptions.",
-     "source": "https://learn.chatgpt.com/docs/hooks#pretooluse",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation retire Bash des chemins interceptés par PreToolUse ou supprime l'événement."
-    },
-    {
-     "affirmation": "Un hook PreToolUse peut renvoyer un objet hookSpecificOutput avec hookEventName « PreToolUse », permissionDecision « deny » et un permissionDecisionReason pour bloquer une commande.",
-     "source": "https://learn.chatgpt.com/docs/hooks#pretooluse",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le format de sortie hookSpecificOutput ou la valeur permissionDecision « deny » change ou disparaît de la documentation."
-    },
-    {
-     "affirmation": "Au relevé du 07/10, Sylvain n'a qu'un seul hook, PermissionDenied dans ~/.claude/settings.json, qui lance operer refus ; il n'a aucun hook Codex.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md signale un hook Codex installé ou un autre hook ajouté."
-    },
-    {
-     "affirmation": "Le contrôle PYTHONDONTWRITEBYTECODE=1, répété à la main, est cité comme une piste pouvant devenir un hook, tout comme la vérification SHA-256 des missions.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md retire cette piste ou indique que le contrôle PYTHONDONTWRITEBYTECODE=1 est déjà automatisé."
-    },
-    {
-     "affirmation": "trading-sim est un projet de Sylvain, sans .venv, où les vérifications numériques abondent.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus le projet trading-sim."
-    },
-    {
-     "affirmation": "Dans l'usage observé de Sylvain, Bash est l'outil très dominant, avec environ 2 900 appels au relevé du 25/09.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Un nouveau relevé d'usage dans CONTEXTE.md montre que Bash n'est plus l'outil dominant."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex PreToolUse",
+    "niveau": "sans_objet",
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/hooks#pretooluse",
+    "action": null
+   }
   },
   {
    "id": "codex-parametres-hook-sessionend",
@@ -23267,7 +23336,7 @@
    "categorie": "parametres",
    "nom": "plugins.<plugin>.enabled",
    "gabarit": "court",
-   "description": "Active ou désactive un plugin de marketplace locale.",
+   "description": "Active ou désactive un plugin de marketplace locale par sa clé plugin-name@marketplace-name dans la configuration fusionnée, surchargeable par un projet de confiance ; un rafraîchissement peut installer ou actualiser un plugin désactivé et ce réglage ne remplace pas l’activation gérée par l’espace de travail.",
    "description_source": "Type : boolean. Enable or disable a local-marketplace plugin using a plugin-name@marketplace-name key. Read from the effective merged config; trusted-project settings can override user, cloud-managed, and system defaults. Marketplace refresh can install or refresh configured plugins even when disabled. This does not override workspace-managed enabled states.",
    "usage": "plugins.<plugin>.enabled",
    "usage_nature": "syntaxe",
@@ -23275,8 +23344,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Pour un plugin d'audit Codex déjà installé, désactiver puis réactiver son entrée dans un projet de test et vérifier la liste d'outils exposés, sans toucher aux projets en cours."
+    "verdict": "ignorer",
+    "pourquoi": "Le contexte actuel de l’équipe ne nomme aucun plugin Codex de marketplace locale ni besoin d’en modifier l’activation ; la désactivation n’empêche pas son installation ou son actualisation lors d’un rafraîchissement."
    },
    "sources": [
     {
@@ -23289,7 +23358,7 @@
    "retiree": false,
    "origine": "oa-config",
    "groupe": "config.toml",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-09-23",
@@ -23306,49 +23375,74 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le paramètre plugins.<plugin>.enabled, de type boolean, active ou désactive un plugin de marketplace locale à l'aide d'une clé plugin-name@marketplace-name.",
+       "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le paramètre plugins.<plugin>.enabled change de type ou de format de clé, ou disparaît de la référence de configuration."
+      },
+      {
+       "affirmation": "La valeur est lue dans la configuration fusionnée effective, et les réglages d'un projet de confiance (trusted-project) peuvent surcharger les valeurs par défaut utilisateur, cloud-managed et système.",
+       "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation ne permet plus aux réglages de projet de confiance de surcharger les valeurs utilisateur, cloud-managed ou système."
+      },
+      {
+       "affirmation": "Un rafraîchissement de marketplace peut installer ou rafraîchir les plugins configurés même lorsqu'ils sont désactivés, et ce paramètre ne surcharge pas les états d'activation gérés par l'espace de travail.",
+       "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation modifie le comportement du rafraîchissement de marketplace ou laisse ce paramètre surcharger les états workspace-managed."
+      },
+      {
+       "affirmation": "La configuration Codex de Sylvain compte plusieurs plugins actifs observés, dont codex-app-tools, browser, documents, pdf et unified-computer-use.",
+       "source": "contexte:config.codex.skills",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne liste plus de plugins actifs dans la configuration Codex de Sylvain."
+      },
+      {
+       "affirmation": "Côté skills, la configuration de Sylvain ne comporte que les skills système, dont review-agent, plugin-creator et skill-installer.",
+       "source": "contexte:config.codex.skills",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md indique que Sylvain a installé des skills autres que les skills système."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Pour un plugin d'audit Codex déjà installé, désactiver puis réactiver son entrée dans un projet de test et vérifier la liste d'outils exposés, sans toucher aux projets en cours."
+     },
+     "raison": "section:config.codex.skills"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.skills": {
-     "sha1": "35e81dfe61dbbdb4b2a2eca81104908981acc8ce",
-     "pourquoi": "Les plugins actifs méritent un contrôle d'activation ciblé."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI est déclarée pour les missions et relectures, sans plugin de marketplace locale identifié."
     }
    },
    "exemple_impossible": "La clé contient <plugin> ; aucun plugin de marketplace locale avec sa clé réelle n’est donné dans le contexte.",
-   "provenance": [
-    {
-     "affirmation": "Le paramètre plugins.<plugin>.enabled, de type boolean, active ou désactive un plugin de marketplace locale à l'aide d'une clé plugin-name@marketplace-name.",
-     "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le paramètre plugins.<plugin>.enabled change de type ou de format de clé, ou disparaît de la référence de configuration."
-    },
-    {
-     "affirmation": "La valeur est lue dans la configuration fusionnée effective, et les réglages d'un projet de confiance (trusted-project) peuvent surcharger les valeurs par défaut utilisateur, cloud-managed et système.",
-     "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation ne permet plus aux réglages de projet de confiance de surcharger les valeurs utilisateur, cloud-managed ou système."
-    },
-    {
-     "affirmation": "Un rafraîchissement de marketplace peut installer ou rafraîchir les plugins configurés même lorsqu'ils sont désactivés, et ce paramètre ne surcharge pas les états d'activation gérés par l'espace de travail.",
-     "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation modifie le comportement du rafraîchissement de marketplace ou laisse ce paramètre surcharger les états workspace-managed."
-    },
-    {
-     "affirmation": "La configuration Codex de Sylvain compte plusieurs plugins actifs observés, dont codex-app-tools, browser, documents, pdf et unified-computer-use.",
-     "source": "contexte:config.codex.skills",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne liste plus de plugins actifs dans la configuration Codex de Sylvain."
-    },
-    {
-     "affirmation": "Côté skills, la configuration de Sylvain ne comporte que les skills système, dont review-agent, plugin-creator et skill-installer.",
-     "source": "contexte:config.codex.skills",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md indique que Sylvain a installé des skills autres que les skills système."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex plugins",
+    "niveau": "sans_objet",
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+    "action": null
+   }
   },
   {
    "id": "codex-parametres-plugins-plugin-mcp-servers-server-default-tools-approval-mode",
@@ -23743,7 +23837,7 @@
    "categorie": "parametres",
    "nom": "review_model",
    "gabarit": "court",
-   "description": "Choisit un modèle distinct pour la commande `/review`, à défaut du modèle de la session.",
+   "description": "Définit une surcharge optionnelle du modèle de /review ; sans elle, le modèle de la session courante est utilisé.",
    "description_source": "Type : string. Optional model override used by /review (defaults to the current session model).",
    "usage": "review_model",
    "usage_nature": "syntaxe",
@@ -23751,8 +23845,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Sur un audit de trading-sim, comparer `/review` avec et sans `review_model` sur le même diff et vérifier si un modèle plus léger préserve les findings utiles."
+    "verdict": "ignorer",
+    "pourquoi": "Le contexte fixe le modèle et l’effort du relecteur Codex, mais n’établit ni l’usage de /review ni un besoin de modèle distinct pour cette commande."
    },
    "sources": [
     {
@@ -23765,7 +23859,7 @@
    "retiree": false,
    "origine": "oa-config",
    "groupe": "config.toml",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-09-23",
@@ -23782,49 +23876,74 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le paramètre `review_model` est de type string et constitue une surcharge optionnelle du modèle utilisé par `/review`.",
+       "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le paramètre `review_model` disparaît de la référence de configuration ou change de type ou de rôle."
+      },
+      {
+       "affirmation": "Sans `review_model`, `/review` utilise par défaut le modèle de la session en cours.",
+       "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation ne fait plus retomber `/review` sur le modèle de la session courante."
+      },
+      {
+       "affirmation": "Le projet trading-sim compte 17 rapports d'audit Codex dans `docs/audits/`.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus d'audits Codex dans `docs/audits/` pour trading-sim."
+      },
+      {
+       "affirmation": "Le coût élevé en jetons des audits contradictoires figure parmi les difficultés visibles (déduites) de trading-sim.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne cite plus le coût en jetons des audits comme difficulté de trading-sim."
+      },
+      {
+       "affirmation": "Une modification locale de la spécification (passage à r3.5) reste non commitée parce que l'audit correspondant l'a rejetée.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La modification r3.5 est commitée ou abandonnée, ou CONTEXTE.md ne décrit plus ce projet."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur un audit de trading-sim, comparer `/review` avec et sans `review_model` sur le même diff et vérifier si un modèle plus léger préserve les findings utiles."
+     },
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "La revue croisée du même diff permet de comparer deux réglages de modèle."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Le couple du relecteur Codex est déclaré ; aucun recours à /review ni modèle distinct pour cette commande n’est indiqué."
     }
    },
    "exemple_impossible": "La fiche ne cite aucune valeur de modèle pour review_model ; en choisir une introduirait une chaîne absente de la source.",
-   "provenance": [
-    {
-     "affirmation": "Le paramètre `review_model` est de type string et constitue une surcharge optionnelle du modèle utilisé par `/review`.",
-     "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le paramètre `review_model` disparaît de la référence de configuration ou change de type ou de rôle."
-    },
-    {
-     "affirmation": "Sans `review_model`, `/review` utilise par défaut le modèle de la session en cours.",
-     "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation ne fait plus retomber `/review` sur le modèle de la session courante."
-    },
-    {
-     "affirmation": "Le projet trading-sim compte 17 rapports d'audit Codex dans `docs/audits/`.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus d'audits Codex dans `docs/audits/` pour trading-sim."
-    },
-    {
-     "affirmation": "Le coût élevé en jetons des audits contradictoires figure parmi les difficultés visibles (déduites) de trading-sim.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne cite plus le coût en jetons des audits comme difficulté de trading-sim."
-    },
-    {
-     "affirmation": "Une modification locale de la spécification (passage à r3.5) reste non commitée parce que l'audit correspondant l'a rejetée.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La modification r3.5 est commitée ou abandonnée, ou CONTEXTE.md ne décrit plus ce projet."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex /review",
+    "niveau": "sans_objet",
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+    "action": null
+   }
   },
   {
    "id": "codex-parametres-rust-log",
@@ -23875,16 +23994,16 @@
    "categorie": "parametres",
    "nom": "sandbox_mode",
    "gabarit": "court",
-   "description": "Définit le niveau d'isolation du système de fichiers et du réseau pour les commandes.",
+   "description": "Définit la politique d’isolation des accès aux fichiers et au réseau pendant les commandes, avec les valeurs read-only, workspace-write ou danger-full-access.",
    "description_source": "Type : read-only | workspace-write | danger-full-access. Sandbox policy for filesystem and network access during command execution.",
    "usage": "sandbox_mode",
    "usage_nature": "syntaxe",
-   "exemple": "sandbox_mode = \"workspace-write\"",
+   "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Pour un essai Codex CLI dans trading-sim, comparer `sandbox_mode = \"workspace-write\"` au réglage courant et vérifier que l'audit n'écrit pas hors dépôt ; le contexte ne confirme pas sa valeur actuelle."
+    "verdict": "ignorer",
+    "pourquoi": "Les missions de l’équipe suivent une voie d’approbation pour les changements protégés, mais le contexte ne documente aucun défaut d’isolation ni besoin précis de changer sandbox_mode."
    },
    "sources": [
     {
@@ -23897,7 +24016,7 @@
    "retiree": false,
    "origine": "oa-config",
    "groupe": "config.toml",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-09-23",
@@ -23922,65 +24041,85 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le paramètre `sandbox_mode` accepte les valeurs `read-only`, `workspace-write` et `danger-full-access`.",
+       "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation retire `sandbox_mode` ou change la liste de ses valeurs."
+      },
+      {
+       "affirmation": "`sandbox_mode` définit la politique de sandbox pour l'accès au système de fichiers et au réseau pendant l'exécution des commandes.",
+       "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation redéfinit la portée de `sandbox_mode` ou le supprime."
+      },
+      {
+       "affirmation": "Le rôle déclaré de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus Codex comme outil d'audit de trading-sim."
+      },
+      {
+       "affirmation": "trading-sim fait partie des projets approuvés dans Codex.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne liste plus trading-sim parmi les projets approuvés de Codex."
+      },
+      {
+       "affirmation": "Depuis le 02/10, l'essentiel de l'activité Codex passe par la CLI sous tmux, avec des conversations nommées par rôle, dont l'audit.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md indique que Codex n'est plus utilisé via la CLI sous tmux ou sans conversation d'audit."
+      },
+      {
+       "affirmation": "`codex exec` est utilisé hors trading-sim ; `mission-codex` le lance avec `-s danger-full-access` pour des missions sur delta-ia et discipline.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md décrit un usage de `codex exec` sur trading-sim ou un autre mode de sandbox pour `mission-codex`."
+      },
+      {
+       "affirmation": "trading-sim est un dépôt privé qui contient 17 rapports d'audit Codex dans `docs/audits/`.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus trading-sim ou ses audits Codex."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Pour un essai Codex CLI dans trading-sim, comparer `sandbox_mode = \"workspace-write\"` au réglage courant et vérifier que l'audit n'écrit pas hors dépôt ; le contexte ne confirme pas sa valeur actuelle."
+     },
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Les audits du dépôt privé exigent de limiter les écritures au périmètre voulu."
-    },
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI sous tmux est utilisée avec contrôle mobile ; D70 utilise le binaire distinct de l’app."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Les changements protégés suivent une voie d’approbation ; aucun défaut d’isolation ni réglage sandbox_mode n’est documenté."
     }
    },
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "Le paramètre `sandbox_mode` accepte les valeurs `read-only`, `workspace-write` et `danger-full-access`.",
-     "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation retire `sandbox_mode` ou change la liste de ses valeurs."
-    },
-    {
-     "affirmation": "`sandbox_mode` définit la politique de sandbox pour l'accès au système de fichiers et au réseau pendant l'exécution des commandes.",
-     "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation redéfinit la portée de `sandbox_mode` ou le supprime."
-    },
-    {
-     "affirmation": "Le rôle déclaré de Codex est surtout d'auditer ce que fait Claude, sur trading-sim et ailleurs.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus Codex comme outil d'audit de trading-sim."
-    },
-    {
-     "affirmation": "trading-sim fait partie des projets approuvés dans Codex.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne liste plus trading-sim parmi les projets approuvés de Codex."
-    },
-    {
-     "affirmation": "Depuis le 02/10, l'essentiel de l'activité Codex passe par la CLI sous tmux, avec des conversations nommées par rôle, dont l'audit.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md indique que Codex n'est plus utilisé via la CLI sous tmux ou sans conversation d'audit."
-    },
-    {
-     "affirmation": "`codex exec` est utilisé hors trading-sim ; `mission-codex` le lance avec `-s danger-full-access` pour des missions sur delta-ia et discipline.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md décrit un usage de `codex exec` sur trading-sim ou un autre mode de sandbox pour `mission-codex`."
-    },
-    {
-     "affirmation": "trading-sim est un dépôt privé qui contient 17 rapports d'audit Codex dans `docs/audits/`.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus trading-sim ou ses audits Codex."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex sandbox",
+    "niveau": "sans_objet",
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+    "action": null
+   }
   },
   {
    "id": "codex-parametres-sandbox-workspace-write-exclude-slash-tmp",
@@ -25112,7 +25251,7 @@
    "categorie": "parametres",
    "nom": "tool_output_token_limit",
    "gabarit": "court",
-   "description": "Limite les jetons conservés pour chaque sortie d'outil dans l'historique.",
+   "description": "Fixe le budget numérique de jetons conservés dans l’historique pour chaque sortie d’outil ou de fonction.",
    "description_source": "Type : number. Token budget for storing individual tool/function outputs in history.",
    "usage": "tool_output_token_limit",
    "usage_nature": "syntaxe",
@@ -25120,8 +25259,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Sur un audit long de trading-sim, comparer la conservation d'une sortie d'outil volumineuse avec une limite augmentée et vérifier que les citations nécessaires restent accessibles."
+    "verdict": "ignorer",
+    "pourquoi": "Le contexte déclare des missions et relectures Codex, mais aucune perte mesurée d’information dans les sorties d’outils qui justifierait de modifier leur budget de jetons."
    },
    "sources": [
     {
@@ -25134,7 +25273,7 @@
    "retiree": false,
    "origine": "oa-config",
    "groupe": "config.toml",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-09-23",
@@ -25151,37 +25290,62 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "tool_output_token_limit est un paramètre de type number qui fixe le budget de jetons pour conserver chaque sortie d'outil ou de fonction dans l'historique.",
+       "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+       "releve_le": "2026-10-16",
+       "caduc_si": "le paramètre tool_output_token_limit change de type ou de rôle, ou disparaît de la référence de configuration"
+      },
+      {
+       "affirmation": "Le projet trading-sim compte 17 rapports d'audit Codex dans docs/audits/.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus d'audits Codex dans docs/audits/ pour trading-sim"
+      },
+      {
+       "affirmation": "Les difficultés visibles de trading-sim incluent des cycles longs de vérification formelle et un coût élevé en jetons des audits contradictoires.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus ces difficultés de cycles longs ou de coût en jetons des audits pour trading-sim"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur un audit long de trading-sim, comparer la conservation d'une sortie d'outil volumineuse avec une limite augmentée et vérifier que les citations nécessaires restent accessibles."
+     },
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Les audits longs peuvent nécessiter de conserver une sortie d'outil détaillée."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "Les missions et relectures en CLI sont déclarées, sans perte d’information attribuée au budget des sorties d’outils."
     }
    },
    "exemple_impossible": "La source donne le type number, mais aucune valeur numérique ni valeur par défaut à recopier.",
-   "provenance": [
-    {
-     "affirmation": "tool_output_token_limit est un paramètre de type number qui fixe le budget de jetons pour conserver chaque sortie d'outil ou de fonction dans l'historique.",
-     "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
-     "releve_le": "2026-10-16",
-     "caduc_si": "le paramètre tool_output_token_limit change de type ou de rôle, ou disparaît de la référence de configuration"
-    },
-    {
-     "affirmation": "Le projet trading-sim compte 17 rapports d'audit Codex dans docs/audits/.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus d'audits Codex dans docs/audits/ pour trading-sim"
-    },
-    {
-     "affirmation": "Les difficultés visibles de trading-sim incluent des cycles longs de vérification formelle et un coût élevé en jetons des audits contradictoires.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus ces difficultés de cycles longs ou de coût en jetons des audits pour trading-sim"
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex CLI",
+    "niveau": "sans_objet",
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+    "action": null
+   }
   },
   {
    "id": "codex-parametres-tool-suggest-disabled-tools",
@@ -25326,16 +25490,16 @@
    "categorie": "parametres",
    "nom": "tools.web_search",
    "gabarit": "court",
-   "description": "Configure facultativement la recherche web, ses domaines ou la localisation approximative.",
+   "description": "Configure facultativement la recherche web, notamment sa taille de contexte, ses domaines autorisés et sa localisation approximative ; ses filtres de domaines sont distincts des règles réseau des commandes et ne restreignent ni les connecteurs ni les serveurs MCP.",
    "description_source": "Type : . Optional web search tool configuration. The object form can set search context size, allowed search domains, and approximate user location. These search-domain filters are separate from sandboxed-command network domain rules and do not restrict connectors or MCP servers.",
    "usage": "tools.web_search",
    "usage_nature": "syntaxe",
-   "exemple": "[tools]\nweb_search = true",
+   "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Dans une revue de trading-sim qui exige des sources publiques récentes, tester un filtre de domaines officiels et vérifier que les résultats proviennent bien de ces domaines."
+    "verdict": "ignorer",
+    "pourquoi": "Delta-IA collecte des sources et les pratiques Codex prévoient une vérification des capacités, mais le contexte ne documente aucun besoin précis de filtrage par tools.web_search pour une mission de l’équipe."
    },
    "sources": [
     {
@@ -25348,7 +25512,7 @@
    "retiree": false,
    "origine": "oa-config",
    "groupe": "config.toml",
-   "maj_le": "2026-10-18",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-09-23",
@@ -25365,31 +25529,59 @@
     {
      "date": "2026-10-18",
      "changement": "provenance ajoutée"
-    }
-   ],
-   "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
-   "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Les audits de sources récentes peuvent demander un filtrage web vérifiable."
-    }
-   },
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "La forme objet de tools.web_search accepte allowed_domains pour filtrer les domaines de recherche ; ces filtres ne restreignent ni les connecteurs ni les serveurs MCP.",
-     "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
-     "releve_le": "2026-10-18",
-     "caduc_si": "La documentation modifie tools.web_search, allowed_domains ou la portée du filtrage de domaines."
     },
     {
-     "affirmation": "trading-sim comporte des audits Codex et des cycles de vérification formelle ; l'essai proposé reste conditionné à une revue autorisant des sources publiques récentes.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-18",
-     "caduc_si": "Le rôle de Codex dans les audits de trading-sim change ou le protocole de la revue exclut les sources publiques."
+     "date": "2026-12-15",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La forme objet de tools.web_search accepte allowed_domains pour filtrer les domaines de recherche ; ces filtres ne restreignent ni les connecteurs ni les serveurs MCP.",
+       "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+       "releve_le": "2026-10-18",
+       "caduc_si": "La documentation modifie tools.web_search, allowed_domains ou la portée du filtrage de domaines."
+      },
+      {
+       "affirmation": "trading-sim comporte des audits Codex et des cycles de vérification formelle ; l'essai proposé reste conditionné à une revue autorisant des sources publiques récentes.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-18",
+       "caduc_si": "Le rôle de Codex dans les audits de trading-sim change ou le protocole de la revue exclut les sources publiques."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Dans une revue de trading-sim qui exige des sources publiques récentes, tester un filtre de domaines officiels et vérifier que les résultats proviennent bien de ces domaines."
+     },
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "projet.delta-ia": {
+     "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+     "pourquoi": "Le dépôt collecte les changements et publie une référence commune, sans besoin déclaré de ce réglage de recherche Codex."
+    },
+    "config.codex.mcp": {
+     "sha1": "32a4a29bfe8ca1891e1aca20441225d684ba2d76",
+     "pourquoi": "La référence fournit les fiches et versions ; elle ne décrit aucun filtre tools.web_search à configurer."
+    }
+   },
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex recherche web",
+    "niveau": "sans_objet",
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+    "action": null
+   }
   },
   {
    "id": "codex-parametres-tui",
@@ -25526,16 +25718,16 @@
    "categorie": "parametres",
    "nom": "tui.auto_recap",
    "gabarit": "court",
-   "description": "Produit automatiquement un résumé quand le terminal est hors focus, actif par défaut ; false désactive ces résumés sans retirer /recap.",
+   "description": "Génère par défaut des résumés automatiques quand le terminal est hors focus ; false les désactive tout en conservant /recap.",
    "description_source": "Type : boolean. Generate automatic conversation recaps while the terminal is unfocused (default: true). Set to false to disable automatic recaps; /recap remains available.",
    "usage": "tui.auto_recap",
    "usage_nature": "syntaxe",
-   "exemple": "[tui]\nauto_recap = false",
+   "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Dans la CLI sous tmux de trading-sim, essayer tui.auto_recap = false puis /recap au repos ; résultat attendu : résumé manuel disponible sans résumé automatique."
+    "verdict": "ignorer",
+    "pourquoi": "Le contexte actuel déclare la CLI Codex pour les missions et relectures, sans besoin précis concernant les résumés automatiques du terminal."
    },
    "sources": [
     {
@@ -25545,17 +25737,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "CLI sous tmux et pilotage depuis l’iPhone."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI est utilisée pour les missions et relectures ; aucune préférence de résumé du terminal n’est décrite."
     }
    },
    "retiree": false,
    "origine": "oa-config",
    "groupe": "config.toml",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-10-14",
@@ -25572,42 +25764,66 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "tui.auto_recap est un paramètre de type boolean qui génère des résumés automatiques de la conversation lorsque le terminal est hors focus ; sa valeur par défaut est true.",
+       "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le paramètre tui.auto_recap change de type, de valeur par défaut ou disparaît de la référence de configuration."
+      },
+      {
+       "affirmation": "Avec tui.auto_recap à false, les résumés automatiques sont désactivés, mais la commande /recap reste disponible.",
+       "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation ne garantit plus que /recap reste disponible quand auto_recap vaut false, ou /recap disparaît."
+      },
+      {
+       "affirmation": "L'interface Codex de Sylvain est la CLI sous tmux, avec remote control depuis l'iPhone, depuis le 02/10/2026 ; l'app de bureau n'est plus lancée au démarrage.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus l'usage de Codex en CLI sous tmux."
+      },
+      {
+       "affirmation": "trading-sim figure parmi les projets approuvés dans Codex.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne liste plus trading-sim parmi les projets approuvés de Codex."
+      },
+      {
+       "affirmation": "Codex sert surtout à auditer ce que fait Claude, sur trading-sim et ailleurs.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md attribue un autre rôle à Codex ou ne mentionne plus trading-sim dans ce rôle."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Dans la CLI sous tmux de trading-sim, essayer tui.auto_recap = false puis /recap au repos ; résultat attendu : résumé manuel disponible sans résumé automatique."
+     },
+     "raison": "section:config.codex.interface"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "tui.auto_recap est un paramètre de type boolean qui génère des résumés automatiques de la conversation lorsque le terminal est hors focus ; sa valeur par défaut est true.",
-     "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le paramètre tui.auto_recap change de type, de valeur par défaut ou disparaît de la référence de configuration."
-    },
-    {
-     "affirmation": "Avec tui.auto_recap à false, les résumés automatiques sont désactivés, mais la commande /recap reste disponible.",
-     "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation ne garantit plus que /recap reste disponible quand auto_recap vaut false, ou /recap disparaît."
-    },
-    {
-     "affirmation": "L'interface Codex de Sylvain est la CLI sous tmux, avec remote control depuis l'iPhone, depuis le 02/10/2026 ; l'app de bureau n'est plus lancée au démarrage.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus l'usage de Codex en CLI sous tmux."
-    },
-    {
-     "affirmation": "trading-sim figure parmi les projets approuvés dans Codex.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne liste plus trading-sim parmi les projets approuvés de Codex."
-    },
-    {
-     "affirmation": "Codex sert surtout à auditer ce que fait Claude, sur trading-sim et ailleurs.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md attribue un autre rôle à Codex ou ne mentionne plus trading-sim dans ce rôle."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex TUI",
+    "niveau": "sans_objet",
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+    "action": null
+   }
   },
   {
    "id": "codex-parametres-tui-collapse-turn-details",
@@ -25615,16 +25831,16 @@
    "categorie": "parametres",
    "nom": "tui.collapse_turn_details",
    "gabarit": "court",
-   "description": "Résume les appels d’outils et replie l’activité terminée sous chaque consigne du transcript plein écran tout en laissant les réponses visibles ; false par défaut.",
+   "description": "Résume les appels d’outils et replie l’activité terminée sous chaque consigne du transcript plein écran tout en conservant les réponses visibles ; ce booléen vaut false par défaut.",
    "description_source": "Type : boolean. Summarize tool calls and fold completed activity beneath each prompt in the full-screen transcript. Answers stay visible. Defaults to false.",
    "usage": "tui.collapse_turn_details",
    "usage_nature": "syntaxe",
-   "exemple": "[tui]\ncollapse_turn_details = true",
+   "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Dans un audit trading-sim en CLI sous tmux, essaie `tui.collapse_turn_details = true` dans `~/.codex/config.toml` : résultat attendu, activité terminée repliée et verdict visible ; remets false pour retrouver le détail."
+    "verdict": "ignorer",
+    "pourquoi": "Le contexte actuel de l’équipe déclare la CLI Codex, sans problème de lisibilité ni besoin de replier les détails du terminal qui fournirait un scénario d’essai concret."
    },
    "sources": [
     {
@@ -25634,17 +25850,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Codex sert surtout aux audits et s’utilise en CLI sous tmux avec remote control."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI est déclarée pour les missions et relectures, sans besoin documenté de replier les détails du terminal."
     }
    },
    "retiree": false,
    "origine": "oa-config",
    "groupe": "config.toml",
-   "maj_le": "2026-11-17",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-11-17",
@@ -25657,24 +25873,48 @@
     {
      "date": "2026-11-17",
      "changement": "exemple ajouté"
-    }
-   ],
-   "provenance": [
-    {
-     "affirmation": "Type : boolean. Summarize tool calls and fold completed activity beneath each prompt in the full-screen transcript. Answers stay visible. Defaults to false.",
-     "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
-     "releve_le": "2026-11-17",
-     "caduc_si": "La documentation modifie la fonction, la syntaxe ou les conditions de disponibilité."
     },
     {
-     "affirmation": "Codex sert surtout aux audits et s’utilise en CLI sous tmux avec remote control.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-11-17",
-     "caduc_si": "La section de CONTEXTE.md ne décrit plus cet usage."
+     "date": "2026-12-15",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Type : boolean. Summarize tool calls and fold completed activity beneath each prompt in the full-screen transcript. Answers stay visible. Defaults to false.",
+       "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+       "releve_le": "2026-11-17",
+       "caduc_si": "La documentation modifie la fonction, la syntaxe ou les conditions de disponibilité."
+      },
+      {
+       "affirmation": "Codex sert surtout aux audits et s’utilise en CLI sous tmux avec remote control.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-11-17",
+       "caduc_si": "La section de CONTEXTE.md ne décrit plus cet usage."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Dans un audit trading-sim en CLI sous tmux, essaie `tui.collapse_turn_details = true` dans `~/.codex/config.toml` : résultat attendu, activité terminée repliée et verdict visible ; remets false pour retrouver le détail."
+     },
+     "raison": "section:config.codex.interface"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
-   "exemple_origine": "compose",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex TUI",
+    "niveau": "sans_objet",
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+    "action": null
+   }
   },
   {
    "id": "codex-parametres-tui-disable-paste-burst",
