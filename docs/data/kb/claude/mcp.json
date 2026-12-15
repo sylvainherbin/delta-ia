@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "mcp",
- "maj_le": "2026-12-12",
+ "maj_le": "2026-12-15",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -47,7 +47,7 @@
   "usage.hors-machine"
  ],
  "total": 61,
- "commentees": 61,
+ "commentees": 59,
  "entrees": [
   {
    "id": "claude-code-mcp-add-a-connector-from-your-terminal",
@@ -229,7 +229,7 @@
    "nom": "Approvals for MCP skills",
    "gabarit": "complet",
    "description": "En mode auto (par défaut), le chargement d'un skill MCP ne demande rien : le classifieur décide sans lire le skill. En mode Manual ou acceptEdits, une invite s'affiche, avec « Allow this version » pour la sauter jusqu'à ce que le serveur modifie les fichiers du skill ; l'approbation se retire dans `/permissions`. Une règle `ask` ou un connecteur en « Restrict to Ask » exigent une approbation à chaque fois, même en `bypassPermissions`.",
-   "description_source": "When Claude loads an MCP skill in auto mode, the default, you don't see a prompt. The classifier decides whether the skill loads, without reading it. In Manual or acceptEdits mode, you see a prompt. Select Allow this version to skip the prompt and the classifier until the server changes the skill's files. To remove that approval in the terminal, delete its rule in /permissions.",
+   "description_source": "When Claude tries to load an MCP skill in auto mode, the classifier replaces most prompts and decides without reading the skill. In Manual or acceptEdits mode, you see a prompt. In the terminal, select Allow this version, if shown, to skip the prompt and the classifier until the skill's files change. To remove the approval, delete its rule in /permissions.",
    "usage": "acceptEdits",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -246,7 +246,7 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
    "contexte_sections": {
     "config.claude-code.mode-auto": {
@@ -257,7 +257,7 @@
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Use skills from MCP servers",
-   "maj_le": "2026-11-25",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-11-25",
@@ -270,6 +270,10 @@
     {
      "date": "2026-11-25",
      "changement": "exemple impossible"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "exemple_impossible": "`acceptEdits` est un nom de mode de permission cité dans le texte ; la section ne donne aucune commande ni réglage à recopier.",
@@ -1790,7 +1794,7 @@
    "nom": "MCP skill availability",
    "gabarit": "complet",
    "description": "Les skills MCP sont actifs avec `/login` sur un forfait Pro, Max ou Ultra et avec un jeton longue durée de ces forfaits ; sur Team et Enterprise ils restent désactivés tant que l'organisation ne les active pas. Avec une clé API ou une connexion Console, le déploiement est progressif.",
-   "description_source": "When you sign in with /login on a Pro, Max, or Ultra plan, MCP skills are on. With /login on a Team or Enterprise plan, they're off until your organization turns them on.",
+   "description_source": "When you sign in with /login on a Pro, Max, or Ultra plan, MCP skills are on. With /login on a Team or Enterprise plan, they're off until your organization turns them on. On a cloud provider such as Amazon Bedrock, MCP skills are off until your administrator turns them on.",
    "usage": "/login",
    "usage_nature": "syntaxe",
    "exemple": "/login",
@@ -1807,7 +1811,7 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
    "contexte_sections": {
     "profil": {
@@ -1818,7 +1822,7 @@
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Use skills from MCP servers",
-   "maj_le": "2026-11-25",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-11-25",
@@ -1831,6 +1835,10 @@
     {
      "date": "2026-11-25",
      "changement": "exemple ajouté"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "exemple_origine": "source",
@@ -4246,14 +4254,14 @@
    "gabarit": "complet",
    "description": "Certains connecteurs, marqués du badge « Interactive » dans le répertoire des connecteurs, affichent dans la conversation une interface de l'application connectée (carte en ligne, panneau latéral ou plein écran) qu'on manipule sans quitter Claude, et que Claude peut aussi modifier sur demande. Ils sont actifs dès que le connecteur est activé, avec les mêmes permissions ; un connecteur interactif peut aussi s'ouvrir depuis la navigation de Claude et s'épingler dans la barre latérale (épingle enregistrée par navigateur). Panneau latéral, vue pleine page et épinglage arrivent progressivement sur le web et dans Claude Desktop, pas encore sur mobile.",
    "description_source": "Interactive connectors are available for all users on Claude, Cowork, Claude Desktop, and Claude for iOS/Android. The side panel, full-site views, and opening or pinning interactive connectors from Claude’s navigation are rolling out on the web and in Claude Desktop to accounts with the new Claude experience. They aren’t available on Claude Mobile yet.",
-   "usage": "1. Navigate to the **[Connectors Directory](https://claude.ai/directory)**.\n2. Look for connectors marked with the \"Interactive\" badge.\n3. Connect and authenticate with the connector.\n4. Start a conversation with Claude and ask about something the connector handles—the interactive elements will appear automatically when relevant.",
+   "usage": "1. Open your library. If you see tabs, select \"Artifacts.\"\n2. Select the connector's tile. If it doesn't have one, click \"New\" in the top right, then \"More templates\" or \"More,\" and select the connector.",
    "usage_nature": "etapes",
    "exemple": null,
    "disponibilite": "Claude web, Cowork, Claude Desktop, iOS et Android ; panneau latéral, plein écran et épinglage : web et Claude Desktop seulement, déploiement progressif",
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Parmi les connecteurs interactifs cités (Amplitude, Asana, Box, Canva, Clay, Figma, Hex, Slack), seul Canva est connecté chez toi, sans aucun usage d'après CONTEXTE.md, et aucun ne sert un de tes projets."
+    "pourquoi": "Les connecteurs interactifs cités (Amplitude, Asana, Box, Canva, Clay, Figma, Hex, Slack) relèvent de l'app Claude ; CONTEXTE.md ne décrit aucun usage de l'app ni de ces connecteurs pour un projet de l'équipe."
    },
    "sources": [
     {
@@ -4266,7 +4274,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-11-12",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4291,19 +4299,18 @@
     {
      "date": "2026-11-12",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
-   "contexte_sections": {
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 9 : Canva est connecté mais jamais appelé, seul connecteur interactif de la liste présent chez Sylvain."
-    },
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Sylvain utilise les connecteurs de Claude, mais aucun projet déclaré ne dépend d'un service interactif cité."
-    }
-   },
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
    "impact_equipe": null
   },
   {

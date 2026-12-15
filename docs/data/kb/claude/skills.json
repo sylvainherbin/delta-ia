@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "skills",
- "maj_le": "2026-12-12",
+ "maj_le": "2026-12-15",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -47,7 +47,7 @@
   "usage.hors-machine"
  ],
  "total": 30,
- "commentees": 30,
+ "commentees": 28,
  "entrees": [
   {
    "id": "claude-code-skills-artifact-capabilities",
@@ -975,7 +975,7 @@
    "nom": "/design-sync",
    "gabarit": "complet",
    "description": "Skill qui publie les composants du design system React d'un dépôt sur claude.ai sous forme d'artefact Design System, pour que les maquettes utilisent les vrais composants ; un nom peut être passé en argument (`/design-sync Acme DS`). La publication en artefact exige Claude Code v2.1.329 ou plus et une session locale qui remplit les conditions de la page artifacts ; sinon la synchronisation s'arrête ou part vers le site autonome claude.ai/design, qui ferme au plus tard le 14/12/2026. Le lien de l'artefact est enregistré dans `.design-sync/artifact.json`, à commiter pour que les synchronisations suivantes mettent à jour le même artefact.",
-   "description_source": "Skill. Publish your repo's React design system to claude.ai as a Design System artifact. Optionally name the design system, for example /design-sync Acme DS. Publishing an artifact requires Claude Code v2.1.329 or later and a session that meets the requirements. Otherwise, the sync stops or uploads to standalone claude.ai/design. The command is unavailable on third-party providers and through a Claude apps gateway",
+   "description_source": "Skill. Publish your repo's React design system to claude.ai as a Design System artifact. Optionally name the design system, for example /design-sync Acme DS. Publishing an artifact requires Claude Code v2.1.329 or later and a session that meets the requirements. Otherwise, the sync stops. The command is unavailable on third-party providers and through a Claude apps gateway",
    "usage": "/design-sync [hint]",
    "usage_nature": "syntaxe",
    "exemple": "/design-sync Console Delta",
@@ -992,11 +992,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-12-01",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1139,6 +1139,50 @@
     {
      "date": "2026-12-01",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Skill. Publish your repo's React design system to claude.ai as a Design System artifact. Optionally name the design system, for example /design-sync Acme DS. Publishing an artifact requires Claude Code v2.1.329 or later and a session that meets the requirements. Otherwise, the sync stops or uploads to standalone claude.ai/design. The command is unavailable on third-party providers and through a Claude apps gateway",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/design-sync [hint]` publie le design system React du dépôt sur claude.ai comme artefact Design System ; la publication exige Claude Code v2.1.329 ou plus, sinon la synchronisation s'arrête ou part vers claude.ai/design.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-12-01",
+       "caduc_si": "la commande change de syntaxe, de version minimale ou disparaît de la page des commandes"
+      },
+      {
+       "affirmation": "La première synchronisation vérifie chaque composant et peut durer quelques heures ; le lien est enregistré dans `.design-sync/artifact.json` ; les sessions cloud et celles servies par `claude remote-control` ne peuvent pas publier d'artefact.",
+       "source": "https://code.claude.com/docs/en/artifacts",
+       "releve_le": "2026-12-01",
+       "caduc_si": "la section « Sync a design system from your repository » change ses conditions ou le fichier d'enregistrement"
+      },
+      {
+       "affirmation": "Le site autonome claude.ai/design ferme au plus tard le 14/12/2026 ; un design system qui y a été synchronisé se déplace vers un artefact via la question « Move this design system to Claude now? ».",
+       "source": "https://code.claude.com/docs/en/artifacts",
+       "releve_le": "2026-12-01",
+       "caduc_si": "la date de fermeture change ou la procédure de déplacement est retirée",
+       "revoir_le": "2026-12-15"
+      },
+      {
+       "affirmation": "La Console de pilotage `carnet-console` est un dépôt privé en React avec Vite.",
+       "source": "contexte:projet.delta-desktop",
+       "releve_le": "2026-12-01",
+       "caduc_si": "la Console change de technologie ou de dépôt"
+      },
+      {
+       "affirmation": "Sylvain utilise Claude Design intensivement et veut en découvrir toutes les possibilités ; `/design-sync` est à recommander.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-12-01",
+       "caduc_si": "Sylvain abandonne Claude Design ou la consigne du 29/09 est retirée de CONTEXTE.md"
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
     }
    ],
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
@@ -1157,39 +1201,6 @@
     }
    },
    "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "`/design-sync [hint]` publie le design system React du dépôt sur claude.ai comme artefact Design System ; la publication exige Claude Code v2.1.329 ou plus, sinon la synchronisation s'arrête ou part vers claude.ai/design.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-12-01",
-     "caduc_si": "la commande change de syntaxe, de version minimale ou disparaît de la page des commandes"
-    },
-    {
-     "affirmation": "La première synchronisation vérifie chaque composant et peut durer quelques heures ; le lien est enregistré dans `.design-sync/artifact.json` ; les sessions cloud et celles servies par `claude remote-control` ne peuvent pas publier d'artefact.",
-     "source": "https://code.claude.com/docs/en/artifacts",
-     "releve_le": "2026-12-01",
-     "caduc_si": "la section « Sync a design system from your repository » change ses conditions ou le fichier d'enregistrement"
-    },
-    {
-     "affirmation": "Le site autonome claude.ai/design ferme au plus tard le 14/12/2026 ; un design system qui y a été synchronisé se déplace vers un artefact via la question « Move this design system to Claude now? ».",
-     "source": "https://code.claude.com/docs/en/artifacts",
-     "releve_le": "2026-12-01",
-     "caduc_si": "la date de fermeture change ou la procédure de déplacement est retirée",
-     "revoir_le": "2026-12-15"
-    },
-    {
-     "affirmation": "La Console de pilotage `carnet-console` est un dépôt privé en React avec Vite.",
-     "source": "contexte:projet.delta-desktop",
-     "releve_le": "2026-12-01",
-     "caduc_si": "la Console change de technologie ou de dépôt"
-    },
-    {
-     "affirmation": "Sylvain utilise Claude Design intensivement et veut en découvrir toutes les possibilités ; `/design-sync` est à recommander.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-12-01",
-     "caduc_si": "Sylvain abandonne Claude Design ou la consigne du 29/09 est retirée de CONTEXTE.md"
-    }
-   ],
    "impact_equipe": null
   },
   {
@@ -2788,7 +2799,7 @@
    "gabarit": "complet",
    "description": "Mode d'emploi des skills dans l'app Claude : sur Free, Pro, Max et Ultra, activer « Code execution and file creation » (« Create and edit files » dans la nouvelle disposition) dans Settings > Capabilities, puis activer ou désactiver chaque skill dans Customize > Skills. Sur Team et Enterprise, l'activation passe par Organization settings > Plugins & skills.",
    "description_source": "Skills extend Claude's capabilities by giving it access to specialized knowledge and workflows. This guide shows you how to enable, discover, and use skills in Claude.",
-   "usage": "1. For Team / Enterprise plans: Navigate to **[Organization settings > Plugins & skills](https://claude.ai/admin-settings/skills)**, click the “Policy” tab, and ensure that both **Cloud code execution and file creation** and **Skills** are enabled.\n2. For individual Free, Pro, Max, and Ultra plans: Navigate to **Settings > Capabilities** and ensure that **Code execution and file creation** (called **Create and edit files** in the updated Settings layout) is enabled.\n3. Go to **[Customize > Skills](https://claude.ai/customize/skills)**.\n4. Toggle individual skills on or off as needed.",
+   "usage": "1. For Team / Enterprise plans: Navigate to **[Organization settings > Plugins & skills](https://claude.ai/admin-settings/skills)**, click the “Policy” tab, and ensure that both **Cloud code execution and file creation** and **Skills** are enabled.\n2. For individual Free, Pro, Max, and Ultra plans: Navigate to **Settings > Capabilities** and ensure that **Code execution and file creation** (called **Create and edit files** in the updated Settings layout) is enabled.\n3. Go to **[your skills](https://claude.ai/customize/skills/yours)**.\n4. Toggle individual skills on or off as needed.",
    "usage_nature": "etapes",
    "exemple": null,
    "disponibilite": "Free, Pro, Max, Ultra, Team, Enterprise",
@@ -2804,11 +2815,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-12-09",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2955,6 +2966,10 @@
     {
      "date": "2026-12-09",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "usage modifié dans la documentation"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
@@ -2964,14 +2979,7 @@
      "pourquoi": "L'équipe utilise Claude Code en CLI ; aucun skill de l'app Claude n'est décrit."
     }
    },
-   "impact_equipe": {
-    "roles": [],
-    "outil": "Claude, skills de l'app",
-    "niveau": "sans_objet",
-    "action": null,
-    "commande": null,
-    "url": "https://support.claude.com/en/articles/12512180-use-skills-in-claude"
-   }
+   "impact_equipe": null
   },
   {
    "id": "claude-skills-page-12512198-how-to-create-custom-skills",

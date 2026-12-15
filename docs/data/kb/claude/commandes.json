@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "commandes",
- "maj_le": "2026-12-12",
+ "maj_le": "2026-12-15",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -46,8 +46,8 @@
   "projet.veille-shopify",
   "usage.hors-machine"
  ],
- "total": 139,
- "commentees": 139,
+ "total": 140,
+ "commentees": 138,
  "entrees": [
   {
    "id": "claude-code-commandes-access",
@@ -5333,7 +5333,7 @@
    "nom": "/design",
    "gabarit": "complet",
    "description": "`/design consent` donne à Claude l'accès à Claude Design, `/design revoke` le retire. Quand une réponse de Claude demande `/design consent`, c'est à toi de le taper à l'invite de Claude Code.",
-   "description_source": "Grant Claude access to Claude Design, or withdraw it. When a reply from Claude asks you to run /design consent, type it at the Claude Code prompt yourself",
+   "description_source": "Manage your consent for Claude to access standalone Claude Design at claude.ai/design, which has closed. When a reply from Claude asks you to run /design consent, type it at the Claude Code prompt yourself",
    "usage": "/design consent, /design revoke",
    "usage_nature": "syntaxe",
    "exemple": "/design consent",
@@ -5350,7 +5350,7 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "methode.juger-design": {
@@ -5365,7 +5365,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-12-10",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-10-21",
@@ -5412,40 +5412,41 @@
     {
      "date": "2026-12-10",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Grant Claude access to Claude Design, or withdraw it. When a reply from Claude asks you to run /design consent, type it at the Claude Code prompt yourself",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/design consent` donne à Claude l'accès à Claude Design et `/design revoke` le retire ; quand une réponse de Claude demande `/design consent`, il faut le taper soi-même à l'invite de Claude Code.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-12-10",
+       "caduc_si": "La commande `/design consent` change de syntaxe ou disparaît de la documentation des commandes."
+      },
+      {
+       "affirmation": "Les équipes Design définissent les effets attendus dans le Bureau et l'Univers 3D avant la réception visuelle.",
+       "source": "contexte:methode.juger-design",
+       "releve_le": "2026-12-10",
+       "caduc_si": "CONTEXTE.md ne confie plus aux équipes Design la définition des effets attendus."
+      },
+      {
+       "affirmation": "Une nouveauté de rendu ou d'interaction du Bureau s'évalue à partir d'un critère visible et d'une preuve au banc.",
+       "source": "contexte:projet.delta-desktop",
+       "releve_le": "2026-12-10",
+       "caduc_si": "CONTEXTE.md change la façon d'évaluer une nouveauté de rendu du Bureau."
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
     }
    ],
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "`/design consent` donne à Claude l'accès à Claude Design et `/design revoke` le retire ; quand une réponse de Claude demande `/design consent`, il faut le taper soi-même à l'invite de Claude Code.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-12-10",
-     "caduc_si": "La commande `/design consent` change de syntaxe ou disparaît de la documentation des commandes."
-    },
-    {
-     "affirmation": "Les équipes Design définissent les effets attendus dans le Bureau et l'Univers 3D avant la réception visuelle.",
-     "source": "contexte:methode.juger-design",
-     "releve_le": "2026-12-10",
-     "caduc_si": "CONTEXTE.md ne confie plus aux équipes Design la définition des effets attendus."
-    },
-    {
-     "affirmation": "Une nouveauté de rendu ou d'interaction du Bureau s'évalue à partir d'un critère visible et d'une preuve au banc.",
-     "source": "contexte:projet.delta-desktop",
-     "releve_le": "2026-12-10",
-     "caduc_si": "CONTEXTE.md change la façon d'évaluer une nouveauté de rendu du Bureau."
-    }
-   ],
-   "impact_equipe": {
-    "roles": [
-     "design-desktop-univers",
-     "design-univers-3d"
-    ],
-    "outil": "Claude Code /design consent",
-    "niveau": "surveiller",
-    "action": "Pendant un essai de Claude Design sur delta-desktop, taper /design consent quand Claude le demande, puis /design revoke si l'essai n'est pas retenu.",
-    "commande": "/design consent",
-    "url": "https://code.claude.com/docs/en/commands"
-   }
+   "impact_equipe": null
   },
   {
    "id": "claude-code-commandes-design-login",
@@ -5454,7 +5455,7 @@
    "nom": "/design-login",
    "gabarit": "complet",
    "description": "Autorise, avec ton compte claude.ai, l'accès aux design systems dont `/design-sync` a besoin ; à relancer chaque fois que `/design-sync` ou `/design consent` le demandent. Cette connexion vise le site autonome claude.ai/design, qui ferme au plus tard le 14 décembre 2026 ; la documentation renvoie à l'article « Move from standalone Claude Design to Claude ».",
-   "description_source": "Authorize design-system access for /design-sync with your claude.ai account. Sign in with /design-login whenever /design-sync or /design consent tells you to. This sign-in is for the standalone Claude Design site at claude.ai/design, which closes by December 14, 2026; see Move from standalone Claude Design to Claude",
+   "description_source": "Authorize design-system access for /design-sync with your claude.ai account. Sign in with /design-login whenever /design-sync or /design consent tells you to. This sign-in is for the standalone Claude Design site at claude.ai/design, which has closed. Claude can still ask for it while you sync to a design system that moved",
    "usage": "/design-login",
    "usage_nature": "syntaxe",
    "exemple": "/design-login",
@@ -5471,11 +5472,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-12-10",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5688,6 +5689,10 @@
     {
      "date": "2026-12-10",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
@@ -5698,14 +5703,7 @@
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": {
-    "roles": [],
-    "outil": "Claude Code /design-login",
-    "niveau": "sans_objet",
-    "action": null,
-    "commande": null,
-    "url": "https://code.claude.com/docs/en/commands"
-   }
+   "impact_equipe": null
   },
   {
    "id": "claude-code-commandes-desktop",
@@ -12293,6 +12291,49 @@
     "commande": null,
     "url": "https://code.claude.com/docs/en/commands"
    }
+  },
+  {
+   "id": "claude-code-commandes-tags",
+   "produit": "claude-code",
+   "categorie": "commandes",
+   "nom": "/tags",
+   "gabarit": "complet",
+   "description": "Commande qui, dans certaines organisations Enterprise, permet de choisir jusqu'à cinq étiquettes définies par l'administrateur pour rattacher l'usage de la session à un code de coût. Lancée seule, elle affiche la liste ; `clear` retire les étiquettes. Elle demande Claude Code 2.1.345 ou plus, une connexion claude.ai, la récupération des feature flags et une étiquette activée par l'administrateur ; indisponible en session cloud.",
+   "description_source": "In some Enterprise organizations, choose up to five of your admin's tags for this session's usage. Run /tags alone to pick from a list. In VS Code's chat panel, pick tags again after you reload the window. Requires Claude Code v2.1.345 or later, a claude.ai sign-in, feature-flag fetching, and a tag with predefined values that your admin turned on for Chats and sessions. Not available in cloud sessions",
+   "usage": "/tags [tag=value ...|clear]",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": "Organisations Enterprise dont l'administrateur a activé une étiquette pour les conversations et sessions",
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucune organisation Enterprise ni étiquette de coût pour les comptes Claude de l'équipe : la commande n'a pas d'objet à ce jour."
+   },
+   "impact_equipe": null,
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/commands",
+     "libelle": "commands",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
+   "retiree": false,
+   "origine": "cc-commandes",
+   "groupe": "All commands",
+   "maj_le": "2026-12-15",
+   "historique": [
+    {
+     "date": "2026-12-15",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentée"
+    }
+   ]
   },
   {
    "id": "claude-code-commandes-tasks",

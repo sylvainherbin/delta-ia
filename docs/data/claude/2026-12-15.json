@@ -1,0 +1,439 @@
+{
+ "date": "2026-12-15",
+ "perimetre": "claude",
+ "agent": "claude-code",
+ "genere_le": "2026-12-15T03:03:52+00:00",
+ "contrat": "equipe-1",
+ "synthese": "Compte et quotas : aucune limite, offre ni tarif ne change, mais deux annonces touchent la consommation du forfait. L'auto-compact en arrière-plan devient actif par défaut dans les sessions locales de Claude Code et peut consommer un peu plus du forfait (désactivable) ; les évaluations de `/eval-builder` comptent dans l'usage. Le relevé de `rapports/usage.json` du 15/12 à 03 h 00 UTC donne Claude semaine à 30 % (remise à zéro le 20/12 à 15 h 59 UTC, sous le seuil D71 de 80 %), semaine Fable à 0 % et ChatGPT semaine à 2 % (remise à zéro le 22/12 à 00 h 25 UTC) ; la jauge de session 5 h n'est pas relevée. Claude Code 2.1.347, installée et à jour, apporte quatre ruptures (`CLAUDE_CONFIG_DIR`, TLS, règles Bash avec `xargs`, Agent SDK) sans effet trouvé dans le dépôt delta-ia. Les widgets mobiles, le routeur de modèles Enterprise et les notes d'administration ne touchent pas les projets de l'équipe. Codex CLI 0.175.0 reste en retard sur la 0.177.4 publiée.",
+ "sources_en_echec": [],
+ "elements": [
+  {
+   "id": "x-2132513194094846332",
+   "ids_bruts": [
+    "x-2132513194094846332",
+    "x-2132513196275884514"
+   ],
+   "produit": "claude-code",
+   "titre": "Compaction automatique préparée en arrière-plan, active par défaut dans les sessions locales, avec une consommation du forfait un peu plus élevée",
+   "version": null,
+   "date_publication": "2026-12-14",
+   "type": "changement_rupture",
+   "resume": "Annoncé sur X par @ClaudeDevs : l'auto-compact démarre en arrière-plan dans les sessions locales de Claude Code, le résumé étant écrit avant que le contexte soit plein. Actif par défaut sur Pro, Max, Ultra et Team dans le terminal et l'app de bureau, pas encore en sessions cloud ; cela peut consommer « un peu plus » du forfait, et l'attente reste visible si un seul tour très volumineux remplit le contexte. Désactivable dans `/config`, ou avec `precomputeCompactionEnabled` à `false` dans `settings.json` sur le bureau. Le surcoût n'est annoncé que sur X, pas chiffré par la documentation ; la clé est dans la base depuis le 12/12.",
+   "sources": [
+    {
+     "url": "https://x.com/ClaudeDevs/status/2132513194094846332",
+     "libelle": "@ClaudeDevs — auto-compact en arrière-plan",
+     "officielle": true
+    },
+    {
+     "url": "https://x.com/ClaudeDevs/status/2132513196275884514",
+     "libelle": "@ClaudeDevs — activation par défaut et désactivation",
+     "officielle": true
+    },
+    {
+     "url": "https://code.claude.com/docs/en/settings-reference#precomputecompactionenabled",
+     "libelle": "Claude Code — référence des réglages",
+     "officielle": true
+    }
+   ],
+   "certitude": "officiel",
+   "impact": "fort",
+   "pour_toi": "Aucune limite ne change, mais la consommation du forfait augmente un peu dans les sessions locales, où la compaction anticipée est active par défaut. CONTEXTE.md dit que l'équipe utilise Claude Code en CLI et que les limites de chaque compte servent à planifier le travail, sans nommer le plan des comptes (le réglage vise Pro, Max, Ultra et Team). Les posts ne citent pas `claude -p` : rien n'indique d'effet sur les étapes de la chaîne de nuit. Claude semaine est à 30 % (`rapports/usage.json`, relevé du 15/12 à 03 h 00 UTC, remise à zéro le 20/12 à 15 h 59 UTC), sous le seuil D71 de 80 %.",
+   "projets_concernes": [],
+   "action": {
+    "description": "Désactiver la compaction anticipée seulement si son surcoût pèse sur la planification des comptes ; revérifier le 22/12/2026, aucune échéance publiée.",
+    "etapes": [
+     "Commande : `/config` (désactiver la compaction en arrière-plan), ou `{\"precomputeCompactionEnabled\": false}` dans `~/.claude/settings.json` (fiche `claude-code-parametres-precomputecompactionenabled`) ; essai : depuis une session dev-claude locale en terminal sur `discipline`, remplis le contexte jusqu'à la compaction automatique ; résultat attendu : le résumé n'est plus préparé à l'avance, l'attente de compaction redevient visible et le surcoût annoncé disparaît.",
+     "Revérifier le 22/12/2026, aucune échéance publiée, si la documentation chiffre le surcoût de la compaction anticipée (aujourd'hui « un peu plus » sur X seulement)."
+    ],
+    "effort": "5min"
+   },
+   "kb_refs": [
+    "claude-code-parametres-precomputecompactionenabled"
+   ],
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "L'équipe utilise Claude Code en CLI ; les limites de chaque compte servent à planifier le travail."
+    },
+    "methode.chaine-nuit": {
+     "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+     "pourquoi": "Les étapes de nuit passent par `claude -p`, que les annonces ne citent pas."
+    }
+   },
+   "impact_equipe": {
+    "roles": [
+     "superviseur",
+     "dev-claude"
+    ],
+    "outil": "Compaction automatique anticipée de Claude Code",
+    "niveau": "surveiller",
+    "action": "Décider si la compaction en arrière-plan reste active dans les sessions locales, en la désactivant dans `/config` si le surcoût pèse sur les limites des comptes.",
+    "commande": "{\"precomputeCompactionEnabled\": false}",
+    "url": "https://x.com/ClaudeDevs/status/2132513194094846332"
+   }
+  },
+  {
+   "id": "x-2132635383141949778",
+   "ids_bruts": [
+    "x-2132635383141949778",
+    "x-2132635381321416875",
+    "x-2132635379463537078"
+   ],
+   "produit": "claude-code",
+   "titre": "`/eval-builder` en bêta publique avec un abonnement Claude : les évaluations comptent dans l'usage",
+   "version": null,
+   "date_publication": "2026-12-15",
+   "type": "nouveaute",
+   "resume": "Annoncé sur X par @ClaudeDevs : `/eval-builder` dans Claude Code transforme tes pull requests passées en évaluation de `/code-review`. Il retrouve les PR qui ont introduit un bug corrigé ensuite, lance `/code-review` dessus et montre les bugs trouvés et manqués ; il peut aussi tester les classifieurs de Claude Approvals. Si la revue rate un bug, on ajoute une règle dans `REVIEW.md` et on relance l'évaluation. Bêta publique avec un abonnement Claude, et les évaluations comptent dans l'usage. La fiche de la base date du 12/12.",
+   "sources": [
+    {
+     "url": "https://x.com/ClaudeDevs/status/2132635379463537078",
+     "libelle": "@ClaudeDevs — /eval-builder",
+     "officielle": true
+    },
+    {
+     "url": "https://x.com/ClaudeDevs/status/2132635383141949778",
+     "libelle": "@ClaudeDevs — bêta publique et usage",
+     "officielle": true
+    },
+    {
+     "url": "https://x.com/ClaudeDevs/status/2132635381321416875",
+     "libelle": "@ClaudeDevs — tester /code-review avant déploiement",
+     "officielle": true
+    },
+    {
+     "url": "https://code.claude.com/docs/en/commands",
+     "libelle": "Claude Code — commandes",
+     "officielle": true
+    }
+   ],
+   "certitude": "officiel",
+   "impact": "fort",
+   "pour_toi": "Aucune limite ne change, mais les évaluations de `/eval-builder` consomment l'usage de l'abonnement : la condition qui retenait l'essai le 12/12 (attendre la remise à zéro du 13/12) est levée. CONTEXTE.md décrit une relecture par des relecteurs indépendants (Sonnet et Codex) et ne mentionne ni `/code-review` ni `REVIEW.md` ; l'essai dira si `/code-review` apporterait quelque chose sur les bugs passés de `discipline`, dont la fiabilité des files de fusion est la première priorité de veille. Claude semaine est à 30 % (`rapports/usage.json`, relevé du 15/12 à 03 h 00 UTC, remise à zéro le 20/12 à 15 h 59 UTC), sous le seuil D71 de 80 %.",
+   "projets_concernes": [
+    "discipline"
+   ],
+   "action": {
+    "description": "Essayer `/eval-builder` sur `discipline` depuis une session dev-claude ; revérifier le 22/12/2026, aucune échéance publiée.",
+    "etapes": [
+     "Commande : `/eval-builder [question]` (fiche `claude-code-skills-eval-builder`) ; essai : à la racine du dépôt `discipline`, lance-le depuis une session dev-claude connectée par abonnement Claude ; résultat attendu : Claude liste les PR de `discipline` qui ont introduit un bug corrigé ensuite, bâtit un jeu de tests, puis montre les bugs que `/code-review` a trouvés et ceux qu'il a manqués.",
+     "Si un bug est manqué, ajoute une règle dans `REVIEW.md` et relance `/eval-builder` pour voir si elle aide ; revérifier le 22/12/2026, aucune échéance publiée, que la bêta garde ses conditions (abonnement Claude, évaluations comptées dans l'usage)."
+    ],
+    "effort": "30min"
+   },
+   "kb_refs": [
+    "claude-code-skills-eval-builder",
+    "claude-code-skills-code-review"
+   ],
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Les limites de chaque compte servent à planifier le travail ; les évaluations comptent dans l'usage."
+    },
+    "config.claude-code.sous-agents": {
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "La relecture d'un diff est faite par un relecteur indépendant, sans `/code-review` décrit."
+    },
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "Dépôt des files de fusion dont les bugs passés serviraient de jeu de test."
+    }
+   },
+   "impact_equipe": {
+    "roles": [
+     "superviseur",
+     "chef-dev"
+    ],
+    "outil": "Skill `/eval-builder` de Claude Code",
+    "niveau": "surveiller",
+    "action": "Essayer `/eval-builder` sur `discipline` et noter les bugs passés que `/code-review` trouve ou manque, en tenant compte de l'usage consommé.",
+    "commande": "/eval-builder [question]",
+    "url": "https://code.claude.com/docs/en/commands"
+   }
+  },
+  {
+   "id": "claude-code-2.1.347",
+   "ids_bruts": [
+    "claude-code-2.1.347"
+   ],
+   "produit": "claude-code",
+   "titre": "Claude Code 2.1.347 : quatre ruptures (`CLAUDE_CONFIG_DIR`, TLS, règles Bash avec `xargs`, Agent SDK), refus de `rm` sur le dossier personnel, `/eval-builder`",
+   "version": "2.1.347",
+   "date_publication": "2026-12-14",
+   "type": "changement_rupture",
+   "resume": "Ruptures : quand `CLAUDE_CONFIG_DIR` est défini, les instructions de `~/.claude` ne se chargent plus (ajouter `@~/.claude/CLAUDE.md` à son `CLAUDE.md`) ; TLS refuse les certificats racine ou intermédiaires non marqués autorité de certification ; des règles comme `Bash(rm *)` et `Bash(sed *)` ne couvrent plus ces commandes lancées par `xargs` (elles demandent, ou sont refusées dans `claude -p`) ; dans l'Agent SDK et les GitHub Actions, les commandes Bash en lecture seule avec syntaxe shell (`$`, crochets) demandent une autorisation. Ajouts : `/eval-builder` (bêta), invite pour autoriser une action bloquée par le mode auto (`ctrl+x y` toujours, `ctrl+x o` une fois), invite avant de poursuivre une conversation sur un autre compte ou une autre organisation (VS Code et sessions d'arrière-plan, déploiement progressif), refus de `rm` sur le dossier personnel, le disque entier ou un dossier système (macOS, Linux, WSL), `/desktop` pour les connexions par clé d'API, connexion d'entreprise par `inferenceIdpOidc`, avertissements de `claude plugin prune` quand les options ou secrets d'un plugin ne peuvent pas être supprimés et de `/logout` et `claude auth logout` qui nomment les connexions MCP non révoquées. Changements : `/code-review` sans cible ne revoit que la branche courante d'une pile Graphite ou git-town (pour tout : `/code-review origin/main...HEAD plus uncommitted changes`), ses constats sont étiquetés (sécurité, `REVIEW.md`) et « Important » disparaît. Correctifs : écrasement de souvenirs non lus ou de lignes ajoutées par une autre session dans `MEMORY.md` ; `claude --continue` dans un worktree qui rouvrait une ancienne copie d'une conversation Claude Desktop ; hooks git d'un dépôt qui ne tournaient plus après la création d'un worktree quand `core.hooksPath` commence par `~` ; règles `WebFetch` qui ne couvraient pas les pages lues par un sous-agent (ask, ou échec dans `claude -p`) ; sous-agents incapables d'écrire des fichiers `.md` dont le nom commence par report, summary, findings ou analysis ; `/compact` après lequel Claude recevait l'ordre de poursuivre sans rien demander. La note détaille aussi VS Code, le runner autohébergé, Windows, Linux et Remote Control.",
+   "sources": [
+    {
+     "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21347",
+     "libelle": "Claude Code 2.1.347 — CHANGELOG.md",
+     "officielle": true
+    }
+   ],
+   "certitude": "officiel",
+   "impact": "moyen",
+   "pour_toi": "Claude Code 2.1.347 est installée et à jour (`docs/data/versions.json`). Les quatre ruptures sont défavorables mais sans effet trouvé dans le dépôt delta-ia : `grep -rn xargs scripts .claude` ne renvoie rien et `CLAUDE_CONFIG_DIR` n'y est posé que par `scripts/etat.py` pour `claude mcp list` ; le dépôt `discipline`, où les développeurs livrent depuis leur worktree, n'a pas été relu. CONTEXTE.md décrit des sessions coordonnées en parallèle (`env.multi-sessions`) et des livraisons depuis un worktree (`methode.missions`) : les correctifs sur `MEMORY.md` écrasé par une autre session, sur `claude --continue` en worktree et sur `core.hooksPath` commençant par `~` les concernent directement. Les étapes Claude de la chaîne de nuit passent par `claude -p` (`methode.chaine-nuit`), touché par les règles `WebFetch` des sous-agents et par le refus des règles `Bash` avec `xargs`. L'invite avant de changer de compte rejoint l'usage de plusieurs comptes Claude, et `/eval-builder` fait l'objet de l'élément du jour sur les évaluations. Le reste (TLS, Agent SDK, runner autohébergé, VS Code, Windows) touche des outils que CONTEXTE.md ne décrit pas.",
+   "projets_concernes": [
+    "delta-ia",
+    "discipline"
+   ],
+   "action": {
+    "description": "Chercher dans `discipline` les deux usages qui rompent avec la 2.1.347 : `xargs` dans les règles ou scripts Bash, `CLAUDE_CONFIG_DIR` posé avant un lancement de `claude`.",
+    "etapes": [
+     "Commande : `grep -rln 'xargs\\|CLAUDE_CONFIG_DIR' ../discipline --include='*.sh' --include='*.json' --include='*.py' --include='*.md'` ; essai : lance-la depuis la racine du dépôt delta-ia, qui contient le dossier voisin `../discipline` ; résultat attendu : aucune ligne, donc aucune règle `Bash(rm *)` ou `Bash(sed *)` à réécrire et aucune instruction de `~/.claude` à relier par `@~/.claude/CLAUDE.md` ; une ligne désigne le fichier à corriger."
+    ],
+    "effort": "5min"
+   },
+   "kb_refs": [
+    "claude-code-skills-eval-builder",
+    "claude-code-skills-code-review"
+   ],
+   "contexte_sections": {
+    "env.multi-sessions": {
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Sessions coordonnées en parallèle : correctifs sur MEMORY.md partagé et sur `--continue`."
+    },
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Chaque développeur livre depuis son worktree : correctifs `core.hooksPath` et `--continue`."
+    },
+    "methode.chaine-nuit": {
+     "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+     "pourquoi": "Les étapes de nuit passent par `claude -p` : règles `Bash` avec `xargs` et `WebFetch`."
+    },
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "Dépôt dont les règles Bash et lancements de `claude` restent à relire."
+    },
+    "projet.delta-ia": {
+     "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+     "pourquoi": "Dépôt relu par grep : pas de `xargs`, `CLAUDE_CONFIG_DIR` seulement dans `scripts/etat.py`."
+    }
+   },
+   "impact_equipe": {
+    "roles": [
+     "chef-dev",
+     "dev-claude"
+    ],
+    "outil": "Claude Code 2.1.347 (règles Bash, CLAUDE_CONFIG_DIR, sessions en worktree)",
+    "niveau": "agir",
+    "action": "Chercher dans `discipline` les usages de `xargs` et de `CLAUDE_CONFIG_DIR` que les ruptures de la 2.1.347 changent.",
+    "commande": "grep -rln 'xargs\\|CLAUDE_CONFIG_DIR' ../discipline --include='*.sh' --include='*.json' --include='*.py' --include='*.md'",
+    "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21347"
+   }
+  },
+  {
+   "id": "x-2132534213522149429",
+   "ids_bruts": [
+    "x-2132534213522149429",
+    "x-2132534216324006208",
+    "x-2132534218920202273",
+    "https://claude.com/blog/make-widgets"
+   ],
+   "produit": "claude",
+   "titre": "Widgets d'écran d'accueil créés par Claude sur iOS et Android, en bêta sur Pro, Max et Ultra",
+   "version": null,
+   "date_publication": "2026-12-14",
+   "type": "nouveaute",
+   "resume": "L'app Claude sur iPhone, iPad et Android construit à la demande des widgets d'écran d'accueil (notes de réunion, compte à rebours, tableau de score), qui peuvent s'appuyer sur une app connectée et se rafraîchissent toutes les 15 à 60 minutes, app fermée. Bêta sur Pro, Max et Ultra, iOS 26.4 ou plus et Android 12 ou plus. La création et les requêtes des widgets comptent dans les limites du forfait, y compris app fermée, puis dans les crédits d'usage s'ils sont activés ; aucune limite ne change.",
+   "sources": [
+    {
+     "url": "https://claude.com/resources/articles/make-widgets",
+     "libelle": "Make your own phone widgets with Claude",
+     "officielle": true
+    },
+    {
+     "url": "https://x.com/claudeai/status/2132534213522149429",
+     "libelle": "@claudeai — widgets d'écran d'accueil",
+     "officielle": true
+    }
+   ],
+   "certitude": "officiel",
+   "impact": "nul",
+   "pour_toi": null,
+   "projets_concernes": [],
+   "action": null,
+   "kb_refs": [],
+   "contexte_sections": {},
+   "impact_equipe": null
+  },
+  {
+   "id": "claude-apps-notes-2026-12-14",
+   "ids_bruts": [
+    "claude-apps-notes-2026-12-14",
+    "claude-platform-notes-2026-12-14",
+    "https://claude.com/blog/auto-model-router"
+   ],
+   "produit": "claude",
+   "titre": "Notes du 14/12 : routeur de modèles Auto en bêta pour Claude Enterprise, Plugins API en disponibilité générale, Home dans les réglages d'organisation",
+   "version": null,
+   "date_publication": "2026-12-14",
+   "type": "nouveaute",
+   "resume": "Claude Enterprise : le routeur Auto (bêta) choisit le modèle (Haiku 5.5, Sonnet 5.5 ou Opus 5.5) et l'effort d'après le premier message de chaque conversation de l'expérience unifiée, une fois activé par un administrateur ; la Plugins API sort de bêta et n'exige plus l'en-tête `ce-plugins-2026-09-01` (sans lui, un en-tête `anthropic-version` valide est requis, et les valeurs de `content_scan.reason` prennent des tirets bas) ; Home regroupe les prochaines étapes de l'organisation. Plans Pro, Max et Ultra : déplacement de ses conversations dans des projets privés (bêta).",
+   "sources": [
+    {
+     "url": "https://claude.com/changelog?product=claude",
+     "libelle": "Claude — notes de version des apps",
+     "officielle": true
+    },
+    {
+     "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+     "libelle": "Claude Platform — notes de version",
+     "officielle": true
+    },
+    {
+     "url": "https://claude.com/resources/articles/auto-model-router",
+     "libelle": "Introducing a model router for Claude Enterprise",
+     "officielle": true
+    }
+   ],
+   "certitude": "officiel",
+   "impact": "nul",
+   "pour_toi": null,
+   "projets_concernes": [],
+   "action": null,
+   "kb_refs": [],
+   "contexte_sections": {},
+   "impact_equipe": null
+  },
+  {
+   "id": "claude-apps-notes-2026-12-11",
+   "ids_bruts": [
+    "claude-apps-notes-2026-12-11",
+    "claude-platform-notes-2026-12-10",
+    "claude-apps-notes-2026-12-10",
+    "claude-apps-notes-2026-12-09"
+   ],
+   "produit": "claude",
+   "titre": "Notes des 09, 10 et 11/12 révisées : étiquettes de coût sur les sessions Claude Code, fournisseurs Desktop tiers ajoutés, trois entrées du 09/12 retirées",
+   "version": null,
+   "date_publication": "2026-12-11",
+   "type": "nouveaute",
+   "revision": true,
+   "resume": "Notes du 11/12, ajoutées : « Request full Microsoft 365 files » et « Tags on chats and sessions » (Claude Enterprise : une étiquette de code de coût sur une conversation, une session Claude Code ou une tâche Cowork, en bêta). Notes de la plateforme du 10/12, ajoutée : ventilation de l'usage et du coût par projet claude.ai et par étiquette dans l'Usage and Cost Analytics API (bêta Enterprise). Notes des apps du 10/12, ajoutées : SharePoint lists et OneNote dans Claude Desktop sur cloud tiers, et deux nouveaux fournisseurs d'inférence (Claude Platform on AWS, Claude Models on Google Cloud). Notes du 09/12, retirées après publication : « Security Center is now generally available », « Compliance API now shows Microsoft Purview sensitivity labels in beta » et « Microsoft 365 connector write tools turning on by default » ; le motif du retrait n'est pas donné. La commande `/tags` correspondante est ajoutée à la base.",
+   "sources": [
+    {
+     "url": "https://claude.com/changelog?product=claude",
+     "libelle": "Claude — notes de version des apps",
+     "officielle": true
+    },
+    {
+     "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+     "libelle": "Claude Platform — notes de version",
+     "officielle": true
+    },
+    {
+     "url": "https://claude.com/changelog/tags-on-chats-and-sessions-beta",
+     "libelle": "Tags on chats and sessions are now in beta",
+     "officielle": true
+    }
+   ],
+   "certitude": "officiel",
+   "impact": "nul",
+   "pour_toi": null,
+   "projets_concernes": [],
+   "action": null,
+   "kb_refs": [
+    "claude-code-commandes-tags"
+   ],
+   "contexte_sections": {},
+   "impact_equipe": null
+  },
+  {
+   "id": "https://claude.com/blog/dont-let-infrastructure-slow-down-your-agent-build",
+   "ids_bruts": [
+    "https://claude.com/blog/dont-let-infrastructure-slow-down-your-agent-build"
+   ],
+   "produit": "claude",
+   "titre": "Notes du terrain : l'infrastructure, première cause de retard des agents en entreprise",
+   "version": null,
+   "date_publication": "2026-12-14",
+   "type": "nouveaute",
+   "resume": "Article de bonnes pratiques de l'équipe d'ingénieurs déployés d'Anthropic : sur 15 ingénieurs interrogés, 14 disent que l'infrastructure nécessaire à l'agent n'était pas prête au début du projet (accès aux données, serveurs MCP de production). Un agent est prêt pour la production quand il passe par une route gouvernée, enregistre une trace de chaque exécution et a des résultats d'évaluation sur des données réelles. L'article ne donne ni commande ni réglage.",
+   "sources": [
+    {
+     "url": "https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build",
+     "libelle": "Don't let infrastructure slow down your agent build",
+     "officielle": true
+    }
+   ],
+   "certitude": "officiel",
+   "impact": "nul",
+   "pour_toi": null,
+   "projets_concernes": [],
+   "action": null,
+   "kb_refs": [],
+   "contexte_sections": {},
+   "impact_equipe": null
+  },
+  {
+   "id": "kb-claude-code-commandes-tags",
+   "ids_bruts": [
+    "kb-claude-code-commandes-tags"
+   ],
+   "produit": "claude-code",
+   "titre": "Base de référence : commande `/tags` ajoutée (étiquettes de coût de la session, Enterprise)",
+   "version": null,
+   "date_publication": null,
+   "type": "nouveaute",
+   "resume": "Fiche ajoutée à la catégorie commandes : `/tags [tag=value ...|clear]` choisit jusqu'à cinq étiquettes de l'administrateur pour l'usage de la session, dans certaines organisations Enterprise ; elle demande Claude Code 2.1.345 ou plus, une connexion claude.ai, la récupération des feature flags et une étiquette activée par l'administrateur ; indisponible en session cloud.",
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/commands",
+     "libelle": "Claude Code — commandes",
+     "officielle": true
+    }
+   ],
+   "certitude": "officiel",
+   "impact": "nul",
+   "pour_toi": null,
+   "projets_concernes": [],
+   "action": null,
+   "kb_refs": [
+    "claude-code-commandes-tags"
+   ],
+   "contexte_sections": {},
+   "impact_equipe": null
+  },
+  {
+   "id": "kb-claude-code-parametres-inferenceidpoidc",
+   "ids_bruts": [
+    "kb-claude-code-parametres-inferenceidpoidc"
+   ],
+   "produit": "claude-code",
+   "titre": "Base de référence : réglage `inferenceIdpOidc` ajouté (connexion à une passerelle LLM avec le compte d'entreprise)",
+   "version": "2.1.347",
+   "date_publication": null,
+   "type": "nouveaute",
+   "resume": "Fiche ajoutée à la catégorie paramètres : `inferenceIdpOidc` (avec `ANTHROPIC_BASE_URL` dans `env`) fait connecter les développeurs à une passerelle LLM par le fournisseur d'identité OIDC de l'entreprise, sans script `apiKeyHelper` ; demande Claude Code 2.1.347 ou plus.",
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/settings-reference",
+     "libelle": "Claude Code — référence des réglages",
+     "officielle": true
+    }
+   ],
+   "certitude": "officiel",
+   "impact": "nul",
+   "pour_toi": null,
+   "projets_concernes": [],
+   "action": null,
+   "kb_refs": [
+    "claude-code-parametres-inferenceidpoidc"
+   ],
+   "contexte_sections": {},
+   "impact_equipe": null
+  }
+ ],
+ "ecartes": [
+  {
+   "id": "x-2132616929240309832",
+   "raison": "post X sans rapport"
+  },
+  {
+   "id": "https://claude.com/blog/introducing-reseller-program",
+   "raison": "programme de revente et partenariats commerciaux au Japon et en Corée, sans lien avec les outils ni leurs conditions d'usage (D24)"
+  }
+ ],
+ "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e"
+}
