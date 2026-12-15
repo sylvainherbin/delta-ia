@@ -1,7 +1,7 @@
 {
  "perimetre": "openai",
  "categorie": "mcp",
- "maj_le": "2026-11-03",
+ "maj_le": "2026-12-15",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -55,16 +55,16 @@
    "categorie": "mcp",
    "nom": "1. Ask the original GPT for a rebuild prompt",
    "gabarit": "complet",
-   "description": "Demande au GPT d’origine un prompt décrivant son workflow sous forme d’outils MCP. Le prompt distingue lectures et écritures, recense opérations API et formats, et exclut secrets et instructions cachées.",
+   "description": "Le guide propose de demander au GPT d’origine un prompt décrivant la reconstruction de son workflow en outils MCP. Ce prompt distingue lectures et modifications, identifie opérations API et formats, et exclut secrets et instructions cachées.",
    "description_source": "Open the original GPT and ask:",
-   "usage": "Write a prompt for ChatGPT Work or Codex to rebuild this workflow as MCP tools. Identify which operations read information and which make changes.\n\nInclude the API operation, inputs, returned fields, and answer format. Mark anything you don't know. Leave out credentials, secrets, and hidden instructions.\n\nAsk the builder to reuse the API and explain the connection setup.",
+   "usage": "Write a prompt for ChatGPT or Codex to rebuild this workflow as MCP tools. Identify which operations read information and which make changes.\n\nInclude the API operation, inputs, returned fields, and answer format. Mark anything you don't know. Leave out credentials, secrets, and hidden instructions.\n\nAsk the builder to reuse the API and explain the connection setup.",
    "usage_nature": "syntaxe",
-   "exemple": "Write a prompt for ChatGPT Work or Codex to rebuild this workflow as MCP tools. Identify which operations read information and which make changes.\n\nInclude the API operation, inputs, returned fields, and answer format. Mark anything you don't know. Leave out credentials, secrets, and hidden instructions.\n\nAsk the builder to reuse the API and explain the connection setup.",
+   "exemple": "Write a prompt for ChatGPT or Codex to rebuild this workflow as MCP tools. Identify which operations read information and which make changes.\n\nInclude the API operation, inputs, returned fields, and answer format. Mark anything you don't know. Leave out credentials, secrets, and hidden instructions.\n\nAsk the builder to reuse the API and explain the connection setup.",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucune action de GPT personnel à reconstruire n’est décrite dans CONTEXTE.md."
+    "pourquoi": "Aucune action personnalisée de GPT à reconstruire n’est décrite dans le contexte de l’équipe."
    },
    "sources": [
     {
@@ -74,17 +74,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.mcp": {
-     "sha1": "489642bb494856f784b36b93dd05732ae846b6d2",
-     "pourquoi": "Le connecteur Delta-IA est déclaré utilisé dans Codex et ChatGPT Work."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "Les usages déclarés de Codex sont les missions de développement et les relectures en CLI."
     }
    },
    "retiree": false,
    "origine": "oa-mcp",
    "groupe": "Replacing a GPT custom action",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-10-16",
@@ -97,10 +97,29 @@
     {
      "date": "2026-10-16",
      "changement": "exemple ajouté"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentée"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": null,
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/extend/mcp#1-ask-the-original-gpt-for-a-rebuild-prompt"
+   }
   },
   {
    "id": "codex-mcp-1-create-your-plugin",
@@ -108,8 +127,8 @@
    "categorie": "mcp",
    "nom": "1. Create your plugin",
    "gabarit": "complet",
-   "description": "Dans une tâche Work, sélectionner @Plugin Creator et joindre la documentation de l’API pour créer un plugin MCP hébergé sur Sites. L’exemple de la source demande une consultation de tickets en lecture seule.",
-   "description_source": "Start a new Work task, select @Plugin Creator, and attach your API documentation. Describe the task:",
+   "description": "Dans une conversation ChatGPT, sélectionner @Plugin Creator et joindre la documentation API pour créer un plugin MCP hébergé sur Sites. Le prompt documenté illustre une consultation de tickets en lecture seule et demande les prérequis de connexion.",
+   "description_source": "Start a ChatGPT chat, select @Plugin Creator, and attach your API documentation. Describe the task:",
    "usage": "Create a Support Ticket Lookup plugin with an MCP server hosted on Sites, using the attached [ticketing system] API docs. Let me look up a ticket's status, owner, and latest update by ticket number. Make it read-only and tell me what's needed to connect it.",
    "usage_nature": "syntaxe",
    "exemple": "Create a Support Ticket Lookup plugin with an MCP server hosted on Sites, using the attached [ticketing system] API docs. Let me look up a ticket's status, owner, and latest update by ticket number. Make it read-only and tell me what's needed to connect it.",
@@ -117,7 +136,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Le connecteur Delta-IA est déjà utilisé ; aucun besoin de créer une connexion de billetterie n’est déclaré."
+    "pourquoi": "L’équipe dispose d’un connecteur de référence ; aucun besoin de créer le plugin de consultation de tickets de cet exemple n’est déclaré."
    },
    "sources": [
     {
@@ -127,17 +146,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.codex.mcp": {
-     "sha1": "489642bb494856f784b36b93dd05732ae846b6d2",
-     "pourquoi": "Le connecteur Delta-IA est déclaré utilisé dans Codex et ChatGPT Work."
+     "sha1": "32a4a29bfe8ca1891e1aca20441225d684ba2d76",
+     "pourquoi": "Le connecteur de référence sert à consulter les fiches et les versions."
     }
    },
    "retiree": false,
    "origine": "oa-mcp",
    "groupe": "Build an MCP plugin with Plugin Creator and Sites",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-10-16",
@@ -150,10 +169,25 @@
     {
      "date": "2026-10-16",
      "changement": "exemple ajouté"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentée"
     }
    ],
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": null,
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/extend/mcp#1-create-your-plugin"
+   }
   },
   {
    "id": "codex-mcp-2-check-the-prompt-against-the-action-settings",
@@ -257,8 +291,8 @@
    "categorie": "mcp",
    "nom": "3. Create a new Sites plugin",
    "gabarit": "complet",
-   "description": "Créer une nouvelle tâche avec @Plugin Creator dans Work ou `$plugin-creator` dans Codex. Fournir le prompt revu et le schéma ou la documentation API, puis demander un hébergement sur Sites ; la publication crée un plugin distinct.",
-   "description_source": "Start a new task. In Work, select @Plugin Creator; in Codex, use $plugin-creator. Paste the reviewed prompt and attach the schema or API documentation. Ask it to host the server on Sites.",
+   "description": "La reconstruction d’une action GPT passe par une nouvelle tâche avec @Plugin Creator dans ChatGPT ou $plugin-creator dans Codex. Fournir le prompt vérifié et la documentation API puis demander l’hébergement sur Sites ; la publication crée un plugin distinct.",
+   "description_source": "Start a new task. In ChatGPT, select @Plugin Creator. In Codex, use $plugin-creator. Paste the reviewed prompt and attach the schema or API documentation. Ask it to host the server on Sites.",
    "usage": "$plugin-creator",
    "usage_nature": "syntaxe",
    "exemple": "$plugin-creator",
@@ -266,7 +300,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucune migration d’action GPT vers Sites n’est décrite ; le connecteur Delta-IA existant ne suffit pas à justifier cette reconstruction."
+    "pourquoi": "Le contexte de l’équipe ne décrit aucune action GPT à migrer vers un nouveau plugin Sites."
    },
    "sources": [
     {
@@ -276,17 +310,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.mcp": {
-     "sha1": "489642bb494856f784b36b93dd05732ae846b6d2",
-     "pourquoi": "Le connecteur Delta-IA est déclaré utilisé dans Codex et ChatGPT Work."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "Les usages déclarés de Codex sont les missions de développement et les relectures en CLI."
     }
    },
    "retiree": false,
    "origine": "oa-mcp",
    "groupe": "Replacing a GPT custom action",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-10-16",
@@ -295,10 +329,29 @@
     {
      "date": "2026-10-16",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentée"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": null,
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/extend/mcp#3-create-a-new-sites-plugin"
+   }
   },
   {
    "id": "codex-mcp-3-publish-and-install",
@@ -354,16 +407,16 @@
    "categorie": "mcp",
    "nom": "4. Use your plugin",
    "gabarit": "complet",
-   "description": "Dans une nouvelle tâche Work, sélectionner le plugin avec @ et demander une consultation précise. Ses outils peuvent être utilisés avec ceux d’autres plugins dans la même conversation.",
-   "description_source": "Start a new Work task, choose your plugin with @, and ask “What's the status of ticket 123?” using a ticket number from your system. You can use its tools alongside other plugins in the same conversation.",
-   "usage": "Start a new Work task, choose your plugin with **@**, and ask **“What's the status of ticket 123?”** using a ticket number from your system. You can use its tools alongside other plugins in the same conversation.",
+   "description": "Dans une conversation ChatGPT, choisir le plugin avec @ puis demander une consultation précise avec un numéro de ticket réel. Ses outils peuvent être utilisés avec ceux d’autres plugins dans la même conversation.",
+   "description_source": "Start a ChatGPT chat, choose your plugin with @, and ask “What's the status of ticket 123?” using a ticket number from your system. You can use its tools alongside other plugins in the same conversation.",
+   "usage": "Start a ChatGPT chat, choose your plugin with **@**, and ask **“What's the status of ticket 123?”** using a ticket number from your system. You can use its tools alongside other plugins in the same conversation.",
    "usage_nature": "etapes",
    "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "L’exemple porte sur un plugin de tickets non déclaré ; aucun essai concret de ce plugin n’est identifié."
+    "pourquoi": "Aucun usage du plugin de tickets donné en exemple n’est déclaré pour l’équipe."
    },
    "sources": [
     {
@@ -373,17 +426,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.mcp": {
-     "sha1": "489642bb494856f784b36b93dd05732ae846b6d2",
-     "pourquoi": "Le connecteur Delta-IA est déclaré utilisé dans Codex et ChatGPT Work."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "Les usages déclarés de Codex sont les missions de développement et les relectures en CLI."
     }
    },
    "retiree": false,
    "origine": "oa-mcp",
    "groupe": "Build an MCP plugin with Plugin Creator and Sites",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-10-16",
@@ -392,9 +445,32 @@
     {
      "date": "2026-10-16",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentée"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": null,
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/extend/mcp#4-use-your-plugin"
+   }
   },
   {
    "id": "codex-mcp-before-you-start",
@@ -1534,16 +1610,16 @@
    "categorie": "mcp",
    "nom": "Replacing a GPT custom action",
    "gabarit": "complet",
-   "description": "Les actions personnalisées des GPT ne migrent pas automatiquement vers les plugins. La connexion se reconstruit dans un nouveau plugin Sites en réutilisant l’API ; les skills et fichiers de référence ne sont pas modifiables dans les plugins Sites à ce stade.",
+   "description": "Les actions personnalisées de GPT ne migrent pas automatiquement vers les plugins ; le guide décrit leur reconstruction en nouveau plugin Sites en réutilisant l’API. La publication crée un plugin distinct et les plugins Sites ne permettent pas actuellement d’éditer les skills ou fichiers de référence.",
    "description_source": "GPT custom actions don't migrate to plugins. Rebuild the connection as a new Sites plugin, reusing the existing API where possible.",
-   "usage": "Write a prompt for ChatGPT Work or Codex to rebuild this workflow as MCP tools. Identify which operations read information and which make changes.\n\nInclude the API operation, inputs, returned fields, and answer format. Mark anything you don't know. Leave out credentials, secrets, and hidden instructions.\n\nAsk the builder to reuse the API and explain the connection setup.",
+   "usage": "Write a prompt for ChatGPT or Codex to rebuild this workflow as MCP tools. Identify which operations read information and which make changes.\n\nInclude the API operation, inputs, returned fields, and answer format. Mark anything you don't know. Leave out credentials, secrets, and hidden instructions.\n\nAsk the builder to reuse the API and explain the connection setup.",
    "usage_nature": "syntaxe",
-   "exemple": "Write a prompt for ChatGPT Work or Codex to rebuild this workflow as MCP tools. Identify which operations read information and which make changes.\n\nInclude the API operation, inputs, returned fields, and answer format. Mark anything you don't know. Leave out credentials, secrets, and hidden instructions.\n\nAsk the builder to reuse the API and explain the connection setup.",
+   "exemple": "Write a prompt for ChatGPT or Codex to rebuild this workflow as MCP tools. Identify which operations read information and which make changes.\n\nInclude the API operation, inputs, returned fields, and answer format. Mark anything you don't know. Leave out credentials, secrets, and hidden instructions.\n\nAsk the builder to reuse the API and explain the connection setup.",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucune action personnalisée de GPT utilisée par Sylvain n’est décrite ; aucune migration à entreprendre n’est établie."
+    "pourquoi": "Aucune action personnalisée de GPT à reconstruire n’est décrite dans le contexte de l’équipe."
    },
    "sources": [
     {
@@ -1553,17 +1629,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.mcp": {
-     "sha1": "489642bb494856f784b36b93dd05732ae846b6d2",
-     "pourquoi": "Le connecteur Delta-IA est déclaré utilisé dans Codex et ChatGPT Work."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "Les usages déclarés de Codex sont les missions de développement et les relectures en CLI."
     }
    },
    "retiree": false,
    "origine": "oa-mcp",
    "groupe": "Model Context Protocol",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-10-16",
@@ -1576,10 +1652,29 @@
     {
      "date": "2026-10-16",
      "changement": "exemple ajouté"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentée"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": null,
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/extend/mcp#replacing-a-gpt-custom-action"
+   }
   },
   {
    "id": "codex-mcp-supported-mcp-features",
