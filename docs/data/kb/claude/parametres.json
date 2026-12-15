@@ -107,7 +107,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Le conseiller Opus est aujourd'hui réglé avant chaque mission par `regler-advisor` puis `advisorModel` est retiré des réglages globaux : `claude --advisor opus` dans la ligne de lancement d'une session durable le limiterait à elle, reste à vérifier s'il tient après le `/clear` de `mission-dev`."
+    "pourquoi": "Relecteur-sonnet (claude-sonnet-5-5, relecture-diff) : relire un diff avec `claude --advisor opus`, limité à la session sans toucher `advisorModel`, puis comparer constats et consommation ; l'advisor compte dans les limites du forfait."
    },
    "sources": [
     {
@@ -120,7 +120,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI flags",
-   "maj_le": "2026-10-29",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-09-23",
@@ -196,50 +196,98 @@
     {
      "date": "2026-10-29",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`--advisor <model>` active l'outil advisor côté serveur pour la session et prime sur le réglage `advisorModel` pour cette session ; `fable` exige un accès Fable.",
+       "source": "https://code.claude.com/docs/en/cli-reference",
+       "releve_le": "2026-10-29",
+       "caduc_si": "La référence CLI retire l'option ou change sa priorité sur `advisorModel`."
+      },
+      {
+       "affirmation": "La formule validée pour les missions de construction de trading-sim est Sonnet avec Opus en conseiller ; le conseiller est réactivé avant chaque mission puis `advisorModel` est retiré des réglages globaux.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-29",
+       "caduc_si": "La formule Sonnet + conseiller Opus est abandonnée ou `advisorModel` n'est plus géré ainsi."
+      },
+      {
+       "affirmation": "`mission-dev` vide le contexte du dev par `/clear` et règle le conseiller, qui ne survit pas à un `/clear`.",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-10-29",
+       "caduc_si": "Le conseiller survit à `/clear` ou `mission-dev` ne règle plus le conseiller."
+      },
+      {
+       "affirmation": "Chaque session durable exécute `claude --resume <id> --remote-control <nom>` avec un modèle, un effort et des réglages de lancement propres à son rôle.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-29",
+       "caduc_si": "Les sessions durables ne sont plus lancées par une ligne de commande propre à chaque rôle."
+      }
+     ],
+     "raison": "section:optimisation.pistes"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Le conseiller Opus est aujourd'hui réglé avant chaque mission par `regler-advisor` puis `advisorModel` est retiré des réglages globaux : `claude --advisor opus` dans la ligne de lancement d'une session durable le limiterait à elle, reste à vérifier s'il tient après le `/clear` de `mission-dev`."
+     },
+     "raison": "section:optimisation.pistes"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "relecteur-sonnet : claude-sonnet-5-5 en effort high pour relecture-diff."
+    },
     "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Formule Sonnet + conseiller Opus ; conseiller réactivé avant chaque mission, puis advisorModel retiré des réglages globaux."
-    },
-    "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "mission-dev vide le contexte par /clear et règle le conseiller, qui ne survit pas à /clear."
-    },
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables lancées par `claude --resume … --remote-control` avec des réglages propres à chaque rôle."
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Priorité de veille : modèles, efforts et limites utiles à l'équipe."
     }
    },
    "provenance": [
     {
-     "affirmation": "`--advisor <model>` active l'outil advisor côté serveur pour la session et prime sur le réglage `advisorModel` pour cette session ; `fable` exige un accès Fable.",
+     "affirmation": "`--advisor <model>` active l'outil advisor côté serveur pour la session, avec `fable`, `opus`, `sonnet` ou un identifiant complet, et prime sur `advisorModel` pour cette session ; exemple documenté : `claude --advisor opus`.",
      "source": "https://code.claude.com/docs/en/cli-reference",
-     "releve_le": "2026-10-29",
+     "releve_le": "2026-12-15",
      "caduc_si": "La référence CLI retire l'option ou change sa priorité sur `advisorModel`."
     },
     {
-     "affirmation": "La formule validée pour les missions de construction de trading-sim est Sonnet avec Opus en conseiller ; le conseiller est réactivé avant chaque mission puis `advisorModel` est retiré des réglages globaux.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-29",
-     "caduc_si": "La formule Sonnet + conseiller Opus est abandonnée ou `advisorModel` n'est plus géré ainsi."
+     "affirmation": "Avec Sonnet 5.5 comme modèle principal, les advisors acceptés sont Fable, Opus 5 ou ultérieur et Sonnet 5.5 ; sur abonnement, l'usage de l'advisor compte dans les limites du forfait (Fable sur crédits d'usage selon le forfait).",
+     "source": "https://code.claude.com/docs/en/advisor",
+     "releve_le": "2026-12-15",
+     "caduc_si": "Le tableau des appariements ou la section Cost de la page change."
     },
     {
-     "affirmation": "`mission-dev` vide le contexte du dev par `/clear` et règle le conseiller, qui ne survit pas à un `/clear`.",
-     "source": "contexte:methode.missions",
-     "releve_le": "2026-10-29",
-     "caduc_si": "Le conseiller survit à `/clear` ou `mission-dev` ne règle plus le conseiller."
-    },
-    {
-     "affirmation": "Chaque session durable exécute `claude --resume <id> --remote-control <nom>` avec un modèle, un effort et des réglages de lancement propres à son rôle.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-29",
-     "caduc_si": "Les sessions durables ne sont plus lancées par une ligne de commande propre à chaque rôle."
+     "affirmation": "Le relecteur-sonnet relit les diffs avec claude-sonnet-5-5 en effort high.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-15",
+     "caduc_si": "Le couple du relecteur-sonnet change dans le tableau des rôles."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-sonnet",
+     "chef-dev"
+    ],
+    "outil": "Claude Code (advisor)",
+    "niveau": "surveiller",
+    "action": "Essayer une relecture de diff avec `claude --advisor opus` et comparer constats et consommation à une relecture sans advisor.",
+    "commande": "claude --advisor opus",
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-parametres-advisormodel",
@@ -3748,8 +3796,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Tes sessions durables `claude-session@<nom>` ont déjà des options de lancement par rôle et tu tapes `/compact` à la main : ajouter `--autocompact` à la ligne d'une seule session permet de comparer, sans toucher aux réglages globaux."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit ni habitude de compaction ni gêne liée à la fenêtre de contexte dans les sessions de l'équipe : aucun essai à rattacher."
    },
    "sources": [
     {
@@ -3762,7 +3810,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI flags",
-   "maj_le": "2026-10-29",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3832,40 +3880,65 @@
     {
      "date": "2026-10-29",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`--autocompact` fixe la fenêtre d'auto-compaction pour la session sans changer les réglages enregistrés, accepte les valeurs de `/autocompact` et demande Claude Code v2.1.221 ou plus récent.",
+       "source": "https://code.claude.com/docs/en/cli-reference",
+       "releve_le": "2026-10-29",
+       "caduc_si": "L'option est retirée ou renommée, ou son effet limité à la session change."
+      },
+      {
+       "affirmation": "Chaque session Claude Code durable est un service `claude-session@<nom>` qui exécute `claude --resume <id> --remote-control <nom>` avec des réglages de lancement propres à son rôle.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-29",
+       "caduc_si": "Les sessions durables n'ont plus de ligne de lancement propre à chaque rôle."
+      },
+      {
+       "affirmation": "Les commandes tapées relevées le 25/09 comprennent `/btw`, `/remote-control` et `/compact`.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-29",
+       "caduc_si": "Un nouveau relevé ne montre plus `/compact` parmi les commandes tapées."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Tes sessions durables `claude-session@<nom>` ont déjà des options de lancement par rôle et tu tapes `/compact` à la main : ajouter `--autocompact` à la ligne d'une seule session permet de comparer, sans toucher aux réglages globaux."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables lancées par un service, avec des options de lancement propres à chaque rôle."
-    },
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Le relevé d'usage montre `/compact` parmi les commandes tapées."
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Sessions Claude et Codex décrites sans pratique de compaction ni réglage de lancement par session."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "`--autocompact` fixe la fenêtre d'auto-compaction pour la session sans changer les réglages enregistrés, accepte les valeurs de `/autocompact` et demande Claude Code v2.1.221 ou plus récent.",
-     "source": "https://code.claude.com/docs/en/cli-reference",
-     "releve_le": "2026-10-29",
-     "caduc_si": "L'option est retirée ou renommée, ou son effet limité à la session change."
-    },
-    {
-     "affirmation": "Chaque session Claude Code durable est un service `claude-session@<nom>` qui exécute `claude --resume <id> --remote-control <nom>` avec des réglages de lancement propres à son rôle.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-29",
-     "caduc_si": "Les sessions durables n'ont plus de ligne de lancement propre à chaque rôle."
-    },
-    {
-     "affirmation": "Les commandes tapées relevées le 25/09 comprennent `/btw`, `/remote-control` et `/compact`.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-29",
-     "caduc_si": "Un nouveau relevé ne montre plus `/compact` parmi les commandes tapées."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "--autocompact",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-parametres-autocompactenabled",
@@ -3931,7 +4004,7 @@
    "categorie": "parametres",
    "nom": "autoCompactWindow",
    "gabarit": "court",
-   "description": "Réglage qui fixe, en jetons (de 100000 à 1000000, plafonné à la fenêtre du modèle), jusqu'où le contexte se remplit avant la compaction automatique ; non défini par défaut, Claude Code prend une fenêtre adaptée au modèle, et `--autocompact` ou `/autocompact` (rangé sous `modelSettings`) priment sur lui.",
+   "description": "Réglage qui fixe, en jetons (de 100000 à 1000000, plafonné à la fenêtre du modèle), jusqu'où le contexte se remplit avant la compaction automatique ; non défini par défaut, Claude Code prend une fenêtre adaptée au modèle, et `--autocompact` ou `/autocompact` priment sur lui.",
    "description_source": "Set how full the context window gets before Claude Code compacts automatically.",
    "usage": "{\n  \"autoCompactWindow\": 500000\n}",
    "usage_nature": "syntaxe",
@@ -3939,8 +4012,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Tes sessions durables sont reprises par `claude --resume` et tu compactes à la main avec `/compact` : poser une valeur dans le `.claude/settings.json` d'un projet permettrait de choisir quand la compaction automatique se déclenche, sans toucher aux autres projets."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit ni habitude de compaction ni problème de fenêtre de contexte dans les sessions de l'équipe : aucun réglage à poser."
    },
    "sources": [
     {
@@ -3953,7 +4026,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Memory and context",
-   "maj_le": "2026-10-29",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4027,41 +4100,66 @@
     {
      "date": "2026-10-29",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`autoCompactWindow` fixe, de 100000 à 1000000 jetons, le remplissage du contexte avant la compaction automatique ; portée : tout fichier de réglages ; `--autocompact` prime sur lui pour une session.",
+       "source": "https://code.claude.com/docs/en/settings-reference#autocompactwindow",
+       "releve_le": "2026-10-29",
+       "caduc_si": "Le réglage est retiré ou renommé, ou ses bornes et priorités changent."
+      },
+      {
+       "affirmation": "Chaque session Claude Code durable est un service systemd qui exécute `claude --resume <id> --remote-control <nom>` dans une session tmux dédiée.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-29",
+       "caduc_si": "Les sessions durables cessent d'être reprises par `claude --resume`."
+      },
+      {
+       "affirmation": "Les commandes tapées relevées le 25/09 comprennent `/compact`.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-29",
+       "caduc_si": "Un nouveau relevé montre que `/compact` n'est plus utilisé."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Tes sessions durables sont reprises par `claude --resume` et tu compactes à la main avec `/compact` : poser une valeur dans le `.claude/settings.json` d'un projet permettrait de choisir quand la compaction automatique se déclenche, sans toucher aux autres projets."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables reprises par `claude --resume`, où le contexte s'accumule."
-    },
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Le relevé d'usage montre `/compact` parmi les commandes tapées."
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Sessions Claude et Codex décrites sans pratique de compaction."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "`autoCompactWindow` fixe, de 100000 à 1000000 jetons, le remplissage du contexte avant la compaction automatique ; portée : tout fichier de réglages ; `--autocompact` prime sur lui pour une session.",
-     "source": "https://code.claude.com/docs/en/settings-reference#autocompactwindow",
-     "releve_le": "2026-10-29",
-     "caduc_si": "Le réglage est retiré ou renommé, ou ses bornes et priorités changent."
-    },
-    {
-     "affirmation": "Chaque session Claude Code durable est un service systemd qui exécute `claude --resume <id> --remote-control <nom>` dans une session tmux dédiée.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-29",
-     "caduc_si": "Les sessions durables cessent d'être reprises par `claude --resume`."
-    },
-    {
-     "affirmation": "Les commandes tapées relevées le 25/09 comprennent `/compact`.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-29",
-     "caduc_si": "Un nouveau relevé montre que `/compact` n'est plus utilisé."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "autoCompactWindow",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/settings-reference#autocompactwindow"
+   }
   },
   {
    "id": "claude-code-parametres-autoconnectide",
@@ -4121,7 +4219,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Compte et quotas : tes sessions durables reprendraient seules à la remise à zéro et entameraient aussitôt la nouvelle fenêtre ; vérifie la ligne « Continue automatically at usage limit » de `/config`."
+    "pourquoi": "Compte et quotas : par défaut, une session arrêtée par une limite reprendrait seule à la remise à zéro et entamerait la nouvelle fenêtre, alors que les limites de chaque compte servent à planifier ; vérifie sur chaque compte la ligne « Continue automatically at usage limit » de `/config`."
    },
    "sources": [
     {
@@ -4134,7 +4232,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Interface and terminal",
-   "maj_le": "2026-10-29",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4217,17 +4315,65 @@
     {
      "date": "2026-10-29",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Avec `true` (défaut), après l'arrêt d'une session par une limite d'usage claude.ai, Claude Code attend dans la session ouverte et reprend la tâche après la remise à zéro ; v2.1.234 ou plus récent.",
+       "source": "https://code.claude.com/docs/en/settings-reference#autocontinueatusagelimit",
+       "releve_le": "2026-10-29",
+       "caduc_si": "La documentation change le comportement, la valeur par défaut ou la version requise."
+      },
+      {
+       "affirmation": "La clé n'est lue que dans les réglages utilisateur, `--settings` et gérés ; un fichier de projet ou local qui la pose désactive la fonction ; elle apparaît dans `/config` comme « Continue automatically at usage limit ».",
+       "source": "https://code.claude.com/docs/en/settings-reference#autocontinueatusagelimit",
+       "releve_le": "2026-10-29",
+       "caduc_si": "La portée de la clé ou son libellé dans `/config` change."
+      },
+      {
+       "affirmation": "Les limites d'usage (hebdomadaire et Fable) font partie des frictions récurrentes observées.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-29",
+       "caduc_si": "CONTEXTE.md retire les limites d'usage des frictions récurrentes."
+      },
+      {
+       "affirmation": "Les sessions Claude Code durables tournent sous tmux comme services systemd et sont pilotées depuis l'iPhone par Remote Control.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-29",
+       "caduc_si": "Les sessions durables cessent de tourner sous tmux ou d'être pilotées à distance."
+      }
+     ],
+     "raison": "section:methode.travail"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Compte et quotas : tes sessions durables reprendraient seules à la remise à zéro et entameraient aussitôt la nouvelle fenêtre ; vérifie la ligne « Continue automatically at usage limit » de `/config`."
+     },
+     "raison": "section:methode.travail"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Les limites d'usage (hebdomadaire et Fable) figurent parmi les frictions récurrentes."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Plusieurs comptes Claude ; leurs limites et remises servent à planifier le travail."
     },
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables sous tmux, pilotées depuis l'iPhone : une reprise automatique s'y ferait sans témoin."
+    "optimisation.pistes": {
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Priorité : limites utiles à l'équipe, qui changent la capacité de livrer, relire ou poser un lot."
     }
    },
    "exemple_origine": "compose",
@@ -4235,29 +4381,32 @@
     {
      "affirmation": "Avec `true` (défaut), après l'arrêt d'une session par une limite d'usage claude.ai, Claude Code attend dans la session ouverte et reprend la tâche après la remise à zéro ; v2.1.234 ou plus récent.",
      "source": "https://code.claude.com/docs/en/settings-reference#autocontinueatusagelimit",
-     "releve_le": "2026-10-29",
+     "releve_le": "2026-12-15",
      "caduc_si": "La documentation change le comportement, la valeur par défaut ou la version requise."
     },
     {
      "affirmation": "La clé n'est lue que dans les réglages utilisateur, `--settings` et gérés ; un fichier de projet ou local qui la pose désactive la fonction ; elle apparaît dans `/config` comme « Continue automatically at usage limit ».",
      "source": "https://code.claude.com/docs/en/settings-reference#autocontinueatusagelimit",
-     "releve_le": "2026-10-29",
+     "releve_le": "2026-12-15",
      "caduc_si": "La portée de la clé ou son libellé dans `/config` change."
     },
     {
-     "affirmation": "Les limites d'usage (hebdomadaire et Fable) font partie des frictions récurrentes observées.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-29",
-     "caduc_si": "CONTEXTE.md retire les limites d'usage des frictions récurrentes."
-    },
-    {
-     "affirmation": "Les sessions Claude Code durables tournent sous tmux comme services systemd et sont pilotées depuis l'iPhone par Remote Control.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-29",
-     "caduc_si": "Les sessions durables cessent de tourner sous tmux ou d'être pilotées à distance."
+     "affirmation": "Plusieurs comptes Claude participent au développement ; les limites et remises de chaque compte servent à planifier le travail.",
+     "source": "contexte:config.claude-code",
+     "releve_le": "2026-12-15",
+     "caduc_si": "CONTEXTE.md ne rattache plus la planification aux limites des comptes Claude."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "chef-dev"
+    ],
+    "outil": "autoContinueAtUsageLimit",
+    "niveau": "agir",
+    "action": "Vérifier sur chaque compte Claude la ligne « Continue automatically at usage limit » de `/config` et décider si la reprise automatique à la remise à zéro convient à la planification.",
+    "commande": "/config",
+    "url": "https://code.claude.com/docs/en/settings-reference#autocontinueatusagelimit"
+   }
   },
   {
    "id": "claude-code-parametres-autoinstallideextension",
@@ -4678,7 +4827,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Tu mets Claude Code à jour avec `claude update`, qui suit ce canal : `stable` éviterait qu'une version à régression touche d'un coup tes sessions durables et la chaîne de nuit D70. Effet de bord : passer à `stable` dans `/config` demande d'accepter un retour en arrière ou fixe `minimumVersion`."
+    "pourquoi": "La chaîne de nuit lance les étapes Claude à 04 h 00 : `\"autoUpdatesChannel\": \"stable\"` dans les réglages utilisateur de son compte lui éviterait une version à régression majeure ; choisi dans `/config`, ce passage demande un retour en arrière ou fixe `minimumVersion`."
    },
    "sources": [
     {
@@ -4691,7 +4840,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Updates and versioning",
-   "maj_le": "2026-10-29",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4765,57 +4914,113 @@
     {
      "date": "2026-10-29",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`autoUpdatesChannel` choisit le canal des mises à jour automatiques et de `claude update` : `latest` par défaut, ou `stable`, version d'environ une semaine sans régression majeure.",
+       "source": "https://code.claude.com/docs/en/settings-reference#autoupdateschannel",
+       "releve_le": "2026-10-29",
+       "caduc_si": "La documentation retire ce réglage ou change les canaux ou le défaut."
+      },
+      {
+       "affirmation": "Passer de `latest` à `stable` dans `/config` demande d'autoriser un retour en arrière ou de rester sur la version courante, ce qui pose `minimumVersion`.",
+       "source": "https://code.claude.com/docs/en/settings-reference#autoupdateschannel",
+       "releve_le": "2026-10-29",
+       "caduc_si": "Le changement de canal dans `/config` ne pose plus cette question."
+      },
+      {
+       "affirmation": "`~/.claude.json` contient `autoUpdates: false`, mais Claude Code est mis à jour par `claude update` ; le mécanisme exact est inconnu.",
+       "source": "contexte:config.claude-code.interface",
+       "releve_le": "2026-10-29",
+       "caduc_si": "Sylvain change de méthode de mise à jour."
+      },
+      {
+       "affirmation": "Chaque session Claude Code durable est un service systemd `claude-session@<nom>` à démarrage automatique.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-29",
+       "caduc_si": "Les sessions durables cessent de tourner en services systemd."
+      },
+      {
+       "affirmation": "Le timer `delta-passage.timer` lance chaque jour à 04:00 la chaîne D70, dont les étapes `/delta` et `/delta-kb` passent par Claude Code.",
+       "source": "contexte:methode.chaine-nuit",
+       "releve_le": "2026-10-29",
+       "caduc_si": "La chaîne de nuit n'utilise plus Claude Code ou est arrêtée."
+      }
+     ],
+     "raison": "section:config.claude-code.interface"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Tu mets Claude Code à jour avec `claude update`, qui suit ce canal : `stable` éviterait qu'une version à régression touche d'un coup tes sessions durables et la chaîne de nuit D70. Effet de bord : passer à `stable` dans `/config` demande d'accepter un retour en arrière ou fixe `minimumVersion`."
+     },
+     "raison": "section:config.claude-code.interface"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "La chaîne de nuit lance chaque jour à 04 h 00 les étapes Claude sur la version installée : poser `\"autoUpdatesChannel\": \"stable\"` dans les réglages utilisateur de son compte éviterait d'y recevoir une version à régression majeure, à vérifier par la version installée après `claude update`. Effet de bord : choisi dans `/config`, le passage à `stable` demande d'accepter un retour en arrière ou fixe `minimumVersion`."
+     },
+     "raison": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.interface": {
-     "sha1": "585bf9bde6f77d1a08b743563de158ea53fe1360",
-     "pourquoi": "Mises à jour par `claude update` malgré `autoUpdates: false` ; le canal suivi par cette commande compte."
-    },
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions Claude Code durables en services systemd : une régression les toucherait toutes."
-    },
     "methode.chaine-nuit": {
-     "sha1": "55ede10fc3a20e1689f47e5a626e0a1aa76ead9a",
-     "pourquoi": "La chaîne D70 lance les étapes Claude Code chaque nuit à 04:00 sur la version installée."
+     "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+     "pourquoi": "Le minuteur lance les passages à 04 h 00, étapes de veille Claude comprises."
+    },
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "L'équipe utilise Claude Code en CLI."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "`autoUpdatesChannel` choisit le canal des mises à jour automatiques et de `claude update` : `latest` par défaut, ou `stable`, version d'environ une semaine sans régression majeure.",
+     "affirmation": "`autoUpdatesChannel` choisit le canal des mises à jour automatiques et de `claude update` : `latest` par défaut, ou `stable`, version d'environ une semaine sans les versions à régression majeure.",
      "source": "https://code.claude.com/docs/en/settings-reference#autoupdateschannel",
-     "releve_le": "2026-10-29",
+     "releve_le": "2026-12-15",
      "caduc_si": "La documentation retire ce réglage ou change les canaux ou le défaut."
     },
     {
-     "affirmation": "Passer de `latest` à `stable` dans `/config` demande d'autoriser un retour en arrière ou de rester sur la version courante, ce qui pose `minimumVersion`.",
+     "affirmation": "Passer de `latest` à `stable` dans `/config` demande d'autoriser un retour en arrière ou de rester sur la version courante, ce qui pose `minimumVersion` ; les installations Homebrew ignorent la clé.",
      "source": "https://code.claude.com/docs/en/settings-reference#autoupdateschannel",
-     "releve_le": "2026-10-29",
-     "caduc_si": "Le changement de canal dans `/config` ne pose plus cette question."
+     "releve_le": "2026-12-15",
+     "caduc_si": "Le changement de canal dans `/config` ne pose plus cette question ou Homebrew lit la clé."
     },
     {
-     "affirmation": "`~/.claude.json` contient `autoUpdates: false`, mais Claude Code est mis à jour par `claude update` ; le mécanisme exact est inconnu.",
-     "source": "contexte:config.claude-code.interface",
-     "releve_le": "2026-10-29",
-     "caduc_si": "Sylvain change de méthode de mise à jour."
-    },
-    {
-     "affirmation": "Chaque session Claude Code durable est un service systemd `claude-session@<nom>` à démarrage automatique.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-29",
-     "caduc_si": "Les sessions durables cessent de tourner en services systemd."
-    },
-    {
-     "affirmation": "Le timer `delta-passage.timer` lance chaque jour à 04:00 la chaîne D70, dont les étapes `/delta` et `/delta-kb` passent par Claude Code.",
+     "affirmation": "Le minuteur lance les passages à 04 h 00 ; les étapes de veille Claude et Codex précèdent les étapes de base puis la supervision.",
      "source": "contexte:methode.chaine-nuit",
-     "releve_le": "2026-10-29",
-     "caduc_si": "La chaîne de nuit n'utilise plus Claude Code ou est arrêtée."
+     "releve_le": "2026-12-15",
+     "caduc_si": "La chaîne de nuit n'exécute plus d'étape Claude ou change d'organisation."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "chef-dev"
+    ],
+    "outil": "autoUpdatesChannel",
+    "niveau": "surveiller",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/settings-reference#autoupdateschannel"
+   }
   },
   {
    "id": "claude-code-parametres-availablemodels",
@@ -7701,8 +7906,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Tes sessions durables tournent en Remote Control : `operer refus`, lancé par le hook `PermissionDenied`, pourrait lire `$CLAUDE_CODE_BRIDGE_SESSION_ID` pour rattacher chaque refus à sa session ; vérifie d'abord avec `printenv CLAUDE_CODE_BRIDGE_SESSION_ID` dans un appel Bash d'une session."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit ni session pilotée par Remote Control ni hook qui aurait besoin de l'identifiant de session : rien à rattacher."
    },
    "sources": [
     {
@@ -7715,7 +7920,7 @@
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-10-29",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-09-23",
@@ -7792,40 +7997,65 @@
     {
      "date": "2026-10-29",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`CLAUDE_CODE_BRIDGE_SESSION_ID` est posée dans les sous-processus de Bash et des hooks tant que la session a une connexion Remote Control active, avec l'ID `session_` de son URL claude.ai/code ; v2.1.199 ou plus récent.",
+       "source": "https://code.claude.com/docs/en/env-vars",
+       "releve_le": "2026-10-29",
+       "caduc_si": "La variable disparaît de la documentation ou n'est plus posée dans les hooks."
+      },
+      {
+       "affirmation": "Chaque session Claude Code durable exécute `claude --resume <id> --remote-control <nom>` et est pilotée depuis l'iPhone par Remote Control.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-29",
+       "caduc_si": "CONTEXTE.md ne décrit plus de sessions durables lancées avec Remote Control."
+      },
+      {
+       "affirmation": "Le seul hook actuel est `PermissionDenied` dans `~/.claude/settings.json`, qui lance `operer refus` pour consigner les refus dans OPÉRER.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-29",
+       "caduc_si": "Ce hook est retiré ou ne lance plus `operer refus`."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Tes sessions durables tournent en Remote Control : `operer refus`, lancé par le hook `PermissionDenied`, pourrait lire `$CLAUDE_CODE_BRIDGE_SESSION_ID` pour rattacher chaque refus à sa session ; vérifie d'abord avec `printenv CLAUDE_CODE_BRIDGE_SESSION_ID` dans un appel Bash d'une session."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables lancées avec `--remote-control <nom>`."
-    },
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Seul hook : `PermissionDenied`, qui lance `operer refus`."
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Sessions Claude et Codex décrites sans Remote Control ni hook."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "`CLAUDE_CODE_BRIDGE_SESSION_ID` est posée dans les sous-processus de Bash et des hooks tant que la session a une connexion Remote Control active, avec l'ID `session_` de son URL claude.ai/code ; v2.1.199 ou plus récent.",
-     "source": "https://code.claude.com/docs/en/env-vars",
-     "releve_le": "2026-10-29",
-     "caduc_si": "La variable disparaît de la documentation ou n'est plus posée dans les hooks."
-    },
-    {
-     "affirmation": "Chaque session Claude Code durable exécute `claude --resume <id> --remote-control <nom>` et est pilotée depuis l'iPhone par Remote Control.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-29",
-     "caduc_si": "CONTEXTE.md ne décrit plus de sessions durables lancées avec Remote Control."
-    },
-    {
-     "affirmation": "Le seul hook actuel est `PermissionDenied` dans `~/.claude/settings.json`, qui lance `operer refus` pour consigner les refus dans OPÉRER.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-29",
-     "caduc_si": "Ce hook est retiré ou ne lance plus `operer refus`."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "CLAUDE_CODE_BRIDGE_SESSION_ID",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/env-vars"
+   }
   },
   {
    "id": "claude-code-parametres-claude-code-bs-as-ctrl-backspace",
@@ -8640,8 +8870,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Tes sessions durables tournent chacune dans un tmux dédié : si le plein écran te gêne pour remonter ou copier, lance une session avec `CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN=1` et vérifie que le mode copie de tmux retrouve tout l'historique."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit ni terminal multiplexé ni gêne du rendu plein écran dans les sessions de l'équipe : aucun essai à rattacher."
    },
    "sources": [
     {
@@ -8654,7 +8884,7 @@
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-10-30",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-09-23",
@@ -8733,36 +8963,65 @@
     {
      "date": "2026-10-30",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Réglée à 1, CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN désactive le rendu plein écran et garde la conversation dans le défilement natif du terminal, où le mode copie de tmux fonctionne.",
+       "source": "https://code.claude.com/docs/en/env-vars",
+       "releve_le": "2026-10-30",
+       "caduc_si": "La documentation retire cette variable ou change son effet sur le défilement natif."
+      },
+      {
+       "affirmation": "La variable ne s'applique pas aux sessions d'arrière-plan ouvertes depuis agent view, qui restent en plein écran.",
+       "source": "https://code.claude.com/docs/en/env-vars",
+       "releve_le": "2026-10-30",
+       "caduc_si": "La documentation étend la variable aux sessions d'arrière-plan d'agent view."
+      },
+      {
+       "affirmation": "Les sessions Claude Code durables sont des services `claude-session@<nom>` qui lancent une session tmux dédiée exécutant `claude --resume <id> --remote-control <nom>`.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-30",
+       "caduc_si": "Les sessions Claude Code cessent de tourner sous tmux."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Tes sessions durables tournent chacune dans un tmux dédié : si le plein écran te gêne pour remonter ou copier, lance une session avec `CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN=1` et vérifie que le mode copie de tmux retrouve tout l'historique."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Chaque session Claude Code durable s'exécute dans une session tmux dédiée (`tmux -L <nom>`) lancée par `claude-session@<nom>`."
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Sessions Claude décrites sans tmux ni préférence de rendu."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "Réglée à 1, CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN désactive le rendu plein écran et garde la conversation dans le défilement natif du terminal, où le mode copie de tmux fonctionne.",
-     "source": "https://code.claude.com/docs/en/env-vars",
-     "releve_le": "2026-10-30",
-     "caduc_si": "La documentation retire cette variable ou change son effet sur le défilement natif."
-    },
-    {
-     "affirmation": "La variable ne s'applique pas aux sessions d'arrière-plan ouvertes depuis agent view, qui restent en plein écran.",
-     "source": "https://code.claude.com/docs/en/env-vars",
-     "releve_le": "2026-10-30",
-     "caduc_si": "La documentation étend la variable aux sessions d'arrière-plan d'agent view."
-    },
-    {
-     "affirmation": "Les sessions Claude Code durables sont des services `claude-session@<nom>` qui lancent une session tmux dédiée exécutant `claude --resume <id> --remote-control <nom>`.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-30",
-     "caduc_si": "Les sessions Claude Code cessent de tourner sous tmux."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/env-vars"
+   }
   },
   {
    "id": "claude-code-parametres-claude-code-disable-artifact",

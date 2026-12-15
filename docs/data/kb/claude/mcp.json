@@ -706,8 +706,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Gmail, Drive, Calendar, Canva et GoDaddy sont connectés mais jamais appelés dans Claude Code, et le connecteur Vercel, utilisé ponctuellement, a déjà été refermé puis réautorisé. Les couper dans `/mcp` les mettrait hors circuit sans perdre leur configuration. Il faut d'abord vérifier que ces connecteurs de compte claude.ai se désactivent bien depuis ce panneau."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit que le connecteur de référence, consulté avant chaque choix de commande ou de modèle, et aucun serveur à mettre hors circuit : rien à désactiver à ce jour."
    },
    "sources": [
     {
@@ -720,7 +720,7 @@
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Installing MCP servers",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-09-23",
@@ -752,41 +752,66 @@
      "changement": "description corrigée",
      "avant": "Dans le panneau `/mcp`, un serveur peut être désactivé sans perdre sa configuration : Claude Code cesse de s'y connecter mais le garde dans la liste, marqué désactivé.",
      "raison": "recommentaire D128 : Les sections optimisation.pistes (piste 9) et config.claude-code.mcp, désormais citées, fondent le verdict tester ; une réserve s'ajoute sur la prise en charge des connecteurs de"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Désactiver un serveur dans le panneau /mcp empêche Claude Code de s'y connecter sans perdre sa configuration ; le serveur reste listé, marqué désactivé.",
+       "source": "https://code.claude.com/docs/en/mcp#disable-a-server-without-removing-it",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation retire cette bascule du panneau /mcp ou change son effet sur la configuration."
+      },
+      {
+       "affirmation": "Gmail, Drive, Calendar, Canva et GoDaddy sont connectés mais jamais appelés dans Claude Code.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Un de ces connecteurs est utilisé dans Claude Code ou retiré du compte."
+      },
+      {
+       "affirmation": "Le connecteur claude.ai Vercel a été refermé par Sylvain le 24/09 après un usage ponctuel, puis de nouveau autorisé ; il apparaît Connected dans claude mcp list.",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le connecteur Vercel est supprimé du compte ou n'apparaît plus dans claude mcp list."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Gmail, Drive, Calendar, Canva et GoDaddy sont connectés mais jamais appelés dans Claude Code, et le connecteur Vercel, utilisé ponctuellement, a déjà été refermé puis réautorisé. Les couper dans `/mcp` les mettrait hors circuit sans perdre leur configuration. Il faut d'abord vérifier que ces connecteurs de compte claude.ai se désactivent bien depuis ce panneau."
+     },
+     "raison": "section:optimisation.pistes"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 9 : Gmail, Drive, Calendar, Canva et GoDaddy sont connectés mais jamais appelés dans Claude Code."
-    },
     "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "Le connecteur Vercel a été refermé après un usage ponctuel puis de nouveau autorisé : ce cas correspond à une désactivation sans suppression."
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Seul le connecteur de référence est décrit, et il sert avant chaque choix : aucun serveur inutile à couper."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "Désactiver un serveur dans le panneau /mcp empêche Claude Code de s'y connecter sans perdre sa configuration ; le serveur reste listé, marqué désactivé.",
-     "source": "https://code.claude.com/docs/en/mcp#disable-a-server-without-removing-it",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation retire cette bascule du panneau /mcp ou change son effet sur la configuration."
-    },
-    {
-     "affirmation": "Gmail, Drive, Calendar, Canva et GoDaddy sont connectés mais jamais appelés dans Claude Code.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Un de ces connecteurs est utilisé dans Claude Code ou retiré du compte."
-    },
-    {
-     "affirmation": "Le connecteur claude.ai Vercel a été refermé par Sylvain le 24/09 après un usage ponctuel, puis de nouveau autorisé ; il apparaît Connected dans claude mcp list.",
-     "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le connecteur Vercel est supprimé du compte ou n'apparaît plus dans claude mcp list."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "/mcp",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/mcp#disable-a-server-without-removing-it"
+   }
   },
   {
    "id": "claude-code-mcp-disable-claude-ai-connectors",
@@ -1219,8 +1244,8 @@
    "disponibilite": "Claude Code 2.1.331 ou plus ; actif avec /login sur Pro, Max et Ultra ; terminal et sessions locales de l'app de bureau (pas claude -p ni les sessions cloud)",
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Le serveur MCP delta-ia et le connecteur Vercel sont déjà branchés dans `~/projets/delta-ia` : `/skills` y montrerait une ligne `<serveur>:<skill>` pour chaque skill qu'un de ces serveurs publie, et rien s'ils n'en publient aucun ; sur une session pilotée par Remote Control, la page demande de dire à Claude d'utiliser le skill au lieu d'envoyer sa commande."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md décrit le connecteur de référence comme fournisseur de fiches et de l'état des versions, sans skill publié : aucun skill MCP à appeler à ce jour."
    },
    "sources": [
     {
@@ -1230,21 +1255,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "Serveur MCP delta-ia en portée locale et connecteur Vercel déjà connectés dans ~/projets/delta-ia."
-    },
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions pilotées depuis l'iPhone par Remote Control : la page demande de citer le skill, pas sa commande."
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Le connecteur de référence est consulté pour ses fiches ; aucun skill publié n'est décrit."
     }
    },
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Use skills from MCP servers",
-   "maj_le": "2026-11-25",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-11-25",
@@ -1253,30 +1274,59 @@
     {
      "date": "2026-11-25",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Les skills d'un serveur MCP se trouvent en tapant `/` (ou `/skills` dans le terminal et VS Code) et se nomment `<serveur>:<skill>` ; ils exigent Claude Code 2.1.331 ou plus.",
+       "source": "https://code.claude.com/docs/en/mcp#find-and-call-mcp-skills-by-name",
+       "releve_le": "2026-11-25",
+       "caduc_si": "La page change le format du nom `<serveur>:<skill>` ou le moyen de les lister."
+      },
+      {
+       "affirmation": "Pour une session terminal pilotée par Remote Control, il faut demander à Claude d'utiliser le skill plutôt que d'envoyer sa commande ; claude -p et les sessions cloud ne gèrent pas les skills MCP.",
+       "source": "https://code.claude.com/docs/en/mcp#where-mcp-skills-are-supported",
+       "releve_le": "2026-11-25",
+       "caduc_si": "La page étend les skills MCP à claude -p ou aux commandes envoyées par Remote Control."
+      },
+      {
+       "affirmation": "Le serveur MCP delta-ia (portée locale) et le connecteur claude.ai Vercel sont connectés dans les dossiers de travail de Sylvain.",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-11-25",
+       "caduc_si": "Ces serveurs sont retirés ou le dossier de travail change."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Le serveur MCP delta-ia et le connecteur Vercel sont déjà branchés dans `~/projets/delta-ia` : `/skills` y montrerait une ligne `<serveur>:<skill>` pour chaque skill qu'un de ces serveurs publie, et rien s'ils n'en publient aucun ; sur une session pilotée par Remote Control, la page demande de dire à Claude d'utiliser le skill au lieu d'envoyer sa commande."
+     },
+     "raison": "section:config.claude-code.mcp"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "Les skills d'un serveur MCP se trouvent en tapant `/` (ou `/skills` dans le terminal et VS Code) et se nomment `<serveur>:<skill>` ; ils exigent Claude Code 2.1.331 ou plus.",
-     "source": "https://code.claude.com/docs/en/mcp#find-and-call-mcp-skills-by-name",
-     "releve_le": "2026-11-25",
-     "caduc_si": "La page change le format du nom `<serveur>:<skill>` ou le moyen de les lister."
-    },
-    {
-     "affirmation": "Pour une session terminal pilotée par Remote Control, il faut demander à Claude d'utiliser le skill plutôt que d'envoyer sa commande ; claude -p et les sessions cloud ne gèrent pas les skills MCP.",
-     "source": "https://code.claude.com/docs/en/mcp#where-mcp-skills-are-supported",
-     "releve_le": "2026-11-25",
-     "caduc_si": "La page étend les skills MCP à claude -p ou aux commandes envoyées par Remote Control."
-    },
-    {
-     "affirmation": "Le serveur MCP delta-ia (portée locale) et le connecteur claude.ai Vercel sont connectés dans les dossiers de travail de Sylvain.",
-     "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-11-25",
-     "caduc_si": "Ces serveurs sont retirés ou le dossier de travail change."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "skills MCP",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/mcp#find-and-call-mcp-skills-by-name"
+   }
   },
   {
    "id": "claude-code-mcp-for-mcp-server-authors",
@@ -2764,8 +2814,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Le serveur local delta-ia et le connecteur de compte Delta-IA viseraient la même URL : dans `~/projets` et `~/projets/delta-ia`, seule la définition locale servirait, dans trading-sim seul le connecteur de compte ; à vérifier par `/mcp` dans une session de chacun de ces dossiers. La nouvelle règle `claude -p` ne change pas ce cas : aucun serveur de plugin n'y est en jeu."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne dit pas dans quelle portée le connecteur de référence est déclaré ni s'il l'est en double : aucun conflit de portée connu à arbitrer."
    },
    "sources": [
     {
@@ -2778,7 +2828,7 @@
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "MCP installation scopes",
-   "maj_le": "2026-11-23",
+   "maj_le": "2026-12-15",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2924,36 +2974,65 @@
     {
      "date": "2026-11-23",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Un même serveur défini à plusieurs endroits n'est connecté qu'une fois, avec la définition de plus haute priorité ; l'entrée entière est utilisée, sans fusion des champs entre portées.",
+       "source": "https://code.claude.com/docs/en/mcp#scope-hierarchy-and-precedence",
+       "releve_le": "2026-11-23",
+       "caduc_si": "la page change la règle de précédence ou autorise la fusion des champs entre portées"
+      },
+      {
+       "affirmation": "L'ordre est local, projet, utilisateur, plugins, connecteurs claude.ai ; dans `claude -p`, l'Agent SDK et VS Code, les connecteurs passent avant les serveurs de plugins ; plugins et connecteurs se comparent par URL ou commande.",
+       "source": "https://code.claude.com/docs/en/mcp#scope-hierarchy-and-precedence",
+       "releve_le": "2026-11-23",
+       "caduc_si": "la page modifie l'ordre ou la règle de comparaison des doublons"
+      },
+      {
+       "affirmation": "Le serveur MCP delta-ia est en portée locale dans ~/projets et ~/projets/delta-ia ; les connecteurs de compte s'appliquent partout, trading-sim compris.",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-11-23",
+       "caduc_si": "CONTEXTE.md décrit une autre répartition du serveur delta-ia et des connecteurs de compte"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Le serveur local delta-ia et le connecteur de compte Delta-IA viseraient la même URL : dans `~/projets` et `~/projets/delta-ia`, seule la définition locale servirait, dans trading-sim seul le connecteur de compte ; à vérifier par `/mcp` dans une session de chacun de ces dossiers. La nouvelle règle `claude -p` ne change pas ce cas : aucun serveur de plugin n'y est en jeu."
+     },
+     "raison": "section:config.claude-code.mcp"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "delta-ia en portée locale dans ~/projets et ~/projets/delta-ia, connecteurs de compte partout, trading-sim compris."
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Le connecteur de référence est décrit sans sa portée de déclaration ; aucun doublon connu."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "Un même serveur défini à plusieurs endroits n'est connecté qu'une fois, avec la définition de plus haute priorité ; l'entrée entière est utilisée, sans fusion des champs entre portées.",
-     "source": "https://code.claude.com/docs/en/mcp#scope-hierarchy-and-precedence",
-     "releve_le": "2026-11-23",
-     "caduc_si": "la page change la règle de précédence ou autorise la fusion des champs entre portées"
-    },
-    {
-     "affirmation": "L'ordre est local, projet, utilisateur, plugins, connecteurs claude.ai ; dans `claude -p`, l'Agent SDK et VS Code, les connecteurs passent avant les serveurs de plugins ; plugins et connecteurs se comparent par URL ou commande.",
-     "source": "https://code.claude.com/docs/en/mcp#scope-hierarchy-and-precedence",
-     "releve_le": "2026-11-23",
-     "caduc_si": "la page modifie l'ordre ou la règle de comparaison des doublons"
-    },
-    {
-     "affirmation": "Le serveur MCP delta-ia est en portée locale dans ~/projets et ~/projets/delta-ia ; les connecteurs de compte s'appliquent partout, trading-sim compris.",
-     "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-11-23",
-     "caduc_si": "CONTEXTE.md décrit une autre répartition du serveur delta-ia et des connecteurs de compte"
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "portées MCP",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/mcp#scope-hierarchy-and-precedence"
+   }
   },
   {
    "id": "claude-code-mcp-security-scanning-for-mcp-skills",
