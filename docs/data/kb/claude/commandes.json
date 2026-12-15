@@ -47,7 +47,7 @@
   "usage.hors-machine"
  ],
  "total": 140,
- "commentees": 138,
+ "commentees": 140,
  "entrees": [
   {
    "id": "claude-code-commandes-access",
@@ -5332,7 +5332,7 @@
    "categorie": "commandes",
    "nom": "/design",
    "gabarit": "complet",
-   "description": "`/design consent` donne à Claude l'accès à Claude Design, `/design revoke` le retire. Quand une réponse de Claude demande `/design consent`, c'est à toi de le taper à l'invite de Claude Code.",
+   "description": "`/design consent` et `/design revoke` gèrent ton consentement à l'accès de Claude au site autonome Claude Design (claude.ai/design), désormais fermé. Quand une réponse de Claude demande `/design consent`, c'est à toi de le taper à l'invite de Claude Code. À distinguer du skill `/design [brief]`, qui publie des maquettes comme artefact Claude Design.",
    "description_source": "Manage your consent for Claude to access standalone Claude Design at claude.ai/design, which has closed. When a reply from Claude asks you to run /design consent, type it at the Claude Code prompt yourself",
    "usage": "/design consent, /design revoke",
    "usage_nature": "syntaxe",
@@ -5340,8 +5340,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Prérequis d'un essai de Claude Design sur delta-desktop (prototype d'une interaction de Lanternes comme critère visible avant réception) : quand Claude demande `/design consent`, la session Design le tape elle-même ; `/design revoke` retire l'accès si l'essai n'est pas retenu."
+    "verdict": "ignorer",
+    "pourquoi": "La documentation indique que le site autonome claude.ai/design a fermé et CONTEXTE.md n'en décrit aucun usage : un essai de maquette pour les critères visuels de delta-desktop passerait par le skill `/design [brief]`, pas par ce consentement."
    },
    "sources": [
     {
@@ -5350,16 +5350,12 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "methode.juger-design": {
      "sha1": "adb514acbb67917045bb3ba63e4ddf050035a1d6",
-     "pourquoi": "Les équipes Design définissent les effets attendus du Bureau et de l'Univers 3D avant la réception visuelle."
-    },
-    "projet.delta-desktop": {
-     "sha1": "8f504cb798db7c8cdd5d126fc2cdd0f429d20969",
-     "pourquoi": "Lanternes et Univers 3D ; une nouveauté de rendu s'évalue sur un critère visible."
+     "pourquoi": "Les équipes Design définissent les effets attendus ; aucun usage du site claude.ai/design décrit."
     }
    },
    "retiree": false,
@@ -5443,10 +5439,21 @@
       }
      ],
      "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentée"
     }
    ],
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "/design consent",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-design-login",
@@ -5454,7 +5461,7 @@
    "categorie": "commandes",
    "nom": "/design-login",
    "gabarit": "complet",
-   "description": "Autorise, avec ton compte claude.ai, l'accès aux design systems dont `/design-sync` a besoin ; à relancer chaque fois que `/design-sync` ou `/design consent` le demandent. Cette connexion vise le site autonome claude.ai/design, qui ferme au plus tard le 14 décembre 2026 ; la documentation renvoie à l'article « Move from standalone Claude Design to Claude ».",
+   "description": "Autorise, avec ton compte claude.ai, l'accès aux design systems dont `/design-sync` a besoin ; à relancer chaque fois que `/design-sync` ou `/design consent` le demandent. Cette connexion vise le site autonome claude.ai/design, désormais fermé ; Claude peut encore la demander pendant la synchronisation d'un design system qui en a été déplacé.",
    "description_source": "Authorize design-system access for /design-sync with your claude.ai account. Sign in with /design-login whenever /design-sync or /design consent tells you to. This sign-in is for the standalone Claude Design site at claude.ai/design, which has closed. Claude can still ask for it while you sync to a design system that moved",
    "usage": "/design-login",
    "usage_nature": "syntaxe",
@@ -5463,7 +5470,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Connexion au site autonome claude.ai/design, qui ferme au plus tard le 14/12/2026, et CONTEXTE.md ne décrit aucun usage de ce site ; un essai de Claude Design passerait par `/design-sync`, qui publie un artefact sur claude.ai."
+    "pourquoi": "Connexion au site autonome claude.ai/design, fermé d'après la documentation, et CONTEXTE.md ne décrit aucun design system hébergé sur ce site : rien à autoriser."
    },
    "sources": [
     {
@@ -5472,7 +5479,7 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
@@ -5693,17 +5700,28 @@
     {
      "date": "2026-12-15",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-15",
+     "changement": "commentée"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "methode.juger-design": {
      "sha1": "adb514acbb67917045bb3ba63e4ddf050035a1d6",
-     "pourquoi": "Les équipes Design préparent les critères visuels ; aucun usage du site claude.ai/design décrit."
+     "pourquoi": "Les équipes Design préparent les critères visuels ; aucun design system sur claude.ai/design décrit."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "/design-login",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-desktop",
