@@ -360,7 +360,7 @@
    "categorie": "plugins",
    "nom": "claude-code-setup",
    "gabarit": "complet",
-   "description": "Plugin qui analyse un dépôt et recommande des automatisations Claude Code adaptées : hooks, skills, serveurs MCP, sous-agents. Il propose, sans rien installer de lui-même d'après sa description.",
+   "description": "Plugin qui analyse un dépôt et recommande des automatisations Claude Code adaptées : hooks, skills, serveurs MCP, sous-agents. Sa description parle de recommandations, pas d'installation automatique.",
    "description_source": "Analyze codebases and recommend tailored Claude Code automations such as hooks, skills, MCP servers, and subagents.",
    "usage": "/plugin install claude-code-setup@claude-plugins-official",
    "usage_nature": "syntaxe",
@@ -368,8 +368,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Lancé sur delta-ia, il dresserait une liste de hooks et de skills candidats à comparer aux contrôles manuels de la piste 3 et aux scripts de `~/.local/bin` ; il propose seulement, ce qui respecte le principe d'optimiser l'existant."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne prévoit aucune recherche d'automatisations (hooks, skills, MCP) sur les dépôts de l'équipe : pas de scénario d'essai identifié."
    },
    "sources": [
     {
@@ -379,21 +379,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Pistes 3 et 5 : un seul hook, gestes répétés en scripts de ~/.local/bin, contrôles encore manuels."
-    },
-    "config.claude-code.sous-agents": {
-     "sha1": "5ee183a9303b683bb41985498260b10b233ebba0",
-     "pourquoi": "Principe : optimiser l'existant ou créer des outils intégrés à Delta plutôt qu'adopter des outils tiers."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code en CLI, sans chantier d'automatisation (hooks, skills) décrit."
     }
    },
    "retiree": false,
    "origine": "cc-plugins",
    "groupe": "productivity",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-26",
@@ -422,42 +418,71 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le plugin claude-code-setup analyse des bases de code et recommande des automatisations Claude Code adaptées : hooks, skills, serveurs MCP et subagents.",
+       "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-code-setup",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La description du plugin ne parle plus d'analyse de code ni de recommandation d'automatisations, ou le plugin disparaît du dépôt claude-plugins-official."
+      },
+      {
+       "affirmation": "Le plugin s'installe avec la commande /plugin install claude-code-setup@claude-plugins-official.",
+       "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-code-setup",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le plugin change de nom ou de marketplace, ou la commande d'installation change de syntaxe."
+      },
+      {
+       "affirmation": "Sylvain n'a qu'un seul hook (PermissionDenied → operer refus) ; des contrôles répétés à la main, comme la vérification SHA-256 des missions ou PYTHONDONTWRITEBYTECODE=1, pourraient devenir des hooks.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus la piste 3, ou ces contrôles sont devenus des hooks."
+      },
+      {
+       "affirmation": "Sylvain n'a aucune commande slash perso : ses gestes répétés sont des scripts de ~/.local/bin (mission-dev, mission-codex, operer, regler-advisor).",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus la piste 5, ou ces scripts sont remplacés par des commandes slash ou des skills."
+      },
+      {
+       "affirmation": "Le principe associé aux consignes de Sylvain est d'optimiser l'existant ou de créer des outils intégrés à Delta plutôt qu'adopter des outils tiers.",
+       "source": "contexte:config.claude-code.sous-agents",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus ce principe ou Sylvain l'abandonne."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Lancé sur delta-ia, il dresserait une liste de hooks et de skills candidats à comparer aux contrôles manuels de la piste 3 et aux scripts de `~/.local/bin` ; il propose seulement, ce qui respecte le principe d'optimiser l'existant."
+     },
+     "raison": "section:optimisation.pistes"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "Le plugin claude-code-setup analyse des bases de code et recommande des automatisations Claude Code adaptées : hooks, skills, serveurs MCP et subagents.",
-     "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-code-setup",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La description du plugin ne parle plus d'analyse de code ni de recommandation d'automatisations, ou le plugin disparaît du dépôt claude-plugins-official."
-    },
-    {
-     "affirmation": "Le plugin s'installe avec la commande /plugin install claude-code-setup@claude-plugins-official.",
-     "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-code-setup",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le plugin change de nom ou de marketplace, ou la commande d'installation change de syntaxe."
-    },
-    {
-     "affirmation": "Sylvain n'a qu'un seul hook (PermissionDenied → operer refus) ; des contrôles répétés à la main, comme la vérification SHA-256 des missions ou PYTHONDONTWRITEBYTECODE=1, pourraient devenir des hooks.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus la piste 3, ou ces contrôles sont devenus des hooks."
-    },
-    {
-     "affirmation": "Sylvain n'a aucune commande slash perso : ses gestes répétés sont des scripts de ~/.local/bin (mission-dev, mission-codex, operer, regler-advisor).",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus la piste 5, ou ces scripts sont remplacés par des commandes slash ou des skills."
-    },
-    {
-     "affirmation": "Le principe associé aux consignes de Sylvain est d'optimiser l'existant ou de créer des outils intégrés à Delta plutôt qu'adopter des outils tiers.",
-     "source": "contexte:config.claude-code.sous-agents",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus ce principe ou Sylvain l'abandonne."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "claude-code-setup",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-code-setup"
+   }
   },
   {
    "id": "claude-code-plugins-claude-md-management",
@@ -465,7 +490,7 @@
    "categorie": "plugins",
    "nom": "claude-md-management",
    "gabarit": "complet",
-   "description": "Plugin d'entretien des fichiers CLAUDE.md : audit de qualité, reprise des enseignements d'une session, mise à jour de la mémoire du projet.",
+   "description": "Plugin d'entretien des fichiers CLAUDE.md : audit de qualité, reprise des enseignements d'une session et mise à jour de la mémoire du projet. Il s'installe depuis la marketplace claude-plugins-official.",
    "description_source": "Tools to maintain and improve CLAUDE.md files - audit quality, capture session learnings, and keep project memory current.",
    "usage": "/plugin install claude-md-management@claude-plugins-official",
    "usage_nature": "syntaxe",
@@ -473,8 +498,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Essai : lui faire proposer, à partir des mémoires d'environ 70 fichiers, les règles transversales à centraliser dans `~/.claude/CLAUDE.md` (piste 1), puis ne retenir que ce que tu acceptes."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit ni fichier CLAUDE.md à auditer ni mémoire de projet à entretenir dans les dépôts de l'équipe : pas de scénario d'essai identifié."
    },
    "sources": [
     {
@@ -484,25 +509,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 1 : règles transversales dispersées dans les mémoires, à centraliser sur accord."
-    },
-    "config.claude-code.interface": {
-     "sha1": "585bf9bde6f77d1a08b743563de158ea53fe1360",
-     "pourquoi": "Mémoire automatique : environ 70 mémoires dans ~/projets au 04/10."
-    },
     "config.claude-code.regles-globales": {
-     "sha1": "571d760f16857a79730fc43372b11d3cd17ddf08",
-     "pourquoi": "~/.claude/CLAUDE.md limité à la consigne du connecteur delta-ia."
+     "sha1": "8addb18efe54c99ac4386d81e85e8e2c7f677b27",
+     "pourquoi": "Règles de travail par mission, sans entretien de fichiers CLAUDE.md décrit."
     }
    },
    "retiree": false,
    "origine": "cc-plugins",
    "groupe": "productivity",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-26",
@@ -531,42 +548,71 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le plugin claude-md-management fournit des outils pour entretenir et améliorer les fichiers CLAUDE.md : audit de qualité, capture des enseignements de session, mise à jour de la mémoire du projet.",
+       "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-md-management",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la description du plugin change ou le plugin disparaît du dépôt claude-plugins-official"
+      },
+      {
+       "affirmation": "Le plugin s'installe avec `/plugin install claude-md-management@claude-plugins-official`.",
+       "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-md-management",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la commande d'installation change ou le plugin est retiré de la marketplace claude-plugins-official"
+      },
+      {
+       "affirmation": "La mémoire automatique de Claude Code compte environ 70 mémoires dans `~/projets` et 7 dans `~` au 04/10 (préférences de méthode, rôles des sessions, règles machine, décisions de Delta) ; elle est très utilisée.",
+       "source": "contexte:config.claude-code.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus la mémoire automatique ou le nombre de mémoires change notablement"
+      },
+      {
+       "affirmation": "Le fichier global `~/.claude/CLAUDE.md` se limite à la consigne de consulter le connecteur delta-ia avant de choisir ou d'écrire une commande, un réglage, un hook, une skill ou un modèle.",
+       "source": "contexte:config.claude-code.regles-globales",
+       "releve_le": "2026-10-16",
+       "caduc_si": "`~/.claude/CLAUDE.md` reçoit d'autres règles que la consigne du connecteur delta-ia"
+      },
+      {
+       "affirmation": "Piste 1 : les règles transversales (français, tutoiement, validation pas à pas, factuel/déduit) restent dispersées dans les mémoires entre projets, à centraliser dans `~/.claude/CLAUDE.md` sur proposition et accord explicite de Sylvain (non fait).",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la centralisation est faite ou la piste 1 disparaît de CONTEXTE.md"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Essai : lui faire proposer, à partir des mémoires d'environ 70 fichiers, les règles transversales à centraliser dans `~/.claude/CLAUDE.md` (piste 1), puis ne retenir que ce que tu acceptes."
+     },
+     "raison": "section:optimisation.pistes"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "Le plugin claude-md-management fournit des outils pour entretenir et améliorer les fichiers CLAUDE.md : audit de qualité, capture des enseignements de session, mise à jour de la mémoire du projet.",
-     "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-md-management",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la description du plugin change ou le plugin disparaît du dépôt claude-plugins-official"
-    },
-    {
-     "affirmation": "Le plugin s'installe avec `/plugin install claude-md-management@claude-plugins-official`.",
-     "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-md-management",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la commande d'installation change ou le plugin est retiré de la marketplace claude-plugins-official"
-    },
-    {
-     "affirmation": "La mémoire automatique de Claude Code compte environ 70 mémoires dans `~/projets` et 7 dans `~` au 04/10 (préférences de méthode, rôles des sessions, règles machine, décisions de Delta) ; elle est très utilisée.",
-     "source": "contexte:config.claude-code.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus la mémoire automatique ou le nombre de mémoires change notablement"
-    },
-    {
-     "affirmation": "Le fichier global `~/.claude/CLAUDE.md` se limite à la consigne de consulter le connecteur delta-ia avant de choisir ou d'écrire une commande, un réglage, un hook, une skill ou un modèle.",
-     "source": "contexte:config.claude-code.regles-globales",
-     "releve_le": "2026-10-16",
-     "caduc_si": "`~/.claude/CLAUDE.md` reçoit d'autres règles que la consigne du connecteur delta-ia"
-    },
-    {
-     "affirmation": "Piste 1 : les règles transversales (français, tutoiement, validation pas à pas, factuel/déduit) restent dispersées dans les mémoires entre projets, à centraliser dans `~/.claude/CLAUDE.md` sur proposition et accord explicite de Sylvain (non fait).",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la centralisation est faite ou la piste 1 disparaît de CONTEXTE.md"
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "claude-md-management",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-md-management"
+   }
   },
   {
    "id": "claude-code-plugins-claude-security",

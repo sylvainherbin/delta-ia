@@ -16596,7 +16596,7 @@
    "categorie": "parametres",
    "nom": "CLAUDE_CODE_RETRY_WATCHDOG",
    "gabarit": "court",
-   "description": "Variable pour les sessions sans surveillance : à `1`, les erreurs de capacité 429 et 529 sont retentées au-delà de `CLAUDE_CODE_MAX_RETRIES`, mais les limites de dépense et les crédits d'usage épuisés peuvent mettre fin aux tentatives ; exige Claude Code 2.1.186 ou plus.",
+   "description": "Variable d'environnement pour les sessions sans surveillance : à `1`, Claude Code retente les erreurs de capacité 429 et 529 au-delà de `CLAUDE_CODE_MAX_RETRIES`, mais une limite de dépense ou des crédits d'usage épuisés peuvent arrêter les tentatives ; exige Claude Code 2.1.186 ou plus.",
    "description_source": "Set to 1 for unattended sessions. Keeps retrying 429 and 529 capacity errors past CLAUDE_CODE_MAX_RETRIES. Spend limits and exhausted usage credits can end the retries. See retry limits and fast mode. Requires Claude Code v2.1.186 or later",
    "usage": "CLAUDE_CODE_RETRY_WATCHDOG",
    "usage_nature": "syntaxe",
@@ -16605,7 +16605,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Les étapes `/delta` et `/delta-kb` de la chaîne D70 de 04:00 tournent sans surveillance : `CLAUDE_CODE_RETRY_WATCHDOG=1` dans leur environnement les ferait retenter une erreur 429 ou 529 plutôt que d'échouer, sauf si une limite de dépense ou des crédits épuisés y mettent fin."
+    "pourquoi": "Les étapes Claude de la chaîne de nuit (04 h 00) tournent sans surveillance : essai, `CLAUDE_CODE_RETRY_WATCHDOG=1` dans leur environnement, attente bornée par `CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS` avant 08 h 00 ; attendu : une erreur 429 ou 529 retentée au lieu d'arrêter l'étape."
    },
    "sources": [
     {
@@ -16618,7 +16618,7 @@
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-11-25",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -16660,30 +16660,94 @@
     {
      "date": "2026-11-25",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Avec `CLAUDE_CODE_RETRY_WATCHDOG=1`, Claude Code retente les erreurs de capacité 429 et 529 au-delà de `CLAUDE_CODE_MAX_RETRIES` ; les limites de dépense et les crédits d'usage épuisés peuvent mettre fin aux tentatives ; la variable exige Claude Code 2.1.186 ou plus.",
+       "source": "https://code.claude.com/docs/en/env-vars",
+       "releve_le": "2026-11-25",
+       "caduc_si": "La page change le comportement du watchdog face aux erreurs 429 et 529 ou retire la variable."
+      },
+      {
+       "affirmation": "Un timer lance chaque jour à 04:00 la chaîne D70, dont les étapes /delta et /delta-kb tournent par Claude Code, sans surveillance, derrière une garde de quota.",
+       "source": "contexte:methode.chaine-nuit",
+       "releve_le": "2026-11-25",
+       "caduc_si": "La chaîne D70 change d'horaire, d'étapes ou d'orchestrateur."
+      }
+     ],
+     "raison": "section:methode.chaine-nuit"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Les étapes `/delta` et `/delta-kb` de la chaîne D70 de 04:00 tournent sans surveillance : `CLAUDE_CODE_RETRY_WATCHDOG=1` dans leur environnement les ferait retenter une erreur 429 ou 529 plutôt que d'échouer, sauf si une limite de dépense ou des crédits épuisés y mettent fin."
+     },
+     "raison": "section:methode.chaine-nuit"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Les étapes de veille Claude de la chaîne de nuit (minuteur de 04 h 00, delta-ia) tournent sans surveillance : essai, ajouter `CLAUDE_CODE_RETRY_WATCHDOG=1` à leur environnement, avec `CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS` pour borner l'attente (illimitée sinon) avant 08 h 00, et vérifier dans le journal d'une nuit qu'une erreur 429 ou 529 est retentée au lieu d'arrêter l'étape."
+     },
+     "raison": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "methode.chaine-nuit": {
-     "sha1": "55ede10fc3a20e1689f47e5a626e0a1aa76ead9a",
-     "pourquoi": "Chaîne de 04:00 : étapes /delta et /delta-kb par Claude Code, sans surveillance, arrêtées par la garde."
+     "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+     "pourquoi": "Minuteur à 04 h 00, étapes de veille Claude puis base et supervision, fenêtre 03 h 30-08 h 00 réservée à la chaîne."
+    },
+    "projet.delta-ia": {
+     "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+     "pourquoi": "Dépôt de la veille et de la référence commune produites par ces étapes de nuit."
     }
    },
    "provenance": [
     {
-     "affirmation": "Avec `CLAUDE_CODE_RETRY_WATCHDOG=1`, Claude Code retente les erreurs de capacité 429 et 529 au-delà de `CLAUDE_CODE_MAX_RETRIES` ; les limites de dépense et les crédits d'usage épuisés peuvent mettre fin aux tentatives ; la variable exige Claude Code 2.1.186 ou plus.",
+     "affirmation": "Avec `CLAUDE_CODE_RETRY_WATCHDOG=1`, Claude Code retente les erreurs de capacité 429 et 529 au-delà de `CLAUDE_CODE_MAX_RETRIES` ; limites de dépense et crédits d'usage épuisés peuvent mettre fin aux tentatives ; exige Claude Code 2.1.186 ou plus.",
      "source": "https://code.claude.com/docs/en/env-vars",
-     "releve_le": "2026-11-25",
-     "caduc_si": "La page change le comportement du watchdog face aux erreurs 429 et 529 ou retire la variable."
+     "releve_le": "2026-12-16",
+     "caduc_si": "La page env-vars change le comportement du watchdog face aux erreurs 429 et 529 ou retire la variable."
     },
     {
-     "affirmation": "Un timer lance chaque jour à 04:00 la chaîne D70, dont les étapes /delta et /delta-kb tournent par Claude Code, sans surveillance, derrière une garde de quota.",
+     "affirmation": "`CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS` borne en millisecondes l'attente de chaque requête sur les erreurs 429 et 529 quand le watchdog est actif ; sans elle, l'attente n'a pas de limite ; exige Claude Code 2.1.295 ou plus.",
+     "source": "https://code.claude.com/docs/en/env-vars",
+     "releve_le": "2026-12-16",
+     "caduc_si": "La variable de borne disparaît de la page env-vars ou l'attente change de règle."
+    },
+    {
+     "affirmation": "Le minuteur lance les passages à 04 h 00 ; les étapes de veille Claude et Codex précèdent les étapes de base puis la supervision ; la fenêtre de 03 h 30 à 08 h 00 est réservée à la chaîne.",
      "source": "contexte:methode.chaine-nuit",
-     "releve_le": "2026-11-25",
-     "caduc_si": "La chaîne D70 change d'horaire, d'étapes ou d'orchestrateur."
+     "releve_le": "2026-12-16",
+     "caduc_si": "La chaîne de nuit change d'horaire, de fenêtre ou ne lance plus d'étape Claude."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "chef-dev"
+    ],
+    "outil": "CLAUDE_CODE_RETRY_WATCHDOG",
+    "niveau": "surveiller",
+    "action": "Ajouter `CLAUDE_CODE_RETRY_WATCHDOG=1` à l'environnement des étapes Claude de la chaîne de nuit et vérifier dans le journal qu'une erreur 429 ou 529 est retentée.",
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/env-vars"
+   }
   },
   {
    "id": "claude-code-parametres-claude-code-retry-watchdog-max-wait-ms",
@@ -17659,7 +17723,7 @@
    "categorie": "parametres",
    "nom": "CLAUDE_CODE_SUBAGENT_EFFORT",
    "gabarit": "court",
-   "description": "Variable d'environnement : niveau d'effort par défaut des sous-agents et des agents de workflow (`low`, `medium`, `high`, `xhigh` ou `max`) ; elle ne s'applique ni aux forks, ni aux skills forkés, ni aux teammates. Demande Claude Code 2.1.315 ou plus.",
+   "description": "Variable d'environnement qui fixe l'effort par défaut des sous-agents et des agents de workflow (`low`, `medium`, `high`, `xhigh` ou `max`) ; elle ne s'applique ni aux forks, ni aux skills forkés, ni aux teammates. Exige Claude Code 2.1.315 ou plus.",
    "description_source": "The default effort level for subagents and workflow agents: low, medium, high, xhigh, or max. It doesn't apply to forks, forked skills, or teammates. Requires Claude Code v2.1.315 or later",
    "usage": "CLAUDE_CODE_SUBAGENT_EFFORT",
    "usage_nature": "syntaxe",
@@ -17668,7 +17732,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Tes sous-agents (31 appels `Agent` le 04/10) pèsent sur les limites hebdomadaires. Essai : `CLAUDE_CODE_SUBAGENT_EFFORT=low claude` dans `~/projets/delta-ia`, puis un `Explore` sur un gros fichier ; attendu : sous-agent en `low`, effort de la session inchangé ; forks exclus."
+    "pourquoi": "Inventaire du dev-claude déclaré en `claude-haiku-5-5` effort `medium`, délégué à l'explorateur : essai, `CLAUDE_CODE_SUBAGENT_EFFORT=medium claude` puis un inventaire délégué ; attendu : sous-agent en `medium`, effort de la session principale inchangé."
    },
    "sources": [
     {
@@ -17678,21 +17742,25 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Couple dev-claude / inventaire : claude-haiku-5-5, effort medium, lecture déléguée à l'explorateur."
+    },
     "config.claude-code.sous-agents": {
-     "sha1": "5ee183a9303b683bb41985498260b10b233ebba0",
-     "pourquoi": "31 appels Agent le 04/10 (17 general-purpose, 11 Explore) ; Explore à garder et à optimiser."
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "L'explorateur relève les faits en lecture seule : c'est le sous-agent que viserait la variable."
     },
     "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 11 : choisir modèle et effort par session pour étaler la charge sur les limites hebdomadaires."
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Priorité de veille : modèles, efforts et limites utiles à l'équipe."
     }
    },
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-11-20",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-11-20",
@@ -17714,29 +17782,89 @@
     {
      "date": "2026-11-20",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "La variable fixe l'effort par défaut des sous-agents et des agents de workflow, hors forks, skills forkés et teammates ; elle demande Claude Code 2.1.315 ou plus.",
+       "source": "https://code.claude.com/docs/en/env-vars",
+       "releve_le": "2026-11-20",
+       "caduc_si": "la page env-vars change la description ou le périmètre de CLAUDE_CODE_SUBAGENT_EFFORT"
+      },
+      {
+       "affirmation": "Les sous-agents sont utilisés : 31 appels Agent en cinq jours le 04/10, dont 17 general-purpose et 11 Explore.",
+       "source": "contexte:config.claude-code.sous-agents",
+       "releve_le": "2026-11-20",
+       "caduc_si": "le relevé d'usage des sous-agents est remplacé ou la consigne du 04/10 change"
+      },
+      {
+       "affirmation": "Étaler la charge par le choix du modèle et de l'effort par session est une piste notée contre les limites hebdomadaires.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-11-20",
+       "caduc_si": "la piste 11 est retirée ou remplacée"
+      }
+     ],
+     "raison": "section:config.claude-code.sous-agents"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Tes sous-agents (31 appels `Agent` le 04/10) pèsent sur les limites hebdomadaires. Essai : `CLAUDE_CODE_SUBAGENT_EFFORT=low claude` dans `~/projets/delta-ia`, puis un `Explore` sur un gros fichier ; attendu : sous-agent en `low`, effort de la session inchangé ; forks exclus."
+     },
+     "raison": "section:config.claude-code.sous-agents"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Le tableau des rôles fixe l'inventaire du dev-claude à `claude-haiku-5-5` en effort `medium`, lecture déléguée à l'explorateur : essai, lancer `CLAUDE_CODE_SUBAGENT_EFFORT=medium claude`, déléguer un inventaire et vérifier que le sous-agent tourne en `medium` sans changer l'effort de la session principale."
+     },
+     "raison": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
     }
    ],
    "provenance": [
     {
-     "affirmation": "La variable fixe l'effort par défaut des sous-agents et des agents de workflow, hors forks, skills forkés et teammates ; elle demande Claude Code 2.1.315 ou plus.",
+     "affirmation": "CLAUDE_CODE_SUBAGENT_EFFORT fixe l'effort par défaut des sous-agents et des agents de workflow (low, medium, high, xhigh ou max), hors forks, skills forkés et teammates ; elle exige Claude Code 2.1.315 ou plus.",
      "source": "https://code.claude.com/docs/en/env-vars",
-     "releve_le": "2026-11-20",
-     "caduc_si": "la page env-vars change la description ou le périmètre de CLAUDE_CODE_SUBAGENT_EFFORT"
+     "releve_le": "2026-12-16",
+     "caduc_si": "La page env-vars change la description, les valeurs ou le périmètre de CLAUDE_CODE_SUBAGENT_EFFORT."
     },
     {
-     "affirmation": "Les sous-agents sont utilisés : 31 appels Agent en cinq jours le 04/10, dont 17 general-purpose et 11 Explore.",
+     "affirmation": "Pour un inventaire, le dev-claude délègue la lecture à l'explorateur ; le couple déclaré est claude-haiku-5-5 en effort medium.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-16",
+     "caduc_si": "Le tableau des rôles change le modèle, l'effort ou la délégation de l'inventaire."
+    },
+    {
+     "affirmation": "L'explorateur est un sous-agent qui relève les faits en lecture seule.",
      "source": "contexte:config.claude-code.sous-agents",
-     "releve_le": "2026-11-20",
-     "caduc_si": "le relevé d'usage des sous-agents est remplacé ou la consigne du 04/10 change"
-    },
-    {
-     "affirmation": "Étaler la charge par le choix du modèle et de l'effort par session est une piste notée contre les limites hebdomadaires.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-11-20",
-     "caduc_si": "la piste 11 est retirée ou remplacée"
+     "releve_le": "2026-12-16",
+     "caduc_si": "CONTEXTE.md ne décrit plus l'explorateur comme sous-agent."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "CLAUDE_CODE_SUBAGENT_EFFORT",
+    "niveau": "agir",
+    "action": "Lancer une session avec `CLAUDE_CODE_SUBAGENT_EFFORT=medium`, déléguer un inventaire à l'explorateur et vérifier que le sous-agent tourne en effort medium.",
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/env-vars"
+   }
   },
   {
    "id": "claude-code-parametres-claude-code-subagent-history",
@@ -20243,7 +20371,7 @@
    "categorie": "parametres",
    "nom": "cleanupPeriodDays",
    "gabarit": "court",
-   "description": "Réglage qui fixe combien de jours Claude Code garde les transcripts et autres données avant de les supprimer sans message (30 par défaut, minimum 1) ; une session inutilisée plus longtemps disparaît du sélecteur `/resume`.",
+   "description": "Réglage du nombre de jours pendant lesquels Claude Code garde les transcripts et autres données avant de les supprimer sans message ; une session inutilisée plus longtemps disparaît du sélecteur `/resume`.",
    "description_source": "Set how many days Claude Code keeps session transcripts and other application data before deleting them. Claude Code runs the deletion as a background sweep after a session starts, as long as it can safely determine the retention period. The sweep deletes transcripts without showing a message, so a session you haven't used for longer than the retention period no longer appears in the /resume picker.",
    "usage": "{\n  \"cleanupPeriodDays\": 20\n}",
    "usage_nature": "syntaxe",
@@ -20251,8 +20379,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Tes services relancent chaque session par `claude --resume <id>` et `dev` et `school` ne démarrent qu'à la demande : lis la valeur en vigueur dans `/config` et vérifie qu'elle dépasse leur plus longue inactivité, sinon leur transcript serait effacé sans message et la reprise échouerait."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucune session reprise par `/resume` ni durée d'inactivité à couvrir dans l'équipe : pas de lien avec un dépôt ou un rôle."
    },
    "sources": [
     {
@@ -20265,7 +20393,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Privacy and telemetry",
-   "maj_le": "2026-10-30",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -20344,37 +20472,66 @@
     {
      "date": "2026-10-30",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "cleanupPeriodDays fixe le nombre de jours pendant lesquels Claude Code garde les transcripts et d'autres données avant de les supprimer ; défaut 30, minimum 1.",
+       "source": "https://code.claude.com/docs/en/settings-reference#cleanupperioddays",
+       "releve_le": "2026-10-30",
+       "caduc_si": "Le réglage change de rôle, de défaut ou disparaît de la documentation des settings."
+      },
+      {
+       "affirmation": "La suppression tourne en tâche de fond après le démarrage d'une session, sans message ; une session inutilisée plus longtemps que la rétention n'apparaît plus dans `/resume`.",
+       "source": "https://code.claude.com/docs/en/settings-reference#cleanupperioddays",
+       "releve_le": "2026-10-30",
+       "caduc_si": "La documentation annonce un avertissement avant suppression ou ne lie plus la suppression à `/resume`."
+      },
+      {
+       "affirmation": "Chaque session Claude Code durable est un service claude-session@<nom> qui exécute `claude --resume <id> --remote-control <nom>` ; dev et school se lancent à la demande.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-30",
+       "caduc_si": "CONTEXTE.md ne décrit plus la reprise par `claude --resume <id>` ou le lancement à la demande de dev et school."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Tes services relancent chaque session par `claude --resume <id>` et `dev` et `school` ne démarrent qu'à la demande : lis la valeur en vigueur dans `/config` et vérifie qu'elle dépasse leur plus longue inactivité, sinon leur transcript serait effacé sans message et la reprise échouerait."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Services claude-session@<nom> lancés par `claude --resume <id>` ; dev et school démarrés à la demande."
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Sessions Claude manuelles et missions Codex, sans reprise de session par `--resume` décrite."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "cleanupPeriodDays fixe le nombre de jours pendant lesquels Claude Code garde les transcripts et d'autres données avant de les supprimer ; défaut 30, minimum 1.",
-     "source": "https://code.claude.com/docs/en/settings-reference#cleanupperioddays",
-     "releve_le": "2026-10-30",
-     "caduc_si": "Le réglage change de rôle, de défaut ou disparaît de la documentation des settings."
-    },
-    {
-     "affirmation": "La suppression tourne en tâche de fond après le démarrage d'une session, sans message ; une session inutilisée plus longtemps que la rétention n'apparaît plus dans `/resume`.",
-     "source": "https://code.claude.com/docs/en/settings-reference#cleanupperioddays",
-     "releve_le": "2026-10-30",
-     "caduc_si": "La documentation annonce un avertissement avant suppression ou ne lie plus la suppression à `/resume`."
-    },
-    {
-     "affirmation": "Chaque session Claude Code durable est un service claude-session@<nom> qui exécute `claude --resume <id> --remote-control <nom>` ; dev et school se lancent à la demande.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-30",
-     "caduc_si": "CONTEXTE.md ne décrit plus la reprise par `claude --resume <id>` ou le lancement à la demande de dev et school."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "cleanupPeriodDays",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/settings-reference#cleanupperioddays"
+   }
   },
   {
    "id": "claude-code-parametres-cloud",
@@ -24206,7 +24363,7 @@
    "categorie": "parametres",
    "nom": "effortLevel",
    "gabarit": "court",
-   "description": "Réglage de l'effort par défaut des modèles pour lesquels aucun niveau n'a été enregistré (`low`, `medium`, `high` ou `xhigh`). Dans `~/.claude/settings.json`, Opus 5.5 et les modèles plus récents l'ignorent ; en réglage de projet ou local, il vaut pour tous les modèles.",
+   "description": "Effort par défaut (`low`, `medium`, `high`, `xhigh`) des modèles sans niveau enregistré ; `--effort` l'emporte pour une session, `CLAUDE_CODE_EFFORT_LEVEL` sur les deux. Ignoré dans `~/.claude/settings.json` par Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2 et plus récents ; en réglage de projet, local ou géré, il vaut pour tous.",
    "description_source": "Set a default effort level for models you haven't saved a level for. Lower levels are faster and cheaper on straightforward tasks, and higher levels reason more deeply on complex problems.",
    "usage": "{\n  \"effortLevel\": \"xhigh\"\n}",
    "usage_nature": "syntaxe",
@@ -24215,7 +24372,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Tes services passent `--effort`, qui l'emporte : essaie `\"effortLevel\": \"medium\"` dans le `.claude/settings.local.json` d'un dossier ouvert sans `--effort` (piste 11). Effet de bord : la clé toucherait aussi les `claude -p` de ce dossier, donc pas delta-ia (chaîne de nuit)."
+    "pourquoi": "Mission de code du dev-claude déclarée en `claude-opus-5-5` effort `high` : essai, `{\"effortLevel\": \"high\"}` dans le `.claude/settings.local.json` du worktree ; attendu : session lancée sans `--effort` en `high`. Effet de bord : vaut pour toutes les sessions de ce worktree."
    },
    "sources": [
     {
@@ -24228,7 +24385,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Model and responses",
-   "maj_le": "2026-10-30",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -24346,21 +24503,84 @@
     {
      "date": "2026-10-30",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "effortLevel fixe l'effort par défaut des modèles sans niveau enregistré ; `--effort` l'emporte pour une session et CLAUDE_CODE_EFFORT_LEVEL l'emporte sur les deux.",
+       "source": "https://code.claude.com/docs/en/settings-reference#effortlevel",
+       "releve_le": "2026-10-30",
+       "caduc_si": "La documentation change le rôle de la clé ou l'ordre de priorité avec `--effort`."
+      },
+      {
+       "affirmation": "Dans ~/.claude/settings.json, Opus 5.5 et les modèles plus récents ignorent cette clé ; en réglages de projet, locaux, gérés ou avec `--settings`, elle s'applique à tous les modèles.",
+       "source": "https://code.claude.com/docs/en/settings-reference#effortlevel",
+       "releve_le": "2026-10-30",
+       "caduc_si": "La documentation rétablit la clé utilisateur pour les modèles récents ou change sa portée en réglage de projet."
+      },
+      {
+       "affirmation": "Chaque session durable est lancée avec un modèle, un effort et des réglages propres au rôle (par exemple `--model opus --effort medium` pour le chef) ; dev et school se lancent à la demande.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-30",
+       "caduc_si": "CONTEXTE.md ne décrit plus d'effort passé au lancement des services."
+      },
+      {
+       "affirmation": "Piste 11 : la consommation approche les plafonds hebdomadaires ; le choix du modèle et de l'effort par session pourrait étaler la charge.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-30",
+       "caduc_si": "La piste 11 est retirée de CONTEXTE.md."
+      },
+      {
+       "affirmation": "La chaîne de nuit D70 exécute des étapes Claude Code non interactives depuis delta-ia.",
+       "source": "contexte:methode.chaine-nuit",
+       "releve_le": "2026-10-30",
+       "caduc_si": "La chaîne de nuit ne lance plus d'étapes Claude Code dans delta-ia."
+      }
+     ],
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Tes services passent `--effort`, qui l'emporte : essaie `\"effortLevel\": \"medium\"` dans le `.claude/settings.local.json` d'un dossier ouvert sans `--effort` (piste 11). Effet de bord : la clé toucherait aussi les `claude -p` de ce dossier, donc pas delta-ia (chaîne de nuit)."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Le tableau des rôles fixe la mission de code du dev-claude à `claude-opus-5-5` en effort `high` : essai, poser `{\"effortLevel\": \"high\"}` dans le `.claude/settings.local.json` du worktree de mission (la clé utilisateur serait ignorée par Opus 5.5) et vérifier qu'une session lancée sans `--effort` démarre en `high`. Effet de bord : la clé vaudrait pour toutes les sessions ouvertes dans ce worktree."
+     },
+     "raison": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Services lancés avec un modèle et un effort propres au rôle (`--effort`) ; dev et school démarrés à la demande."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Couple dev-claude / mission-code : claude-opus-5-5, effort high."
+    },
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Le développeur livre une branche depuis son worktree : lieu du réglage local essayé."
     },
     "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 11 : effort choisi par session pour étaler la charge sur les limites hebdomadaires."
-    },
-    "methode.chaine-nuit": {
-     "sha1": "55ede10fc3a20e1689f47e5a626e0a1aa76ead9a",
-     "pourquoi": "La chaîne D70 lance des étapes `claude -p` dans delta-ia, qu'une clé de projet toucherait."
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Priorité de veille : modèles, efforts et limites utiles à l'équipe."
     }
    },
    "exemple_origine": "source",
@@ -24368,35 +24588,38 @@
     {
      "affirmation": "effortLevel fixe l'effort par défaut des modèles sans niveau enregistré ; `--effort` l'emporte pour une session et CLAUDE_CODE_EFFORT_LEVEL l'emporte sur les deux.",
      "source": "https://code.claude.com/docs/en/settings-reference#effortlevel",
-     "releve_le": "2026-10-30",
+     "releve_le": "2026-12-16",
      "caduc_si": "La documentation change le rôle de la clé ou l'ordre de priorité avec `--effort`."
     },
     {
-     "affirmation": "Dans ~/.claude/settings.json, Opus 5.5 et les modèles plus récents ignorent cette clé ; en réglages de projet, locaux, gérés ou avec `--settings`, elle s'applique à tous les modèles.",
+     "affirmation": "Dans ~/.claude/settings.json, Claude Code ignore cette clé pour Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2 et les modèles plus récents ; en réglages de projet, locaux, gérés ou passés par `--settings`, elle vaut pour tous les modèles.",
      "source": "https://code.claude.com/docs/en/settings-reference#effortlevel",
-     "releve_le": "2026-10-30",
-     "caduc_si": "La documentation rétablit la clé utilisateur pour les modèles récents ou change sa portée en réglage de projet."
+     "releve_le": "2026-12-16",
+     "caduc_si": "La documentation rétablit la clé utilisateur pour ces modèles ou change sa portée en réglage de projet."
     },
     {
-     "affirmation": "Chaque session durable est lancée avec un modèle, un effort et des réglages propres au rôle (par exemple `--model opus --effort medium` pour le chef) ; dev et school se lancent à la demande.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-30",
-     "caduc_si": "CONTEXTE.md ne décrit plus d'effort passé au lancement des services."
+     "affirmation": "Pour une mission de code, le couple déclaré du dev-claude est claude-opus-5-5 en effort high.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-16",
+     "caduc_si": "Le tableau des rôles change le modèle ou l'effort de la mission de code du dev-claude."
     },
     {
-     "affirmation": "Piste 11 : la consommation approche les plafonds hebdomadaires ; le choix du modèle et de l'effort par session pourrait étaler la charge.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-30",
-     "caduc_si": "La piste 11 est retirée de CONTEXTE.md."
-    },
-    {
-     "affirmation": "La chaîne de nuit D70 exécute des étapes Claude Code non interactives depuis delta-ia.",
-     "source": "contexte:methode.chaine-nuit",
-     "releve_le": "2026-10-30",
-     "caduc_si": "La chaîne de nuit ne lance plus d'étapes Claude Code dans delta-ia."
+     "affirmation": "Un développeur livre une branche depuis son worktree.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-16",
+     "caduc_si": "Les missions ne se font plus depuis un worktree."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "effortLevel",
+    "niveau": "agir",
+    "action": "Poser `\"effortLevel\": \"high\"` dans le `.claude/settings.local.json` d'un worktree de mission et vérifier qu'une session Opus 5.5 lancée sans `--effort` démarre en high.",
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/settings-reference#effortlevel"
+   }
   },
   {
    "id": "claude-code-parametres-emojicompletionenabled",
@@ -25166,12 +25389,12 @@
    "description_source": "Set environment variables for every session and for the subprocesses Claude Code starts from it. Most variables in the environment variables reference can go here, which is how you apply one to every session or roll it out to your team. Project and local settings can't set some of them.",
    "usage": "{\n  \"env\": {\n    \"DISABLE_AUTO_COMPACT\": \"1\",\n    \"ANTHROPIC_BASE_URL\": \"https://proxy.example.com\"\n  }\n}",
    "usage_nature": "syntaxe",
-   "exemple": "{\n  \"env\": {\n    \"PYTHONDONTWRITEBYTECODE\": \"1\"\n  }\n}",
+   "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "`\"env\": {\"PYTHONDONTWRITEBYTECODE\": \"1\"}` dans `~/.claude/settings.json` vaut pour toutes les sessions (dans `.claude/settings.json` de trading-sim, pour ce projet seul) : vérifier qu'aucun `__pycache__` n'apparaît après un `unittest` supprimerait ce contrôle manuel (piste 3)."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne cite aucune variable d'environnement que l'équipe pose pour toutes ses sessions : pas de lien avec un dépôt ou un rôle."
    },
    "sources": [
     {
@@ -25184,7 +25407,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Memory and context",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -25233,53 +25456,77 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le réglage `env` définit des variables d'environnement pour chaque session et pour les sous-processus que Claude Code lance depuis cette session.",
+       "source": "https://code.claude.com/docs/en/settings-reference#env",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le réglage `env` disparaît de la documentation ou ne s'applique plus aux sous-processus lancés par Claude Code."
+      },
+      {
+       "affirmation": "La plupart des variables de la référence des variables d'environnement peuvent être posées dans `env`, ce qui permet d'en appliquer une à chaque session ou de la déployer à une équipe ; les réglages de projet et locaux ne peuvent pas en poser certaines.",
+       "source": "https://code.claude.com/docs/en/settings-reference#env",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation change la liste des variables acceptées par `env` ou les restrictions des réglages de projet et locaux."
+      },
+      {
+       "affirmation": "Parmi les contrôles encore répétés à la main figure `PYTHONDONTWRITEBYTECODE=1` ; ces contrôles pourraient devenir des hooks.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus `PYTHONDONTWRITEBYTECODE=1` comme contrôle fait à la main dans la piste 3."
+      },
+      {
+       "affirmation": "trading-sim est en Python 3.12, bibliothèque standard, avec des tests `unittest`, sans `pyproject` ni `.venv`.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md décrit une autre stack pour trading-sim ou ne décrit plus ce projet."
+      },
+      {
+       "affirmation": "trading-sim possède son propre `.claude/settings.json`, qui interdit WebFetch, WebSearch, le navigateur et les connecteurs claude.ai sur ce projet.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus de `.claude/settings.json` propre à trading-sim."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "`\"env\": {\"PYTHONDONTWRITEBYTECODE\": \"1\"}` dans `~/.claude/settings.json` vaut pour toutes les sessions (dans `.claude/settings.json` de trading-sim, pour ce projet seul) : vérifier qu'aucun `__pycache__` n'apparaît après un `unittest` supprimerait ce contrôle manuel (piste 3)."
+     },
+     "raison": "section:optimisation.pistes"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 3 : PYTHONDONTWRITEBYTECODE=1 encore contrôlé à la main."
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Python 3.12, tests unittest, `.claude/settings.json` propre au projet."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code en CLI, sans variable d'environnement commune aux sessions décrite."
     }
    },
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "Le réglage `env` définit des variables d'environnement pour chaque session et pour les sous-processus que Claude Code lance depuis cette session.",
-     "source": "https://code.claude.com/docs/en/settings-reference#env",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le réglage `env` disparaît de la documentation ou ne s'applique plus aux sous-processus lancés par Claude Code."
-    },
-    {
-     "affirmation": "La plupart des variables de la référence des variables d'environnement peuvent être posées dans `env`, ce qui permet d'en appliquer une à chaque session ou de la déployer à une équipe ; les réglages de projet et locaux ne peuvent pas en poser certaines.",
-     "source": "https://code.claude.com/docs/en/settings-reference#env",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation change la liste des variables acceptées par `env` ou les restrictions des réglages de projet et locaux."
-    },
-    {
-     "affirmation": "Parmi les contrôles encore répétés à la main figure `PYTHONDONTWRITEBYTECODE=1` ; ces contrôles pourraient devenir des hooks.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus `PYTHONDONTWRITEBYTECODE=1` comme contrôle fait à la main dans la piste 3."
-    },
-    {
-     "affirmation": "trading-sim est en Python 3.12, bibliothèque standard, avec des tests `unittest`, sans `pyproject` ni `.venv`.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md décrit une autre stack pour trading-sim ou ne décrit plus ce projet."
-    },
-    {
-     "affirmation": "trading-sim possède son propre `.claude/settings.json`, qui interdit WebFetch, WebSearch, le navigateur et les connecteurs claude.ai sur ce projet.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus de `.claude/settings.json` propre à trading-sim."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "env",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/settings-reference#env"
+   }
   },
   {
    "id": "claude-code-parametres-environment-environment-id",
@@ -26383,8 +26630,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Pour explorer à part la conversation d'une session de service sans toucher à l'ID que relance son service : `claude --resume <id> --fork-session`, puis vérifier que le service repart sur l'ancien fil."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucune reprise de session par `--resume` ou `--continue` dans l'équipe : pas de cas d'emploi identifié."
    },
    "sources": [
     {
@@ -26397,7 +26644,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI flags",
-   "maj_le": "2026-10-30",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -26468,30 +26715,59 @@
     {
      "date": "2026-10-30",
      "changement": "commentaire révisé"
-    }
-   ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
-   "contexte_sections": {
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Chaque service relance sa session par `claude --resume <id>`."
-    }
-   },
-   "provenance": [
-    {
-     "affirmation": "--fork-session, à la reprise, crée un nouvel identifiant de session au lieu de réutiliser l'original ; s'emploie avec --resume ou --continue (exemple : `claude --resume abc123 --fork-session`).",
-     "source": "https://code.claude.com/docs/en/cli-reference",
-     "releve_le": "2026-10-30",
-     "caduc_si": "L'option disparaît de la documentation ou ne crée plus de nouvel ID à la reprise."
     },
     {
-     "affirmation": "Chaque session Claude Code durable est un service claude-session@<nom> qui exécute `claude --resume <id> --remote-control <nom>`.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-30",
-     "caduc_si": "CONTEXTE.md ne décrit plus la reprise des services par `claude --resume <id>`."
+     "date": "2026-12-16",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "--fork-session, à la reprise, crée un nouvel identifiant de session au lieu de réutiliser l'original ; s'emploie avec --resume ou --continue (exemple : `claude --resume abc123 --fork-session`).",
+       "source": "https://code.claude.com/docs/en/cli-reference",
+       "releve_le": "2026-10-30",
+       "caduc_si": "L'option disparaît de la documentation ou ne crée plus de nouvel ID à la reprise."
+      },
+      {
+       "affirmation": "Chaque session Claude Code durable est un service claude-session@<nom> qui exécute `claude --resume <id> --remote-control <nom>`.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-30",
+       "caduc_si": "CONTEXTE.md ne décrit plus la reprise des services par `claude --resume <id>`."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Pour explorer à part la conversation d'une session de service sans toucher à l'ID que relance son service : `claude --resume <id> --fork-session`, puis vérifier que le service repart sur l'ancien fil."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
     }
    ],
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "env.multi-sessions": {
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Sessions Claude manuelles et missions Codex, sans reprise de session décrite."
+    }
+   },
+   "impact_equipe": {
+    "roles": [],
+    "outil": "--fork-session",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-parametres-forward-subagent-text",
@@ -30112,7 +30388,7 @@
    "categorie": "parametres",
    "nom": "language",
    "gabarit": "court",
-   "description": "Réglage de la langue des réponses, transmis tel quel à Claude comme consigne permanente, sans vérification de la valeur.",
+   "description": "Réglage de la langue des réponses, transmis tel quel à Claude comme consigne permanente sans vérification de la valeur ; la même valeur fixe la langue de la dictée vocale et des titres de session générés.",
    "description_source": "Have Claude respond in a language other than English by default. There is no fixed list for responses: Claude Code passes the value verbatim to Claude as an instruction to always respond in that language, so any language name Claude can read works. Claude Code doesn't check the value, so a misspelled name reaches Claude as written rather than producing an error. The same value sets the language for voice dictation, which does have a fixed list of supported dictation languages, and for auto-generated session titles.",
    "usage": "{\n  \"language\": \"japanese\"\n}",
    "usage_nature": "syntaxe",
@@ -30120,8 +30396,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Mettre `\"language\": \"french\"` dans `~/.claude/settings.json` (valeur appliquée à toutes les sessions et à la dictée vocale) et vérifier qu'une session neuve répond en français sans l'aide des mémoires : premier pas de la piste 1."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucune consigne de langue à poser dans les réglages de l'équipe : pas de lien avec un dépôt ou un rôle."
    },
    "sources": [
     {
@@ -30134,7 +30410,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Model and responses",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -30179,49 +30455,78 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le réglage `language` fait répondre Claude par défaut dans une autre langue que l'anglais : Claude Code transmet la valeur telle quelle à Claude comme consigne de toujours répondre dans cette langue.",
+       "source": "https://code.claude.com/docs/en/settings-reference#language",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le réglage `language` disparaît de la documentation ou cesse d'être transmis à Claude comme consigne de langue de réponse."
+      },
+      {
+       "affirmation": "Il n'y a pas de liste fixe pour les réponses : tout nom de langue lisible par Claude fonctionne. Claude Code ne vérifie pas la valeur, si bien qu'un nom mal orthographié parvient à Claude tel quel, sans produire d'erreur.",
+       "source": "https://code.claude.com/docs/en/settings-reference#language",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation impose une liste fixe de langues ou annonce une validation de la valeur de `language`."
+      },
+      {
+       "affirmation": "La même valeur de `language` fixe aussi la langue de la dictée vocale, qui a une liste fixe de langues prises en charge, et celle des titres de session générés automatiquement.",
+       "source": "https://code.claude.com/docs/en/settings-reference#language",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation dissocie la langue de la dictée vocale ou des titres de session du réglage `language`."
+      },
+      {
+       "affirmation": "Piste 1 : les règles transversales de Sylvain (français, tutoiement, validation pas à pas, factuel/déduit) restent dans les mémoires, dispersées entre projets.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus la piste 1 ou indique que ces règles ont été centralisées hors des mémoires."
+      },
+      {
+       "affirmation": "`~/.claude/CLAUDE.md` est limité pour l'instant à la consigne connecteur delta-ia ; la centralisation des règles transversales s'y fait sur proposition et accord explicite de Sylvain, et n'est pas faite.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md indique que les règles transversales ont été centralisées dans `~/.claude/CLAUDE.md` ou que la piste 1 est close."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Mettre `\"language\": \"french\"` dans `~/.claude/settings.json` (valeur appliquée à toutes les sessions et à la dictée vocale) et vérifier qu'une session neuve répond en français sans l'aide des mémoires : premier pas de la piste 1."
+     },
+     "raison": "section:optimisation.pistes"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 1 : règles transversales (français, tutoiement) dispersées dans les mémoires."
+    "config.claude-code.regles-globales": {
+     "sha1": "8addb18efe54c99ac4386d81e85e8e2c7f677b27",
+     "pourquoi": "Règles de travail des missions (but vérifiable, faits sourcés), sans consigne de langue."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "Le réglage `language` fait répondre Claude par défaut dans une autre langue que l'anglais : Claude Code transmet la valeur telle quelle à Claude comme consigne de toujours répondre dans cette langue.",
-     "source": "https://code.claude.com/docs/en/settings-reference#language",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le réglage `language` disparaît de la documentation ou cesse d'être transmis à Claude comme consigne de langue de réponse."
-    },
-    {
-     "affirmation": "Il n'y a pas de liste fixe pour les réponses : tout nom de langue lisible par Claude fonctionne. Claude Code ne vérifie pas la valeur, si bien qu'un nom mal orthographié parvient à Claude tel quel, sans produire d'erreur.",
-     "source": "https://code.claude.com/docs/en/settings-reference#language",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation impose une liste fixe de langues ou annonce une validation de la valeur de `language`."
-    },
-    {
-     "affirmation": "La même valeur de `language` fixe aussi la langue de la dictée vocale, qui a une liste fixe de langues prises en charge, et celle des titres de session générés automatiquement.",
-     "source": "https://code.claude.com/docs/en/settings-reference#language",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation dissocie la langue de la dictée vocale ou des titres de session du réglage `language`."
-    },
-    {
-     "affirmation": "Piste 1 : les règles transversales de Sylvain (français, tutoiement, validation pas à pas, factuel/déduit) restent dans les mémoires, dispersées entre projets.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus la piste 1 ou indique que ces règles ont été centralisées hors des mémoires."
-    },
-    {
-     "affirmation": "`~/.claude/CLAUDE.md` est limité pour l'instant à la consigne connecteur delta-ia ; la centralisation des règles transversales s'y fait sur proposition et accord explicite de Sylvain, et n'est pas faite.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md indique que les règles transversales ont été centralisées dans `~/.claude/CLAUDE.md` ou que la piste 1 est close."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "language",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/settings-reference#language"
+   }
   },
   {
    "id": "claude-code-parametres-leftarrowopensagents",
@@ -37983,12 +38288,12 @@
    "description_source": "Hide or collapse a skill without editing its SKILL.md. Claude Code applies the value under each skill's name to the skill list Claude sees and to your / autocomplete.",
    "usage": "{\n  \"skillOverrides\": {\n    \"legacy-context\": \"name-only\",\n    \"deploy\": \"off\"\n  }\n}",
    "usage_nature": "syntaxe",
-   "exemple": "{\n  \"skillOverrides\": {\n    \"latex-manuscrit\": \"name-only\"\n  }\n}",
+   "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Réduire `latex-manuscrit` à `name-only` dans `~/.claude/settings.json`, puis vérifier dans `/context` que la liste des skills rétrécit : une façon réversible de traiter les skills dormants (piste 4)."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun skill de l'équipe à masquer ou à réduire : pas de cas d'emploi identifié."
    },
    "sources": [
     {
@@ -38001,7 +38306,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Plugins and skills",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -38042,53 +38347,77 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le réglage skillOverrides permet de masquer ou de réduire un skill sans modifier son fichier SKILL.md.",
+       "source": "https://code.claude.com/docs/en/settings-reference#skilloverrides",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le réglage skillOverrides disparaît de la documentation ou exige désormais de modifier SKILL.md."
+      },
+      {
+       "affirmation": "Claude Code applique la valeur indiquée sous le nom de chaque skill à la liste des skills que voit Claude et à l'autocomplétion /.",
+       "source": "https://code.claude.com/docs/en/settings-reference#skilloverrides",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation ne mentionne plus l'effet sur la liste des skills vue par Claude ni sur l'autocomplétion /."
+      },
+      {
+       "affirmation": "L'exemple de la documentation associe à des noms de skills les valeurs \"name-only\" (ici legacy-context) et \"off\" (ici deploy) dans un objet skillOverrides.",
+       "source": "https://code.claude.com/docs/en/settings-reference#skilloverrides",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La valeur \"name-only\" ou la syntaxe de l'objet skillOverrides change ou disparaît de la documentation."
+      },
+      {
+       "affirmation": "latex-manuscrit fait partie des skills perso de Sylvain (avec maintenance-mint, deploy-site et verif-numerique) et n'a jamais été invoqué selon l'usage observé.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne liste plus latex-manuscrit parmi les skills perso ou relève qu'il a été invoqué."
+      },
+      {
+       "affirmation": "La piste 4 relève comme skills dormants latex-manuscrit et verif-numerique, jamais déclenchés, à revoir, à supprimer ou à rendre déclenchables sur trading-sim.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md retire la piste 4 sur les skills dormants ou la déclare traitée."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Réduire `latex-manuscrit` à `name-only` dans `~/.claude/settings.json`, puis vérifier dans `/context` que la liste des skills rétrécit : une façon réversible de traiter les skills dormants (piste 4)."
+     },
+     "raison": "section:optimisation.pistes"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 4 : `latex-manuscrit` et `verif-numerique` jamais déclenchés."
-    },
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Usage observé des skills perso : latex-manuscrit et verif-numerique jamais invoqués."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code en CLI, sans skill de l'équipe décrit."
     }
    },
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "Le réglage skillOverrides permet de masquer ou de réduire un skill sans modifier son fichier SKILL.md.",
-     "source": "https://code.claude.com/docs/en/settings-reference#skilloverrides",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le réglage skillOverrides disparaît de la documentation ou exige désormais de modifier SKILL.md."
-    },
-    {
-     "affirmation": "Claude Code applique la valeur indiquée sous le nom de chaque skill à la liste des skills que voit Claude et à l'autocomplétion /.",
-     "source": "https://code.claude.com/docs/en/settings-reference#skilloverrides",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation ne mentionne plus l'effet sur la liste des skills vue par Claude ni sur l'autocomplétion /."
-    },
-    {
-     "affirmation": "L'exemple de la documentation associe à des noms de skills les valeurs \"name-only\" (ici legacy-context) et \"off\" (ici deploy) dans un objet skillOverrides.",
-     "source": "https://code.claude.com/docs/en/settings-reference#skilloverrides",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La valeur \"name-only\" ou la syntaxe de l'objet skillOverrides change ou disparaît de la documentation."
-    },
-    {
-     "affirmation": "latex-manuscrit fait partie des skills perso de Sylvain (avec maintenance-mint, deploy-site et verif-numerique) et n'a jamais été invoqué selon l'usage observé.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne liste plus latex-manuscrit parmi les skills perso ou relève qu'il a été invoqué."
-    },
-    {
-     "affirmation": "La piste 4 relève comme skills dormants latex-manuscrit et verif-numerique, jamais déclenchés, à revoir, à supprimer ou à rendre déclenchables sur trading-sim.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md retire la piste 4 sur les skills dormants ou la déclare traitée."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "skillOverrides",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/settings-reference#skilloverrides"
+   }
   },
   {
    "id": "claude-code-parametres-skipautopermissionprompt",
