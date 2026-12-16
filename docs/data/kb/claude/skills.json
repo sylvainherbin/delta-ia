@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "skills",
- "maj_le": "2026-12-15",
+ "maj_le": "2026-12-16",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -561,9 +561,9 @@
    "categorie": "skills",
    "nom": "/code-review",
    "gabarit": "complet",
-   "description": "Skill de relecture du diff courant, ou d'un numéro de PR, d'une branche ou d'un chemin passé en argument, à la recherche de bugs de correction, avec un niveau d'effort de `low` à `max`. `--fix` fait appliquer les constats par Claude, `--comment` les publie sur la PR GitHub ou la merge request GitLab, `--max-findings n|all|default` règle le nombre de constats et `ultra` lance une relecture approfondie dans le cloud. Alias : `/review`.",
+   "description": "Skill de relecture du diff courant, ou d'un numéro de PR, d'une branche ou d'un chemin passé en argument, à la recherche de bugs de correction, avec un niveau d'effort de `low` à `max`. `--fix` fait appliquer les constats par Claude, `--comment` les publie sur la PR GitHub ou la merge request GitLab, `--include-nits` et `--include-pre-existing` ajoutent les constats mineurs ou antérieurs au diff (masqués par défaut sur Opus 5.5 et Fable en dessous de l'effort `max`, selon la 2.1.348), `--max-findings n|all|default` règle leur nombre et `ultra` lance une relecture approfondie dans le cloud. Alias : `/review`.",
    "description_source": "Skill. Review the current diff, or a PR number, branch, or path you pass, for correctness bugs. Pass --fix to have Claude apply the findings, --comment to post them on the GitHub PR or GitLab merge request, or ultra to run a deep cloud review. See Review locally with /code-review for the effort levels, the --post flag, version requirements, targeting, and how it relates to /simplify. Alias: /review",
-   "usage": "/code-review [low|medium|high|xhigh|max|ultra] [--fix] [--comment] [--max-findings n|all|default] [pr#|branch|path]",
+   "usage": "/code-review [low|medium|high|xhigh|max|ultra] [--fix] [--comment] [--include-nits] [--include-pre-existing] [--max-findings n|all|default] [pr#|branch|path]",
    "usage_nature": "syntaxe",
    "exemple": "/code-review high 1234",
    "disponibilite": null,
@@ -583,7 +583,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-12-12",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -643,62 +643,80 @@
     {
      "date": "2026-12-12",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "usage modifié dans la documentation",
+     "avant": "/code-review [low|medium|high|xhigh|max|ultra] [--fix] [--comment] [--max-findings n|all|default] [pr#|branch|path]",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/code-review` relit le diff courant, ou un numéro de PR, une branche ou un chemin passé en argument, pour les bugs de correction ; `--fix` fait appliquer les constats par Claude ; `ultra` lance une relecture dans le cloud ; alias `/review`.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-12-12",
+       "caduc_si": "Le skill change de syntaxe, de cible ou du rôle de `--fix`, ou disparaît de la documentation des commandes."
+      },
+      {
+       "affirmation": "Le relecteur indépendant vérifie un diff borné sur la révision et selon les critères indiqués par l'équipe.",
+       "source": "contexte:config.claude-code.sous-agents",
+       "releve_le": "2026-12-12",
+       "caduc_si": "CONTEXTE.md ne décrit plus de relecteur indépendant sur un diff borné."
+      },
+      {
+       "affirmation": "Le relecteur-sonnet relit les diffs avec claude-sonnet-5-5, effort high.",
+       "source": "contexte:methode.modeles-equipe",
+       "releve_le": "2026-12-12",
+       "caduc_si": "Le couple modèle et effort du relecteur-sonnet change dans CONTEXTE.md."
+      },
+      {
+       "affirmation": "Un développeur livre une branche depuis son worktree et le relecteur vérifie la révision livrée.",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-12-12",
+       "caduc_si": "Les livraisons cessent de passer par une branche relue."
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentée"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.sous-agents": {
      "sha1": "a5779c91484048197dafff993f48a8a982194069",
-     "pourquoi": "Le relecteur indépendant vérifie un diff borné selon les critères de l'équipe."
-    },
-    "methode.missions": {
-     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
-     "pourquoi": "Le développeur livre une branche, le relecteur vérifie la révision livrée."
+     "pourquoi": "Le relecteur indépendant vérifie un diff borné ; l'essai compare ses constats."
     },
     "methode.modeles-equipe": {
      "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
-     "pourquoi": "Couple du relecteur-sonnet pour la relecture de diff : claude-sonnet-5-5, effort high."
-    },
-    "projet.discipline": {
-     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
-     "pourquoi": "Dépôt d'OPÉRER et des files de fusion, première priorité de fiabilité."
+     "pourquoi": "Le relecteur-sonnet travaille sur claude-sonnet-5-5 à l'effort high."
     }
    },
-   "exemple_origine": "source",
-   "impact_equipe": {
-    "roles": [
-     "relecteur-sonnet"
-    ],
-    "outil": "Claude Code /code-review",
-    "niveau": "surveiller",
-    "action": "Sur une branche livrée de discipline, lancer /code-review high sans --fix et comparer ses constats à ceux de la relecture du diff borné.",
-    "commande": "/code-review [low|medium|high|xhigh|max|ultra] [--fix] [--comment] [--max-findings n|all|default] [pr#|branch|path]",
-    "url": "https://code.claude.com/docs/en/commands"
-   },
+   "exemple_origine": "compose",
+   "impact_equipe": null,
    "provenance": [
     {
-     "affirmation": "`/code-review` relit le diff courant, ou un numéro de PR, une branche ou un chemin passé en argument, pour les bugs de correction ; `--fix` fait appliquer les constats par Claude ; `ultra` lance une relecture dans le cloud ; alias `/review`.",
+     "affirmation": "`/code-review` accepte un niveau d'effort de `low` à `max`, `--fix`, `--comment`, `--include-nits`, `--include-pre-existing`, `--max-findings` et une cible (PR, branche ou chemin).",
      "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-12-12",
-     "caduc_si": "Le skill change de syntaxe, de cible ou du rôle de `--fix`, ou disparaît de la documentation des commandes."
+     "releve_le": "2026-12-16",
+     "caduc_si": "La syntaxe de `/code-review` change dans la page des commandes."
     },
     {
-     "affirmation": "Le relecteur indépendant vérifie un diff borné sur la révision et selon les critères indiqués par l'équipe.",
-     "source": "contexte:config.claude-code.sous-agents",
-     "releve_le": "2026-12-12",
-     "caduc_si": "CONTEXTE.md ne décrit plus de relecteur indépendant sur un diff borné."
+     "affirmation": "Depuis la 2.1.348, `/code-review` en terminal et cloud sur Opus 5.5 et Fable en dessous de l'effort max cherche les bugs manqués et masque les constats mineurs ; `--include-nits` ou `--include-pre-existing` les rétablit.",
+     "source": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21348",
+     "releve_le": "2026-12-16",
+     "caduc_si": "Une version ultérieure change le comportement par défaut des constats mineurs."
     },
     {
-     "affirmation": "Le relecteur-sonnet relit les diffs avec claude-sonnet-5-5, effort high.",
+     "affirmation": "Le relecteur-sonnet relit un diff borné avec claude-sonnet-5-5 à l'effort high.",
      "source": "contexte:methode.modeles-equipe",
-     "releve_le": "2026-12-12",
-     "caduc_si": "Le couple modèle et effort du relecteur-sonnet change dans CONTEXTE.md."
-    },
-    {
-     "affirmation": "Un développeur livre une branche depuis son worktree et le relecteur vérifie la révision livrée.",
-     "source": "contexte:methode.missions",
-     "releve_le": "2026-12-12",
-     "caduc_si": "Les livraisons cessent de passer par une branche relue."
+     "releve_le": "2026-12-16",
+     "caduc_si": "Le couple modèle/effort du relecteur-sonnet change dans CONTEXTE.md."
     }
    ]
   },

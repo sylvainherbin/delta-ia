@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "parametres",
- "maj_le": "2026-12-15",
+ "maj_le": "2026-12-16",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -46,8 +46,8 @@
   "projet.veille-shopify",
   "usage.hors-machine"
  ],
- "total": 714,
- "commentees": 567,
+ "total": 721,
+ "commentees": 561,
  "entrees": [
   {
    "id": "claude-code-parametres-add-dir",
@@ -843,7 +843,7 @@
    "nom": "--allow-account-switch",
    "gabarit": "court",
    "description": "Option de `claude -p` : si `--resume` ou `--continue` s'arrête parce que la session a été démarrée avec un autre compte, `--allow-account-switch` poursuit sur le compte claude.ai courant. Demande Claude Code 2.1.341 ou plus.",
-   "description_source": "If claude -p with --resume or --continue stops with a This session was started with message, add this flag to continue on your current claude.ai account. Requires Claude Code v2.1.341 or later — claude -p --continue --allow-account-switch \"query\"",
+   "description_source": "If claude -p with --resume or --continue stops with a This session was started with message, add this flag to continue on your current sign-in. Requires Claude Code v2.1.341 or later — claude -p --continue --allow-account-switch \"query\"",
    "usage": "--allow-account-switch",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -861,7 +861,7 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code": {
@@ -872,7 +872,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI flags",
-   "maj_le": "2026-12-12",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-12-12",
@@ -894,20 +894,31 @@
     {
      "date": "2026-12-12",
      "changement": "commentaire révisé"
-    }
-   ],
-   "provenance": [
-    {
-     "affirmation": "`--allow-account-switch` permet à `claude -p --resume` ou `--continue` de poursuivre sur le compte claude.ai courant (2.1.341 ou plus).",
-     "source": "https://code.claude.com/docs/en/cli-reference",
-     "releve_le": "2026-12-12",
-     "caduc_si": "La documentation CLI change ou retire l'option ou sa version minimale."
     },
     {
-     "affirmation": "Plusieurs comptes Claude participent au développement.",
-     "source": "contexte:config.claude-code",
-     "releve_le": "2026-12-12",
-     "caduc_si": "CONTEXTE.md ne décrit plus plusieurs comptes Claude."
+     "date": "2026-12-16",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "If claude -p with --resume or --continue stops with a This session was started with message, add this flag to continue on your current claude.ai account. Requires Claude Code v2.1.341 or later — claude -p --continue --allow-account-switch \"query\"",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`--allow-account-switch` permet à `claude -p --resume` ou `--continue` de poursuivre sur le compte claude.ai courant (2.1.341 ou plus).",
+       "source": "https://code.claude.com/docs/en/cli-reference",
+       "releve_le": "2026-12-12",
+       "caduc_si": "La documentation CLI change ou retire l'option ou sa version minimale."
+      },
+      {
+       "affirmation": "Plusieurs comptes Claude participent au développement.",
+       "source": "contexte:config.claude-code",
+       "releve_le": "2026-12-12",
+       "caduc_si": "CONTEXTE.md ne décrit plus plusieurs comptes Claude."
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
     }
    ]
   },
@@ -1373,6 +1384,54 @@
     "commande": null,
     "url": "https://code.claude.com/docs/en/cli-reference"
    }
+  },
+  {
+   "id": "claude-code-parametres-allownestedmodelaccessunderforcelogin",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "allowNestedModelAccessUnderForceLogin",
+   "gabarit": "court",
+   "description": "Clé de réglages gérés qui laisse les commandes `claude -p` d'un runner auto-hébergé utiliser `--nested-model-access` sur un hôte dont les réglages fixent `forceLoginOrgUUID` ou `forceLoginMethod` à `\"claudeai\"`.",
+   "description_source": "Let claude -p commands in a self-hosted runner's sessions use --nested-model-access on a host whose managed settings set forceLoginOrgUUID, or set forceLoginMethod to \"claudeai\". Requires Claude Code v2.1.327 or later.",
+   "usage": "{\n  \"forceLoginOrgUUID\": \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\",\n  \"allowNestedModelAccessUnderForceLogin\": true\n}",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": "Claude Code 2.1.327 ou plus",
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun runner auto-hébergé ni réglage géré avec `forceLoginOrgUUID`."
+   },
+   "impact_equipe": null,
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/settings-reference#allownestedmodelaccessunderforcelogin",
+     "libelle": "settings-reference",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code en CLI, sans runner auto-hébergé ni réglages gérés décrits."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-reglages",
+   "groupe": "Authentication and providers",
+   "maj_le": "2026-12-16",
+   "historique": [
+    {
+     "date": "2026-12-16",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentée"
+    }
+   ]
   },
   {
    "id": "claude-code-parametres-alwaysthinkingenabled",
@@ -7114,7 +7173,7 @@
    "nom": "CLAUDE_CODE_ARTIFACT_COMMENTS",
    "gabarit": "court",
    "description": "Variable qui, à `0`, empêche l'outil Artifact de lire les commentaires d'un artefact et d'y répondre ; sans effet quand les artefacts sont coupés par `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`.",
-   "description_source": "Set to 0 to stop the Artifact tool from reading and replying to comments on an artifact. Has no effect when CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC has turned artifacts off. Requires Claude Code v2.1.221 or later",
+   "description_source": "Set to 0 to stop Claude Code from watching for comments on an artifact, and the Artifact tool from reading and replying to them. Has no effect when CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC has turned artifacts off. Requires Claude Code v2.1.221 or later",
    "usage": "CLAUDE_CODE_ARTIFACT_COMMENTS",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -7131,11 +7190,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-12-14",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -7152,18 +7211,15 @@
     {
      "date": "2026-12-14",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {},
-   "impact_equipe": {
-    "roles": [],
-    "outil": "CLAUDE_CODE_ARTIFACT_COMMENTS",
-    "niveau": "sans_objet",
-    "action": null,
-    "commande": null,
-    "url": "https://code.claude.com/docs/en/env-vars"
-   }
+   "impact_equipe": null
   },
   {
    "id": "claude-code-parametres-claude-code-artifact-comments-autoreact",
@@ -9302,7 +9358,7 @@
    "nom": "CLAUDE_CODE_DISABLE_BG_EXIT_HANDOFF",
    "gabarit": "court",
    "description": "Variable qui, à `1`, arrête le travail en cours d'une session d'arrière-plan (commandes shell et, depuis la v2.1.198, sous-agents d'arrière-plan) quand son superviseur l'arrête, la redémarre ou la met à jour, au lieu de le transmettre au processus suivant.",
-   "description_source": "Set to 1 to stop a background session's in-flight work when the supervisor stops, restarts, or updates that session's process, instead of handing it to the session's next process. That work is the session's running background shell commands, plus background subagents as of v2.1.198. Affects only that handoff: backgrounding a session with ← or /background still carries in-flight background work over. Requires Claude Code v2.1.196 or later",
+   "description_source": "Set to 1 to stop the background shell commands started by a background session's process when the supervisor stops, restarts, or updates that process. By default, the commands carry over to the session's next process. Backgrounding a session with ← or /background still carries in-flight background work over. Requires Claude Code v2.1.196 or later",
    "usage": "CLAUDE_CODE_DISABLE_BG_EXIT_HANDOFF",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -9319,11 +9375,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-11-09",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -9352,6 +9408,10 @@
     {
      "date": "2026-11-09",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
@@ -12636,6 +12696,54 @@
    "impact_equipe": null
   },
   {
+   "id": "claude-code-parametres-claude-code-experimental-mcp-events",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS",
+   "gabarit": "court",
+   "description": "Variable d'environnement qui active les événements MCP (valeur `1`), ignorée dans les réglages de projet et locaux ; Claude Code 2.1.345 ou plus.",
+   "description_source": "Set to 1 to turn on MCP events. Ignored in project and local settings. Requires Claude Code v2.1.345 or later",
+   "usage": "CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": "Claude Code 2.1.345 ou plus",
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne cite aucun serveur MCP qui publie des événements : le connecteur de référence fournit des fiches."
+   },
+   "impact_equipe": null,
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/env-vars",
+     "libelle": "env-vars",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code.mcp": {
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Le connecteur de référence sert à consulter des fiches, pas à pousser des événements."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-variables",
+   "groupe": "Variables",
+   "maj_le": "2026-12-16",
+   "historique": [
+    {
+     "date": "2026-12-16",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentée"
+    }
+   ]
+  },
+  {
    "id": "claude-code-parametres-claude-code-extra-body",
    "produit": "claude-code",
    "categorie": "parametres",
@@ -13610,6 +13718,54 @@
    "impact_equipe": null
   },
   {
+   "id": "claude-code-parametres-claude-code-image-thumbnails",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "CLAUDE_CODE_IMAGE_THUMBNAILS",
+   "gabarit": "court",
+   "description": "Variable d'environnement : `0` masque les vignettes d'images du rendu plein écran dans Ghostty et Kitty, `1` les affiche ; Claude Code 2.1.346 ou plus.",
+   "description_source": "Set to 0 to hide image thumbnails in fullscreen rendering in Ghostty and Kitty, or 1 to show them. Requires Claude Code v2.1.346 or later",
+   "usage": "CLAUDE_CODE_IMAGE_THUMBNAILS",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": "Ghostty et Kitty ; Claude Code 2.1.346 ou plus",
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne nomme aucun terminal Ghostty ou Kitty, seuls concernés."
+   },
+   "impact_equipe": null,
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/env-vars",
+     "libelle": "env-vars",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code en CLI ; le terminal utilisé n'est pas décrit."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-variables",
+   "groupe": "Variables",
+   "maj_le": "2026-12-16",
+   "historique": [
+    {
+     "date": "2026-12-16",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentée"
+    }
+   ]
+  },
+  {
    "id": "claude-code-parametres-claude-code-loop-keepalive",
    "produit": "claude-code",
    "categorie": "parametres",
@@ -14039,7 +14195,7 @@
    "nom": "CLAUDE_CODE_MAX_TOOL_USE_CONCURRENCY",
    "gabarit": "court",
    "description": "Variable qui fixe le nombre d'outils en lecture seule et de sous-agents exécutés en parallèle, 10 par défaut.",
-   "description_source": "Maximum number of read-only tools and subagents that can execute in parallel (default: 10). Higher values increase parallelism but consume more resources",
+   "description_source": "Maximum number of tool calls from one of Claude's replies that run at the same time. When unset, there is no cap. Requires Claude Code v2.1.348 or later",
    "usage": "CLAUDE_CODE_MAX_TOOL_USE_CONCURRENCY",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -14056,11 +14212,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
-   "retiree": true,
+   "commentee": false,
+   "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-10-21",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -14073,6 +14229,14 @@
     {
      "date": "2026-10-21",
      "changement": "absente de la documentation"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "de nouveau dans la documentation"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
@@ -14583,6 +14747,150 @@
    "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
    "contexte_sections": null,
    "impact_equipe": null
+  },
+  {
+   "id": "claude-code-parametres-claude-code-new-painter",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "CLAUDE_CODE_NEW_PAINTER",
+   "gabarit": "court",
+   "description": "Variable d'environnement : `0` revient à l'ancien code de peinture dans le moteur de rendu réécrit (activé par `CLAUDE_CODE_NEW_RENDERER`), `1` utilise le nouveau ; Claude Code 2.1.341 ou plus.",
+   "description_source": "Set to 0 to use the earlier painting code in the rewritten renderer that CLAUDE_CODE_NEW_RENDERER turns on, or 1 to use the rewritten painting code. Requires Claude Code v2.1.341 or later",
+   "usage": "CLAUDE_CODE_NEW_PAINTER",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": "Claude Code 2.1.341 ou plus",
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun défaut d'affichage du terminal qui justifie de choisir le code de peinture."
+   },
+   "impact_equipe": null,
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/env-vars",
+     "libelle": "env-vars",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code en CLI ; aucun problème de rendu décrit."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-variables",
+   "groupe": "Variables",
+   "maj_le": "2026-12-16",
+   "historique": [
+    {
+     "date": "2026-12-16",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentée"
+    }
+   ]
+  },
+  {
+   "id": "claude-code-parametres-claude-code-new-renderer",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "CLAUDE_CODE_NEW_RENDERER",
+   "gabarit": "court",
+   "description": "Variable d'environnement : `0` refuse le moteur de rendu de terminal réécrit en cours de déploiement (utile pour vérifier s'il cause un défaut d'affichage), `1` l'accepte ; Claude Code 2.1.326 ou plus.",
+   "description_source": "Set to 0 to opt out of the rewritten terminal renderer that is rolling out, for example to check whether it causes a display problem. Set to 1 to opt in. Requires Claude Code v2.1.326 or later",
+   "usage": "CLAUDE_CODE_NEW_RENDERER",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": "Claude Code 2.1.326 ou plus",
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun défaut d'affichage à départager ; à reprendre seulement si un défaut apparaît."
+   },
+   "impact_equipe": null,
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/env-vars",
+     "libelle": "env-vars",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code en CLI ; aucun problème de rendu décrit."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-variables",
+   "groupe": "Variables",
+   "maj_le": "2026-12-16",
+   "historique": [
+    {
+     "date": "2026-12-16",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentée"
+    }
+   ]
+  },
+  {
+   "id": "claude-code-parametres-claude-code-new-virtual-list",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "CLAUDE_CODE_NEW_VIRTUAL_LIST",
+   "gabarit": "court",
+   "description": "Variable d'environnement : `0` fait défiler la conversation du rendu plein écran avec l'ancien code, `1` avec le code réécrit ; Claude Code 2.1.341 ou plus.",
+   "description_source": "Set to 0 to scroll the conversation in fullscreen rendering with the earlier code, or 1 to use the rewritten code. Requires Claude Code v2.1.341 or later",
+   "usage": "CLAUDE_CODE_NEW_VIRTUAL_LIST",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": "Claude Code 2.1.341 ou plus",
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun défaut de défilement du plein écran."
+   },
+   "impact_equipe": null,
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/env-vars",
+     "libelle": "env-vars",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code en CLI ; aucun problème de défilement décrit."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-variables",
+   "groupe": "Variables",
+   "maj_le": "2026-12-16",
+   "historique": [
+    {
+     "date": "2026-12-16",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentée"
+    }
+   ]
   },
   {
    "id": "claude-code-parametres-claude-code-no-flicker",
@@ -15905,6 +16213,54 @@
    "impact_equipe": null
   },
   {
+   "id": "claude-code-parametres-claude-code-restore-config-from-backup",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP",
+   "gabarit": "court",
+   "description": "Variable d'environnement : à `1`, `claude -p` restaure un `~/.claude.json` endommagé depuis sa dernière bonne sauvegarde et continue, au prix des changements faits depuis cette sauvegarde. Ignorée dans le bloc `env` d'un fichier de réglages ; Claude Code 2.1.348 ou plus.",
+   "description_source": "Set to 1 to have claude -p restore a damaged ~/.claude.json from a backup and keep running. Changes made since that backup are lost. Claude Code ignores this variable in a settings file's env block. Requires Claude Code v2.1.348 or later",
+   "usage": "CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": "Claude Code 2.1.348 ou plus",
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "Ne vaut que pour un `claude -p` dont `~/.claude.json` serait endommagé ; CONTEXTE.md ne décrit aucun incident de ce type sur la chaîne de nuit, et les changements depuis la sauvegarde seraient perdus."
+   },
+   "impact_equipe": null,
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/env-vars",
+     "libelle": "env-vars",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "methode.chaine-nuit": {
+     "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+     "pourquoi": "Étapes de veille de nuit : la variable ne les concernerait que si elles lancent `claude -p`, ce que la section ne dit pas."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-variables",
+   "groupe": "Variables",
+   "maj_le": "2026-12-16",
+   "historique": [
+    {
+     "date": "2026-12-16",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentée"
+    }
+   ]
+  },
+  {
    "id": "claude-code-parametres-claude-code-restricted",
    "produit": "claude-code",
    "categorie": "parametres",
@@ -16075,7 +16431,7 @@
    "nom": "CLAUDE_CODE_RESUME_INTERRUPTED_TURN_MAX_AGE_MS",
    "gabarit": "court",
    "description": "Variable qui fixe l'âge maximal du dernier message pour qu'un tour interrompu reprenne seul avec `CLAUDE_CODE_RESUME_INTERRUPTED_TURN` ; au-delà, la session démarre à l'arrêt. Sans valeur ou à 0, aucune borne, sauf certains tours (fin sur erreur d'API) qui ne reprennent que dans les six heures.",
-   "description_source": "Maximum age in milliseconds of the last transcript message for a session that ended mid-turn to continue automatically on resume. When the last message is older than this bound, Claude Code skips the CLAUDE_CODE_RESUME_INTERRUPTED_TURN automatic resume and its CLAUDE_CODE_RESUME_PROMPT continuation message, and the session starts idle so you continue explicitly. Unset or 0 sets no bound, except that some turns resume only within six hours of their last message, such as one that ended with an API error. A positive value bounds every turn, including those; a negative or non-numeric value applies a one-hour bound. Spawn scripts for long-running agents can set this so a restart against an old transcript doesn't re-run a stale prompt. Claude Code sets a one-hour bound itself when it restarts a crashed agent view session that inherited its conversation from an interactive session. Requires Claude Code v2.1.211 or later",
+   "description_source": "Maximum age in milliseconds of the last transcript message for CLAUDE_CODE_RESUME_INTERRUPTED_TURN to continue a turn on resume. Set it when scripts restart long-running agents, so Claude doesn't act on a stale prompt. When unset or 0, most turns have no age limit, but a turn that ended in an API error has a six-hour limit. A negative or non-numeric value applies a one-hour limit. Requires Claude Code v2.1.211 or later",
    "usage": "CLAUDE_CODE_RESUME_INTERRUPTED_TURN_MAX_AGE_MS",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -16092,11 +16448,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-10-17",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -16121,6 +16477,10 @@
     {
      "date": "2026-10-17",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
@@ -19263,7 +19623,7 @@
    "nom": "CLAUDE_ENABLE_BYTE_WATCHDOG",
    "gabarit": "court",
    "description": "Variable qui force l'activation ou la coupure du chien de garde d'inactivité du flux au niveau des octets.",
-   "description_source": "Set to 1 to force-enable the byte-level streaming idle watchdog, or set to 0 to force-disable it. 0 also turns off the first-byte deadline on the connections where that deadline runs. When unset, the watchdog is enabled by default for direct Anthropic API and Claude Platform on AWS connections, and for streaming responses on gateway connections reached through ANTHROPIC_BASE_URL or ANTHROPIC_AWS_BASE_URL; before v2.1.222 it didn't run on those gateway connections, so the event-level watchdog could report a stall there even while keep-alive pings were arriving. For timeouts and how the timers interact, see Streaming idle watchdogs",
+   "description_source": "Set to 1 to force-enable the byte-level streaming idle watchdog, or set to 0 to force-disable it. 0 also turns off the first-byte deadline on the connections where that deadline runs. When unset, the watchdog is enabled by default for direct Anthropic API and Claude Platform on AWS connections, and for streaming responses on gateway connections reached through ANTHROPIC_BASE_URL or ANTHROPIC_AWS_BASE_URL",
    "usage": "CLAUDE_ENABLE_BYTE_WATCHDOG",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -19280,11 +19640,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -19293,6 +19653,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
@@ -19306,7 +19670,7 @@
    "nom": "CLAUDE_ENABLE_STREAM_WATCHDOG",
    "gabarit": "court",
    "description": "Variable qui force l'activation ou la coupure du chien de garde d'inactivité du flux au niveau des événements, actif par défaut.",
-   "description_source": "Set to 0 to force-disable the event-level streaming idle watchdog, or set to 1 to force-enable it. When unset, the watchdog is on by default for all providers. Before v2.1.196, the unset default was server-controlled on the direct Anthropic API and off on other providers. Configure the timeout with CLAUDE_STREAM_IDLE_TIMEOUT_MS; for the other stall timers that run alongside this one, see Streaming idle watchdogs",
+   "description_source": "Set to 0 to force-disable the event-level streaming idle watchdog, or set to 1 to force-enable it. When unset, the watchdog is on by default for all providers. Configure the timeout with CLAUDE_STREAM_IDLE_TIMEOUT_MS; for the other stall timers that run alongside this one, see Streaming idle watchdogs",
    "usage": "CLAUDE_ENABLE_STREAM_WATCHDOG",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -19323,11 +19687,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -19336,6 +19700,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
@@ -20058,7 +20426,7 @@
    "nom": "companyAnnouncements",
    "gabarit": "court",
    "description": "Réglage géré qui affiche des annonces d'organisation au démarrage.",
-   "description_source": "Show your organization's announcements to users at startup. When you list more than one, Claude Code picks one at random for each session; on a person's very first launch it shows the first entry.",
+   "description_source": "Show your organization's announcements to users at startup. If you list more than one, users can see a different entry, picked at random, at each launch after their first.",
    "usage": "{\n  \"companyAnnouncements\": [\n    \"Welcome to Acme Corp! Review our code guidelines at docs.example.com\"\n  ]\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -20075,11 +20443,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Interface and terminal",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -20088,6 +20456,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
@@ -21316,7 +21688,7 @@
    "nom": "diffTool",
    "gabarit": "court",
    "description": "Réglage qui choisit où s'affiche le diff d'une modification proposée quand un IDE est connecté : IDE ou terminal.",
-   "description_source": "Choose where Claude Code shows the diff of an Edit or Write change it proposes when a VS Code or JetBrains IDE is connected: \"auto\" opens it in the IDE's diff viewer, \"terminal\" keeps it in the terminal. Appears in /config as Diff tool only while Claude Code is connected to a VS Code or JetBrains IDE.",
+   "description_source": "Choose where Claude Code shows the diff of an Edit or Write change that it asks you to approve when a VS Code or JetBrains IDE is connected. Appears in /config as Diff tool only while Claude Code is connected to a VS Code or JetBrains IDE.",
    "usage": "{\n  \"diffTool\": \"terminal\"\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -21333,11 +21705,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Global config settings",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -21346,6 +21718,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
@@ -21556,7 +21932,7 @@
    "nom": "DISABLE_DOCTOR_COMMAND",
    "gabarit": "court",
    "description": "Variable qui masque le skill de diagnostic `/doctor` et son alias `/checkup`, sans toucher à la commande `claude doctor`.",
-   "description_source": "Set to 1 to hide the /doctor setup checkup skill and its /checkup alias. Useful for managed deployments where users shouldn't run setup diagnostics from a session. The claude doctor terminal command still runs. Before v2.1.205, this variable hid the /doctor diagnostics screen command",
+   "description_source": "Set to 1 to hide the /doctor setup checkup skill and its /checkup alias. Useful for managed deployments where users shouldn't run setup diagnostics from a session. The claude doctor terminal command still runs",
    "usage": "DISABLE_DOCTOR_COMMAND",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -21577,7 +21953,7 @@
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-12-02",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -21589,6 +21965,10 @@
     },
     {
      "date": "2026-12-02",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-16",
      "changement": "description d'origine modifiée dans la documentation"
     }
    ],
@@ -26275,7 +26655,7 @@
    "nom": "gcpAuthRefresh",
    "gabarit": "court",
    "description": "Réglage d'une commande qui renouvelle les identifiants Google Cloud expirés.",
-   "description_source": "Run your own command to refresh Google Cloud Application Default Credentials when Claude Code finds they've expired or can't be loaded, so Google Cloud's Agent Platform requests keep working without you re-authenticating by hand.",
+   "description_source": "Run your own command to refresh Application Default Credentials for a Google Cloud provider, such as Google Cloud's Agent Platform, when Claude Code finds they've expired or can't be loaded.",
    "usage": "{\n  \"gcpAuthRefresh\": \"gcloud auth application-default login\"\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -26292,11 +26672,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Authentication and providers",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -26305,6 +26685,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
@@ -30741,7 +31125,7 @@
    "nom": "MCP_DISCOVERY_CACHE_TTL_S",
    "gabarit": "court",
    "description": "Variable de la durée d'usage d'une entrée du cache de découverte sans rafraîchissement (900 secondes par défaut).",
-   "description_source": "Seconds for which Claude Code uses a discovery-cache entry without refreshing it (default: 900). At a start where the entry is older than that, Claude Code still uses it but refreshes it in the background. Once the entry is older than MCP_DISCOVERY_CACHE_MAX_STALE_S, Claude Code discards it instead. Claude Code caps the value at MCP_DISCOVERY_CACHE_MAX_STALE_S, which is 4 hours by default. Before v2.1.238, Claude Code didn't cap the value",
+   "description_source": "Seconds for which Claude Code uses a discovery-cache entry without refreshing it (default: 900). At a start where the entry is older than that, Claude Code still uses it but refreshes it in the background. Once the entry is older than MCP_DISCOVERY_CACHE_MAX_STALE_S, Claude Code discards it instead. Claude Code caps the value at MCP_DISCOVERY_CACHE_MAX_STALE_S, which is 4 hours by default",
    "usage": "MCP_DISCOVERY_CACHE_TTL_S",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -30758,11 +31142,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -30775,6 +31159,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
@@ -31914,7 +32302,7 @@
    "nom": "otelHeadersHelper",
    "gabarit": "court",
    "description": "Réglage d'une commande qui génère les en-têtes des exports OpenTelemetry.",
-   "description_source": "Run your own command to generate the headers Claude Code sends with OpenTelemetry exports, for backends whose tokens rotate. Claude Code runs it at startup and periodically after that, and expects a JSON object of string header values on stdout.",
+   "description_source": "Run your own command to generate the headers Claude Code sends with OpenTelemetry exports over http/protobuf or http/json, for backends whose tokens rotate. Claude Code runs it at startup and periodically after that, and expects a JSON object of string header values on stdout.",
    "usage": "{\n  \"otelHeadersHelper\": \"/bin/generate_otel_headers.sh\"\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -31931,11 +32319,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Authentication and providers",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -31944,6 +32332,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
@@ -38112,16 +38504,16 @@
    "categorie": "parametres",
    "nom": "sshConfigs",
    "gabarit": "court",
-   "description": "Réglage de connexions SSH ajoutées au menu d'environnement de l'app de bureau, surtout pour distribuer des connexions partagées à une équipe ; en réglages gérés, elles s'affichent comme gérées, l'utilisateur ne peut qu'en choisir le dossier de worktree.",
+   "description": "Réglage de connexions SSH ajoutées au menu d'environnement de l'app de bureau Claude, surtout pour distribuer des connexions partagées à une équipe ; en réglages gérés, elles s'affichent comme gérées, l'utilisateur ne peut qu'en choisir le dossier de worktree.",
    "description_source": "Add SSH connections to the Desktop environment selector. Administrators use sshConfigs to distribute shared connections to a team. Users can select a managed connection and set their own Worktree folder for it. They can't edit its other fields or delete it in the app.",
-   "usage": "{\n  \"sshConfigs\": [\n    {\n      \"id\": \"dev-vm\",\n      \"name\": \"Dev VM\",\n      \"sshHost\": \"user@dev.example.com\"\n    }\n  ]\n}",
+   "usage": "{\n  \"sshConfigs\": [\n    {\n      \"id\": \"dev-vm\",\n      \"name\": \"Dev VM\",\n      \"sshHost\": \"dev.example.com\"\n    }\n  ]\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "CONTEXTE.md ne décrit aucune machine distante ni équipe : tu travailles sur une seule machine."
+    "pourquoi": "Réglage du menu d'environnement de l'app de bureau ; CONTEXTE.md décrit un usage de Claude Code en CLI et les bancs distants se pilotent par les missions."
    },
    "sources": [
     {
@@ -38130,11 +38522,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Remote, desktop, and notifications",
-   "maj_le": "2026-10-20",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -38155,13 +38547,25 @@
     {
      "date": "2026-10-20",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "348415614e356a98053a789013951fce3ceb4a3f",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "L'équipe utilise Claude Code en CLI, pas le menu d'environnement de l'app de bureau."
+    },
     "env.machine": {
-     "sha1": "e73e7d549fe2ca1b1af99f53982744ecbffdeddc",
-     "pourquoi": "Une seule machine décrite (portable HP sous Linux Mint)."
+     "sha1": "a7b3a140a35a85bca8b98789c29152e649d3570d",
+     "pourquoi": "Les bancs distants servent aux suites de tests, affectés à des files."
     }
    },
    "impact_equipe": null
@@ -40740,7 +41144,7 @@
    "nom": "worktree.bgIsolation",
    "gabarit": "court",
    "description": "Réglage de l'isolation des modifications des sessions d'arrière-plan : par worktree ou directement dans la copie de travail.",
-   "description_source": "Choose how background sessions isolate their file edits. If you moved a session to the background with ← or /background, that session edits files in place whatever this key says. With \"worktree\", Claude Code blocks Edit and Write in the main checkout until the session calls EnterWorktree; with \"none\", background jobs edit the working copy directly. Set \"none\" for a repository where git worktrees are impractical.",
+   "description_source": "Choose how background sessions isolate their file edits. If you moved a session to the background with ← or /background, that session edits files in place whatever this key says. Set \"none\" for a repository where git worktrees are impractical.",
    "usage": "{\n  \"worktree\": {\n    \"bgIsolation\": \"none\"\n  }\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -40757,11 +41161,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Agents, sessions, and worktrees",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -40778,6 +41182,10 @@
     {
      "date": "2026-10-11",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
@@ -40844,7 +41252,7 @@
    "nom": "worktree.sparsePaths",
    "gabarit": "court",
    "description": "Réglage qui ne récupère que certains dossiers dans chaque worktree, par sparse-checkout.",
-   "description_source": "Check out the listed directories in each worktree through git sparse-checkout. Claude Code writes those directories plus root-level files to disk, which is faster in large monorepos; see Check out only the directories you need.",
+   "description_source": "Check out the listed directories through git sparse-checkout, in the git worktrees that the --worktree flag, the EnterWorktree tool, isolated subagents, and background sessions create. Claude Code writes those directories plus root-level files to disk, which is faster in large monorepos; see Check out only the directories you need.",
    "usage": "{\n  \"worktree\": {\n    \"sparsePaths\": [\".claude\", \"packages/my-app\", \"shared/utils\"]\n  }\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -40865,7 +41273,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Agents, sessions, and worktrees",
-   "maj_le": "2026-12-03",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -40890,6 +41298,10 @@
     {
      "date": "2026-12-03",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
@@ -40908,7 +41320,7 @@
    "nom": "worktree.symlinkDirectories",
    "gabarit": "court",
    "description": "Réglage qui relie par liens symboliques des dossiers du dépôt principal dans chaque worktree.",
-   "description_source": "Symlink directories from the main repository into each worktree so you don't duplicate large directories on disk.",
+   "description_source": "Symlink directories from the main repository into git worktrees that the --worktree flag, EnterWorktree tool, isolated subagents, and background sessions create, so you don't duplicate large directories on disk.",
    "usage": "{\n  \"worktree\": {\n    \"symlinkDirectories\": [\"node_modules\", \".cache\"]\n  }\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -40925,11 +41337,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Agents, sessions, and worktrees",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -40942,6 +41354,10 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",

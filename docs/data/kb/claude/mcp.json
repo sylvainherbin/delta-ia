@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "mcp",
- "maj_le": "2026-12-15",
+ "maj_le": "2026-12-16",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -46,7 +46,7 @@
   "projet.veille-shopify",
   "usage.hors-machine"
  ],
- "total": 61,
+ "total": 62,
  "commentees": 59,
  "entrees": [
   {
@@ -1900,16 +1900,16 @@
    "categorie": "mcp",
    "nom": "MCP skill limitations",
    "gabarit": "complet",
-   "description": "Un serveur affiche au plus 100 skills ; pour les skills analysés, 100 Ko par fichier texte et 400 Ko par skill, et les skills qui contiennent une archive, un fichier binaire non listé ou du texte dans un dossier comme `dist/` ne se chargent pas.",
+   "description": "Un serveur affiche au plus 100 skills ; les skills analysés ont des plafonds de taille (100 Ko par fichier texte et 400 Ko par skill, selon la description précédente de la fiche) et ceux qui contiennent une archive, un fichier binaire non listé ou du texte dans un dossier comme `dist/` ne se chargent pas.",
    "description_source": "Each server shows up to 100 skills. Scanned skills have limits:",
-   "usage": "dist/",
+   "usage": ".zip",
    "usage_nature": "syntaxe",
    "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Ces plafonds ne comptent que pour un serveur qui publie des skills, ce qu'aucun de tes serveurs connectés n'est connu pour faire."
+    "pourquoi": "Ces plafonds ne comptent que pour un serveur MCP qui publie des skills, ce que CONTEXTE.md ne décrit pour aucun serveur."
    },
    "sources": [
     {
@@ -1919,12 +1919,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
-   "contexte_sections": {},
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code.mcp": {
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Le connecteur de référence fournit des fiches, pas des skills."
+    }
+   },
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Use skills from MCP servers",
-   "maj_le": "2026-11-25",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-11-25",
@@ -1937,6 +1942,14 @@
     {
      "date": "2026-11-25",
      "changement": "exemple impossible"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentée"
     }
    ],
    "exemple_impossible": "`dist/` est un nom de dossier cité comme limite de chargement, pas une syntaxe exécutable.",
@@ -2014,7 +2027,7 @@
    "nom": "MCP tasks that run on the server",
    "gabarit": "complet",
    "description": "Une tâche MCP est un travail long (export de rapport, build) que le serveur exécute lui-même grâce à l'extension MCP tasks ; l'appel d'outil de Claude rend la main dès que le serveur accepte le travail, et le transcript indique la fin (« MCP task … completed »), le résultat allant à Claude. Une tâche d'un serveur distant continue après la sortie ; `/tasks` puis `x` demande son annulation. Il faut Claude Code 2.1.304 ou plus.",
-   "description_source": "An MCP task is a long job, such as a report export or a build, that an MCP server runs itself using the MCP tasks extension. In the main conversation, Claude's tool call returns once the server accepts the job, so Claude keeps working unless you make Claude wait. When the job ends, the transcript says so and Claude gets the result. Ask Claude for it.",
+   "description_source": "An MCP task is a long job, such as a report export or a build, that an MCP server runs itself using the MCP tasks extension. In the main conversation, Claude's tool call returns once the server accepts the job, so Claude keeps working unless you make Claude wait.",
    "usage": "MCP task <server task id> (<server>/<tool>) completed.",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -2031,7 +2044,7 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.mcp": {
@@ -2042,7 +2055,7 @@
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Installing MCP servers",
-   "maj_le": "2026-12-09",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-10-24",
@@ -2063,17 +2076,14 @@
     {
      "date": "2026-12-09",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "exemple_impossible": "L'usage est le message affiché dans le transcript à la fin d'une tâche MCP, pas une commande ni une configuration à exécuter.",
-   "impact_equipe": {
-    "roles": [],
-    "outil": "MCP tasks",
-    "niveau": "sans_objet",
-    "action": null,
-    "commande": null,
-    "url": "https://code.claude.com/docs/en/mcp#mcp-tasks-that-run-on-the-server"
-   }
+   "impact_equipe": null
   },
   {
    "id": "claude-code-mcp-option-1-add-a-remote-http-server",
@@ -2315,16 +2325,16 @@
    "categorie": "mcp",
    "nom": "Option 4: Add a remote WebSocket server",
    "gabarit": "complet",
-   "description": "Ajout d'un serveur distant en WebSocket avec `claude mcp add-json`, pour un serveur qui pousse des événements sans être sollicité ; ce transport ne prend en charge ni OAuth ni l'option `--transport`.",
-   "description_source": "WebSocket servers hold a persistent bidirectional connection, which suits remote MCP servers that push events to Claude unprompted. Use HTTP instead when your server only responds to requests, since HTTP supports OAuth and the claude mcp add --transport flag, while WebSocket supports neither.",
-   "usage": "claude mcp add-json events-server \\\n  '{\"type\":\"ws\",\"url\":\"wss://mcp.example.com/socket\",\"headers\":{\"Authorization\":\"Bearer YOUR_TOKEN\"}}'",
+   "description": "Ajout d'un serveur distant en WebSocket avec `claude mcp add-json` : connexion bidirectionnelle persistante. Pour OAuth, l'option `--transport` ou les événements MCP, la page renvoie à HTTP.",
+   "description_source": "WebSocket servers hold a persistent bidirectional connection. Use HTTP instead if you need OAuth, the claude mcp add --transport flag, or MCP events.",
+   "usage": "claude mcp add-json socket-server \\\n  '{\"type\":\"ws\",\"url\":\"wss://mcp.example.com/socket\",\"headers\":{\"Authorization\":\"Bearer YOUR_TOKEN\"}}'",
    "usage_nature": "syntaxe",
-   "exemple": "claude mcp add-json events-server \\\n  '{\"type\":\"ws\",\"url\":\"wss://mcp.example.com/socket\",\"headers\":{\"Authorization\":\"Bearer YOUR_TOKEN\"}}'",
+   "exemple": "claude mcp add-json socket-server \\\n  '{\"type\":\"ws\",\"url\":\"wss://mcp.example.com/socket\",\"headers\":{\"Authorization\":\"Bearer YOUR_TOKEN\"}}'",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucun de tes serveurs ne pousse d'événements."
+    "pourquoi": "CONTEXTE.md ne cite aucun serveur MCP distant en WebSocket : le connecteur de référence est une adresse HTTP publique."
    },
    "sources": [
     {
@@ -2337,7 +2347,7 @@
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Installing MCP servers",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2350,10 +2360,27 @@
     {
      "date": "2026-10-11",
      "changement": "exemple ajouté"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
-   "contexte_sections": null,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code.mcp": {
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Le connecteur de référence est atteint par une adresse HTTP publique."
+    }
+   },
    "exemple_origine": "source",
    "impact_equipe": null
   },
@@ -2516,16 +2543,16 @@
    "categorie": "mcp",
    "nom": "Push messages with channels",
    "gabarit": "complet",
-   "description": "Un serveur MCP qui déclare la capacité `claude/channel` peut pousser des messages dans la session (résultats de CI, alertes, messages de discussion) pour que Claude y réagisse ; il faut l'activer au lancement avec `--channels`.",
-   "description_source": "An MCP server can also push messages directly into your session so Claude can react to external events like CI results, monitoring alerts, or chat messages. To enable this, your server declares the claude/channel capability and you opt it in with the --channels flag at startup. See Channels to use an officially supported channel, or Channels reference to build your own.",
-   "usage": "claude/channel",
+   "description": "Un serveur MCP peut pousser des messages directement dans la session (résultats de CI, alertes de supervision, messages de discussion) pour que Claude y réagisse. La page renvoie à Channels pour un canal officiel et à Channels reference pour en construire un.",
+   "description_source": "An MCP server can also push messages directly into your session so Claude can react to external events like CI results, monitoring alerts, or chat messages. See Channels to use an officially supported channel, or Channels reference to build your own.",
+   "usage": "MCP_PROTOCOL_NEGOTIATION",
    "usage_nature": "syntaxe",
    "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucun de tes serveurs ne publie ce type d'événements, et tes sessions se parlent déjà par `SendMessage`."
+    "pourquoi": "CONTEXTE.md ne cite aucun serveur MCP qui pousse des messages dans une session."
    },
    "sources": [
     {
@@ -2538,7 +2565,7 @@
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Installing MCP servers",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2551,10 +2578,27 @@
     {
      "date": "2026-10-11",
      "changement": "exemple impossible"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
-   "contexte_sections": null,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code.mcp": {
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Le connecteur de référence fournit des fiches, sans poussée de messages."
+    }
+   },
    "exemple_impossible": "Usage = capacité `claude/channel` déclarée par un serveur MCP ; la valeur de `--channels` n'est pas dans la source",
    "impact_equipe": null
   },
@@ -3199,6 +3243,54 @@
    ],
    "exemple_impossible": "usage = nom d'en-tête seul (X-API-Key), pas une commande ; la section renvoie à headers/headersHelper sans bloc propre à recopier",
    "impact_equipe": null
+  },
+  {
+   "id": "claude-code-mcp-subscribe-to-events-from-an-mcp-server",
+   "produit": "claude-code",
+   "categorie": "mcp",
+   "nom": "Subscribe to events from an MCP server",
+   "gabarit": "complet",
+   "description": "Quand un serveur MCP connecté propose des événements (une compilation terminée, par exemple), Claude peut s'y abonner et reprendre le travail à leur arrivée. Se rattache à `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS`.",
+   "description_source": "If a connected server offers MCP events, such as a finished build, Claude can subscribe to one and start working when it arrives.",
+   "usage": "claude mcp add",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne cite aucun serveur MCP qui publie des événements ; les bancs distants sont suivis par les missions, pas par abonnement MCP."
+   },
+   "impact_equipe": null,
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/mcp#subscribe-to-events-from-an-mcp-server",
+     "libelle": "mcp",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code.mcp": {
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Le connecteur de référence fournit des fiches, sans événements."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-mcp",
+   "groupe": "Installing MCP servers",
+   "maj_le": "2026-12-16",
+   "historique": [
+    {
+     "date": "2026-12-16",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentée"
+    }
+   ]
   },
   {
    "id": "claude-code-mcp-time-limits-on-mcp-tool-calls",

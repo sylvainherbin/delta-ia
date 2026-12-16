@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "fonctionnalites",
- "maj_le": "2026-12-15",
+ "maj_le": "2026-12-16",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -47,7 +47,7 @@
   "usage.hors-machine"
  ],
  "total": 105,
- "commentees": 103,
+ "commentees": 102,
  "entrees": [
   {
    "id": "claude-code-fonctionnalites-page-advisor",
@@ -7297,7 +7297,7 @@
    "nom": "Tools reference",
    "gabarit": "complet",
    "description": "Table des outils intégrés de Claude Code (Agent, Bash, Edit, Read, SendMessage, WebFetch…), avec leur rôle et le fait qu'ils demandent ou non une autorisation en mode manuel ; leurs noms sont les chaînes exactes des règles `permissions.allow` et `permissions.deny`, des listes `tools` des sous-agents et des matchers de hooks. Sous Linux, `Glob` et `Grep` sont absents par défaut et Claude cherche par `find` et `grep` via `Bash`, sauf notamment pour un sous-agent dont le champ `tools` les liste sans `Bash`.",
-   "description_source": "Reference for the tools Claude Code can use, including permission requirements and per-tool behavior.",
+   "description_source": "Reference for the tools Claude Code can use, including permission rule formats and per-tool behavior.",
    "usage": "{\n  \"env\": {\n    \"CLAUDE_CODE_USE_POWERSHELL_TOOL\": \"1\"\n  }\n}",
    "usage_nature": "syntaxe",
    "exemple": "What tools do you have access to?",
@@ -7314,11 +7314,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-12-14",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -7416,6 +7416,37 @@
     {
      "date": "2026-12-14",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Reference for the tools Claude Code can use, including permission requirements and per-tool behavior.",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Les noms de la table sont les chaînes exactes des règles de permission, des listes d'outils des sous-agents et des matchers de hooks.",
+       "source": "https://code.claude.com/docs/en/tools-reference",
+       "releve_le": "2026-12-14",
+       "caduc_si": "La page cesse de lister les noms d'outils ou les règles de permission changent de format."
+      },
+      {
+       "affirmation": "Sous macOS, Linux et WSL, Glob et Grep sont absents par défaut et les recherches passent par Bash ; un sous-agent qui les liste dans `tools` sans `Bash` les récupère pour lui seul.",
+       "source": "https://code.claude.com/docs/en/tools-reference",
+       "releve_le": "2026-12-14",
+       "caduc_si": "La page change le jeu d'outils par défaut sous Linux ou la règle propre aux sous-agents."
+      },
+      {
+       "affirmation": "L'explorateur relève les faits en lecture seule.",
+       "source": "contexte:config.claude-code.sous-agents",
+       "releve_le": "2026-12-14",
+       "caduc_si": "Le rôle de l'explorateur change dans CONTEXTE.md."
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
@@ -7426,36 +7457,7 @@
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "Les noms de la table sont les chaînes exactes des règles de permission, des listes d'outils des sous-agents et des matchers de hooks.",
-     "source": "https://code.claude.com/docs/en/tools-reference",
-     "releve_le": "2026-12-14",
-     "caduc_si": "La page cesse de lister les noms d'outils ou les règles de permission changent de format."
-    },
-    {
-     "affirmation": "Sous macOS, Linux et WSL, Glob et Grep sont absents par défaut et les recherches passent par Bash ; un sous-agent qui les liste dans `tools` sans `Bash` les récupère pour lui seul.",
-     "source": "https://code.claude.com/docs/en/tools-reference",
-     "releve_le": "2026-12-14",
-     "caduc_si": "La page change le jeu d'outils par défaut sous Linux ou la règle propre aux sous-agents."
-    },
-    {
-     "affirmation": "L'explorateur relève les faits en lecture seule.",
-     "source": "contexte:config.claude-code.sous-agents",
-     "releve_le": "2026-12-14",
-     "caduc_si": "Le rôle de l'explorateur change dans CONTEXTE.md."
-    }
-   ],
-   "impact_equipe": {
-    "roles": [
-     "dev-claude"
-    ],
-    "outil": "Agent (champ tools)",
-    "niveau": "agir",
-    "action": "Vérifier que la définition de l'explorateur liste `Read`, `Grep` et `Glob` dans `tools` sans `Bash`, puis demander à l'explorateur quels outils il a.",
-    "commande": null,
-    "url": "https://code.claude.com/docs/en/tools-reference"
-   }
+   "impact_equipe": null
   },
   {
    "id": "claude-code-fonctionnalites-page-ultrareview",
@@ -9293,16 +9295,16 @@
    "categorie": "fonctionnalites",
    "nom": "Import and export your memory from Claude",
    "gabarit": "complet",
-   "description": "Importe dans Claude la mémoire d'un autre assistant (en lui demandant d'abord la liste de ce qu'il sait de l'utilisateur) ou exporte la mémoire de Claude pour sauvegarde ou migration.",
-   "description_source": "Memory imports are available for Free, Pro, Max, Ultra, Team, and Enterprise plans on the web and Claude Desktop.",
-   "usage": "Memory imports are available for Free, Pro, Max, Ultra, Team, and Enterprise plans on the web and Claude Desktop.",
+   "description": "Importe dans Claude la mémoire d'un autre assistant (en lui demandant d'abord la liste de ce qu'il sait de l'utilisateur) ou exporte la mémoire de Claude pour sauvegarde ou migration. Les imports ne sont pas disponibles pour les organisations Enterprise sur l'ancienne mémoire.",
+   "description_source": "Memory imports are available for Free, Pro, Max, Ultra, Team, and Enterprise plans on the web and Claude Desktop. They aren't currently available for Enterprise organizations that use the legacy memory experience.",
+   "usage": "Memory imports are available for Free, Pro, Max, Ultra, Team, and Enterprise plans on the web and Claude Desktop. They aren't currently available for Enterprise organizations that use the legacy memory experience.",
    "usage_nature": "etapes",
    "exemple": null,
    "disponibilite": "Free, Pro, Max, Ultra, Team et Enterprise, sur le web et Claude Desktop",
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "La mémoire de ChatGPT n'a pas vocation à passer dans Claude : les deux jouent des rôles distincts dans l'orchestration à trois IA."
+    "pourquoi": "Fonction du web et de Claude Desktop ; CONTEXTE.md ne décrit aucune migration de mémoire entre assistants, et l'équipe utilise Claude Code en CLI."
    },
    "sources": [
     {
@@ -9315,7 +9317,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-10-31",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -9348,13 +9350,25 @@
     {
      "date": "2026-10-31",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Orchestration à trois IA : ChatGPT, Claude Code et Codex gardent des rôles distincts."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "L'équipe utilise Claude Code en CLI, pas la mémoire du web ni de Claude Desktop."
     }
    },
    "impact_equipe": null

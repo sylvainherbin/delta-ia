@@ -1,0 +1,542 @@
+{
+  "date": "2026-12-16",
+  "perimetre": "claude",
+  "agent": "claude-code",
+  "genere_le": "2026-12-16T03:06:00+00:00",
+  "contrat": "equipe-1",
+  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+  "synthese": "Compte et quotas : aucune limite ni aucun tarif ne change ; l'article d'aide du forfait Max ajoute un profil Claude public en bêta, annoncé aussi dans les notes des apps et sur X. Le relevé de `rapports/usage.json` du 16/12 à 03 h 00 UTC donne Claude semaine à 65 % (remise à zéro le 20/12 à 16 h 00 UTC, sous le seuil D71 de 80 %), semaine Fable à 0 % et ChatGPT semaine à 25 % (remise à zéro le 22/12 à 00 h 25 UTC) ; la jauge de session 5 h n'est pas relevée. Claude Code 2.1.348, installée et à jour, corrige la régression de la 2.1.347 sur les serveurs MCP HTTP, qui touchait le connecteur de référence, et `/code-review` masque désormais les constats mineurs sur Opus 5.5. Le reste (notes de la plateforme, voix de Claude Code sur desktop et web, neuf fiches ajoutées à la base) ne change rien aux projets de l'équipe.",
+  "sources_en_echec": [],
+  "elements": [
+    {
+      "id": "claude-aide-forfait-max-article",
+      "ids_bruts": [
+        "claude-aide-forfait-max-article",
+        "claude-apps-notes-2026-12-15",
+        "x-2132933995763511721"
+      ],
+      "produit": "claude",
+      "titre": "Forfait Max : le profil Claude (nom d'utilisateur et artefacts partagés, bêta) rejoint les avantages du forfait ; aucune limite ni aucun tarif ne change",
+      "version": null,
+      "date_publication": "2026-12-15",
+      "type": "nouveaute",
+      "revision": true,
+      "resume": "Page d'aide « What is the Max plan? », révisée : elle ajoute aux avantages le « Claude profile (beta) » (choisir un nom d'utilisateur et y présenter ses artefacts) et précise que les profils publics ne sont pas disponibles dans toutes les régions. Les notes des apps du 15/12 et un post de @claudeai disent que les profils, jusque-là réservés à Ultra, viennent aussi avec les forfaits Max. Le reste de la page est inchangé : 100 $ par mois, 5 fois l'usage de Pro par fenêtre de 5 h et par semaine. La même note des apps annonce Salesforce in Claude en disponibilité générale pour Team et Enterprise.",
+      "sources": [
+        {
+          "url": "https://support.claude.com/en/articles/11049741-what-is-the-max-plan#what-is-the-max-plan",
+          "libelle": "Forfait Max — What is the Max plan?",
+          "officielle": true
+        },
+        {
+          "url": "https://claude.com/changelog/claude-profiles-on-max-plans",
+          "libelle": "Claude profiles now available on Max plans",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/claudeai/status/2132933995763511721",
+          "libelle": "@claudeai — nom d'utilisateur et profil pour Max",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "fort",
+      "pour_toi": "Aucune limite ni aucun tarif ne change : le forfait Max gagne un profil public en bêta, sans effet sur la capacité de livrer, relire ou poser un lot. CONTEXTE.md dit que l'équipe utilise Claude Code en CLI avec plusieurs comptes Claude dont les limites planifient le travail, sans nommer le forfait de chacun. Le relevé de `rapports/usage.json` du 16/12 à 03 h 00 UTC donne Claude semaine à 65 % (remise à zéro le 20/12 à 16 h 00 UTC), sous le seuil D71 de 80 %.",
+      "projets_concernes": [],
+      "action": {
+        "description": "Aucun geste de compte requis ; revérifier le 23/12/2026, aucune échéance publiée, que la page du forfait Max ne change pas de limite ni de tarif.",
+        "etapes": [
+          "Revérifier le 23/12/2026 (aucune échéance publiée) la page `https://support.claude.com/en/articles/11049741-what-is-the-max-plan` ; résultat attendu : toujours 100 $ par mois et 5 fois l'usage de Pro par fenêtre de 5 h et par semaine."
+        ],
+        "effort": "5min"
+      },
+      "kb_refs": [],
+      "contexte_sections": {
+        "config.claude-code": {
+          "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+          "pourquoi": "Plusieurs comptes Claude servent au développement ; leurs limites planifient le travail."
+        }
+      },
+      "impact_equipe": {
+        "roles": [
+          "superviseur"
+        ],
+        "outil": "Forfait Claude Max",
+        "niveau": "surveiller",
+        "action": "Revérifier le 23/12/2026 la page du forfait Max pour une limite ou un tarif modifié ; aucun geste de compte aujourd'hui.",
+        "commande": null,
+        "url": "https://support.claude.com/en/articles/11049741-what-is-the-max-plan#what-is-the-max-plan"
+      }
+    },
+    {
+      "id": "claude-code-2.1.348",
+      "ids_bruts": [
+        "claude-code-2.1.348"
+      ],
+      "produit": "claude-code",
+      "titre": "Claude Code 2.1.348 : régressions de la 2.1.347 corrigées (serveurs MCP HTTP, passerelles), `/code-review` masque les constats mineurs sur Opus 5.5, `CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP`",
+      "version": "2.1.348",
+      "date_publication": "2026-12-15",
+      "type": "nouveaute",
+      "resume": "Ajouts : `attachments` dans l'entrée des hooks `UserPromptSubmit` (images et documents joints, avec un chemin pour chaque image), `CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP` (`claude -p` restaure un `~/.claude.json` endommagé depuis sa dernière bonne sauvegarde au lieu de s'arrêter), avertissement sur stderr quand `claude -p` continue alors qu'un hook géré n'a pas pu tourner, a expiré ou a rendu un JSON invalide, `Shift+Left` et `Ctrl+]` en plein écran. Régressions de la 2.1.347 corrigées : serveurs MCP HTTP qui perdaient leurs outils après une courte coupure réseau, messages refusés derrière une passerelle qui rejette un nouvel en-tête beta par un 403, mode auto derrière une passerelle qui renvoyait un message jusqu'à 13 fois. Autres correctifs : message de limite d'usage répété à chaque réveil de Claude, commit ou push lent déplacé en arrière-plan quand un sous-agent répond (un hook de commit en échec pouvait effacer les modifications suivantes), sauvegardes de fichiers écrasées après une reprise juste après une compaction. Changements : `/code-review` sur Opus 5.5 et Fable en dessous de l'effort max cherche les bugs manqués et masque les constats mineurs (`--include-nits` et `--include-pre-existing` les rétablissent) ; `MEMORY.md` n'est plus présenté comme des instructions à suivre exactement (les règles strictes vont dans `CLAUDE.md`) ; VS Code et `claude -p` s'arrêtent avant de poursuivre le chat d'un forfait Claude sur une clé API Console (`--fork-session` ou `--allow-account-switch` pour continuer) ; les lignes shell `!` des skills avec arguments canalisés au-delà d'un mot simple sont laissées à Claude. Seules les ruptures du runner auto-hébergé sont marquées « breaking ». La note détaille aussi VS Code, Windows, Linux, Remote Control et Claude Code sur le web.",
+      "sources": [
+        {
+          "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21348",
+          "libelle": "Claude Code 2.1.348 — CHANGELOG.md",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "moyen",
+      "pour_toi": "Claude Code 2.1.348 est installée et à jour (`docs/data/versions.json`) : la 2.1.347, installée hier, portait la régression des serveurs MCP HTTP qui perdaient leurs outils après une courte coupure réseau, corrigée ici. CONTEXTE.md dit que les sessions consultent le connecteur de référence, une adresse HTTP publique (`config.claude-code.mcp`) : elles étaient exposées. Les livraisons partent d'un worktree (`methode.missions`) : le correctif du commit lent déplacé en arrière-plan, où un hook de commit en échec pouvait effacer les modifications suivantes, les concerne si un sous-agent travaille pendant la livraison. `/code-review` affiche moins de remarques sur Opus 5.5 : un relecteur qui l'emploie verra moins de constats mineurs, la fiche `claude-code-skills-code-review` le classe « à tester » et CONTEXTE.md ne décrit aucun usage. Les changements de `claude -p` (arrêt avant de poursuivre un chat de forfait sur une clé Console, lignes `!` canalisées) ne touchent pas la chaîne de nuit : `scripts/orchestrateur.py` lance `claude -p` sans `--resume`, avec `--bare` sur clé, et `.claude/skills` ne contient aucune ligne `!`. `attachments` pour les hooks et `CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP` n'ont pas d'usage décrit dans CONTEXTE.md.",
+      "projets_concernes": [
+        "delta-ia",
+        "discipline"
+      ],
+      "action": {
+        "description": "Confirmer que le connecteur de référence garde ses outils sous la 2.1.348, puis comparer `/code-review` avec et sans les constats mineurs.",
+        "etapes": [
+          "Commande : `claude mcp list` ; essai : depuis une session dev-claude ouverte sur `delta-ia`, puis appelle un outil du connecteur de référence ; résultat attendu : le connecteur est listé comme connecté et son outil répond, ce que la régression de la 2.1.347 pouvait empêcher après une coupure réseau.",
+          "Commande : `/code-review high --include-nits` (fiche `claude-code-skills-code-review`) ; essai : sur une branche livrée de `discipline`, compare avec `/code-review high` ; résultat attendu : les constats mineurs masqués par défaut depuis la 2.1.348 sur Opus 5.5 réapparaissent.",
+          "Revérifier le 23/12/2026 (aucune échéance publiée) que le changelog ne change pas de nouveau ce comportement par défaut de `/code-review`."
+        ],
+        "effort": "30min"
+      },
+      "kb_refs": [
+        "claude-code-skills-code-review",
+        "claude-code-parametres-claude-code-restore-config-from-backup"
+      ],
+      "contexte_sections": {
+        "config.claude-code.mcp": {
+          "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+          "pourquoi": "Les sessions consultent le connecteur de référence, serveur MCP HTTP touché par la régression."
+        },
+        "methode.missions": {
+          "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+          "pourquoi": "Les développeurs livrent une branche depuis leur worktree : correctif du commit lent avec hook."
+        },
+        "config.claude-code.sous-agents": {
+          "sha1": "a5779c91484048197dafff993f48a8a982194069",
+          "pourquoi": "Le relecteur indépendant relit un diff borné : `/code-review` masque les constats mineurs."
+        },
+        "methode.chaine-nuit": {
+          "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+          "pourquoi": "Étapes de veille de nuit : changements de `claude -p` sans effet trouvé dans le dépôt."
+        }
+      },
+      "impact_equipe": {
+        "roles": [
+          "dev-claude",
+          "relecteur-sonnet"
+        ],
+        "outil": "Claude Code 2.1.348",
+        "niveau": "surveiller",
+        "action": "Confirmer avec `claude mcp list` que le connecteur de référence garde ses outils sous la 2.1.348, puis essayer `/code-review high --include-nits` sur une branche livrée de `discipline`.",
+        "commande": "/code-review high --include-nits",
+        "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21348"
+      }
+    },
+    {
+      "id": "claude-platform-notes-2026-12-16",
+      "ids_bruts": [
+        "claude-platform-notes-2026-12-16",
+        "claude-platform-notes-2026-12-15"
+      ],
+      "produit": "claude",
+      "titre": "Notes de la plateforme des 15 et 16/12 : traçage de l'API étendu, rejets d'appels des sandboxes Managed Agents en accès réseau limité, rupture du fournisseur Terraform",
+      "version": null,
+      "date_publication": "2026-12-16",
+      "type": "nouveaute",
+      "resume": "Le 16/12, le traçage de l'API couvre les appels de l'outil advisor (span `anthropic.model_request`) et les compactions des sessions Managed Agents (modèle et jetons déplacés sur les spans des requêtes du modèle : à mettre à jour dans les requêtes qui les lisaient sur le span de compaction). Le 15/12, l'API rejette davantage d'appels venant des sandboxes cloud Managed Agents en accès réseau `limited` (clé d'une autre organisation, par exemple), par étapes ; le traçage arrive sur Claude Models on Google Cloud, sur le point d'accès compatible OpenAI `POST /v1/chat/completions` et sur les appels de l'API vers les serveurs MCP ; la dernière version du fournisseur Terraform apporte des ruptures (certains arguments deviennent des objets, une chaîne fait échouer `terraform plan`).",
+      "sources": [
+        {
+          "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+          "libelle": "Claude Platform — notes de version",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "x-2132951643415367772",
+      "ids_bruts": [
+        "x-2132951643415367772",
+        "x-2132951645374091364"
+      ],
+      "produit": "claude-code",
+      "titre": "Conversation vocale avec Claude Code, en bêta sur desktop et web, pas dans le terminal",
+      "version": null,
+      "date_publication": "2026-12-15",
+      "type": "nouveaute",
+      "resume": "Annoncé sur X par @ClaudeDevs, pas encore confirmé par la documentation : le bouton « onde sonore » ouvre une conversation vocale avec Claude Code, qui répond à voix haute et transmet la demande à la session. En bêta sur Pro, Max, Ultra et Team, dans l'app de bureau et sur le web (Chrome, Safari, Edge, Opera) ; pas encore dans le terminal, VS Code ni les apps mobiles, et les invites de permission et les plans s'approuvent toujours à l'écran.",
+      "sources": [
+        {
+          "url": "https://x.com/ClaudeDevs/status/2132951643415367772",
+          "libelle": "@ClaudeDevs — conversation vocale avec Claude Code",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/ClaudeDevs/status/2132951645374091364",
+          "libelle": "@ClaudeDevs — disponibilité de la voix",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "x-2132891940001849471",
+      "ids_bruts": [
+        "x-2132891940001849471",
+        "x-2132891939620225367"
+      ],
+      "produit": "claude-code",
+      "titre": "`/claude-api build-eval` et `/claude-api hillclimb` : construire des évaluations et améliorer une application de l'API Claude avec Claude Code",
+      "version": null,
+      "date_publication": "2026-12-15",
+      "type": "nouveaute",
+      "resume": "Annoncé sur X par @ClaudeDevs, pas encore confirmé par la documentation : pour une application qui appelle l'API Claude, `/claude-api build-eval` construit des évaluations dans Claude Code, puis `/claude-api hillclimb` itère dessus ; un article explique les deux techniques et cinq problèmes courants. La fiche de la base décrit déjà la skill `/claude-api`.",
+      "sources": [
+        {
+          "url": "https://x.com/ClaudeDevs/status/2132891940001849471",
+          "libelle": "@ClaudeDevs — `/claude-api build-eval` puis `hillclimb`",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/ClaudeDevs/status/2132891939620225367",
+          "libelle": "@ClaudeDevs — évaluations et hill climbing avec Claude Code",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-code-skills-claude-api"
+      ],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "claude-apps-notes-2026-12-14",
+      "ids_bruts": [
+        "claude-apps-notes-2026-12-14",
+        "claude-apps-notes-2026-12-10"
+      ],
+      "produit": "claude",
+      "titre": "Notes des apps des 14 et 10/12 révisées : Claude Design intégré à Claude, contrôle de la mémoire de Claude Desktop sur fournisseur tiers",
+      "version": null,
+      "date_publication": "2026-12-14",
+      "type": "nouveaute",
+      "revision": true,
+      "resume": "Note du 14/12, entrée ajoutée : Claude Design est intégré à Claude (on passe de l'idée au design dans la même conversation) et le site séparé claude.ai/design est fermé depuis le 14/12/2026. Note du 10/12, entrée ajoutée : les administrateurs d'organisations qui font passer l'inférence de Claude Desktop par un fournisseur tiers qu'elles configurent peuvent désactiver la mémoire de Claude hors Code. Les autres entrées des deux notes sont inchangées.",
+      "sources": [
+        {
+          "url": "https://claude.com/changelog?product=claude",
+          "libelle": "Claude — notes de version des apps",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "kb-claude-code-commandes-buddy",
+      "ids_bruts": [
+        "kb-claude-code-commandes-buddy"
+      ],
+      "produit": "claude-code",
+      "titre": "Base de référence : commande `/buddy` ajoutée (animal virtuel à côté de la zone de saisie, du 15/12 au 03/01)",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Fiche ajoutée à la catégorie commandes : `/buddy` fait éclore ou choisir un animal virtuel à côté de la zone de saisie, du 15/12 au 03/01 (UTC) ; elle demande un forfait Pro, Max ou Ultra, Claude Code 2.1.347 ou plus et le mode plein écran dans le terminal.",
+      "sources": [
+        {
+          "url": "https://code.claude.com/docs/en/commands",
+          "libelle": "Claude Code — commandes",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-code-commandes-buddy"
+      ],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "kb-claude-code-parametres-allownestedmodelaccessunderforcelogin",
+      "ids_bruts": [
+        "kb-claude-code-parametres-allownestedmodelaccessunderforcelogin"
+      ],
+      "produit": "claude-code",
+      "titre": "Base de référence : réglage `allowNestedModelAccessUnderForceLogin` ajouté (runner auto-hébergé)",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Fiche ajoutée à la catégorie paramètres : `allowNestedModelAccessUnderForceLogin` laisse les commandes `claude -p` d'un runner auto-hébergé utiliser `--nested-model-access` sur un hôte dont les réglages gérés fixent `forceLoginOrgUUID` ou `forceLoginMethod` à `\"claudeai\"` ; elle demande Claude Code 2.1.327 ou plus.",
+      "sources": [
+        {
+          "url": "https://code.claude.com/docs/en/settings-reference#allownestedmodelaccessunderforcelogin",
+          "libelle": "Claude Code — référence des réglages",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-code-parametres-allownestedmodelaccessunderforcelogin"
+      ],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "kb-claude-code-parametres-claude-code-experimental-mcp-events",
+      "ids_bruts": [
+        "kb-claude-code-parametres-claude-code-experimental-mcp-events"
+      ],
+      "produit": "claude-code",
+      "titre": "Base de référence : variable `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS` ajoutée (événements MCP)",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Fiche ajoutée à la catégorie paramètres : `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1` active les événements MCP ; elle est ignorée dans les réglages de projet et locaux et demande Claude Code 2.1.345 ou plus. La fiche `claude-code-mcp-subscribe-to-events-from-an-mcp-server` décrit l'abonnement correspondant.",
+      "sources": [
+        {
+          "url": "https://code.claude.com/docs/en/env-vars",
+          "libelle": "Claude Code — variables d'environnement",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-code-parametres-claude-code-experimental-mcp-events"
+      ],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "kb-claude-code-mcp-subscribe-to-events-from-an-mcp-server",
+      "ids_bruts": [
+        "kb-claude-code-mcp-subscribe-to-events-from-an-mcp-server"
+      ],
+      "produit": "claude-code",
+      "titre": "Base de référence : section « Subscribe to events from an MCP server » ajoutée (catégorie mcp)",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Fiche ajoutée à la catégorie mcp : quand un serveur MCP connecté propose des événements (une compilation terminée, par exemple), Claude peut s'y abonner et reprendre le travail à leur arrivée.",
+      "sources": [
+        {
+          "url": "https://code.claude.com/docs/en/mcp#subscribe-to-events-from-an-mcp-server",
+          "libelle": "Claude Code — MCP",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-code-mcp-subscribe-to-events-from-an-mcp-server"
+      ],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "kb-claude-code-parametres-claude-code-image-thumbnails",
+      "ids_bruts": [
+        "kb-claude-code-parametres-claude-code-image-thumbnails"
+      ],
+      "produit": "claude-code",
+      "titre": "Base de référence : variable `CLAUDE_CODE_IMAGE_THUMBNAILS` ajoutée (vignettes d'images en plein écran)",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Fiche ajoutée à la catégorie paramètres : `CLAUDE_CODE_IMAGE_THUMBNAILS` à `0` masque les vignettes d'images du rendu plein écran dans Ghostty et Kitty, à `1` les affiche ; elle demande Claude Code 2.1.346 ou plus.",
+      "sources": [
+        {
+          "url": "https://code.claude.com/docs/en/env-vars",
+          "libelle": "Claude Code — variables d'environnement",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-code-parametres-claude-code-image-thumbnails"
+      ],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "kb-claude-code-parametres-claude-code-new-renderer",
+      "ids_bruts": [
+        "kb-claude-code-parametres-claude-code-new-renderer",
+        "kb-claude-code-parametres-claude-code-new-painter",
+        "kb-claude-code-parametres-claude-code-new-virtual-list"
+      ],
+      "produit": "claude-code",
+      "titre": "Base de référence : variables `CLAUDE_CODE_NEW_RENDERER`, `CLAUDE_CODE_NEW_PAINTER` et `CLAUDE_CODE_NEW_VIRTUAL_LIST` ajoutées (moteur de rendu réécrit)",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Trois fiches ajoutées à la catégorie paramètres : `CLAUDE_CODE_NEW_RENDERER` à `0` refuse le moteur de rendu de terminal réécrit en cours de déploiement, à `1` l'accepte (2.1.326 ou plus) ; `CLAUDE_CODE_NEW_PAINTER` choisit l'ancien (`0`) ou le nouveau (`1`) code de peinture de ce moteur (2.1.341 ou plus) ; `CLAUDE_CODE_NEW_VIRTUAL_LIST` choisit l'ancien (`0`) ou le nouveau (`1`) code de défilement de la conversation en plein écran (2.1.341 ou plus).",
+      "sources": [
+        {
+          "url": "https://code.claude.com/docs/en/env-vars",
+          "libelle": "Claude Code — variables d'environnement",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-code-parametres-claude-code-new-renderer",
+        "claude-code-parametres-claude-code-new-painter",
+        "claude-code-parametres-claude-code-new-virtual-list"
+      ],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "kb-claude-code-parametres-claude-code-restore-config-from-backup",
+      "ids_bruts": [
+        "kb-claude-code-parametres-claude-code-restore-config-from-backup"
+      ],
+      "produit": "claude-code",
+      "titre": "Base de référence : variable `CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP` ajoutée (`claude -p` restaure `~/.claude.json`)",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Fiche ajoutée à la catégorie paramètres : `CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP=1` fait restaurer à `claude -p` un `~/.claude.json` endommagé depuis une sauvegarde, au prix des changements faits depuis ; elle est ignorée dans le bloc `env` d'un fichier de réglages et demande Claude Code 2.1.348 ou plus.",
+      "sources": [
+        {
+          "url": "https://code.claude.com/docs/en/env-vars",
+          "libelle": "Claude Code — variables d'environnement",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-code-parametres-claude-code-restore-config-from-backup"
+      ],
+      "contexte_sections": {},
+      "impact_equipe": null
+    }
+  ],
+  "ecartes": [
+    {
+      "id": "x-2132995845255803075",
+      "raison": "post X sans rapport (relance du blog d'alignement, sans commande ni réglage)"
+    },
+    {
+      "id": "x-2132984876642996438",
+      "raison": "post X sans rapport (Economic Index)"
+    },
+    {
+      "id": "x-2132984874864623960",
+      "raison": "post X sans rapport (Economic Index)"
+    },
+    {
+      "id": "x-2132984872176157102",
+      "raison": "post X sans rapport (Economic Index)"
+    },
+    {
+      "id": "x-2132984869160423438",
+      "raison": "post X sans rapport (Economic Index)"
+    },
+    {
+      "id": "x-2132984866165723609",
+      "raison": "post X sans rapport (Economic Index)"
+    },
+    {
+      "id": "x-2132984863087059173",
+      "raison": "post X sans rapport (Economic Index)"
+    },
+    {
+      "id": "x-2132962348159676551",
+      "raison": "post X sans rapport (Salesforce in Claude, Team et Enterprise) ; l'annonce figure dans la note des apps du 15/12 (claude-aide-forfait-max-article)"
+    },
+    {
+      "id": "x-2132954170550554648",
+      "raison": "post X sans rapport (politique publique sur les évaluateurs indépendants)"
+    },
+    {
+      "id": "https://www.anthropic.com/news/policy-principles-embedded-evaluators",
+      "raison": "politique publique sur l'évaluation indépendante des laboratoires, sans lien avec les outils ni leurs conditions d'usage (D24)"
+    },
+    {
+      "id": "x-2132933588140392879",
+      "raison": "post X sans rapport (rapport de menace sur une opération de recrutement)"
+    },
+    {
+      "id": "https://www.anthropic.com/news/disrupting-deceptive-recruitment-russia",
+      "raison": "rapport de menace sur une opération de recrutement liée à la guerre en Ukraine, sans lien avec les outils ni leurs conditions d'usage (D24)"
+    },
+    {
+      "id": "x-2132915468659052919",
+      "raison": "post X sans rapport (Claude Science, application scientifique sectorielle)"
+    },
+    {
+      "id": "https://claude.com/blog/claude-science-easier-to-use-and-share",
+      "raison": "application scientifique sectorielle (Claude Science) sans lien avec les outils de développement (D24)"
+    },
+    {
+      "id": "x-2132911536733602047",
+      "raison": "post X sans rapport (mode Broadcast de l'app de bureau Claude)"
+    },
+    {
+      "id": "x-2132907661876142081",
+      "raison": "post X sans rapport (étude interne sur le travail d'agents en recherche, sans commande ni réglage)"
+    },
+    {
+      "id": "x-2132898547737796963",
+      "raison": "post X sans rapport"
+    }
+  ]
+}
