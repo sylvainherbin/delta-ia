@@ -47,7 +47,7 @@
   "usage.hors-machine"
  ],
  "total": 141,
- "commentees": 139,
+ "commentees": 141,
  "entrees": [
   {
    "id": "claude-code-commandes-access",
@@ -8859,7 +8859,7 @@
    "categorie": "commandes",
    "nom": "/plan",
    "gabarit": "complet",
-   "description": "Passe directement en mode plan depuis le prompt ; une description en argument lance aussitôt la tâche dans ce mode.",
+   "description": "Fait écrire à Claude un plan avant le travail, en mode plan ou dans une barre latérale ; une description en argument lance aussitôt la tâche. Depuis Claude Code 2.1.346, dans une session démarrée en plein écran dans un terminal d'au moins 110 colonnes, `/plan` ouvre la barre latérale et la session reste dans son mode de permission courant, modifications comprises.",
    "description_source": "Have Claude write a plan before it starts the work, in plan mode or a sidebar. Pass an optional description to start with that task, for example /plan fix the auth bug",
    "usage": "/plan [description]",
    "usage_nature": "syntaxe",
@@ -8868,7 +8868,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Toute correction doit traiter une cause établie par une mesure ou une ligne du code : au début d'une mission de correction, `/plan` suivi du but ferait proposer la démarche sans rien modifier ; attendu : un plan qui cite la cause mesurée, ou qui annonce la suite du diagnostic si elle reste inconnue."
+    "pourquoi": "Une correction doit partir d'une cause établie par une mesure : au début d'une mission de correction, `/plan` suivi du but ferait écrire la démarche avant le travail ; attendu : un plan qui cite la cause mesurée ou annonce la suite du diagnostic. Effet de bord : avec la barre latérale, Claude peut modifier pendant qu'il planifie ; pour planifier sans rien modifier, lancer `claude --permission-mode plan`."
    },
    "sources": [
     {
@@ -8877,7 +8877,7 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
@@ -8975,6 +8975,10 @@
       }
      ],
      "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentée"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
@@ -8984,8 +8988,43 @@
      "pourquoi": "Correction sur cause établie par une mesure ou une ligne du code ; sinon, poursuite du diagnostic."
     }
    },
-   "impact_equipe": null,
-   "exemple_origine": "source"
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "/plan",
+    "niveau": "agir",
+    "action": "Pour planifier une correction sans aucune modification, lancer la session avec `claude --permission-mode plan` plutôt que `/plan` dans une session plein écran à barre latérale.",
+    "commande": "claude --permission-mode plan",
+    "url": "https://code.claude.com/docs/en/commands"
+   },
+   "exemple_origine": "source",
+   "provenance": [
+    {
+     "affirmation": "`/plan [description]` fait écrire à Claude un plan avant qu'il commence le travail, en mode plan ou dans une barre latérale ; une description optionnelle lance la tâche, par exemple `/plan fix the auth bug`.",
+     "source": "https://code.claude.com/docs/en/commands",
+     "releve_le": "2026-12-16",
+     "caduc_si": "La commande change de syntaxe ou disparaît de la page des commandes."
+    },
+    {
+     "affirmation": "Depuis Claude Code 2.1.346, `/plan` peut ouvrir le plan dans une barre latérale (session démarrée en plein écran, terminal d'au moins 110 colonnes) ; la session reste alors dans son mode courant et Claude peut faire toute action permise, modifications comprises, pendant qu'il planifie.",
+     "source": "https://code.claude.com/docs/en/permission-modes#plan-in-a-sidebar",
+     "releve_le": "2026-12-16",
+     "caduc_si": "La barre latérale ne garde plus le mode courant ou la documentation retire cette section."
+    },
+    {
+     "affirmation": "Pour une session, `--permission-mode plan` au lancement donne le mode plan au lieu de la barre latérale.",
+     "source": "https://code.claude.com/docs/en/permission-modes#plan-in-a-sidebar",
+     "releve_le": "2026-12-16",
+     "caduc_si": "L'option `--permission-mode plan` change de syntaxe ou d'effet."
+    },
+    {
+     "affirmation": "Toute correction traite une cause établie par une mesure ou une ligne du code ; si la cause est inconnue, la mission l'indique et poursuit le diagnostic.",
+     "source": "contexte:methode.travail",
+     "releve_le": "2026-12-16",
+     "caduc_si": "La méthode de développement ne demande plus de cause établie avant une correction."
+    }
+   ]
   },
   {
    "id": "claude-code-commandes-plugin",
@@ -12383,18 +12422,25 @@
    "categorie": "commandes",
    "nom": "/tags",
    "gabarit": "complet",
-   "description": "Commande qui, dans certaines organisations Enterprise, permet de choisir jusqu'à cinq étiquettes définies par l'administrateur pour rattacher l'usage de la session à un code de coût. Lancée seule, elle affiche la liste ; `clear` retire les étiquettes. Elle demande Claude Code 2.1.345 ou plus, une connexion claude.ai, la récupération des feature flags et une étiquette activée par l'administrateur ; indisponible en session cloud.",
+   "description": "Commande en bêta sur les forfaits Enterprise : choisit jusqu'à cinq étiquettes définies par l'administrateur pour les rapports d'usage de la session. Lancée seule, elle propose une liste ; `clear` retire les étiquettes. Elle exige Claude Code 2.1.345 ou plus, une connexion claude.ai, la récupération des feature flags et une étiquette à valeurs prédéfinies ; indisponible en session cloud.",
    "description_source": "Choose up to five of your admin's tags for this session's usage reports. Run /tags alone to pick from a list. Available in beta on Enterprise plans, depending on your organization's data and compliance setup. Requires Claude Code v2.1.345 or later, a claude.ai sign-in, feature-flag fetching, and a tag with predefined values that's Optional or Required for Chats and sessions. Not available in cloud sessions",
    "usage": "/tags [tag=value ...|clear]",
    "usage_nature": "syntaxe",
    "exemple": "/tags",
-   "disponibilite": "Organisations Enterprise dont l'administrateur a activé une étiquette pour les conversations et sessions",
+   "disponibilite": "Enterprise (bêta)",
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
     "pourquoi": "CONTEXTE.md ne décrit aucune organisation Enterprise ni étiquette de coût pour les comptes Claude de l'équipe : la commande n'a pas d'objet à ce jour."
    },
-   "impact_equipe": null,
+   "impact_equipe": {
+    "roles": [],
+    "outil": "/tags",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   },
    "sources": [
     {
      "url": "https://code.claude.com/docs/en/commands",
@@ -12402,9 +12448,14 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
-   "contexte_sections": {},
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Comptes Claude de l'équipe en CLI, sans organisation Enterprise ni étiquette de coût décrite."
+    }
+   },
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
@@ -12425,6 +12476,10 @@
     {
      "date": "2026-12-16",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentée"
     }
    ],
    "exemple_origine": "source"
