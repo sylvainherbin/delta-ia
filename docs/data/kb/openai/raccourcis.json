@@ -4624,7 +4624,7 @@
    "categorie": "raccourcis",
    "nom": "Enter",
    "gabarit": "court",
-   "description": "`Enter` injecte une instruction dans le tour en cours de la CLI Codex.",
+   "description": "`Enter` injecte une nouvelle instruction dans le tour en cours de Codex CLI.",
    "description_source": "Press Enter while Codex is working to inject new instructions into the current turn.",
    "usage": "Press Enter while Codex is working to inject new instructions into the current turn.",
    "usage_nature": "syntaxe",
@@ -4633,7 +4633,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Sur un audit trading-sim sous tmux, essayer Enter pendant le travail pour préciser le fichier à examiner et vérifier que la consigne infléchit le tour courant."
+    "pourquoi": "Pendant une relecture Codex de discipline, essayer Enter pour préciser le fichier du diff à examiner et vérifier que cette précision est prise en compte dans le tour courant."
    },
    "sources": [
     {
@@ -4646,7 +4646,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Interactive shortcuts",
-   "maj_le": "2026-10-15",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4663,34 +4663,71 @@
     {
      "date": "2026-10-15",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Press Enter while Codex is working to inject new instructions into the current turn.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#interactive-shortcuts",
+       "releve_le": "2026-10-15",
+       "caduc_si": "Le raccourci change de comportement ou disparaît de la documentation."
+      },
+      {
+       "affirmation": "La CLI Codex est utilisée sous tmux et pilotée depuis l'iPhone pour les audits.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-15",
+       "caduc_si": "Sylvain change d'interface ou cesse les audits Codex sous tmux."
+      }
+     ],
+     "raison": "Réévaluation selon le profil équipe actuel : les justifications antérieures citaient des sections dépréciées de CONTEXTE.md."
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur un audit trading-sim sous tmux, essayer Enter pendant le travail pour préciser le fichier à examiner et vérifier que la consigne infléchit le tour courant."
+     },
+     "raison": "Réévaluation selon le profil équipe actuel : les justifications antérieures citaient des sections dépréciées de CONTEXTE.md."
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Codex est utilisé en CLI sous tmux avec pilotage depuis l'iPhone."
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Les audits contradictoires et tests unittest concernent trading-sim."
+    "methode.organisation": {
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "Les relecteurs Codex examinent indépendamment le diff de la révision livrée."
     }
    },
    "provenance": [
     {
-     "affirmation": "Press Enter while Codex is working to inject new instructions into the current turn.",
+     "affirmation": "`Enter` injecte une nouvelle instruction dans le tour en cours de Codex CLI.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#interactive-shortcuts",
-     "releve_le": "2026-10-15",
-     "caduc_si": "Le raccourci change de comportement ou disparaît de la documentation."
+     "releve_le": "2026-12-16",
+     "caduc_si": "La syntaxe, les capacités ou le comportement documentés changent ou disparaissent."
     },
     {
-     "affirmation": "La CLI Codex est utilisée sous tmux et pilotée depuis l'iPhone pour les audits.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-15",
-     "caduc_si": "Sylvain change d'interface ou cesse les audits Codex sous tmux."
+     "affirmation": "Les relecteurs Codex examinent indépendamment le diff de la révision livrée.",
+     "source": "contexte:methode.organisation",
+     "releve_le": "2026-12-16",
+     "caduc_si": "La pratique déclarée dans cette section de CONTEXTE.md change ou disparaît."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-codex"
+    ],
+    "outil": "Codex CLI",
+    "niveau": "agir",
+    "action": "Pendant une relecture Codex de discipline, essayer Enter pour préciser le fichier du diff à examiner et vérifier que cette précision est prise en compte dans le tour courant.",
+    "commande": "Enter",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#interactive-shortcuts"
+   }
   },
   {
    "id": "codex-raccourcis-esc",
@@ -4810,7 +4847,7 @@
    "categorie": "raccourcis",
    "nom": "!",
    "gabarit": "court",
-   "description": "Le préfixe `!` lance une commande shell locale depuis la CLI avec le sandbox et les approbations en vigueur.",
+   "description": "Le préfixe `!` exécute une commande shell locale sous les règles d’approbation et de sandbox en vigueur dans Codex CLI.",
    "description_source": "Prefix a line with ! to run a local shell command under the current approval and sandbox settings.",
    "usage": "Prefix a line with ! to run a local shell command under the current approval and sandbox settings.",
    "usage_nature": "syntaxe",
@@ -4818,8 +4855,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Dans trading-sim sous tmux, essayer !python3 -m unittest discover pour vérifier que les tests locaux sont lancés depuis la CLI avec ses permissions courantes."
+    "verdict": "ignorer",
+    "pourquoi": "Les preuves de tests de l’équipe sont produites sur les bancs distants ; aucun besoin d’un raccourci de shell local dans Codex CLI n’est déclaré."
    },
    "sources": [
     {
@@ -4832,7 +4869,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Interactive shortcuts",
-   "maj_le": "2026-10-15",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4849,34 +4886,55 @@
     {
      "date": "2026-10-15",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Prefix a line with ! to run a local shell command under the current approval and sandbox settings.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#interactive-shortcuts",
+       "releve_le": "2026-10-15",
+       "caduc_si": "Le raccourci change de comportement ou disparaît de la documentation."
+      },
+      {
+       "affirmation": "La CLI Codex est utilisée sous tmux et pilotée depuis l'iPhone pour les audits.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-15",
+       "caduc_si": "Sylvain change d'interface ou cesse les audits Codex sous tmux."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Dans trading-sim sous tmux, essayer !python3 -m unittest discover pour vérifier que les tests locaux sont lancés depuis la CLI avec ses permissions courantes."
+     },
+     "raison": "Réévaluation selon le profil équipe actuel : les justifications antérieures citaient des sections dépréciées de CONTEXTE.md."
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Codex est utilisé en CLI sous tmux avec pilotage depuis l'iPhone."
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Les audits contradictoires et tests unittest concernent trading-sim."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Les bancs fournissent la preuve sur la révision livrée ; aucun essai local via ! n’est demandé."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "Prefix a line with ! to run a local shell command under the current approval and sandbox settings.",
-     "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#interactive-shortcuts",
-     "releve_le": "2026-10-15",
-     "caduc_si": "Le raccourci change de comportement ou disparaît de la documentation."
-    },
-    {
-     "affirmation": "La CLI Codex est utilisée sous tmux et pilotée depuis l'iPhone pour les audits.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-15",
-     "caduc_si": "Sylvain change d'interface ou cesse les audits Codex sous tmux."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex CLI",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#interactive-shortcuts"
+   }
   },
   {
    "id": "codex-raccourcis-sans-nom",
@@ -4884,7 +4942,7 @@
    "categorie": "raccourcis",
    "nom": "@",
    "gabarit": "court",
-   "description": "`@` recherche un fichier de l'espace de travail et insère son chemin dans le prompt CLI.",
+   "description": "`@` recherche un fichier dans l’espace de travail et ajoute son chemin au prompt de Codex CLI.",
    "description_source": "Type @ to search for a file in the workspace and add its path to the prompt.",
    "usage": "Type @ to search for a file in the workspace and add its path to the prompt.",
    "usage_nature": "syntaxe",
@@ -4893,7 +4951,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Lors d'un essai Codex CLI sur trading-sim, saisir `@` puis sélectionner la spécification gelée ; vérifier que son chemin est ajouté au prompt d'audit pour cibler exactement ce document."
+    "pourquoi": "Dans une relecture de delta-ia, saisir @ puis sélectionner SPEC.md et vérifier que son chemin figure dans le prompt qui précise les critères de contrôle du diff."
    },
    "sources": [
     {
@@ -4906,7 +4964,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Interactive shortcuts",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4927,46 +4985,93 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Dans Codex CLI, taper @ permet de rechercher un fichier de l'espace de travail et d'ajouter son chemin au prompt.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#interactive-shortcuts",
+       "releve_le": "2026-10-16",
+       "caduc_si": "le raccourci @ change de comportement ou disparaît de la documentation des raccourcis interactifs"
+      },
+      {
+       "affirmation": "Depuis le 02/10/2026, l'essentiel de l'usage de Codex par Sylvain passe par la CLI sous tmux, avec des conversations nommées par rôle, dont l'audit.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus l'usage de Codex via la CLI sous tmux"
+      },
+      {
+       "affirmation": "Codex sert surtout à auditer ce que fait Claude, sur trading-sim et ailleurs ; trading-sim fait partie des projets approuvés dans Codex.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus Codex comme outil d'audit ou trading-sim n'est plus un projet approuvé"
+      },
+      {
+       "affirmation": "trading-sim suit une spécification d'architecture versionnée et gelée (TRADING-SIM-ARCHITECTURE-V1.0, révisions r3 → r3.4.1) et compte 17 rapports d'audit Codex dans docs/audits/.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus la spécification gelée de trading-sim ou ses audits Codex"
+      }
+     ],
+     "raison": "Réévaluation selon le profil équipe actuel : les justifications antérieures citaient des sections dépréciées de CONTEXTE.md."
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Lors d'un essai Codex CLI sur trading-sim, saisir `@` puis sélectionner la spécification gelée ; vérifier que son chemin est ajouté au prompt d'audit pour cibler exactement ce document."
+     },
+     "raison": "Réévaluation selon le profil équipe actuel : les justifications antérieures citaient des sections dépréciées de CONTEXTE.md."
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI sous tmux est utilisée avec contrôle mobile ; D70 utilise le binaire distinct de l’app."
+    "methode.organisation": {
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "Le relecteur Codex vérifie le diff livré selon les critères de l’équipe."
     },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Le projet possède une spécification d'architecture versionnée et gelée."
+    "projet.delta-ia": {
+     "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+     "pourquoi": "La référence et la veille sont produites dans delta-ia."
     }
    },
    "provenance": [
     {
-     "affirmation": "Dans Codex CLI, taper @ permet de rechercher un fichier de l'espace de travail et d'ajouter son chemin au prompt.",
+     "affirmation": "`@` recherche un fichier dans l’espace de travail et ajoute son chemin au prompt de Codex CLI.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#interactive-shortcuts",
-     "releve_le": "2026-10-16",
-     "caduc_si": "le raccourci @ change de comportement ou disparaît de la documentation des raccourcis interactifs"
+     "releve_le": "2026-12-16",
+     "caduc_si": "La syntaxe, les capacités ou le comportement documentés changent ou disparaissent."
     },
     {
-     "affirmation": "Depuis le 02/10/2026, l'essentiel de l'usage de Codex par Sylvain passe par la CLI sous tmux, avec des conversations nommées par rôle, dont l'audit.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus l'usage de Codex via la CLI sous tmux"
+     "affirmation": "Le relecteur Codex vérifie le diff livré selon les critères de l’équipe.",
+     "source": "contexte:methode.organisation",
+     "releve_le": "2026-12-16",
+     "caduc_si": "La pratique déclarée dans cette section de CONTEXTE.md change ou disparaît."
     },
     {
-     "affirmation": "Codex sert surtout à auditer ce que fait Claude, sur trading-sim et ailleurs ; trading-sim fait partie des projets approuvés dans Codex.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus Codex comme outil d'audit ou trading-sim n'est plus un projet approuvé"
-    },
-    {
-     "affirmation": "trading-sim suit une spécification d'architecture versionnée et gelée (TRADING-SIM-ARCHITECTURE-V1.0, révisions r3 → r3.4.1) et compte 17 rapports d'audit Codex dans docs/audits/.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus la spécification gelée de trading-sim ou ses audits Codex"
+     "affirmation": "La référence et la veille sont produites dans delta-ia.",
+     "source": "contexte:projet.delta-ia",
+     "releve_le": "2026-12-16",
+     "caduc_si": "La pratique déclarée dans cette section de CONTEXTE.md change ou disparaît."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-codex"
+    ],
+    "outil": "Codex CLI",
+    "niveau": "agir",
+    "action": "Dans une relecture de delta-ia, saisir @ puis sélectionner SPEC.md et vérifier que son chemin figure dans le prompt qui précise les critères de contrôle du diff.",
+    "commande": "@",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#interactive-shortcuts"
+   }
   },
   {
    "id": "codex-raccourcis-tab",
@@ -4974,7 +5079,7 @@
    "categorie": "raccourcis",
    "nom": "Tab",
    "gabarit": "court",
-   "description": "`Tab` place un prompt ou une commande en attente pour le prochain tour de la CLI.",
+   "description": "`Tab` met en attente un prompt, une commande slash ou une commande shell pour le prochain tour de Codex CLI.",
    "description_source": "Press Tab while Codex is working to queue a follow-up prompt, slash command, or shell command for the next turn.",
    "usage": "Press Tab while Codex is working to queue a follow-up prompt, slash command, or shell command for the next turn.",
    "usage_nature": "syntaxe",
@@ -4983,7 +5088,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Sur un audit trading-sim sous tmux, essayer Tab pour mettre la demande de synthèse en attente et vérifier qu'elle démarre après le tour courant."
+    "pourquoi": "Lors d’une relecture de discipline, essayer Tab pour demander la synthèse du diff après le tour courant et vérifier que la synthèse attend bien la fin de ce tour."
    },
    "sources": [
     {
@@ -4996,7 +5101,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Interactive shortcuts",
-   "maj_le": "2026-10-15",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5013,34 +5118,71 @@
     {
      "date": "2026-10-15",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Press Tab while Codex is working to queue a follow-up prompt, slash command, or shell command for the next turn.",
+       "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#interactive-shortcuts",
+       "releve_le": "2026-10-15",
+       "caduc_si": "Le raccourci change de comportement ou disparaît de la documentation."
+      },
+      {
+       "affirmation": "La CLI Codex est utilisée sous tmux et pilotée depuis l'iPhone pour les audits.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-15",
+       "caduc_si": "Sylvain change d'interface ou cesse les audits Codex sous tmux."
+      }
+     ],
+     "raison": "Réévaluation selon le profil équipe actuel : les justifications antérieures citaient des sections dépréciées de CONTEXTE.md."
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur un audit trading-sim sous tmux, essayer Tab pour mettre la demande de synthèse en attente et vérifier qu'elle démarre après le tour courant."
+     },
+     "raison": "Réévaluation selon le profil équipe actuel : les justifications antérieures citaient des sections dépréciées de CONTEXTE.md."
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Codex est utilisé en CLI sous tmux avec pilotage depuis l'iPhone."
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Les audits contradictoires et tests unittest concernent trading-sim."
+    "methode.organisation": {
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "Les relecteurs Codex interviennent sur le diff de la révision livrée."
     }
    },
    "provenance": [
     {
-     "affirmation": "Press Tab while Codex is working to queue a follow-up prompt, slash command, or shell command for the next turn.",
+     "affirmation": "`Tab` met en attente un prompt, une commande slash ou une commande shell pour le prochain tour de Codex CLI.",
      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#interactive-shortcuts",
-     "releve_le": "2026-10-15",
-     "caduc_si": "Le raccourci change de comportement ou disparaît de la documentation."
+     "releve_le": "2026-12-16",
+     "caduc_si": "La syntaxe, les capacités ou le comportement documentés changent ou disparaissent."
     },
     {
-     "affirmation": "La CLI Codex est utilisée sous tmux et pilotée depuis l'iPhone pour les audits.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-15",
-     "caduc_si": "Sylvain change d'interface ou cesse les audits Codex sous tmux."
+     "affirmation": "Les relecteurs Codex interviennent sur le diff de la révision livrée.",
+     "source": "contexte:methode.organisation",
+     "releve_le": "2026-12-16",
+     "caduc_si": "La pratique déclarée dans cette section de CONTEXTE.md change ou disparaît."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-codex"
+    ],
+    "outil": "Codex CLI",
+    "niveau": "agir",
+    "action": "Lors d’une relecture de discipline, essayer Tab pour demander la synthèse du diff après le tour courant et vérifier que la synthèse attend bien la fin de ce tour.",
+    "commande": "Tab",
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#interactive-shortcuts"
+   }
   },
   {
    "id": "codex-raccourcis-up-down",

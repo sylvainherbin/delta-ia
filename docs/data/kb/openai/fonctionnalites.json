@@ -197,16 +197,16 @@
    "categorie": "fonctionnalites",
    "nom": "Appshots",
    "gabarit": "complet",
-   "description": "Appshots joint à une conversation une capture de la fenêtre au premier plan et le texte que cette fenêtre rend accessible, y compris hors de la zone visible. La capture est conservée localement dans le fichier de session ; sa création exige l’application de bureau sur macOS ou Windows.",
+   "description": "Appshots joint à une conversation l’image de la fenêtre au premier plan et le texte accessible de cette fenêtre, y compris hors de la zone visible. La fonction est disponible dans l’application ChatGPT sur macOS et Windows et conserve la capture dans le fichier de session local.",
    "description_source": "Appshots let you send the frontmost app window to a chat in ChatGPT. Use them when you're actively working in another app on your computer and want to provide ChatGPT with your current context so it can help you with the task.",
    "usage": "1. Bring the app window you want to share to the front.\n2. Press both Command keys on macOS or both Alt keys on Windows, or use the custom hotkey you configured in ChatGPT settings.\n3. Complete the permission setup if ChatGPT asks.\n4. Ask ChatGPT to perform a task with the appshot.",
    "usage_nature": "etapes",
    "exemple": null,
-   "disponibilite": "Application de bureau sur macOS et Windows",
+   "disponibilite": "Application ChatGPT de bureau sur macOS et Windows",
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "La fonction exige macOS ou Windows, deux systèmes exclus du profil Delta ; le contexte décrit des applications de bureau installées en paquets Debian sur les postes de Sylvain."
+    "pourquoi": "Appshots exige macOS ou Windows, deux systèmes exclus par le profil ; aucun usage applicable au périmètre retenu n’est établi."
    },
    "sources": [
     {
@@ -219,7 +219,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-25",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -248,16 +248,22 @@
     {
      "date": "2026-10-25",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
-   "contexte_sections": {
-    "env.machine": {
-     "sha1": "32d47308f4c332cc00a692719ee6cfb6cd844fc9",
-     "pourquoi": "Les applications de bureau sont installées en paquets Debian ; le K8 est le poste de développement."
-    }
-   },
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Appshots",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/appshots"
+   }
   },
   {
    "id": "chatgpt-fonctionnalites-page-artifacts-viewer",
@@ -399,7 +405,7 @@
    "categorie": "fonctionnalites",
    "nom": "Scheduled tasks",
    "gabarit": "complet",
-   "description": "Scheduled tasks exécute des tâches récurrentes et affiche leur état et leurs exécutions dans Scheduled. L’app de bureau peut travailler sur des fichiers locaux si l’ordinateur et l’app restent actifs ; la CLI ne fournit pas cette interface de gestion.",
+   "description": "Scheduled tasks programme des tâches récurrentes et présente leur état et leurs exécutions dans Scheduled. Les tâches de bureau accédant aux fichiers locaux exigent que l’ordinateur et l’application restent actifs ; la CLI ne propose pas l’interface de gestion.",
    "description_source": "Schedule recurring tasks to run in the background. On ChatGPT web and mobile, eligible plans can also run tasks from supported app events. Review active, paused, and completed tasks and recent runs in Scheduled. You can combine scheduled tasks with skills for more complex work.",
    "usage": "Scan all of the `~/.codex/sessions` files from the past day and if there have been any issues using particular skills, update the skills to be more helpful. Personal skills only, no repo skills.\n\nIf there’s anything we’ve been doing often and struggle with that we should save as a skill to speed up future work, let’s do it.\n\nDefinitely don't feel like you need to update any- only if there's a good reason!\n\nLet me know if you make any.",
    "usage_nature": "syntaxe",
@@ -408,7 +414,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Le passage Delta est déjà automatisé par le timer D70 et la CLI n’offre pas l’interface Scheduled ; aucun autre suivi récurrent à y transférer n’est déclaré, et toute tâche existante utilisant GPT-5.5 doit être vérifiée avant son retrait le 14/10/2026."
+    "pourquoi": "La veille de delta-ia dispose déjà de sa chaîne de nuit, et aucun autre travail récurrent à transférer vers Scheduled n’est déclaré."
    },
    "sources": [
     {
@@ -421,7 +427,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -446,21 +452,32 @@
     {
      "date": "2026-10-11",
      "changement": "exemple ajouté"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "exemple ajouté"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "methode.chaine-nuit": {
-     "sha1": "55ede10fc3a20e1689f47e5a626e0a1aa76ead9a",
-     "pourquoi": "Delta dispose déjà d’une chaîne systemd quotidienne D70."
-    },
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI sous tmux est utilisée ; l’app de bureau n’est pas lancée au démarrage."
+     "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+     "pourquoi": "Un minuteur lance déjà la chaîne de veille à 04 h 00."
     }
    },
-   "exemple_origine": "compose",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Scheduled tasks",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/automations"
+   },
+   "exemple_origine": "compose"
   },
   {
    "id": "chatgpt-fonctionnalites-page-browser",

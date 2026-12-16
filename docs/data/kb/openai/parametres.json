@@ -26322,7 +26322,7 @@
    "categorie": "parametres",
    "nom": "tui.presets.<digit>.input",
    "gabarit": "court",
-   "description": "Enregistre une consigne ou une commande slash non vide dans l’un des dix emplacements 0 à 9 de /presets, jusqu’à 8 000 octets UTF-8, sans commandes shell commençant par !.",
+   "description": "Enregistre une consigne ou une commande slash non vide dans un emplacement de /presets numéroté de 0 à 9, jusqu’à 8 000 octets UTF-8, sans commande shell préfixée par !.",
    "description_source": "Type : string. Save a prompt or slash command in one of the ten slots (0–9) shown by /presets. Use up to 8,000 UTF-8 bytes of nonempty text. Shell commands beginning with ! are unsupported.",
    "usage": "tui.presets.<digit>.input",
    "usage_nature": "syntaxe",
@@ -26330,8 +26330,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Essayer `/presets` pour enregistrer une consigne de revue en lecture seule de trading-sim ; résultat attendu : rappel de la consigne par son numéro, avec vérification avant exécution."
+    "verdict": "ignorer",
+    "pourquoi": "Aucun besoin de consignes numérotées ni usage de /presets n’est déclaré pour les missions Codex de l’équipe."
    },
    "sources": [
     {
@@ -26341,21 +26341,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Codex est utilisé sous tmux et pour les audits."
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Audits contradictoires avec des rapports et des preuves vérifiables."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI sert aux missions et relectures ; aucun usage de /presets n’est déclaré."
     }
    },
    "retiree": false,
    "origine": "oa-config",
    "groupe": "config.toml",
-   "maj_le": "2026-11-03",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-11-03",
@@ -26368,24 +26364,49 @@
     {
      "date": "2026-11-03",
      "changement": "exemple impossible"
-    }
-   ],
-   "provenance": [
-    {
-     "affirmation": "Enregistre une consigne ou une commande slash non vide dans l’un des dix emplacements 0 à 9 de /presets, jusqu’à 8 000 octets UTF-8, sans commandes shell commençant par !.",
-     "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
-     "releve_le": "2026-11-03",
-     "caduc_si": "La syntaxe ou le comportement documenté change ou disparaît."
     },
     {
-     "affirmation": "Codex sert aux audits, notamment de trading-sim, et fonctionne sous tmux avec remote control.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-11-03",
-     "caduc_si": "Cet usage de Codex cesse ou change."
+     "date": "2026-12-16",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Enregistre une consigne ou une commande slash non vide dans l’un des dix emplacements 0 à 9 de /presets, jusqu’à 8 000 octets UTF-8, sans commandes shell commençant par !.",
+       "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+       "releve_le": "2026-11-03",
+       "caduc_si": "La syntaxe ou le comportement documenté change ou disparaît."
+      },
+      {
+       "affirmation": "Codex sert aux audits, notamment de trading-sim, et fonctionne sous tmux avec remote control.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-11-03",
+       "caduc_si": "Cet usage de Codex cesse ou change."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Essayer `/presets` pour enregistrer une consigne de revue en lecture seule de trading-sim ; résultat attendu : rappel de la consigne par son numéro, avec vérification avant exécution."
+     },
+     "raison": "Réévaluation selon le profil équipe actuel : les justifications antérieures citaient des sections dépréciées de CONTEXTE.md."
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_impossible": "La référence ne fournit aucune valeur de consigne ni commande à enregistrer ; D113 interdit d’inventer cette chaîne.",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex CLI",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml"
+   }
   },
   {
    "id": "codex-parametres-tui-presets-digit-label",
@@ -26484,7 +26505,7 @@
    "categorie": "parametres",
    "nom": "tui.resume_cwd",
    "gabarit": "court",
-   "description": "Le réglage `tui.resume_cwd` choisit le répertoire courant ou celui enregistré par la session lors d’une reprise ou d’un fork.",
+   "description": "Le réglage `tui.resume_cwd` choisit le répertoire courant ou celui enregistré lors d’une reprise ou d’un fork, avec demande de choix si le réglage est absent et les répertoires diffèrent.",
    "description_source": "Type : current | session. Working directory to use when resuming or forking a session. When unset, Codex asks you to choose if your current directory differs from the session's saved directory.",
    "usage": "tui.resume_cwd",
    "usage_nature": "syntaxe",
@@ -26493,7 +26514,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Pour reprendre un audit trading-sim depuis un autre dossier, essayer `codex -c 'tui.resume_cwd=\"session\"' resume`, puis vérifier que le dossier enregistré est repris ; la surcharge reste limitée au lancement."
+    "pourquoi": "Sur un worktree de discipline, essayer `codex -c 'tui.resume_cwd=\"session\"' resume` pour reprendre une session enregistrée dans ce worktree et vérifier le répertoire obtenu, avec une surcharge limitée au lancement."
    },
    "sources": [
     {
@@ -26506,7 +26527,7 @@
    "retiree": false,
    "origine": "oa-config",
    "groupe": "config.toml",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -26547,55 +26568,107 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le réglage `tui.resume_cwd` accepte les valeurs `current` ou `session` et fixe le répertoire de travail utilisé lors de la reprise (resume) ou du fork d'une session.",
+       "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+       "releve_le": "2026-10-16",
+       "caduc_si": "le réglage `tui.resume_cwd` disparaît de la référence de configuration ou change de valeurs admises"
+      },
+      {
+       "affirmation": "Si `tui.resume_cwd` n'est pas défini, Codex demande de choisir lorsque le répertoire courant diffère du répertoire enregistré par la session.",
+       "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la documentation décrit un autre comportement par défaut lorsque le réglage est absent"
+      },
+      {
+       "affirmation": "Depuis le 02/10/2026, l'essentiel de l'activité Codex de Sylvain passe par la CLI sous tmux, avec quelques conversations nommées par rôle, dont l'audit et la console.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus l'usage de la CLI sous tmux ni de conversation d'audit"
+      },
+      {
+       "affirmation": "Codex sert surtout à auditer ce que fait Claude, sur trading-sim et ailleurs.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus Codex comme outil d'audit de Claude sur trading-sim"
+      },
+      {
+       "affirmation": "Les projets approuvés dans Codex sont trading-sim et un dossier de travail Codex daté.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "trading-sim ne figure plus parmi les projets approuvés dans CONTEXTE.md"
+      },
+      {
+       "affirmation": "La CLI du PATH et l'app de bureau partagent le même `$CODEX_HOME` (`~/.codex`), donc les sessions restent cohérentes entre les deux.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md indique que les deux binaires n'utilisent plus le même `$CODEX_HOME`"
+      }
+     ],
+     "raison": "Réévaluation selon le profil équipe actuel : les justifications antérieures citaient des sections dépréciées de CONTEXTE.md."
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Pour reprendre un audit trading-sim depuis un autre dossier, essayer `codex -c 'tui.resume_cwd=\"session\"' resume`, puis vérifier que le dossier enregistré est repris ; la surcharge reste limitée au lancement."
+     },
+     "raison": "Réévaluation selon le profil équipe actuel : les justifications antérieures citaient des sections dépréciées de CONTEXTE.md."
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Les sessions CLI sous tmux reprennent des conversations et partagent les données avec le binaire D70."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Les développeurs livrent depuis des worktrees ; vérifier le répertoire de reprise concerne ce flux."
+    },
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI Codex est utilisée pour les missions et les relectures."
     }
    },
    "exemple_origine": "compose",
    "provenance": [
     {
-     "affirmation": "Le réglage `tui.resume_cwd` accepte les valeurs `current` ou `session` et fixe le répertoire de travail utilisé lors de la reprise (resume) ou du fork d'une session.",
+     "affirmation": "Le réglage `tui.resume_cwd` choisit le répertoire courant ou celui enregistré lors d’une reprise ou d’un fork, avec demande de choix si le réglage est absent et les répertoires diffèrent.",
      "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
-     "releve_le": "2026-10-16",
-     "caduc_si": "le réglage `tui.resume_cwd` disparaît de la référence de configuration ou change de valeurs admises"
+     "releve_le": "2026-12-16",
+     "caduc_si": "La syntaxe, les capacités ou le comportement documentés changent ou disparaissent."
     },
     {
-     "affirmation": "Si `tui.resume_cwd` n'est pas défini, Codex demande de choisir lorsque le répertoire courant diffère du répertoire enregistré par la session.",
-     "source": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la documentation décrit un autre comportement par défaut lorsque le réglage est absent"
+     "affirmation": "Les développeurs livrent depuis des worktrees ; vérifier le répertoire de reprise concerne ce flux.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-16",
+     "caduc_si": "La pratique déclarée dans cette section de CONTEXTE.md change ou disparaît."
     },
     {
-     "affirmation": "Depuis le 02/10/2026, l'essentiel de l'activité Codex de Sylvain passe par la CLI sous tmux, avec quelques conversations nommées par rôle, dont l'audit et la console.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus l'usage de la CLI sous tmux ni de conversation d'audit"
-    },
-    {
-     "affirmation": "Codex sert surtout à auditer ce que fait Claude, sur trading-sim et ailleurs.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus Codex comme outil d'audit de Claude sur trading-sim"
-    },
-    {
-     "affirmation": "Les projets approuvés dans Codex sont trading-sim et un dossier de travail Codex daté.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "trading-sim ne figure plus parmi les projets approuvés dans CONTEXTE.md"
-    },
-    {
-     "affirmation": "La CLI du PATH et l'app de bureau partagent le même `$CODEX_HOME` (`~/.codex`), donc les sessions restent cohérentes entre les deux.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md indique que les deux binaires n'utilisent plus le même `$CODEX_HOME`"
+     "affirmation": "La CLI Codex est utilisée pour les missions et les relectures.",
+     "source": "contexte:config.codex",
+     "releve_le": "2026-12-16",
+     "caduc_si": "La pratique déclarée dans cette section de CONTEXTE.md change ou disparaît."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "Codex CLI",
+    "niveau": "agir",
+    "action": "Sur un worktree de discipline, essayer `codex -c 'tui.resume_cwd=\"session\"' resume` pour reprendre une session enregistrée dans ce worktree et vérifier le répertoire obtenu, avec une surcharge limitée au lancement.",
+    "commande": "codex -c 'tui.resume_cwd=\"session\"' resume",
+    "url": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml"
+   }
   },
   {
    "id": "codex-parametres-tui-show-server-version-notice",

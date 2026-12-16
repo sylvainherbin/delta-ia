@@ -55,7 +55,7 @@
    "categorie": "skills",
    "nom": "Build skills",
    "gabarit": "complet",
-   "description": "Un skill regroupe des consignes, des ressources et éventuellement des scripts pour un travail récurrent. Codex charge son fichier `SKILL.md` lorsque le skill est activé explicitement ou reconnu comme pertinent.",
+   "description": "Un skill regroupe un fichier SKILL.md, des consignes et éventuellement des ressources ou scripts pour un travail récurrent. Dans Codex, `$skill-creator` aide à en rédiger un à partir du but et des conditions de déclenchement.",
    "description_source": "Use agent skills to extend ChatGPT and Codex with task-specific capabilities. A skill packages instructions, resources, and optional scripts so either product can follow a workflow reliably. Skills build on the open agent skills standard.",
    "usage": "$skill-creator",
    "usage_nature": "syntaxe",
@@ -64,7 +64,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Sur un audit Codex de trading-sim, essayer `$skill-creator` pour décrire une grille de vérification et un format de verdict constants ; vérifier que le brouillon reprend les critères sans modifier le dépôt gelé."
+    "pourquoi": "Dans work-methods, essayer `$skill-creator` pour rédiger une grille de relecture du diff sur la révision livrée ; vérifier que le brouillon exige des constats sourcés et une vérification indépendante."
    },
    "sources": [
     {
@@ -77,7 +77,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -98,59 +98,117 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Un skill regroupe des instructions, des ressources et des scripts facultatifs, afin que ChatGPT ou Codex suive un workflow de façon fiable.",
+       "source": "https://learn.chatgpt.com/docs/build-skills",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation ne décrit plus les skills comme un regroupement d'instructions, de ressources et de scripts utilisable par Codex."
+      },
+      {
+       "affirmation": "La documentation de création des skills indique `$skill-creator` comme usage.",
+       "source": "https://learn.chatgpt.com/docs/build-skills",
+       "releve_le": "2026-10-16",
+       "caduc_si": "`$skill-creator` disparaît de la documentation ou change de nom."
+      },
+      {
+       "affirmation": "Codex sert surtout à auditer ce que fait Claude, sur trading-sim et ailleurs.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne présente plus l'audit du travail de Claude comme rôle principal de Codex, ou ne cite plus trading-sim."
+      },
+      {
+       "affirmation": "trading-sim fait partie des projets approuvés dans Codex.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne liste plus trading-sim parmi les projets approuvés de Codex."
+      },
+      {
+       "affirmation": "trading-sim suit une spécification d'architecture versionnée et gelée (`TRADING-SIM-ARCHITECTURE-V1.0`) et compte 17 rapports d'audit Codex dans `docs/audits/`.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus la spécification gelée ni les rapports d'audit Codex de trading-sim."
+      },
+      {
+       "affirmation": "Une modification locale de la spécification (passage à r3.5) reste non commitée, car l'audit correspondant l'a rejetée.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La modification r3.5 est commitée ou abandonnée, ou CONTEXTE.md ne la mentionne plus."
+      }
+     ],
+     "raison": "Réévaluation selon le profil équipe actuel : les justifications antérieures citaient des sections dépréciées de CONTEXTE.md."
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur un audit Codex de trading-sim, essayer `$skill-creator` pour décrire une grille de vérification et un format de verdict constants ; vérifier que le brouillon reprend les critères sans modifier le dépôt gelé."
+     },
+     "raison": "Réévaluation selon le profil équipe actuel : les justifications antérieures citaient des sections dépréciées de CONTEXTE.md."
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Les audits de trading-sim suivent des critères formels et des documents gelés."
+    "projet.work-methods": {
+     "sha1": "4d708de974efacea5400ce8285bff6a1f1cc9e05",
+     "pourquoi": "Le dépôt décrit les méthodes de travail avec les assistants et les rôles."
     },
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La CLI sous tmux est utilisée avec contrôle mobile ; D70 utilise le binaire distinct de l’app."
+    "methode.organisation": {
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "Les relecteurs vérifient indépendamment le diff livré."
+    },
+    "methode.travail": {
+     "sha1": "d7ae52a8fbc2956e4c6a09e49ca30dbe889af42a",
+     "pourquoi": "Les décisions s’appuient sur une ligne, une mesure ou une source identifiable."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "Un skill regroupe des instructions, des ressources et des scripts facultatifs, afin que ChatGPT ou Codex suive un workflow de façon fiable.",
+     "affirmation": "Un skill regroupe un fichier SKILL.md, des consignes et éventuellement des ressources ou scripts pour un travail récurrent. Dans Codex, `$skill-creator` aide à en rédiger un à partir du but et des conditions de déclenchement.",
      "source": "https://learn.chatgpt.com/docs/build-skills",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation ne décrit plus les skills comme un regroupement d'instructions, de ressources et de scripts utilisable par Codex."
+     "releve_le": "2026-12-16",
+     "caduc_si": "La syntaxe, les capacités ou le comportement documentés changent ou disparaissent."
     },
     {
-     "affirmation": "La documentation de création des skills indique `$skill-creator` comme usage.",
-     "source": "https://learn.chatgpt.com/docs/build-skills",
-     "releve_le": "2026-10-16",
-     "caduc_si": "`$skill-creator` disparaît de la documentation ou change de nom."
+     "affirmation": "Le dépôt décrit les méthodes de travail avec les assistants et les rôles.",
+     "source": "contexte:projet.work-methods",
+     "releve_le": "2026-12-16",
+     "caduc_si": "La pratique déclarée dans cette section de CONTEXTE.md change ou disparaît."
     },
     {
-     "affirmation": "Codex sert surtout à auditer ce que fait Claude, sur trading-sim et ailleurs.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne présente plus l'audit du travail de Claude comme rôle principal de Codex, ou ne cite plus trading-sim."
+     "affirmation": "Les relecteurs vérifient indépendamment le diff livré.",
+     "source": "contexte:methode.organisation",
+     "releve_le": "2026-12-16",
+     "caduc_si": "La pratique déclarée dans cette section de CONTEXTE.md change ou disparaît."
     },
     {
-     "affirmation": "trading-sim fait partie des projets approuvés dans Codex.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne liste plus trading-sim parmi les projets approuvés de Codex."
-    },
-    {
-     "affirmation": "trading-sim suit une spécification d'architecture versionnée et gelée (`TRADING-SIM-ARCHITECTURE-V1.0`) et compte 17 rapports d'audit Codex dans `docs/audits/`.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus la spécification gelée ni les rapports d'audit Codex de trading-sim."
-    },
-    {
-     "affirmation": "Une modification locale de la spécification (passage à r3.5) reste non commitée, car l'audit correspondant l'a rejetée.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La modification r3.5 est commitée ou abandonnée, ou CONTEXTE.md ne la mentionne plus."
+     "affirmation": "Les décisions s’appuient sur une ligne, une mesure ou une source identifiable.",
+     "source": "contexte:methode.travail",
+     "releve_le": "2026-12-16",
+     "caduc_si": "La pratique déclarée dans cette section de CONTEXTE.md change ou disparaît."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-codex",
+     "chef-dev"
+    ],
+    "outil": "Codex CLI",
+    "niveau": "agir",
+    "action": "Dans work-methods, essayer `$skill-creator` pour rédiger une grille de relecture du diff sur la révision livrée ; vérifier que le brouillon exige des constats sourcés et une vérification indépendante.",
+    "commande": "$skill-creator",
+    "url": "https://learn.chatgpt.com/docs/build-skills"
+   }
   },
   {
    "id": "codex-skills-page-extend-record-and-replay",
@@ -218,16 +276,16 @@
    "categorie": "skills",
    "nom": "Skills & Plugins",
    "gabarit": "complet",
-   "description": "Les skills et plugins aident ChatGPT et Codex à accomplir un travail répétable avec les bonnes instructions, ressources et outils, sans recoller à chaque conversation le même prompt, modèle ou processus. Une skill se crée avec `$skill-creator` dans Codex (`@skill-creator` dans ChatGPT) à partir d'une description du workflow, se teste puis, une fois activée, est utilisée pour les demandes pertinentes ou sélectionnée explicitement.",
+   "description": "Les skills regroupent les consignes et ressources d’un travail répétable ; les plugins peuvent distribuer ces skills avec des outils MCP. Leur création passe par une description du processus, un essai du brouillon puis son activation et sa réutilisation.",
    "description_source": "Skills and plugins help ChatGPT and Codex complete repeatable work with the right instructions, resources, and tools. They reduce the need to paste the same prompt, template, requirements, or process into every chat.",
    "usage": "1. **Choose one focused task.** Note what you normally start with, such as files, links, or notes, and what a finished result should look like.\n2. **Describe the workflow.** In ChatGPT, start with `@skill-creator`; in Codex, use `$skill-creator`. Explain the goal, the steps to follow, the expected format, and anything the skill should always include or avoid. Add a template or a good example when you have one.\n3. **Review and try the draft.** Check the instructions, test the skill with a realistic request, and refine it if the result misses a step or drifts from the format you want.\n4. **Install and reuse it.** Once the skill is enabled, ChatGPT or Codex can use it for relevant requests, or you can select it explicitly. You can also share it with teammates when your workspace settings allow it.",
    "usage_nature": "etapes",
    "exemple": null,
    "disponibilite": null,
-   "statut_usage": "utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Codex sert surtout à auditer le travail de Claude, et les prompts d'audit très longs sont une friction récurrente. Or seules des skills système, dont `skill-creator`, sont installées côté Codex : essayer `$skill-creator` pour transformer une procédure d'audit répétée en skill réutilisable plutôt que de la recoller."
+    "pourquoi": "Dans work-methods, essayer la procédure avec `$skill-creator` sur une grille de relecture, puis comparer le brouillon aux critères de l’équipe ; résultat attendu : mêmes étapes et même format de constats sur deux demandes d’essai."
    },
    "sources": [
     {
@@ -240,7 +298,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-16",
    "historique": [
     {
      "date": "2026-09-23",
@@ -287,56 +345,100 @@
      "changement": "description corrigée",
      "avant": "Une skill regroupe des instructions et ressources pour une tâche répétée ; ChatGPT ou Codex peut la sélectionner selon la demande ou par mention explicite. Un plugin est un paquet installable qui peut réunir des skills, des serveurs MCP et des hooks du runtime Codex.",
      "raison": "recommentaire D128 : L'ancien verdict « utiliser » reposait sur des skills Delta et Delta-KB que config.codex.skills ne mentionne pas ; le nouveau verdict « tester » s'appuie sur l'absence de skill pe"
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Les skills et plugins réduisent le besoin de coller le même prompt, modèle, exigences ou processus dans chaque conversation.",
+       "source": "https://learn.chatgpt.com/docs/skills-and-plugins",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation retire cette finalité ou renomme le mécanisme."
+      },
+      {
+       "affirmation": "Dans Codex, une skill se crée en commençant par `$skill-creator`, puis se teste sur une demande réaliste avant d'être activée et réutilisée.",
+       "source": "https://learn.chatgpt.com/docs/skills-and-plugins",
+       "releve_le": "2026-10-16",
+       "caduc_si": "skill-creator est retiré ou la procédure de création change dans Codex."
+      },
+      {
+       "affirmation": "Côté Codex, seules les skills système sont présentes : imagegen, openai-docs, review-agent, skill-creator, plugin-creator, skill-installer.",
+       "source": "contexte:config.codex.skills",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Une skill personnelle d'audit est ajoutée à Codex."
+      },
+      {
+       "affirmation": "Codex sert surtout à auditer ce que fait Claude, sur trading-sim et ailleurs, par exemple la console de pilotage.",
+       "source": "contexte:config.codex.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Sylvain confie un autre rôle principal à Codex ou arrête les audits par Codex."
+      },
+      {
+       "affirmation": "Parmi les frictions récurrentes figure le coût en jetons des prompts d'audit très longs.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Les audits passent par un prompt court ou une skill qui supprime cette friction."
+      }
+     ],
+     "raison": "Réévaluation selon le profil équipe actuel : les justifications antérieures citaient des sections dépréciées de CONTEXTE.md."
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Codex sert surtout à auditer le travail de Claude, et les prompts d'audit très longs sont une friction récurrente. Or seules des skills système, dont `skill-creator`, sont installées côté Codex : essayer `$skill-creator` pour transformer une procédure d'audit répétée en skill réutilisable plutôt que de la recoller."
+     },
+     "raison": "Réévaluation selon le profil équipe actuel : les justifications antérieures citaient des sections dépréciées de CONTEXTE.md."
+    },
+    {
+     "date": "2026-12-16",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.skills": {
-     "sha1": "35e81dfe61dbbdb4b2a2eca81104908981acc8ce",
-     "pourquoi": "Codex n'a que des skills système, dont skill-creator : aucune skill perso, l'outil de création est déjà présent."
+    "projet.work-methods": {
+     "sha1": "4d708de974efacea5400ce8285bff6a1f1cc9e05",
+     "pourquoi": "Le dépôt décrit les méthodes de travail avec les assistants."
     },
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Rôle déclaré de Codex : auditer ce que fait Claude, sur trading-sim et ailleurs, tâche répétée."
-    },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Friction observée : coût en jetons des prompts d'audit très longs, recollés d'une mission à l'autre."
+    "methode.organisation": {
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "La relecture indépendante porte sur le diff de la révision livrée."
     }
    },
    "provenance": [
     {
-     "affirmation": "Les skills et plugins réduisent le besoin de coller le même prompt, modèle, exigences ou processus dans chaque conversation.",
+     "affirmation": "Les skills regroupent les consignes et ressources d’un travail répétable ; les plugins peuvent distribuer ces skills avec des outils MCP. Leur création passe par une description du processus, un essai du brouillon puis son activation et sa réutilisation.",
      "source": "https://learn.chatgpt.com/docs/skills-and-plugins",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation retire cette finalité ou renomme le mécanisme."
+     "releve_le": "2026-12-16",
+     "caduc_si": "La syntaxe, les capacités ou le comportement documentés changent ou disparaissent."
     },
     {
-     "affirmation": "Dans Codex, une skill se crée en commençant par `$skill-creator`, puis se teste sur une demande réaliste avant d'être activée et réutilisée.",
-     "source": "https://learn.chatgpt.com/docs/skills-and-plugins",
-     "releve_le": "2026-10-16",
-     "caduc_si": "skill-creator est retiré ou la procédure de création change dans Codex."
+     "affirmation": "Le dépôt décrit les méthodes de travail avec les assistants.",
+     "source": "contexte:projet.work-methods",
+     "releve_le": "2026-12-16",
+     "caduc_si": "La pratique déclarée dans cette section de CONTEXTE.md change ou disparaît."
     },
     {
-     "affirmation": "Côté Codex, seules les skills système sont présentes : imagegen, openai-docs, review-agent, skill-creator, plugin-creator, skill-installer.",
-     "source": "contexte:config.codex.skills",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Une skill personnelle d'audit est ajoutée à Codex."
-    },
-    {
-     "affirmation": "Codex sert surtout à auditer ce que fait Claude, sur trading-sim et ailleurs, par exemple la console de pilotage.",
-     "source": "contexte:config.codex.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Sylvain confie un autre rôle principal à Codex ou arrête les audits par Codex."
-    },
-    {
-     "affirmation": "Parmi les frictions récurrentes figure le coût en jetons des prompts d'audit très longs.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Les audits passent par un prompt court ou une skill qui supprime cette friction."
+     "affirmation": "La relecture indépendante porte sur le diff de la révision livrée.",
+     "source": "contexte:methode.organisation",
+     "releve_le": "2026-12-16",
+     "caduc_si": "La pratique déclarée dans cette section de CONTEXTE.md change ou disparaît."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-codex",
+     "chef-dev"
+    ],
+    "outil": "Codex CLI",
+    "niveau": "agir",
+    "action": "Dans work-methods, essayer la procédure avec `$skill-creator` sur une grille de relecture, puis comparer le brouillon aux critères de l’équipe ; résultat attendu : mêmes étapes et même format de constats sur deux demandes d’essai.",
+    "commande": "$skill-creator",
+    "url": "https://learn.chatgpt.com/docs/skills-and-plugins"
+   }
   }
  ]
 }
