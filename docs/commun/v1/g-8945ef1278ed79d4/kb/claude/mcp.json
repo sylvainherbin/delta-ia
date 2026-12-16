@@ -99,8 +99,8 @@
   },
   {
    "categorie": "mcp",
-   "description_source": "When Claude loads an MCP skill in auto mode, the default, you don't see a prompt. The classifier decides whether the skill loads, without reading it. In Manual or acceptEdits mode, you see a prompt. Select Allow this version to skip the prompt and the classifier until the server changes the skill's files. To remove that approval in the terminal, delete its rule in /permissions.",
-   "empreinte": "9904835607a150fffc8305c85f65178e2ff63e37156f4bbb26b879d341b4739c",
+   "description_source": "When Claude tries to load an MCP skill in auto mode, the classifier replaces most prompts and decides without reading the skill. In Manual or acceptEdits mode, you see a prompt. In the terminal, select Allow this version, if shown, to skip the prompt and the classifier until the skill's files change. To remove the approval, delete its rule in /permissions.",
+   "empreinte": "914ced994f86eaef9691205d1a4adf74b1c4fa27f096f9006629b608a19bb020",
    "gabarit": "complet",
    "groupe": "Use skills from MCP servers",
    "id": "claude-code-mcp-approvals-for-mcp-skills",
@@ -122,7 +122,7 @@
      "en": {
       "origine": "description_source",
       "statut": "source",
-      "texte": "When Claude loads an MCP skill in auto mode, the default, you don't see a prompt. The classifier decides whether the skill loads, without reading it. In Manual or acceptEdits mode, you see a prompt. Select Allow this version to skip the prompt and the classifier until the server changes the skill's files. To remove that approval in the terminal, delete its rule in /permissions."
+      "texte": "When Claude tries to load an MCP skill in auto mode, the classifier replaces most prompts and decides without reading the skill. In Manual or acceptEdits mode, you see a prompt. In the terminal, select Allow this version, if shown, to skip the prompt and the classifier until the skill's files change. To remove the approval, delete its rule in /permissions."
      }
     }
    },
@@ -862,8 +862,8 @@
   },
   {
    "categorie": "mcp",
-   "description_source": "When you sign in with /login on a Pro, Max, or Ultra plan, MCP skills are on. With /login on a Team or Enterprise plan, they're off until your organization turns them on.",
-   "empreinte": "bd53a1bcc17287923c801a1edd80e7b55726c9ff097187a0e3ef63f0c9d6c26f",
+   "description_source": "When you sign in with /login on a Pro, Max, or Ultra plan, MCP skills are on. With /login on a Team or Enterprise plan, they're off until your organization turns them on. On a cloud provider such as Amazon Bedrock, MCP skills are off until your administrator turns them on.",
+   "empreinte": "b6b699396580859d8de65159853102d11e45e21e7b4ea2d86dd659162b8f133b",
    "gabarit": "complet",
    "groupe": "Use skills from MCP servers",
    "id": "claude-code-mcp-mcp-skill-availability",
@@ -885,7 +885,7 @@
      "en": {
       "origine": "description_source",
       "statut": "source",
-      "texte": "When you sign in with /login on a Pro, Max, or Ultra plan, MCP skills are on. With /login on a Team or Enterprise plan, they're off until your organization turns them on."
+      "texte": "When you sign in with /login on a Pro, Max, or Ultra plan, MCP skills are on. With /login on a Team or Enterprise plan, they're off until your organization turns them on. On a cloud provider such as Amazon Bedrock, MCP skills are off until your administrator turns them on."
      }
     }
    },
@@ -895,7 +895,7 @@
   {
    "categorie": "mcp",
    "description_source": "Each server shows up to 100 skills. Scanned skills have limits:",
-   "empreinte": "66f680a87f21d0f6478daabb0ee7414721e757e18d9cb97da7a581144a124396",
+   "empreinte": "ab1d121bd40714be6dde3dac0428577e605936717d589d5030105adabd05d587",
    "gabarit": "complet",
    "groupe": "Use skills from MCP servers",
    "id": "claude-code-mcp-mcp-skill-limitations",
@@ -921,7 +921,7 @@
      }
     }
    },
-   "usage": "dist/",
+   "usage": ".zip",
    "usage_nature": "syntaxe"
   },
   {
@@ -965,8 +965,8 @@
   },
   {
    "categorie": "mcp",
-   "description_source": "An MCP task is a long job, such as a report export or a build, that an MCP server runs itself using the MCP tasks extension. In the main conversation, Claude's tool call returns once the server accepts the job, so Claude keeps working unless you make Claude wait. When the job ends, the transcript says so and Claude gets the result. Ask Claude for it.",
-   "empreinte": "bedd937bd93d036f998ab74171ae2342aa0b5ea90015f89332567bed89db8353",
+   "description_source": "An MCP task is a long job, such as a report export or a build, that an MCP server runs itself using the MCP tasks extension. In the main conversation, Claude's tool call returns once the server accepts the job, so Claude keeps working unless you make Claude wait.",
+   "empreinte": "1da4cfe44e727a76798ccb0c3038985e4721dc7b71f2d8f7983f0ad1252ec9d2",
    "gabarit": "complet",
    "groupe": "Installing MCP servers",
    "id": "claude-code-mcp-mcp-tasks-that-run-on-the-server",
@@ -988,7 +988,7 @@
      "en": {
       "origine": "description_source",
       "statut": "source",
-      "texte": "An MCP task is a long job, such as a report export or a build, that an MCP server runs itself using the MCP tasks extension. In the main conversation, Claude's tool call returns once the server accepts the job, so Claude keeps working unless you make Claude wait. When the job ends, the transcript says so and Claude gets the result. Ask Claude for it."
+      "texte": "An MCP task is a long job, such as a report export or a build, that an MCP server runs itself using the MCP tasks extension. In the main conversation, Claude's tool call returns once the server accepts the job, so Claude keeps working unless you make Claude wait."
      }
     }
    },
@@ -1114,8 +1114,8 @@
   },
   {
    "categorie": "mcp",
-   "description_source": "WebSocket servers hold a persistent bidirectional connection, which suits remote MCP servers that push events to Claude unprompted. Use HTTP instead when your server only responds to requests, since HTTP supports OAuth and the claude mcp add --transport flag, while WebSocket supports neither.",
-   "empreinte": "870e8e89d798b4244caf612ff3e1f6aa66ad47d273c18383846ccc11f9637f38",
+   "description_source": "WebSocket servers hold a persistent bidirectional connection. Use HTTP instead if you need OAuth, the claude mcp add --transport flag, or MCP events.",
+   "empreinte": "881c6514e9bde0073c3ec525e9af8b2c6a7c86f0b50c168677bf26f6d29fe8d1",
    "gabarit": "complet",
    "groupe": "Installing MCP servers",
    "id": "claude-code-mcp-option-4-add-a-remote-websocket-server",
@@ -1137,18 +1137,11 @@
      "en": {
       "origine": "description_source",
       "statut": "source",
-      "texte": "WebSocket servers hold a persistent bidirectional connection, which suits remote MCP servers that push events to Claude unprompted. Use HTTP instead when your server only responds to requests, since HTTP supports OAuth and the claude mcp add --transport flag, while WebSocket supports neither."
-     },
-     "fr": {
-      "de": "en",
-      "glossaire": "r1",
-      "source_sha256": "430f2f643f6cabc7a0ebc33d9ddb824ed3a0a1b5da3be1f042663d82388b4109",
-      "statut": "automatique",
-      "texte": "Les serveurs WebSocket maintiennent une connexion bidirectionnelle persistante, ce qui convient aux serveurs MCP distants qui poussent des événements vers Claude sans sollicitation. Utiliser HTTP à la place lorsque le serveur ne répond qu'aux requêtes, car HTTP prend en charge OAuth et l'indicateur --transport de claude mcp add, alors que WebSocket ne prend en charge ni l'un ni l'autre."
+      "texte": "WebSocket servers hold a persistent bidirectional connection. Use HTTP instead if you need OAuth, the claude mcp add --transport flag, or MCP events."
      }
     }
    },
-   "usage": "claude mcp add-json events-server \\\n  '{\"type\":\"ws\",\"url\":\"wss://mcp.example.com/socket\",\"headers\":{\"Authorization\":\"Bearer YOUR_TOKEN\"}}'",
+   "usage": "claude mcp add-json socket-server \\\n  '{\"type\":\"ws\",\"url\":\"wss://mcp.example.com/socket\",\"headers\":{\"Authorization\":\"Bearer YOUR_TOKEN\"}}'",
    "usage_nature": "syntaxe"
   },
   {
@@ -1270,8 +1263,8 @@
   },
   {
    "categorie": "mcp",
-   "description_source": "An MCP server can also push messages directly into your session so Claude can react to external events like CI results, monitoring alerts, or chat messages. To enable this, your server declares the claude/channel capability and you opt it in with the --channels flag at startup. See Channels to use an officially supported channel, or Channels reference to build your own.",
-   "empreinte": "dd34df2f6d5daca1d5ccb07e09860766f63fb5ab547ef5f3711c5227e785c1b4",
+   "description_source": "An MCP server can also push messages directly into your session so Claude can react to external events like CI results, monitoring alerts, or chat messages. See Channels to use an officially supported channel, or Channels reference to build your own.",
+   "empreinte": "038f5558f0d9a4d4f80ebe2997792cb951d235eb9120bd50ee86caa13624fb77",
    "gabarit": "complet",
    "groupe": "Installing MCP servers",
    "id": "claude-code-mcp-push-messages-with-channels",
@@ -1293,18 +1286,11 @@
      "en": {
       "origine": "description_source",
       "statut": "source",
-      "texte": "An MCP server can also push messages directly into your session so Claude can react to external events like CI results, monitoring alerts, or chat messages. To enable this, your server declares the claude/channel capability and you opt it in with the --channels flag at startup. See Channels to use an officially supported channel, or Channels reference to build your own."
-     },
-     "fr": {
-      "de": "en",
-      "glossaire": "r1",
-      "source_sha256": "28d1b8f60b08f6e305d9fccd0b33bb274329213fc7113bff0c32c4a1de96bfce",
-      "statut": "automatique",
-      "texte": "Un serveur MCP peut aussi pousser des messages directement dans la session pour que Claude réagisse à des événements externes, comme des résultats de CI, des alertes de supervision ou des messages de chat. Pour l'activer, le serveur déclare la capacité claude/channel et l'on s'y abonne avec l'option --channels au démarrage. Voir Canaux pour utiliser un canal officiellement pris en charge, ou Référence des canaux pour créer le sien."
+      "texte": "An MCP server can also push messages directly into your session so Claude can react to external events like CI results, monitoring alerts, or chat messages. See Channels to use an officially supported channel, or Channels reference to build your own."
      }
     }
    },
-   "usage": "claude/channel",
+   "usage": "MCP_PROTOCOL_NEGOTIATION",
    "usage_nature": "syntaxe"
   },
   {
@@ -1596,6 +1582,38 @@
     }
    },
    "usage": "X-API-Key",
+   "usage_nature": "syntaxe"
+  },
+  {
+   "categorie": "mcp",
+   "description_source": "If a connected server offers MCP events, such as a finished build, Claude can subscribe to one and start working when it arrives.",
+   "empreinte": "1fef1181adfa934c1cc61e49df3604bfefe0880563760a4dc9e8c64041efa557",
+   "gabarit": "complet",
+   "groupe": "Installing MCP servers",
+   "id": "claude-code-mcp-subscribe-to-events-from-an-mcp-server",
+   "identite": "kb:claude:claude-code-mcp-subscribe-to-events-from-an-mcp-server",
+   "nom": "Subscribe to events from an MCP server",
+   "origine": "cc-mcp",
+   "produit": "claude-code",
+   "retiree": false,
+   "sources": [
+    {
+     "libelle": "mcp",
+     "officielle": true,
+     "url": "https://code.claude.com/docs/en/mcp#subscribe-to-events-from-an-mcp-server"
+    }
+   ],
+   "systemes": null,
+   "textes": {
+    "description": {
+     "en": {
+      "origine": "description_source",
+      "statut": "source",
+      "texte": "If a connected server offers MCP events, such as a finished build, Claude can subscribe to one and start working when it arrives."
+     }
+    }
+   },
+   "usage": "claude mcp add",
    "usage_nature": "syntaxe"
   },
   {
@@ -2144,7 +2162,7 @@
   {
    "categorie": "mcp",
    "description_source": "Interactive connectors are available for all users on Claude, Cowork, Claude Desktop, and Claude for iOS/Android. The side panel, full-site views, and opening or pinning interactive connectors from Claude’s navigation are rolling out on the web and in Claude Desktop to accounts with the new Claude experience. They aren’t available on Claude Mobile yet.",
-   "empreinte": "9e888b5c1d5218b265f6fd02f1928ca4c1233a2134ca6913efc7bee8bf9134c2",
+   "empreinte": "83a5211a0b1a1c07eab17273b35bcf79441ae12ed22f1159283d34658df39450",
    "gabarit": "complet",
    "groupe": null,
    "id": "claude-mcp-page-13454812-use-interactive-connectors-in-claude",
@@ -2170,7 +2188,7 @@
      }
     }
    },
-   "usage": "1. Navigate to the **[Connectors Directory](https://claude.ai/directory)**.\n2. Look for connectors marked with the \"Interactive\" badge.\n3. Connect and authenticate with the connector.\n4. Start a conversation with Claude and ask about something the connector handles—the interactive elements will appear automatically when relevant.",
+   "usage": "1. Open your library. If you see tabs, select \"Artifacts.\"\n2. Select the connector's tile. If it doesn't have one, click \"New\" in the top right, then \"More templates\" or \"More,\" and select the connector.",
    "usage_nature": "etapes"
   },
   {
@@ -2214,9 +2232,9 @@
   }
  ],
  "famille": "kb",
- "maj_le": "2026-12-12",
+ "maj_le": "2026-12-16",
  "perimetre": "claude",
  "schema": "delta.commun",
  "schema_version": 1,
- "total": 61
+ "total": 62
 }
