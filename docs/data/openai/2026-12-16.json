@@ -1,0 +1,256 @@
+{
+  "date": "2026-12-16",
+  "perimetre": "openai",
+  "agent": "codex",
+  "genere_le": "2026-12-16T03:15:57+00:00",
+  "synthese": "Codex CLI 0.178.0 ajoute le suivi mensuel des dépenses des fournisseurs compatibles, avec avertissements à 70 % et 85 %, sans annoncer de nouveau quota. Pour les missions et relectures de l’équipe, les traces JSONL, les reprises préservées et le suivi des objectifs sont les changements directement exploitables, avec une CLI locale encore relevée en 0.175.0. Les précisions ChatGPT audio/vidéo et les incidents de skills privées ou de Responses API ne prouvent aucun effet sur les flux CLI déclarés.",
+  "sources_en_echec": [],
+  "elements": [
+    {
+      "id": "rust-v0.178.0",
+      "ids_bruts": [
+        "rust-v0.178.0"
+      ],
+      "produit": "codex",
+      "titre": "Codex CLI 0.178.0 : dépenses mensuelles, Persistent et reprises préservées",
+      "version": "0.178.0",
+      "date_publication": "2026-12-15",
+      "type": "amelioration",
+      "resume": "La version ajoute à `/status` les dépenses mensuelles des fournisseurs et passerelles compatibles, avec avertissements à 70 % et 85 % de la limite de dépenses, sans annoncer de nouveau quota. Les nouveaux fils éligibles sans modèle configuré prennent GPT-6.3 Astra ; `/goal` seul, `/persistent`, le guidage par `Tab`, le rendu MCP via `/statusline` sans activation expérimentale et les événements enrichis de `codex exec --json` complètent la CLI. Les reprises et forks conservent permissions, répertoires, modèle et effort ; les correctifs couvrent aussi l’attente des tours d’un objectif dans `exec`, les protections des métadonnées sous Linux et l’arrêt des descendants MCP sous Unix.",
+      "sources": [
+        {
+          "url": "https://github.com/openai/codex/releases/tag/rust-v0.178.0",
+          "libelle": "codex-cli-releases",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "fort",
+      "pour_toi": "Le suivi des dépenses s’enrichit pour les fournisseurs compatibles ; la note n’établit aucune hausse ni baisse des limites de l’équipe. CONTEXTE.md décrit les missions et relectures Codex en CLI : les traces `codex exec --json` plus complètes et la conservation des permissions, du modèle et de l’effort à la reprise concernent directement leur fiabilité dans discipline et delta-ia. `/goal`, `/persistent` et `Tab` apportent un suivi et un guidage des travaux longs ; `exec` attend désormais les tours suivants d’un objectif actif avant de rendre sa réponse finale. `/statusline` permet de choisir un rendu MCP sans réglage expérimental, mais le relevé courant ne liste aucun serveur MCP Codex configuré. Le relevé du 16/12 indique la CLI 0.175.0, antérieure à cette release ; le modèle explicite gpt-6.2-sol et l’effort high restent cohérents avec les rôles déclarés, la nouvelle sélection Astra visant les fils sans modèle configuré. La sélection des skills par `$` concerne les fils Cloud et l’intégration `/agents` annoncée vise Windows ; aucun usage Cloud n’est déclaré pour l’équipe.",
+      "projets_concernes": [
+        "discipline",
+        "delta-ia"
+      ],
+      "action": {
+        "description": "Essayer les traces JSONL de Codex CLI 0.178.0 sur le flux de veille delta-ia et revérifier le suivi des dépenses le 17/12, aucune échéance publiée.",
+        "etapes": [
+          "Sur une CLI 0.178.0, essai dans delta-ia : `codex exec --json \"Décris la structure du dépôt delta-ia sans modifier les fichiers.\"` ; résultat attendu : les événements de l’essai sont rendus en JSONL et les avertissements sont identifiables séparément des erreurs.",
+          "Dans un fil d’essai discipline éligible, saisir `/goal` seul, puis demander un inventaire en lecture seule ; utiliser `/persistent` pour basculer le mode et `Tab` pour préciser la demande pendant le tour ; résultat attendu : l’objectif reste suivi et la précision est prise en compte sans nouveau tour autonome déclenché par l’opérateur.",
+          "Revérifier le 17/12 dans `/status` la disponibilité du suivi des dépenses pour le fournisseur utilisé, aucune échéance publiée. Le quota ChatGPT de l’équipe est déjà relevé à 25 % le 16/12 à 03:11:47 UTC, remise à zéro le 22/12 à 00:25:57 UTC ; ce suivi mensuel ne constitue pas une nouvelle allocation hebdomadaire."
+        ],
+        "effort": "30min"
+      },
+      "kb_refs": [
+        "codex-commandes-goal",
+        "codex-commandes-status",
+        "codex-commandes-statusline",
+        "codex-commandes-codex-exec",
+        "codex-parametres-codex-exec-json-experimental-json",
+        "codex-commandes-model",
+        "codex-fonctionnalites-page-models"
+      ],
+      "contexte_sections": {
+        "config.codex": {
+          "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+          "pourquoi": "Missions et relectures Codex en CLI ; capacité du compte à répartir."
+        },
+        "methode.modeles-equipe": {
+          "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+          "pourquoi": "Les rôles Codex déclarent gpt-6.2-sol avec effort high."
+        },
+        "methode.missions": {
+          "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+          "pourquoi": "Les preuves et relectures doivent rester rattachées à la révision livrée."
+        },
+        "projet.discipline": {
+          "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+          "pourquoi": "Fiabilité du moteur de missions et des preuves."
+        },
+        "projet.delta-ia": {
+          "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+          "pourquoi": "Flux de collecte et de synthèse exécuté par Codex."
+        }
+      },
+      "impact_equipe": {
+        "roles": [
+          "chef-dev",
+          "mission-codex",
+          "relecteur-codex"
+        ],
+        "outil": "Codex CLI",
+        "niveau": "agir",
+        "action": "Essayer les traces JSONL de Codex CLI 0.178.0 sur le flux de veille delta-ia et revérifier le suivi des dépenses le 17/12, aucune échéance publiée.",
+        "commande": "codex exec --json \"Décris la structure du dépôt delta-ia sans modifier les fichiers.\"",
+        "url": "https://github.com/openai/codex/releases/tag/rust-v0.178.0"
+      }
+    },
+    {
+      "id": "openai-status-01M9XP3AVEKE64AMNNWTR9T4TC",
+      "ids_bruts": [
+        "openai-status-01M9XP3AVEKE64AMNNWTR9T4TC"
+      ],
+      "produit": "chatgpt",
+      "titre": "ChatGPT : chargement de certaines skills privées encore perturbé",
+      "version": null,
+      "date_publication": "2026-12-15",
+      "type": "actu",
+      "resume": "OpenAI signale depuis le 15 décembre à 20:25:28 UTC que certaines skills de plugins privés peuvent apparaître installées sans que ChatGPT charge leurs instructions. Au 16 décembre à 01:56:12 UTC, un correctif est en cours de déploiement ; la cause est dite identifiée sans détail publié et la résolution n’est pas encore annoncée.",
+      "sources": [
+        {
+          "url": "https://status.openai.com/incidents/01M9XP3AVEKE64AMNNWTR9T4TC",
+          "libelle": "openai-status",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": {
+        "roles": [],
+        "outil": null,
+        "niveau": "sans_objet",
+        "commande": null,
+        "url": "https://status.openai.com/incidents/01M9XP3AVEKE64AMNNWTR9T4TC",
+        "action": null
+      }
+    },
+    {
+      "id": "openai-status-01M9WHGEF3X6GW7EP189WBZ7A3",
+      "ids_bruts": [
+        "openai-status-01M9WHGEF3X6GW7EP189WBZ7A3"
+      ],
+      "produit": "chatgpt",
+      "titre": "Responses API : incident du mode background déclaré résolu",
+      "version": null,
+      "date_publication": "2026-12-15",
+      "type": "actu",
+      "resume": "OpenAI déclare résolu un incident mineur affectant le mode background de Responses API le 15 décembre, ouvert à 09:46:00 UTC et résolu à 13:48:25 UTC. Les mises à jour collectées ne détaillent pas la cause racine ; aucun usage de ce mode API n’est déclaré pour l’équipe.",
+      "sources": [
+        {
+          "url": "https://status.openai.com/incidents/01M9WHGEF3X6GW7EP189WBZ7A3",
+          "libelle": "openai-status",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": {
+        "roles": [],
+        "outil": null,
+        "niveau": "sans_objet",
+        "commande": null,
+        "url": "https://status.openai.com/incidents/01M9WHGEF3X6GW7EP189WBZ7A3",
+        "action": null
+      }
+    },
+    {
+      "id": "releasebot-90180",
+      "ids_bruts": [
+        "releasebot-90180"
+      ],
+      "produit": "chatgpt",
+      "titre": "ChatGPT : précisions ajoutées sur Astra, l’audio et la vidéo",
+      "version": null,
+      "date_publication": "2026-12-11",
+      "type": "amelioration",
+      "resume": "Ajoutées dans le relais des notes du 11 décembre : les modalités de sélection de GPT-6.3 Astra, le remplacement possible d’une sélection Work GPT-6.2 Astra sur Plus et Pro et les différences d’accès audio et vidéo entre Work et Codex. La révision ajoute les étapes d’analyse de fichiers et leurs limites, ainsi que des précisions sur le partage vidéo dans Voice ; l’annonce Astra et le changement de moteur vocal avaient déjà été couverts les 12 et 13 décembre. Le relais reste une source tierce et ces précisions n’établissent pas l’analyse de fichiers audio ou vidéo dans la CLI utilisée par l’équipe.",
+      "sources": [
+        {
+          "url": "https://releasebot.io/updates/openai/chatgpt",
+          "libelle": "releasebot-chatgpt",
+          "officielle": false
+        },
+        {
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+          "libelle": "Notes officielles indiquées par le relais, non relues directement",
+          "officielle": true
+        }
+      ],
+      "certitude": "rapporte",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": {
+        "roles": [],
+        "outil": null,
+        "niveau": "sans_objet",
+        "commande": null,
+        "url": "https://releasebot.io/updates/openai/chatgpt",
+        "action": null
+      },
+      "revision": true
+    }
+  ],
+  "ecartes": [
+    {
+      "id": "x-2132963443158511930",
+      "raison": "post X sans rapport : démonstration de recherche sur GPT-6 Cyber, sans commande ni changement applicable aux outils déclarés de l’équipe."
+    },
+    {
+      "id": "x-2132935820952903710",
+      "raison": "post X sans rapport : publication et analyse de plugins ChatGPT non déclarées dans les flux de l’équipe ; l’existence du MCP de référence ne prouve pas sa publication en plugin."
+    },
+    {
+      "id": "x-2132935818641809690",
+      "raison": "post X sans rapport : publication et analyse de plugins ChatGPT non déclarées dans les flux de l’équipe ; l’existence du MCP de référence ne prouve pas sa publication en plugin."
+    },
+    {
+      "id": "x-2132935816590901667",
+      "raison": "post X sans rapport : publication et analyse de plugins ChatGPT non déclarées dans les flux de l’équipe ; l’existence du MCP de référence ne prouve pas sa publication en plugin."
+    },
+    {
+      "id": "x-2132935814179172640",
+      "raison": "post X sans rapport : publication et analyse de plugins ChatGPT non déclarées dans les flux de l’équipe ; l’existence du MCP de référence ne prouve pas sa publication en plugin."
+    },
+    {
+      "id": "x-2132935812279112166",
+      "raison": "post X sans rapport : publication et analyse de plugins ChatGPT non déclarées dans les flux de l’équipe ; l’existence du MCP de référence ne prouve pas sa publication en plugin."
+    },
+    {
+      "id": "x-2132935810953728406",
+      "raison": "post X sans rapport : publication et analyse de plugins ChatGPT non déclarées dans les flux de l’équipe ; l’existence du MCP de référence ne prouve pas sa publication en plugin."
+    },
+    {
+      "id": "x-2132902001805758867",
+      "raison": "post X sans rapport : étude et comparaison d’adoption de l’IA en entreprise."
+    },
+    {
+      "id": "x-2132901999847035082",
+      "raison": "post X sans rapport : étude et comparaison d’adoption de l’IA en entreprise."
+    },
+    {
+      "id": "x-2132901997800239446",
+      "raison": "post X sans rapport : étude et comparaison d’adoption de l’IA en entreprise."
+    },
+    {
+      "id": "releasebot-91016",
+      "raison": "déjà couvert le 2026-12-15 (openai-tarifs-limites-atteintes et https://openai.com/index/meet-skydive)"
+    },
+    {
+      "id": "releasebot-88049",
+      "raison": "Application sectorielle Salesforce : ventes, marketing et devis, sans rapport avec les pratiques déclarées de l’équipe (D24)."
+    },
+    {
+      "id": "x-2132955232338424057",
+      "raison": "post X sans rapport : Dotmail et l’envoi d’e-mails par un dot ne sont pas déclarés dans les flux CLI de l’équipe ; l’accès Plus indique une disponibilité de fonction, sans modification de prix ni de quota publiée."
+    },
+    {
+      "id": "x-2132955234834272260",
+      "raison": "post X sans rapport : Dotmail et l’envoi d’e-mails par un dot ne sont pas déclarés dans les flux CLI de l’équipe ; l’accès Plus indique une disponibilité de fonction, sans modification de prix ni de quota publiée."
+    }
+  ],
+  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+  "contrat": "equipe-1"
+}
