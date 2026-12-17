@@ -47,7 +47,7 @@
   "usage.hors-machine"
  ],
  "total": 142,
- "commentees": 137,
+ "commentees": 139,
  "entrees": [
   {
    "id": "claude-code-commandes-access",
@@ -1437,7 +1437,7 @@
    "categorie": "commandes",
    "nom": "/btw",
    "gabarit": "complet",
-   "description": "Pose une question annexe sur la session en cours sans l'ajouter à la conversation. Lancée sans question, elle affiche la dernière question annexe pour parcourir les réponses précédentes ; si aucune n'a encore été posée, Claude Code affiche une ligne d'usage.",
+   "description": "Pose une question annexe sur la session en cours sans l'ajouter à l'historique de la conversation : la réponse s'appuie seulement sur le contexte déjà présent, sans accès aux outils, et peut être demandée pendant que Claude travaille. Lancée sans question, elle rouvre la fenêtre sur le dernier échange.",
    "description_source": "Ask a side question about the current session without adding to the conversation",
    "usage": "/btw [question]",
    "usage_nature": "syntaxe",
@@ -1446,7 +1446,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "CONTEXTE.md ne déclare plus d'usage de `/btw` ni de besoin de questions annexes dans les sessions de l'équipe."
+    "pourquoi": "CONTEXTE.md ne déclare aucun usage de questions annexes dans les sessions de l'équipe : pas de scénario d'essai identifié."
    },
    "sources": [
     {
@@ -1455,7 +1455,7 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
@@ -1597,6 +1597,10 @@
     {
      "date": "2026-12-17",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "commentée"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
@@ -1607,7 +1611,14 @@
     }
    },
    "exemple_origine": "compose",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /btw",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-buddy",
@@ -4073,7 +4084,7 @@
    "categorie": "commandes",
    "nom": "claude respawn <id>",
    "gabarit": "complet",
-   "description": "Redémarre une session d'arrière-plan, active ou arrêtée, en gardant sa conversation ; `--all` redémarre toutes les sessions actives, par exemple pour charger un binaire mis à jour.",
+   "description": "Redémarre une session d'arrière-plan, active ou arrêtée ; une session dont la conversation est enregistrée la reprend. `claude respawn --all` redémarre toutes les sessions actives, par exemple pour charger un binaire Claude Code mis à jour.",
    "description_source": "Restart a background session, running or stopped. Use --all to restart running sessions, for example to pick up an updated Claude Code binary — claude respawn 7c5dcf5d",
    "usage": "claude respawn <id>",
    "usage_nature": "syntaxe",
@@ -4082,7 +4093,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Tes sessions sont redémarrées par systemd, pas par le superviseur d'arrière-plan."
+    "pourquoi": "CONTEXTE.md ne décrit aucune session d'arrière-plan de Claude Code dans l'organisation de l'équipe : pas de scénario d'essai identifié."
    },
    "sources": [
     {
@@ -4091,7 +4102,7 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI commands",
@@ -4108,11 +4119,28 @@
     {
      "date": "2026-12-17",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "2fa92cb8330a7a739ee1e983ca4f3cd5ea23e6ec",
-   "contexte_sections": null,
-   "impact_equipe": null
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "env.multi-sessions": {
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Sessions Claude et Codex coordonnées par les chefs, sans session d'arrière-plan décrite."
+    }
+   },
+   "impact_equipe": {
+    "roles": [],
+    "outil": "claude respawn",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   },
+   "exemple_origine": "source"
   },
   {
    "id": "claude-code-commandes-claude-rm-id",
