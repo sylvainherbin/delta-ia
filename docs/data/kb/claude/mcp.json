@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "mcp",
- "maj_le": "2026-12-16",
+ "maj_le": "2026-12-17",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -47,7 +47,7 @@
   "usage.hors-machine"
  ],
  "total": 62,
- "commentees": 59,
+ "commentees": 56,
  "entrees": [
   {
    "id": "claude-code-mcp-add-a-connector-from-your-terminal",
@@ -1395,7 +1395,7 @@
    "nom": "How connectors reach Claude Code",
    "gabarit": "complet",
    "description": "Les connecteurs claude.ai arrivent différemment selon le lieu de la session : récupérés par Claude Code lui-même dans le terminal, VS Code, JetBrains et l'Agent SDK ; transmis par l'hôte dans les sessions cloud ; livrés par l'app de bureau dans ses sessions locales et SSH. Les réglages de la section et la configuration MCP gérée ne gouvernent que le premier cas ; dans le cloud, une liste d'autorisation limitée aux réglages gérés sert à les bloquer.",
-   "description_source": "This table shows how claude.ai connectors reach each kind of session and which settings control them there. The desktop app's WSL sessions have no row because connectors are still rolling out to them.",
+   "description_source": "This table shows how claude.ai connectors reach each kind of session and which settings control them there. For the desktop app's WSL sessions, see If the terminal or connectors are unavailable.",
    "usage": "managed-mcp.json",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -1412,11 +1412,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Use MCP servers from claude.ai",
-   "maj_le": "2026-12-13",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1453,6 +1453,10 @@
     {
      "date": "2026-12-13",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
@@ -1463,14 +1467,7 @@
     }
    },
    "exemple_impossible": "Usage = nom du fichier géré `managed-mcp.json` ; son contenu n'est pas dans la source de la fiche",
-   "impact_equipe": {
-    "roles": [],
-    "outil": "Claude Code MCP",
-    "niveau": "sans_objet",
-    "action": null,
-    "commande": null,
-    "url": "https://code.claude.com/docs/en/mcp#how-connectors-reach-claude-code"
-   }
+   "impact_equipe": null
   },
   {
    "id": "claude-code-mcp-images-in-tool-results",
@@ -2218,7 +2215,7 @@
    "gabarit": "complet",
    "description": "Ajout d'un serveur distant qui n'expose qu'un point SSE, transport déprécié : depuis v2.1.265, `claude mcp add --transport http` essaie HTTP puis bascule seul en SSE. `--transport sse` reste pour une version antérieure ou une connexion SSE directe.",
    "description_source": "Some services still expose only an SSE endpoint. Add these with the same claude mcp add --transport http <name> <url> command as an HTTP server. Claude Code tries the HTTP transport first and switches to SSE when the server doesn't accept it. The automatic switch requires Claude Code v2.1.265 or later.",
-   "usage": "# Basic syntax\nclaude mcp add --transport sse <name> <url>\n\n# Real example: Connect to Asana\nclaude mcp add --transport sse asana https://mcp.asana.com/sse\n\n# Example with authentication header\nclaude mcp add --transport sse private-api https://api.company.com/sse \\\n  --header \"X-API-Key: your-key-here\"",
+   "usage": "# Basic syntax\nclaude mcp add --transport sse <name> <url>\n\n# Example with authentication header\nclaude mcp add --transport sse private-api https://api.company.com/sse \\\n  --header \"X-API-Key: your-key-here\"",
    "usage_nature": "syntaxe",
    "exemple": "claude mcp add --transport sse asana https://mcp.asana.com/sse",
    "disponibilite": null,
@@ -2238,7 +2235,7 @@
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Installing MCP servers",
-   "maj_le": "2026-11-07",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2259,12 +2256,20 @@
     {
      "date": "2026-11-07",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
      "pourquoi": "Connecteur delta-ia ajouté par `claude mcp add --transport http`."
     }
    },
@@ -3085,7 +3090,7 @@
    "nom": "Security scanning for MCP skills",
    "gabarit": "complet",
    "description": "Anthropic analyse les skills de certains connecteurs (connecteurs tiers du Directory ajoutés sur claude.ai, connecteurs personnalisés d'une organisation Enterprise qui garde l'analyse activée) : une version ne se charge qu'après l'analyse. Les autres serveurs, dont ceux du Directory ajoutés par `claude mcp add`, ne sont pas analysés ; la page avertit que les skills peuvent faire exécuter du code et que les serveurs peuvent les modifier à tout moment.",
-   "description_source": "Anthropic scans skills from some connectors, with exceptions and limitations. For these connectors, a version loads only after it passes the scan:",
+   "description_source": "Anthropic scans skills from some connectors, with exceptions and limitations. For the following connectors, a skill version can load only after its scan finishes, and a version that fails the scan is blocked:",
    "usage": "claude mcp add",
    "usage_nature": "syntaxe",
    "exemple": "claude mcp add --transport http notion https://mcp.notion.com/mcp",
@@ -3102,7 +3107,7 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
    "contexte_sections": {
     "config.claude-code.mcp": {
@@ -3113,7 +3118,7 @@
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Use skills from MCP servers",
-   "maj_le": "2026-11-25",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-11-25",
@@ -3126,6 +3131,10 @@
     {
      "date": "2026-11-25",
      "changement": "exemple ajouté"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "exemple_origine": "source",
@@ -3429,7 +3438,7 @@
    "nom": "Tools whose input schema the API refuses",
    "gabarit": "complet",
    "description": "Si le journal de débogage contient « the API refused this tool's input schema », la ligne nomme un outil MCP dont le schéma d'entrée a été rejeté par l'API. Claude Code renvoie alors la requête avec cet outil déclaré sans paramètres.",
-   "description_source": "If a line in the debug log contains the API refused this tool's input schema, it names a tool whose schema the API rejected in a request. Claude Code resends that request with the tool declared without parameters.",
+   "description_source": "If a line in the debug log contains the API refused this tool's input schema, it names a tool whose schema the API rejected in a request. Claude Code removes some or all of that schema and resends the request, so Claude can still call the tool.",
    "usage": "the API refused this tool's input schema",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -3446,7 +3455,7 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
    "contexte_sections": {
     "config.claude-code.mcp": {
@@ -3457,7 +3466,7 @@
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Tools with invalid input schemas",
-   "maj_le": "2026-10-29",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-10-29",
@@ -3474,6 +3483,10 @@
     {
      "date": "2026-10-29",
      "changement": "exemple impossible"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "exemple_impossible": "`usage` est une ligne du journal de débogage, pas une commande : rien d'exécutable à montrer.",

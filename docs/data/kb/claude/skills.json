@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "skills",
- "maj_le": "2026-12-16",
+ "maj_le": "2026-12-17",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -47,7 +47,7 @@
   "usage.hors-machine"
  ],
  "total": 30,
- "commentees": 28,
+ "commentees": 26,
  "entrees": [
   {
    "id": "claude-code-skills-artifact-capabilities",
@@ -2031,7 +2031,7 @@
    "nom": "/ship",
    "gabarit": "complet",
    "description": "Skill livré avec Claude Code : il commite et pousse ton travail là où il le peut, ouvre une pull request GitHub pour ta branche si elle n'en a pas, puis relit le changement. Claude surveille ensuite la pull request dans la session et pousse des correctifs pour les retours de revue et les vérifications en échec ; `/ship stop` met fin à la surveillance. Arguments facultatifs : un niveau, un numéro de pull request et `+bot`.",
-   "description_source": "Skill. Commit and push your work where /ship can, open a GitHub pull request for your branch if it has none, then review the change. Claude then watches the pull request in this session and pushes fixes for review feedback and failing checks. /ship stop ends the watch. See Get a pull request ready with /ship. If the command is missing, see Troubleshooting",
+   "description_source": "Skill. Commit and push your work where /ship can, open a GitHub, GitLab, Bitbucket, or Azure DevOps pull request if your branch has none, then review the change. Claude then watches the pull request in this session and pushes fixes for review feedback and failing checks. /ship stop ends the watch. See Get a pull request ready with /ship. If the command is missing, see Troubleshooting",
    "usage": "/ship [level] [pr] [+bot]",
    "usage_nature": "syntaxe",
    "exemple": "/ship",
@@ -2048,7 +2048,7 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
    "contexte_sections": {
     "methode.missions": {
@@ -2067,7 +2067,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-12-02",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-11-24",
@@ -2113,29 +2113,40 @@
     {
      "date": "2026-12-02",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Skill. Commit and push your work where /ship can, open a GitHub pull request for your branch if it has none, then review the change. Claude then watches the pull request in this session and pushes fixes for review feedback and failing checks. /ship stop ends the watch. See Get a pull request ready with /ship. If the command is missing, see Troubleshooting",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/ship [level] [pr] [+bot]` commite et pousse là où il le peut, ouvre une pull request GitHub si la branche n'en a pas, relit le changement, puis surveille la pull request dans la session ; `/ship stop` arrête la surveillance.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-11-28",
+       "caduc_si": "La description ou la syntaxe de `/ship` change dans la page des commandes, ou la commande en disparaît."
+      },
+      {
+       "affirmation": "Les missions se font sur une branche et un worktree dédiés, fusionnés en avance rapide dans `main` après relecture, sans pull request.",
+       "source": "contexte:methode.missions",
+       "releve_le": "2026-11-28",
+       "caduc_si": "CONTEXTE.md décrit un flux de missions avec pull requests."
+      },
+      {
+       "affirmation": "Les devs commitent et poussent seulement après l'OK du chef.",
+       "source": "contexte:methode.organisation",
+       "releve_le": "2026-11-28",
+       "caduc_si": "CONTEXTE.md autorise les devs à pousser avant l'OK du chef."
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
     }
    ],
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "`/ship [level] [pr] [+bot]` commite et pousse là où il le peut, ouvre une pull request GitHub si la branche n'en a pas, relit le changement, puis surveille la pull request dans la session ; `/ship stop` arrête la surveillance.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-11-28",
-     "caduc_si": "La description ou la syntaxe de `/ship` change dans la page des commandes, ou la commande en disparaît."
-    },
-    {
-     "affirmation": "Les missions se font sur une branche et un worktree dédiés, fusionnés en avance rapide dans `main` après relecture, sans pull request.",
-     "source": "contexte:methode.missions",
-     "releve_le": "2026-11-28",
-     "caduc_si": "CONTEXTE.md décrit un flux de missions avec pull requests."
-    },
-    {
-     "affirmation": "Les devs commitent et poussent seulement après l'OK du chef.",
-     "source": "contexte:methode.organisation",
-     "releve_le": "2026-11-28",
-     "caduc_si": "CONTEXTE.md autorise les devs à pousser avant l'OK du chef."
-    }
-   ],
    "impact_equipe": null
   },
   {
@@ -2305,7 +2316,7 @@
    "nom": "/steward",
    "gabarit": "complet",
    "description": "Skill livrée avec Claude Code : elle surveille la pull request GitHub ouverte dans la session et pousse des correctifs pour les retours de revue et les vérifications en échec, sans la revue que `/ship` lance d'abord. `/steward stop` met fin à la surveillance ; alias `/ship:steward`. Les arguments facultatifs sont un numéro de pull request et `+bot`.",
-   "description_source": "Skill. Watch your open GitHub pull request in this session and push fixes for review feedback and failing checks, without the review that /ship runs first. /steward stop ends the watch. See Watch without a review using /steward. If the command is missing, see Troubleshooting. Alias: /ship:steward",
+   "description_source": "Skill. Watch your open pull request on GitHub, GitLab, Bitbucket, or Azure DevOps in this session and push fixes for review feedback and failing checks. Skips the review that /ship runs first. /steward stop ends the watch. See Watch without a review using /steward. If the command is missing, see Troubleshooting. Alias: /ship:steward",
    "usage": "/steward [pr] [+bot]",
    "usage_nature": "syntaxe",
    "exemple": "/steward",
@@ -2322,7 +2333,7 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
    "contexte_sections": {
     "methode.missions": {
@@ -2333,7 +2344,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-24",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-11-24",
@@ -2346,6 +2357,10 @@
     {
      "date": "2026-11-24",
      "changement": "exemple ajouté"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "exemple_origine": "source",

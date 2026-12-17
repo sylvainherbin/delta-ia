@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "commandes",
- "maj_le": "2026-12-16",
+ "maj_le": "2026-12-17",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -46,8 +46,8 @@
   "projet.veille-shopify",
   "usage.hors-machine"
  ],
- "total": 141,
- "commentees": 141,
+ "total": 142,
+ "commentees": 137,
  "entrees": [
   {
    "id": "claude-code-commandes-access",
@@ -1438,7 +1438,7 @@
    "nom": "/btw",
    "gabarit": "complet",
    "description": "Pose une question annexe sur la session en cours sans l'ajouter à la conversation. Lancée sans question, elle affiche la dernière question annexe pour parcourir les réponses précédentes ; si aucune n'a encore été posée, Claude Code affiche une ligne d'usage.",
-   "description_source": "Ask a side question about the current session without adding to the conversation. If you run /btw without a question, Claude Code shows your most recent side question so you can browse earlier answers; if you haven't asked one yet, Claude Code prints a usage line",
+   "description_source": "Ask a side question about the current session without adding to the conversation",
    "usage": "/btw [question]",
    "usage_nature": "syntaxe",
    "exemple": "/btw la branche de cette mission est-elle déjà fusionnée dans main ?",
@@ -1455,11 +1455,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-12-05",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1593,6 +1593,10 @@
     {
      "date": "2026-12-05",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
@@ -1603,14 +1607,7 @@
     }
    },
    "exemple_origine": "compose",
-   "impact_equipe": {
-    "roles": [],
-    "outil": "/btw",
-    "niveau": "sans_objet",
-    "action": null,
-    "commande": null,
-    "url": "https://code.claude.com/docs/en/commands"
-   }
+   "impact_equipe": null
   },
   {
    "id": "claude-code-commandes-buddy",
@@ -4077,7 +4074,7 @@
    "nom": "claude respawn <id>",
    "gabarit": "complet",
    "description": "Redémarre une session d'arrière-plan, active ou arrêtée, en gardant sa conversation ; `--all` redémarre toutes les sessions actives, par exemple pour charger un binaire mis à jour.",
-   "description_source": "Restart a background session, running or stopped, with its conversation intact. Use --all to restart every running session, e.g. to pick up an updated Claude Code binary — claude respawn 7c5dcf5d",
+   "description_source": "Restart a background session, running or stopped. Use --all to restart running sessions, for example to pick up an updated Claude Code binary — claude respawn 7c5dcf5d",
    "usage": "claude respawn <id>",
    "usage_nature": "syntaxe",
    "exemple": "claude respawn 7c5dcf5d",
@@ -4094,11 +4091,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI commands",
-   "maj_le": "2026-09-23",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4107,6 +4104,10 @@
     {
      "date": "2026-09-23",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "2fa92cb8330a7a739ee1e983ca4f3cd5ea23e6ec",
@@ -5386,8 +5387,8 @@
    "nom": "/design",
    "gabarit": "complet",
    "description": "`/design consent` et `/design revoke` gèrent ton consentement à l'accès de Claude au site autonome Claude Design (claude.ai/design), désormais fermé. Quand une réponse de Claude demande `/design consent`, c'est à toi de le taper à l'invite de Claude Code. À distinguer du skill `/design [brief]`, qui publie des maquettes comme artefact Claude Design.",
-   "description_source": "Manage your consent for Claude to access standalone Claude Design at claude.ai/design, which has closed. When a reply from Claude asks you to run /design consent, type it at the Claude Code prompt yourself",
-   "usage": "/design consent, /design revoke",
+   "description_source": "Removed in v2.1.349, because standalone Claude Design at claude.ai/design has closed. /design-sync no longer needs them. On earlier versions, run /design-login if /design-sync asks for it",
+   "usage": "/design consent, /design revoke, /design-login",
    "usage_nature": "syntaxe",
    "exemple": "/design consent",
    "disponibilite": null,
@@ -5403,7 +5404,7 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "methode.juger-design": {
@@ -5411,10 +5412,10 @@
      "pourquoi": "Les équipes Design définissent les effets attendus ; aucun usage du site claude.ai/design décrit."
     }
    },
-   "retiree": false,
+   "retiree": true,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-12-15",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-10-21",
@@ -5496,17 +5497,22 @@
     {
      "date": "2026-12-15",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "retirée dans la documentation"
     }
    ],
    "exemple_origine": "source",
-   "impact_equipe": {
-    "roles": [],
-    "outil": "/design consent",
-    "niveau": "sans_objet",
-    "action": null,
-    "commande": null,
-    "url": "https://code.claude.com/docs/en/commands"
-   }
+   "impact_equipe": null
   },
   {
    "id": "claude-code-commandes-design-login",
@@ -5533,10 +5539,10 @@
     }
    ],
    "commentee": true,
-   "retiree": false,
+   "retiree": true,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-12-15",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5757,6 +5763,10 @@
     {
      "date": "2026-12-15",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "absente de la documentation"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
@@ -5767,14 +5777,7 @@
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": {
-    "roles": [],
-    "outil": "/design-login",
-    "niveau": "sans_objet",
-    "action": null,
-    "commande": null,
-    "url": "https://code.claude.com/docs/en/commands"
-   }
+   "impact_equipe": null
   },
   {
    "id": "claude-code-commandes-desktop",
@@ -8678,6 +8681,54 @@
    }
   },
   {
+   "id": "claude-code-commandes-notifications",
+   "produit": "claude-code",
+   "categorie": "commandes",
+   "nom": "/notifications",
+   "gabarit": "complet",
+   "description": "Liste les notifications de la session en cours, par exemple une connexion qui expire ou un serveur MCP qui demande une authentification. Déploiement progressif : vérifier que le menu `/` la propose. Requiert Claude Code 2.1.348 ou plus.",
+   "description_source": "List this session's notifications, such as an expiring login or an MCP server that needs sign-in. Rolling out gradually, so check whether your / menu lists it. Requires Claude Code v2.1.348 or later",
+   "usage": "/notifications",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun usage de notifications de session ; le connecteur de référence est public et n'appelle pas d'authentification."
+   },
+   "impact_equipe": null,
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/commands",
+     "libelle": "commands",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code.mcp": {
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Le connecteur de référence est une adresse publique, sans connexion à signaler."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-commandes",
+   "groupe": "All commands",
+   "maj_le": "2026-12-17",
+   "historique": [
+    {
+     "date": "2026-12-17",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "commentée"
+    }
+   ]
+  },
+  {
    "id": "claude-code-commandes-output-style",
    "produit": "claude-code",
    "categorie": "commandes",
@@ -8859,9 +8910,9 @@
    "categorie": "commandes",
    "nom": "/plan",
    "gabarit": "complet",
-   "description": "Fait écrire à Claude un plan avant le travail, en mode plan ou dans une barre latérale ; une description en argument lance aussitôt la tâche. Depuis Claude Code 2.1.346, dans une session démarrée en plein écran dans un terminal d'au moins 110 colonnes, `/plan` ouvre la barre latérale et la session reste dans son mode de permission courant, modifications comprises.",
-   "description_source": "Have Claude write a plan before it starts the work, in plan mode or a sidebar. Pass an optional description to start with that task, for example /plan fix the auth bug",
-   "usage": "/plan [description]",
+   "description": "Fait écrire à Claude un plan avant le travail, en mode plan ou dans une barre latérale ; une description en argument lance aussitôt la tâche. `/plan open` ouvre le plan de la session dans la barre latérale ou l'éditeur (session de terminal locale) ; l'ouvrir dans l'éditeur active aussi le mode plan. Depuis Claude Code 2.1.346, dans une session démarrée en plein écran dans un terminal d'au moins 110 colonnes, `/plan` ouvre la barre latérale et la session reste dans son mode de permission courant, modifications comprises.",
+   "description_source": "Have Claude write a plan before it starts the work, in plan mode or a sidebar. Pass an optional description to start with that task, for example /plan fix the auth bug. To open the session's plan in the sidebar or your editor, run /plan open in a local terminal session. Opening the plan in your editor also turns on plan mode",
+   "usage": "/plan [open|description]",
    "usage_nature": "syntaxe",
    "exemple": "/plan fix the auth bug",
    "disponibilite": null,
@@ -8881,7 +8932,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-12-16",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-23",
@@ -8979,50 +9030,76 @@
     {
      "date": "2026-12-16",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "usage modifié dans la documentation",
+     "avant": "/plan [description]",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/plan [description]` fait écrire à Claude un plan avant qu'il commence le travail, en mode plan ou dans une barre latérale ; une description optionnelle lance la tâche, par exemple `/plan fix the auth bug`.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-12-16",
+       "caduc_si": "La commande change de syntaxe ou disparaît de la page des commandes."
+      },
+      {
+       "affirmation": "Depuis Claude Code 2.1.346, `/plan` peut ouvrir le plan dans une barre latérale (session démarrée en plein écran, terminal d'au moins 110 colonnes) ; la session reste alors dans son mode courant et Claude peut faire toute action permise, modifications comprises, pendant qu'il planifie.",
+       "source": "https://code.claude.com/docs/en/permission-modes#plan-in-a-sidebar",
+       "releve_le": "2026-12-16",
+       "caduc_si": "La barre latérale ne garde plus le mode courant ou la documentation retire cette section."
+      },
+      {
+       "affirmation": "Pour une session, `--permission-mode plan` au lancement donne le mode plan au lieu de la barre latérale.",
+       "source": "https://code.claude.com/docs/en/permission-modes#plan-in-a-sidebar",
+       "releve_le": "2026-12-16",
+       "caduc_si": "L'option `--permission-mode plan` change de syntaxe ou d'effet."
+      },
+      {
+       "affirmation": "Toute correction traite une cause établie par une mesure ou une ligne du code ; si la cause est inconnue, la mission l'indique et poursuit le diagnostic.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-12-16",
+       "caduc_si": "La méthode de développement ne demande plus de cause établie avant une correction."
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Have Claude write a plan before it starts the work, in plan mode or a sidebar. Pass an optional description to start with that task, for example /plan fix the auth bug",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "commentée"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "methode.travail": {
      "sha1": "d7ae52a8fbc2956e4c6a09e49ca30dbe889af42a",
-     "pourquoi": "Correction sur cause établie par une mesure ou une ligne du code ; sinon, poursuite du diagnostic."
+     "pourquoi": "Toute correction traite une cause établie par une mesure ou une ligne du code."
     }
    },
-   "impact_equipe": {
-    "roles": [
-     "dev-claude"
-    ],
-    "outil": "/plan",
-    "niveau": "agir",
-    "action": "Pour planifier une correction sans aucune modification, lancer la session avec `claude --permission-mode plan` plutôt que `/plan` dans une session plein écran à barre latérale.",
-    "commande": "claude --permission-mode plan",
-    "url": "https://code.claude.com/docs/en/commands"
-   },
+   "impact_equipe": null,
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "`/plan [description]` fait écrire à Claude un plan avant qu'il commence le travail, en mode plan ou dans une barre latérale ; une description optionnelle lance la tâche, par exemple `/plan fix the auth bug`.",
+     "affirmation": "`/plan [open|description]` fait écrire un plan avant le travail ; une description en argument lance la tâche, `/plan open` ouvre le plan dans la barre latérale ou l'éditeur en session de terminal locale.",
      "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-12-16",
-     "caduc_si": "La commande change de syntaxe ou disparaît de la page des commandes."
+     "releve_le": "2026-12-17",
+     "caduc_si": "La commande change de syntaxe, perd son argument optionnel ou disparaît de la documentation des commandes."
     },
     {
-     "affirmation": "Depuis Claude Code 2.1.346, `/plan` peut ouvrir le plan dans une barre latérale (session démarrée en plein écran, terminal d'au moins 110 colonnes) ; la session reste alors dans son mode courant et Claude peut faire toute action permise, modifications comprises, pendant qu'il planifie.",
-     "source": "https://code.claude.com/docs/en/permission-modes#plan-in-a-sidebar",
-     "releve_le": "2026-12-16",
-     "caduc_si": "La barre latérale ne garde plus le mode courant ou la documentation retire cette section."
-    },
-    {
-     "affirmation": "Pour une session, `--permission-mode plan` au lancement donne le mode plan au lieu de la barre latérale.",
-     "source": "https://code.claude.com/docs/en/permission-modes#plan-in-a-sidebar",
-     "releve_le": "2026-12-16",
-     "caduc_si": "L'option `--permission-mode plan` change de syntaxe ou d'effet."
-    },
-    {
-     "affirmation": "Toute correction traite une cause établie par une mesure ou une ligne du code ; si la cause est inconnue, la mission l'indique et poursuit le diagnostic.",
+     "affirmation": "Toute correction traite une cause établie par une mesure ou une ligne du code ; en cas de cause inconnue, la mission l'indique et poursuit le diagnostic.",
      "source": "contexte:methode.travail",
-     "releve_le": "2026-12-16",
-     "caduc_si": "La méthode de développement ne demande plus de cause établie avant une correction."
+     "releve_le": "2026-12-17",
+     "caduc_si": "CONTEXTE.md change la règle de correction par une cause établie."
     }
    ]
   },
@@ -10407,7 +10484,7 @@
    "nom": "/rename",
    "gabarit": "complet",
    "description": "Renomme la session courante et affiche le nom dans la barre de prompt ; sans argument, génère un nom à partir de l'historique, et fonctionne aussi avec `-p`. Depuis la v2.1.221, les caractères de contrôle ou invisibles deviennent des espaces, le nom est limité à 200 caractères et un nom vide après ce nettoyage est refusé.",
-   "description_source": "Rename the current session and show the name on the prompt bar. Without a name, auto-generates one from conversation history. Also available in non-interactive mode (-p). From every rename surface, including claude.ai and the desktop app, Claude Code replaces control and invisible characters in the new name with spaces and caps the name at 200 characters. If the name is empty once invisible characters are removed, Claude Code rejects it and shows That name is empty once invisible characters are removed. Usage: /rename <name>. The character replacement and length cap require Claude Code v2.1.221 or later",
+   "description_source": "Rename the current session and show the name on the prompt bar. Without a name, auto-generates one from conversation history. Also available in non-interactive mode (-p). Claude Code caps the name at 200 characters and replaces its control characters and most invisible characters with spaces. If that leaves the name empty, you see That name is empty once invisible characters are removed. Usage: /rename <name>",
    "usage": "/rename [name]",
    "usage_nature": "syntaxe",
    "exemple": "/rename",
@@ -10424,11 +10501,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-01",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-23",
@@ -10465,6 +10542,10 @@
     {
      "date": "2026-11-01",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
@@ -12612,7 +12693,7 @@
    "nom": "/team-onboarding",
    "gabarit": "complet",
    "description": "Génère un guide d'accueil d'équipe à partir de ton usage de Claude Code sur les 30 derniers jours (sessions, commandes, serveurs MCP), qu'un coéquipier colle comme premier message. Sur les forfaits Team et Enterprise de claude.ai, il renvoie aussi un lien de partage.",
-   "description_source": "Generate a team onboarding guide from your Claude Code usage history. Claude analyzes your sessions, commands, and MCP server usage from the past 30 days. It produces a markdown guide a teammate can paste as a first message to get set up quickly. For claude.ai subscribers on Team and Enterprise plans, also returns a share link teammates can open directly in Claude Code",
+   "description_source": "Generate a team onboarding guide from your Claude Code usage history. Claude analyzes your sessions, commands, and MCP server usage from the past 30 days. It produces a markdown guide a teammate can paste as a first message to get set up quickly. For claude.ai subscribers on Team and Enterprise plans, it can also return a share link teammates can open directly in Claude Code",
    "usage": "/team-onboarding",
    "usage_nature": "syntaxe",
    "exemple": "/team-onboarding",
@@ -12629,11 +12710,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-17",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-23",
@@ -12666,6 +12747,10 @@
     {
      "date": "2026-11-17",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",

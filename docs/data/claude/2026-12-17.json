@@ -1,0 +1,425 @@
+{
+  "date": "2026-12-17",
+  "perimetre": "claude",
+  "agent": "claude-code",
+  "genere_le": "2026-12-17T03:20:00+00:00",
+  "contrat": "equipe-1",
+  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+  "synthese": "Compte et quotas : aucune limite, offre ni tarif ne change dans les sources du jour. Le relevé de `rapports/usage.json` du 17/12 à 03 h 02 UTC donne Claude semaine à 88 % (remise à zéro le 20/12 à 16 h 00 UTC), au-dessus du seuil D71 de 80 % : vérifie tes remises à zéro disponibles (Paramètres > Utilisation) avant d'économiser ; ChatGPT semaine est à 40 % (remise à zéro le 22/12 à 00 h 25 UTC) et la jauge de session 5 h n'est pas relevée. Claude Code 2.1.351, installée et à jour, apporte avec la 2.1.349 un plafond par défaut de sous-agents simultanés porté de 20 à 64 et des commandes `git status`, `diff` et `log` qui demandent d'abord une approbation : les deux se vérifient sur les sessions dev-claude et sur la chaîne de nuit. Le reste (export OpenTelemetry en disponibilité générale, SDK Rust, connexion aux plugins avec un compte Claude, Claude pour Microsoft 365) ne change rien aux projets de l'équipe.",
+  "sources_en_echec": [],
+  "elements": [
+    {
+      "id": "claude-code-2.1.349",
+      "ids_bruts": [
+        "claude-code-2.1.349",
+        "claude-code-2.1.350",
+        "claude-code-2.1.351",
+        "x-2133275979447750746"
+      ],
+      "produit": "claude-code",
+      "titre": "Claude Code 2.1.349 à 2.1.351 : plafond de sous-agents simultanés de 20 à 64, `git status`/`diff`/`log` qui demandent d'abord, abonnement aux événements MCP (bêta), `CLAUDE_CODE_WEB_SEARCH_MODEL`",
+      "version": "2.1.351",
+      "date_publication": "2026-12-16",
+      "type": "nouveaute",
+      "resume": "La 2.1.349 ajoute l'abonnement aux événements des serveurs MCP (bêta sur opt-in, Pro, Max et Ultra, aussi annoncé sur X), un plugin intégré Claude Platform qui cherche dans la documentation de l'API (désactivable dans `/plugin`), une invite de connexion quand un serveur MCP ou un connecteur claude.ai demande une authentification, et `CLAUDE_CODE_WEB_SEARCH_MODEL`. Changements : le plafond par défaut de sous-agents simultanés dans une session passe de 20 à 64 (32 avec 4 Go de mémoire ou moins ; `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` en choisit un autre) ; `git status`, `diff` et `log` demandent d'abord, sauf en mode auto, où seul un dossier du dépôt est approuvé (approuver le dossier racine, ou `--add-dir ~` pour un dossier personnel) ; en bac à sable, les fichiers de démarrage du shell tournent dans un dossier vide et une commande qui définit une variable demande avant de sortir du bac à sable, ou est refusée dans `claude -p`, si le shell lit un fichier comme `.zshenv` ; une commande avec un `sleep` long s'exécute au lieu d'être bloquée, sur tous les fournisseurs, et passe en arrière-plan à son délai ; `/design-login`, `/design consent` et `/design revoke` sont retirées. Correctifs : régressions des 2.1.347 et 2.1.348 (commandes Bash de plus de 10 000 caractères bloquées par un heredoc cité, `$PWD` dans les alias, `deniedModels` sur Bedrock), sous-agents (prompt de départ volumineux perdu à l'auto-compaction, agents d'arrière-plan impossibles à arrêter, faits mélangés entre pages récupérées en même temps), skills et agents non chargés depuis `permissions.additionalDirectories` de `.claude/settings.local.json`, session reprise qui rejouait une commande après un plantage. Les 2.1.350 et 2.1.351 ne portent que « Bug fixes and reliability improvements ». VS Code : avis unique quand `~/.claude/CLAUDE.md` ne se charge plus parce que `CLAUDE_CONFIG_DIR` est défini, et option `full` de `claudeCode.transcriptWidth`. La note détaille aussi Windows, macOS, Linux, le runner auto-hébergé (une rupture) et Claude Code sur le web.",
+      "sources": [
+        {
+          "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21349",
+          "libelle": "Claude Code 2.1.349 — CHANGELOG.md",
+          "officielle": true
+        },
+        {
+          "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21351",
+          "libelle": "Claude Code 2.1.351 — CHANGELOG.md",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/ClaudeDevs/status/2133275979447750746",
+          "libelle": "@ClaudeDevs — retour d'expérience sur GitHub et documentation",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "moyen",
+      "pour_toi": "Claude Code 2.1.351 est installée et à jour (`docs/data/versions.json`) : la 2.1.349 est déjà active sur les sessions. CONTEXTE.md dit que l'explorateur relève les faits en lecture seule et que le développeur Claude lui délègue les inventaires (`config.claude-code.sous-agents`, `methode.modeles-equipe`) : le plafond par défaut de sous-agents simultanés triple, de 20 à 64, et plusieurs explorateurs lancés ensemble chargeraient d'autant la machine ; `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` fixe le plafond, et les correctifs de sous-agents de la même version touchent les mêmes sessions. La chaîne de nuit lance les passages Claude (`methode.chaine-nuit`) : la note dit que `git status`, `diff` et `log` demandent d'abord, sauf en mode auto, sans préciser l'effet sur les règles `allow` de `.claude/settings.json` ; si une de ces commandes y demande une approbation, personne ne peut répondre à 04 h 00 et le passage s'arrête sur un refus d'outil. Le passage en cours a lancé `git status --short` sans demande. L'abonnement aux événements MCP (bêta sur opt-in) et le plugin Claude Platform intégré n'ont pas d'usage décrit dans CONTEXTE.md.",
+      "projets_concernes": [
+        "delta-ia"
+      ],
+      "action": {
+        "description": "Fixer un plafond de sous-agents simultanés et vérifier que la chaîne de nuit passe sans demande d'approbation sur `git status`.",
+        "etapes": [
+          "Commande : `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS=8 claude` ; essai : depuis une session dev-claude ouverte sur `discipline`, demande à l'explorateur dix lectures indépendantes en parallèle ; résultat attendu : huit sous-agents au plus tournent en même temps, au lieu des 64 du réglage par défaut de la 2.1.349.",
+          "Commande : `git status --short` ; essai : au passage de la chaîne de nuit du 18/12 sur `delta-ia`, lis la ligne du jour dans `rapports/passages.log` ; résultat attendu : le passage `claude` va jusqu'au commit sans arrêt pour refus d'outil, ce qui tranche la condition sur les règles `allow` de `.claude/settings.json`."
+        ],
+        "effort": "30min"
+      },
+      "kb_refs": [
+        "claude-code-parametres-claude-code-web-search-model",
+        "claude-code-mcp-subscribe-to-events-from-an-mcp-server"
+      ],
+      "contexte_sections": {
+        "config.claude-code.sous-agents": {
+          "sha1": "a5779c91484048197dafff993f48a8a982194069",
+          "pourquoi": "L'explorateur et le relecteur sont des sous-agents : plafond et correctifs de sous-agents."
+        },
+        "methode.chaine-nuit": {
+          "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+          "pourquoi": "Les passages Claude partent du minuteur à 04 h 00, sans opérateur pour répondre à une approbation."
+        }
+      },
+      "impact_equipe": {
+        "roles": [
+          "dev-claude",
+          "chef-dev"
+        ],
+        "outil": "Claude Code",
+        "niveau": "agir",
+        "action": "Fixer un plafond de sous-agents simultanés avec CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS et vérifier au passage du 18/12 que la chaîne de nuit ne s'arrête pas sur une approbation de git status.",
+        "commande": "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS=8 claude",
+        "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21349"
+      }
+    },
+    {
+      "id": "claude-platform-notes-2026-12-16",
+      "ids_bruts": [
+        "claude-platform-notes-2026-12-16",
+        "claude-platform-notes-2026-12-03",
+        "x-2133260745257234890",
+        "x-2133260746968723818",
+        "x-2133275978743087178"
+      ],
+      "produit": "claude",
+      "titre": "Notes de la plateforme : export OpenTelemetry en disponibilité générale, SDK Rust en bêta publique, connexion avec Claude (bêta)",
+      "version": null,
+      "date_publication": "2026-12-16",
+      "type": "nouveaute",
+      "resume": "L'export OpenTelemetry de la plateforme sort de la bêta (l'en-tête bêta `telemetry-destinations-2026-08-11` n'est plus requis) et couvre l'API Messages, Claude Managed Agents et Claude Code ; le traçage de l'API couvre aussi l'outil advisor et les compactions des sessions Managed Agents (modèle et jetons déplacés sur les spans des requêtes du modèle, à mettre à jour dans les requêtes qui les lisaient sur le span de compaction). Le SDK Rust est en bêta publique (`cargo add anthropic`, ruptures possibles avant la 1.0). La connexion avec un compte Claude est en bêta pour les applications, et l'API d'analyse d'usage et de coût ventile par étiquette pour les organisations Enterprise éligibles (bêta). Une révision de la note du 03/12 ajoute des points d'accès de l'API Claude Tag pour lire et remplacer les dépôts GitHub et les plugins d'un bundle d'accès (bêta, Enterprise).",
+      "sources": [
+        {
+          "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+          "libelle": "Claude Platform — notes de version",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/ClaudeDevs/status/2133260745257234890",
+          "libelle": "@ClaudeDevs — OpenTelemetry en disponibilité générale",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/ClaudeDevs/status/2133275978743087178",
+          "libelle": "@ClaudeDevs — SDK Rust en bêta publique",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "https://claude.com/blog/connect-plugins-with-claude-account",
+      "ids_bruts": [
+        "https://claude.com/blog/connect-plugins-with-claude-account",
+        "x-2133242571098869865",
+        "x-2133242574492008643"
+      ],
+      "produit": "claude",
+      "titre": "Se connecter à un plugin avec son compte Claude : bêta pour les développeurs de plugins",
+      "version": null,
+      "date_publication": "2026-12-16",
+      "type": "nouveaute",
+      "resume": "Les développeurs de plugins peuvent proposer Claude comme option d'inscription ou de connexion depuis le serveur MCP de leur plugin, et sur la page de connexion de leur application ou site ; l'application se crée dans la Claude Console. La bêta couvre les forfaits Free, Pro, Max, Ultra et Team ; la connexion ne sert qu'à créer un compte et à s'identifier, sans crédits ni usage d'un forfait Claude.",
+      "sources": [
+        {
+          "url": "https://claude.com/resources/articles/connect-plugins-with-claude-account",
+          "libelle": "Let users sign up and connect to your plugin with their Claude account",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/ClaudeDevs/status/2133242571098869865",
+          "libelle": "@ClaudeDevs — Claude comme option d'inscription",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/ClaudeDevs/status/2133242574492008643",
+          "libelle": "@ClaudeDevs — disponibilité de la bêta",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "claude-apps-notes-2026-12-16",
+      "ids_bruts": [
+        "claude-apps-notes-2026-12-16",
+        "claude-apps-notes-2026-12-15",
+        "claude-apps-notes-2026-12-14",
+        "claude-apps-notes-2026-12-11",
+        "https://claude.com/blog/claude-for-microsoft-365-enterprise",
+        "x-2133249367868092649"
+      ],
+      "produit": "claude",
+      "titre": "Notes des apps Claude : Claude pour Outlook disponible pour tous les forfaits payants, tunnels MCP en disponibilité générale sur Enterprise",
+      "version": null,
+      "date_publication": "2026-12-16",
+      "type": "nouveaute",
+      "resume": "Claude pour Outlook est disponible sur tous les forfaits payants, avec Excel, PowerPoint et Word ; les modifications suivies de Word sont listées en un seul endroit et PowerPoint construit plusieurs diapositives en parallèle. Sur Claude Enterprise : tunnels MCP en disponibilité générale, centre de sécurité étendu à Claude pour Microsoft 365, et, dans Claude Desktop sur des fournisseurs tiers, envoi et enregistrement de fichiers avec les serveurs MCP gérés. Révisions des notes précédentes : Design et Slides en disponibilité générale dans Claude Desktop sur fournisseurs tiers (15/12), liens vers Claude Docs ouvrables sans compte (14/12), et une ligne sur les étiquettes de chats et de sessions qui ne figure plus sur la page du 11/12, sans retrait annoncé.",
+      "sources": [
+        {
+          "url": "https://claude.com/changelog?product=claude",
+          "libelle": "Claude — notes de version des apps",
+          "officielle": true
+        },
+        {
+          "url": "https://claude.com/resources/articles/claude-for-microsoft-365-enterprise",
+          "libelle": "Advancing Claude for Microsoft 365",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/claudeai/status/2133249367868092649",
+          "libelle": "@claudeai — Claude pour Outlook",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "https://claude.com/blog/how-the-claude-code-team-uses-artifacts",
+      "ids_bruts": [
+        "https://claude.com/blog/how-the-claude-code-team-uses-artifacts"
+      ],
+      "produit": "claude-code",
+      "titre": "Comment l'équipe de Claude Code utilise les Artifacts : artefacts éphémères et artefacts vivants",
+      "version": null,
+      "date_publication": "2026-12-16",
+      "type": "nouveaute",
+      "resume": "Article de bonnes pratiques : l'équipe de Claude Code distingue les artefacts éphémères, utiles peu de temps, des artefacts vivants (un suivi de projet par exemple), qui ont un propriétaire et sont tenus à jour par une routine, une tâche que Claude exécute selon un calendrier. Elle se demande avant chaque création combien de temps l'artefact restera pertinent et dit quoi sauvegarder d'un artefact éphémère avant de l'écarter.",
+      "sources": [
+        {
+          "url": "https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts",
+          "libelle": "How the Claude Code team uses Artifacts",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "kb-claude-code-parametres-anthropic-betas",
+      "ids_bruts": [
+        "kb-claude-code-parametres-anthropic-betas"
+      ],
+      "produit": "claude-code",
+      "titre": "Base de référence (sujet D71 repéré par mot-clé) : la description d'origine de `ANTHROPIC_BETAS` précise qu'elle fonctionne aussi avec un abonnement claude.ai",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "La fiche `ANTHROPIC_BETAS` est repérée par le mot « subscription » de sa description d'origine, modifiée : la variable ajoute des valeurs d'en-tête bêta de l'API Anthropic aux requêtes, et, contrairement à l'option `--betas` qui exige une clé API, elle fonctionne aussi avec un abonnement claude.ai. Aucune limite, aucun quota, tarif ni forfait n'y change.",
+      "sources": [
+        {
+          "url": "https://code.claude.com/docs/en/env-vars",
+          "libelle": "Claude Code — variables d'environnement",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-code-parametres-anthropic-betas"
+      ],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "kb-claude-code-commandes-notifications",
+      "ids_bruts": [
+        "kb-claude-code-commandes-notifications",
+        "kb-claude-code-parametres-shownotificationpreviews"
+      ],
+      "produit": "claude-code",
+      "titre": "Base de référence : `/notifications` et `showNotificationPreviews` ajoutés",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Deux fiches ajoutées : `/notifications` liste les notifications de la session, comme une connexion qui expire ou un serveur MCP qui demande une authentification (déploiement progressif, 2.1.348 ou plus) ; le réglage `showNotificationPreviews` choisit si les notifications de bureau du terminal montrent un aperçu de la conversation (déploiement progressif, 2.1.348 ou plus).",
+      "sources": [
+        {
+          "url": "https://code.claude.com/docs/en/commands",
+          "libelle": "Claude Code — commandes",
+          "officielle": true
+        },
+        {
+          "url": "https://code.claude.com/docs/en/settings-reference#shownotificationpreviews",
+          "libelle": "Claude Code — référence des réglages",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-code-commandes-notifications",
+        "claude-code-parametres-shownotificationpreviews"
+      ],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "kb-claude-code-parametres-anthropic-config-dir",
+      "ids_bruts": [
+        "kb-claude-code-parametres-anthropic-config-dir",
+        "kb-claude-code-parametres-claude-code-auto-background-timeout-ms",
+        "kb-claude-code-parametres-claude-code-web-search-model"
+      ],
+      "produit": "claude-code",
+      "titre": "Base de référence : variables `ANTHROPIC_CONFIG_DIR`, `CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS` et `CLAUDE_CODE_WEB_SEARCH_MODEL` ajoutées",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Trois fiches ajoutées à la catégorie paramètres : `ANTHROPIC_CONFIG_DIR` remplace le chemin du dossier de configuration Anthropic qui contient les profils ; `CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS` donne le délai en millisecondes après lequel une commande Bash ou PowerShell du premier plan passe en arrière-plan, si c'est plus tôt que son délai propre (minimum 2000) ; `CLAUDE_CODE_WEB_SEARCH_MODEL` choisit le modèle qui exécute les recherches WebSearch en session locale (2.1.349 ou plus, ignoré s'il est bloqué par `availableModels`).",
+      "sources": [
+        {
+          "url": "https://code.claude.com/docs/en/env-vars",
+          "libelle": "Claude Code — variables d'environnement",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-code-parametres-anthropic-config-dir",
+        "claude-code-parametres-claude-code-auto-background-timeout-ms",
+        "claude-code-parametres-claude-code-web-search-model"
+      ],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "kb-claude-code-parametres-claude-code-dim-behind-dialogs",
+      "ids_bruts": [
+        "kb-claude-code-parametres-claude-code-dim-behind-dialogs",
+        "kb-claude-code-parametres-claude-code-disable-early-key-guard",
+        "kb-claude-code-parametres-claude-code-disable-looped-cross-cert-drop",
+        "kb-claude-code-parametres-claude-code-disable-nested-session-id",
+        "kb-claude-code-parametres-claude-code-show-hidden-characters"
+      ],
+      "produit": "claude-code",
+      "titre": "Base de référence : cinq variables `CLAUDE_CODE_*` ajoutées (affichage, certificats, identifiant de session)",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Cinq fiches ajoutées à la catégorie paramètres : `CLAUDE_CODE_DIM_BEHIND_DIALOGS` assombrit ou non la conversation derrière les dialogues de commande en plein écran (2.1.346 ou plus) ; `CLAUDE_CODE_DISABLE_EARLY_KEY_GUARD` à `1` supprime l'attente qui ignore la plupart des touches devant une question posée sur le volet d'un mod (2.1.334 ou plus) ; `CLAUDE_CODE_DISABLE_LOOPED_CROSS_CERT_DROP` à `1` garde les certificats croisés du magasin système qui se certifient en boucle (2.1.316 ou plus) ; `CLAUDE_CODE_DISABLE_NESTED_SESSION_ID` à `1` fait reprendre à un `claude -p` lancé dans une session de runner auto-hébergé l'identifiant et la transcription de cette session (2.1.317 ou plus) ; `CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS` à `1` affiche les caractères invisibles sous forme de codes comme `<U+200B>` (2.1.326 ou plus).",
+      "sources": [
+        {
+          "url": "https://code.claude.com/docs/en/env-vars",
+          "libelle": "Claude Code — variables d'environnement",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-code-parametres-claude-code-dim-behind-dialogs",
+        "claude-code-parametres-claude-code-disable-early-key-guard",
+        "claude-code-parametres-claude-code-disable-looped-cross-cert-drop",
+        "claude-code-parametres-claude-code-disable-nested-session-id",
+        "claude-code-parametres-claude-code-show-hidden-characters"
+      ],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "kb-claude-code-commandes-design",
+      "ids_bruts": [
+        "kb-claude-code-commandes-design",
+        "kb-claude-code-commandes-design-login"
+      ],
+      "produit": "claude-code",
+      "titre": "Base de référence : fiches `/design` et `/design-login` retirées (Claude Design autonome fermé)",
+      "version": null,
+      "date_publication": "2026-12-16",
+      "type": "depreciation",
+      "resume": "La 2.1.349 retire `/design-login`, `/design consent` et `/design revoke`, et dit que `/design-sync` ne publie plus que vers des artefacts de système de conception, « now that standalone Claude Design has closed ». Les deux fiches correspondantes ne figurent plus dans la documentation des commandes. Aucune date de retrait ni commande de remplacement n'est donnée.",
+      "sources": [
+        {
+          "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21349",
+          "libelle": "Claude Code 2.1.349 — CHANGELOG.md",
+          "officielle": true
+        },
+        {
+          "url": "https://code.claude.com/docs/en/commands",
+          "libelle": "Claude Code — commandes",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-code-commandes-design",
+        "claude-code-commandes-design-login"
+      ],
+      "contexte_sections": {},
+      "impact_equipe": null
+    }
+  ],
+  "ecartes": [
+    {
+      "id": "x-2133299265791316265",
+      "raison": "post X sans rapport (témoignage d'une entreprise de santé)"
+    },
+    {
+      "id": "x-2133294174309073168",
+      "raison": "post X sans rapport (lien vers un article sur une migration vers Rust, sans commande ni réglage)"
+    },
+    {
+      "id": "x-2133294172589232285",
+      "raison": "post X sans rapport (vidéo sur la migration de l'API Messages vers Rust, sans commande ni réglage)"
+    },
+    {
+      "id": "x-2133219165183918547",
+      "raison": "post X sans rapport (podcast)"
+    },
+    {
+      "id": "https://www.anthropic.com/news/model-hardware-standard-arm",
+      "raison": "partenariat sectoriel hors sujet (pilotage d'équipements physiques par des agents, robotique)"
+    }
+  ]
+}
