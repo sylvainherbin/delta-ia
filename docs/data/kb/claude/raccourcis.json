@@ -601,8 +601,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Tes sessions tournent dans tmux (double frappe) et Bash domine ton usage : pendant une commande longue, presse Ctrl+B deux fois au clavier de la machine et vérifie que la session reprend la main."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit ni sessions sous tmux ni commandes longues lancées en local, les suites se jouant sur les bancs distants : pas de scénario d'essai identifié."
    },
    "sources": [
     {
@@ -615,7 +615,7 @@
    "retiree": false,
    "origine": "cc-raccourcis",
    "groupe": "General controls",
-   "maj_le": "2026-10-30",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-23",
@@ -681,40 +681,65 @@
     {
      "date": "2026-10-30",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Ctrl+B passe en arrière-plan les commandes Bash et les agents en cours ; les utilisateurs de tmux appuient deux fois.",
+       "source": "https://code.claude.com/docs/en/interactive-mode",
+       "releve_le": "2026-10-30",
+       "caduc_si": "La documentation change le raccourci ou retire la double frappe sous tmux."
+      },
+      {
+       "affirmation": "Chaque session Claude Code durable lance une session tmux dédiée (`tmux -L <nom>`).",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-30",
+       "caduc_si": "Les sessions Claude Code cessent de tourner sous tmux."
+      },
+      {
+       "affirmation": "Le relevé d'usage des outils compte environ 2 900 appels Bash, très dominant.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-30",
+       "caduc_si": "Un nouveau relevé montre que Bash n'est plus l'outil dominant."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Tes sessions tournent dans tmux (double frappe) et Bash domine ton usage : pendant une commande longue, presse Ctrl+B deux fois au clavier de la machine et vérifie que la session reprend la main."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Les sessions Claude Code durables tournent dans tmux (`tmux -L <nom>`), d'où la double frappe."
+    "env.machine": {
+     "sha1": "a7b3a140a35a85bca8b98789c29152e649d3570d",
+     "pourquoi": "Suites de tests jouées sur trois bancs distants, pas en local."
     },
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Bash très dominant (≈2 900 appels) dans le relevé d'usage."
+    "env.multi-sessions": {
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Sessions Claude et Codex coordonnées par les chefs, sans tmux décrit."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "Ctrl+B passe en arrière-plan les commandes Bash et les agents en cours ; les utilisateurs de tmux appuient deux fois.",
-     "source": "https://code.claude.com/docs/en/interactive-mode",
-     "releve_le": "2026-10-30",
-     "caduc_si": "La documentation change le raccourci ou retire la double frappe sous tmux."
-    },
-    {
-     "affirmation": "Chaque session Claude Code durable lance une session tmux dédiée (`tmux -L <nom>`).",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-30",
-     "caduc_si": "Les sessions Claude Code cessent de tourner sous tmux."
-    },
-    {
-     "affirmation": "Le relevé d'usage des outils compte environ 2 900 appels Bash, très dominant.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-30",
-     "caduc_si": "Un nouveau relevé montre que Bash n'est plus l'outil dominant."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code Ctrl+B",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/interactive-mode"
+   }
   },
   {
    "id": "claude-code-raccourcis-ctrl-c",
@@ -1068,7 +1093,7 @@
    "categorie": "raccourcis",
    "nom": "Ctrl+O",
    "gabarit": "court",
-   "description": "Ctrl+O ouvre ou ferme la vue du transcript : détail des appels d'outils, horodatage et modèle de chaque réponse, avec dépliage des lignes repliées par défaut, comme les appels MCP groupés ou les messages des autres sessions (aperçu « Message from @<sender> »).",
+   "description": "Ctrl+O ouvre ou ferme la vue du transcript : détail des appels d'outils, horodatage et modèle de chaque réponse, avec dépliage des lignes repliées par défaut, comme les appels MCP groupés ou les messages des autres sessions.",
    "description_source": "Toggle transcript viewer — Shows detailed tool usage and execution, with a timestamp and the model used on each assistant message. Also expands lines that collapse by default, such as MCP calls, shown as a single Called slack 3 times line, and messages from your other sessions, shown as a one-line Message from @<sender> preview",
    "usage": "Ctrl+O",
    "usage_nature": "syntaxe",
@@ -1077,7 +1102,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Essai dans une session durable (le chef lancé en --model opus, par exemple) : Ctrl+O doit afficher le modèle de chaque réponse et déplier en entier un message reçu par SendMessage, mais pas ceux de Codex passés par operer message, collés dans le volet tmux."
+    "pourquoi": "Le tableau des rôles fixe la relecture de diff du relecteur Sonnet à `claude-sonnet-5-5` : dans une session de relecture, presser Ctrl+O et vérifier que chaque réponse affiche ce modèle, conforme au tableau."
    },
    "sources": [
     {
@@ -1090,7 +1115,7 @@
    "retiree": false,
    "origine": "cc-raccourcis",
    "groupe": "General controls",
-   "maj_le": "2026-10-31",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1162,52 +1187,89 @@
     {
      "date": "2026-10-31",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Ctrl+O bascule la vue du transcript, qui montre l'usage détaillé des outils, avec l'horodatage et le modèle utilisé sur chaque message de l'assistant.",
+       "source": "https://code.claude.com/docs/en/interactive-mode",
+       "releve_le": "2026-10-31",
+       "caduc_si": "La documentation retire l'affichage du modèle ou de l'horodatage, ou réaffecte Ctrl+O à une autre action."
+      },
+      {
+       "affirmation": "La vue déplie les lignes repliées par défaut, dont les appels MCP groupés et les messages des autres sessions affichés en aperçu d'une ligne « Message from @<sender> ».",
+       "source": "https://code.claude.com/docs/en/interactive-mode",
+       "releve_le": "2026-10-31",
+       "caduc_si": "La documentation cesse de déplier par Ctrl+O les messages des autres sessions."
+      },
+      {
+       "affirmation": "Chaque session durable lance claude --resume avec, selon le rôle, un modèle et un effort propres, par exemple --model opus --effort medium pour le chef.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-31",
+       "caduc_si": "Les sessions durables passent toutes sur un même modèle sans réglage par rôle."
+      },
+      {
+       "affirmation": "Depuis une session Claude Code, les sessions se parlent via SendMessage / ListAgents ; depuis Codex, les messages aux sessions Claude passent par operer message.",
+       "source": "contexte:env.multi-sessions",
+       "releve_le": "2026-10-31",
+       "caduc_si": "CONTEXTE.md change le canal des messages entre sessions."
+      },
+      {
+       "affirmation": "La remise d'OPÉRER colle le message dans le volet tmux de la session puis renvoie Entrée par un appel distinct.",
+       "source": "contexte:methode.operer",
+       "releve_le": "2026-10-31",
+       "caduc_si": "OPÉRER remet ses messages par un autre mécanisme que le collage dans le volet tmux."
+      }
+     ],
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Essai dans une session durable (le chef lancé en --model opus, par exemple) : Ctrl+O doit afficher le modèle de chaque réponse et déplier en entier un message reçu par SendMessage, mais pas ceux de Codex passés par operer message, collés dans le volet tmux."
+     },
+     "raison": "section:env.multi-sessions"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Modèle et effort propres à chaque rôle ; messages entre sessions Claude par SendMessage, depuis Codex par operer message."
-    },
-    "methode.operer": {
-     "sha1": "425acd49cde7e0dfcd53b9c32b7bc485b64fa04f",
-     "pourquoi": "La remise d'OPÉRER colle le message dans le volet tmux : ce n'est pas un message inter-sessions que Ctrl+O déplierait."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Relecteur-sonnet en claude-sonnet-5-5 pour la relecture de diff ; modèle propre à chaque rôle et tâche."
     }
    },
    "provenance": [
     {
      "affirmation": "Ctrl+O bascule la vue du transcript, qui montre l'usage détaillé des outils, avec l'horodatage et le modèle utilisé sur chaque message de l'assistant.",
      "source": "https://code.claude.com/docs/en/interactive-mode",
-     "releve_le": "2026-10-31",
-     "caduc_si": "La documentation retire l'affichage du modèle ou de l'horodatage, ou réaffecte Ctrl+O à une autre action."
+     "releve_le": "2026-12-17",
+     "caduc_si": "La documentation retire l'affichage du modèle, ou réaffecte Ctrl+O à une autre action."
     },
     {
-     "affirmation": "La vue déplie les lignes repliées par défaut, dont les appels MCP groupés et les messages des autres sessions affichés en aperçu d'une ligne « Message from @<sender> ».",
-     "source": "https://code.claude.com/docs/en/interactive-mode",
-     "releve_le": "2026-10-31",
-     "caduc_si": "La documentation cesse de déplier par Ctrl+O les messages des autres sessions."
-    },
-    {
-     "affirmation": "Chaque session durable lance claude --resume avec, selon le rôle, un modèle et un effort propres, par exemple --model opus --effort medium pour le chef.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-31",
-     "caduc_si": "Les sessions durables passent toutes sur un même modèle sans réglage par rôle."
-    },
-    {
-     "affirmation": "Depuis une session Claude Code, les sessions se parlent via SendMessage / ListAgents ; depuis Codex, les messages aux sessions Claude passent par operer message.",
-     "source": "contexte:env.multi-sessions",
-     "releve_le": "2026-10-31",
-     "caduc_si": "CONTEXTE.md change le canal des messages entre sessions."
-    },
-    {
-     "affirmation": "La remise d'OPÉRER colle le message dans le volet tmux de la session puis renvoie Entrée par un appel distinct.",
-     "source": "contexte:methode.operer",
-     "releve_le": "2026-10-31",
-     "caduc_si": "OPÉRER remet ses messages par un autre mécanisme que le collage dans le volet tmux."
+     "affirmation": "Le tableau des rôles déclare claude-sonnet-5-5 en effort high pour la relecture de diff du relecteur-sonnet.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-17",
+     "caduc_si": "Le couple du relecteur-sonnet change ou le tableau est retiré de CONTEXTE.md."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-sonnet"
+    ],
+    "outil": "Claude Code Ctrl+O",
+    "niveau": "surveiller",
+    "action": "Dans une session de relecture, presser Ctrl+O et vérifier que le modèle affiché sur chaque réponse est celui du tableau des rôles.",
+    "commande": "Ctrl+O",
+    "url": "https://code.claude.com/docs/en/interactive-mode"
+   }
   },
   {
    "id": "claude-code-raccourcis-ctrl-r",

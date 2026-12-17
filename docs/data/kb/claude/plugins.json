@@ -1589,8 +1589,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Plutôt que d'écrire un deuxième hook à la main à côté de `PermissionDenied`, écrire en markdown la vérification SHA-256 d'une mission avant son lancement sur trading-sim (piste 3), puis vérifier qu'elle bloque une mission dont le `.sha256` diffère."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun hook ni chantier d'automatisation par hooks sur les dépôts de l'équipe : pas de scénario d'essai identifié."
    },
    "sources": [
     {
@@ -1600,21 +1600,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Un seul hook aujourd'hui, PermissionDenied ; hook de test retiré le 27/09."
-    },
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 3 : SHA-256 des missions contrôlé à la main, candidat à un hook."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code en CLI, sans hook ni chantier d'automatisation décrit."
     }
    },
    "retiree": false,
    "origine": "cc-plugins",
    "groupe": "productivity",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-26",
@@ -1643,48 +1639,73 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "hookify sert à créer des hooks personnalisés qui empêchent des comportements indésirables, à partir des motifs de la conversation ou d'instructions explicites.",
+       "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/hookify",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation de hookify ne décrit plus la création de hooks personnalisés, ou le plugin disparaît de claude-plugins-official."
+      },
+      {
+       "affirmation": "Avec hookify, les règles se définissent dans de simples fichiers markdown.",
+       "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/hookify",
+       "releve_le": "2026-10-16",
+       "caduc_si": "hookify abandonne la définition des règles en fichiers markdown."
+      },
+      {
+       "affirmation": "hookify s'installe par la commande `/plugin install hookify@claude-plugins-official`.",
+       "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/hookify",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande d'installation change de syntaxe, ou le plugin quitte la marketplace claude-plugins-official."
+      },
+      {
+       "affirmation": "La marketplace `claude-plugins-official` est déjà déclarée dans la configuration Claude Code de Sylvain.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md n'indique plus que la marketplace claude-plugins-official est déclarée."
+      },
+      {
+       "affirmation": "Sylvain n'a aujourd'hui qu'un seul hook : `PermissionDenied` dans `~/.claude/settings.json`, qui lance `operer refus` pour consigner les refus de permission dans OPÉRER.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md relève un autre hook, ou ne décrit plus PermissionDenied comme unique hook."
+      },
+      {
+       "affirmation": "Piste 3 : des contrôles sont répétés à la main, dont la vérification SHA-256 des missions, et pourraient devenir des hooks.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La piste 3 est retirée de CONTEXTE.md, ou la vérification SHA-256 des missions est automatisée ou abandonnée."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Plutôt que d'écrire un deuxième hook à la main à côté de `PermissionDenied`, écrire en markdown la vérification SHA-256 d'une mission avant son lancement sur trading-sim (piste 3), puis vérifier qu'elle bloque une mission dont le `.sha256` diffère."
+     },
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "hookify sert à créer des hooks personnalisés qui empêchent des comportements indésirables, à partir des motifs de la conversation ou d'instructions explicites.",
-     "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/hookify",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation de hookify ne décrit plus la création de hooks personnalisés, ou le plugin disparaît de claude-plugins-official."
-    },
-    {
-     "affirmation": "Avec hookify, les règles se définissent dans de simples fichiers markdown.",
-     "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/hookify",
-     "releve_le": "2026-10-16",
-     "caduc_si": "hookify abandonne la définition des règles en fichiers markdown."
-    },
-    {
-     "affirmation": "hookify s'installe par la commande `/plugin install hookify@claude-plugins-official`.",
-     "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/hookify",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La commande d'installation change de syntaxe, ou le plugin quitte la marketplace claude-plugins-official."
-    },
-    {
-     "affirmation": "La marketplace `claude-plugins-official` est déjà déclarée dans la configuration Claude Code de Sylvain.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md n'indique plus que la marketplace claude-plugins-official est déclarée."
-    },
-    {
-     "affirmation": "Sylvain n'a aujourd'hui qu'un seul hook : `PermissionDenied` dans `~/.claude/settings.json`, qui lance `operer refus` pour consigner les refus de permission dans OPÉRER.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md relève un autre hook, ou ne décrit plus PermissionDenied comme unique hook."
-    },
-    {
-     "affirmation": "Piste 3 : des contrôles sont répétés à la main, dont la vérification SHA-256 des missions, et pourraient devenir des hooks.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La piste 3 est retirée de CONTEXTE.md, ou la vérification SHA-256 des missions est automatisée ou abandonnée."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "plugin hookify",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/hookify"
+   }
   },
   {
    "id": "claude-code-plugins-jdtls-lsp",
@@ -2125,7 +2146,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Le connecteur delta-ia est un serveur MCP HTTP distant hébergé sur Vercel ; à la prochaine mission qui le modifie, faire relire la conception de ses outils par ces skills et ne garder que les remarques applicables."
+    "pourquoi": "Les sessions consultent le connecteur de référence de delta-ia, serveur MCP à adresse publique, avant chaque choix d'outil ; déjà essayé en mission les 11/10 et 24/10 : à la prochaine mission qui modifie ses outils, faire relire leur conception par ces skills et ne garder que les remarques applicables, chacune avec son test."
    },
    "sources": [
     {
@@ -2135,17 +2156,21 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "connecteur MCP delta-ia, transport HTTP, URL delta-mcp-ruddy.vercel.app"
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Connecteur de référence à l'adresse publique delta-mcp-ruddy.vercel.app/mcp, consulté avant un choix d'outil."
+    },
+    "projet.delta-ia": {
+     "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+     "pourquoi": "delta-ia publie la référence commune que sert le connecteur."
     }
    },
    "retiree": false,
    "origine": "cc-plugins",
    "groupe": "development",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-26",
@@ -2170,48 +2195,101 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le plugin s'installe avec la commande `/plugin install mcp-server-dev@claude-plugins-official`.",
+       "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/mcp-server-dev",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la commande d'installation change ou le plugin disparaît de claude-plugins-official"
+      },
+      {
+       "affirmation": "mcp-server-dev fournit des skills pour concevoir et construire des serveurs MCP adaptés à Claude, couvrant les modes de déploiement remote HTTP, MCPB et local.",
+       "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/mcp-server-dev",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la documentation ne mentionne plus le déploiement remote HTTP ou le plugin est retiré"
+      },
+      {
+       "affirmation": "Les skills guident aussi sur les tool design patterns, l'auth et les MCP apps interactives.",
+       "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/mcp-server-dev",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la description du plugin ne couvre plus la conception des outils"
+      },
+      {
+       "affirmation": "Le connecteur delta-ia a été ajouté par `claude mcp add --transport http --scope local delta-ia https://delta-mcp-ruddy.vercel.app/mcp` : transport HTTP, URL sur vercel.app.",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus ce connecteur, ou son transport ou son URL change"
+      },
+      {
+       "affirmation": "Le connecteur delta-ia est configuré en portée locale dans `~/projets` et `~/projets/delta-ia`.",
+       "source": "contexte:config.claude-code.mcp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus delta-ia dans ces dossiers"
+      },
+      {
+       "affirmation": "Un essai du plugin daté du 2026-10-11 a donné lieu au rapport rapports/2026-10-11_1844-dev-delta-relecture-mcp-server-dev.md.",
+       "source": "essai:claude-code-plugins-mcp-server-dev",
+       "releve_le": "2026-10-16",
+       "caduc_si": "l'essai est retiré ou son rapport est supprimé"
+      }
+     ],
+     "raison": "section:config.claude-code.mcp"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Le connecteur delta-ia est un serveur MCP HTTP distant hébergé sur Vercel ; à la prochaine mission qui le modifie, faire relire la conception de ses outils par ces skills et ne garder que les remarques applicables."
+     },
+     "raison": "section:config.claude-code.mcp"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "Le plugin s'installe avec la commande `/plugin install mcp-server-dev@claude-plugins-official`.",
-     "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/mcp-server-dev",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la commande d'installation change ou le plugin disparaît de claude-plugins-official"
+     "affirmation": "mcp-server-dev fournit des skills pour concevoir et construire des serveurs MCP adaptés à Claude : modes de déploiement (remote HTTP, MCPB, local), conception des outils, authentification et apps MCP interactives.",
+     "source": "https://raw.githubusercontent.com/anthropics/claude-plugins-official/main/.claude-plugin/marketplace.json",
+     "releve_le": "2026-12-17",
+     "caduc_si": "La description du plugin ne couvre plus la conception des outils, ou le plugin disparaît du marketplace claude-plugins-official."
     },
     {
-     "affirmation": "mcp-server-dev fournit des skills pour concevoir et construire des serveurs MCP adaptés à Claude, couvrant les modes de déploiement remote HTTP, MCPB et local.",
-     "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/mcp-server-dev",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la documentation ne mentionne plus le déploiement remote HTTP ou le plugin est retiré"
-    },
-    {
-     "affirmation": "Les skills guident aussi sur les tool design patterns, l'auth et les MCP apps interactives.",
-     "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/mcp-server-dev",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la description du plugin ne couvre plus la conception des outils"
-    },
-    {
-     "affirmation": "Le connecteur delta-ia a été ajouté par `claude mcp add --transport http --scope local delta-ia https://delta-mcp-ruddy.vercel.app/mcp` : transport HTTP, URL sur vercel.app.",
+     "affirmation": "Hors passages de veille, les sessions consultent le connecteur de référence avant un choix de commande, d'outil, de modèle ou d'effort ; son adresse publique est https://delta-mcp-ruddy.vercel.app/mcp.",
      "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus ce connecteur, ou son transport ou son URL change"
+     "releve_le": "2026-12-17",
+     "caduc_si": "CONTEXTE.md ne décrit plus ce connecteur ou son adresse change."
     },
     {
-     "affirmation": "Le connecteur delta-ia est configuré en portée locale dans `~/projets` et `~/projets/delta-ia`.",
-     "source": "contexte:config.claude-code.mcp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus delta-ia dans ces dossiers"
+     "affirmation": "delta-ia publie une référence commune et rapproche les nouveautés des pratiques de l'équipe.",
+     "source": "contexte:projet.delta-ia",
+     "releve_le": "2026-12-17",
+     "caduc_si": "CONTEXTE.md ne décrit plus delta-ia comme éditeur de la référence commune."
     },
     {
-     "affirmation": "Un essai du plugin daté du 2026-10-11 a donné lieu au rapport rapports/2026-10-11_1844-dev-delta-relecture-mcp-server-dev.md.",
+     "affirmation": "Le plugin a été essayé pendant deux missions, les 11/10 et 24/10/2026, déclarées dans kb-essais.yaml.",
      "source": "essai:claude-code-plugins-mcp-server-dev",
-     "releve_le": "2026-10-16",
-     "caduc_si": "l'essai est retiré ou son rapport est supprimé"
+     "releve_le": "2026-12-17",
+     "caduc_si": "Les essais sont retirés de kb-essais.yaml."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "plugin mcp-server-dev",
+    "niveau": "surveiller",
+    "action": "À la prochaine mission qui modifie les outils du connecteur de référence, installer le plugin, faire relire la conception des outils et ne garder que les remarques applicables, chacune avec son test.",
+    "commande": "/plugin install mcp-server-dev@claude-plugins-official",
+    "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/mcp-server-dev"
+   }
   },
   {
    "id": "claude-code-plugins-mcp-tunnels",
@@ -2592,7 +2670,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Sur trading-sim, les changements passent par une PR que Codex audite : essaie ces agents sur une seule PR (tests, gestion des erreurs) et compare leurs constats à l'audit Codex. Essai limité à une PR, car tu préfères optimiser l'existant et les audits coûtent déjà cher en jetons."
+    "pourquoi": "Le relecteur indépendant vérifie un diff borné sur la révision livrée et l'équipe interdit les tests affaiblis : sur une seule branche livrée, lancer les agents tests et gestion des erreurs du plugin et comparer leurs constats à ceux du relecteur Sonnet sur le même diff. Attendu : aucun constat contradictoire, les constats en plus triés avant toute adoption."
    },
    "sources": [
     {
@@ -2605,7 +2683,7 @@
    "retiree": false,
    "origine": "cc-plugins",
    "groupe": "productivity",
-   "maj_le": "2026-10-30",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2733,44 +2811,97 @@
     {
      "date": "2026-10-30",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "pr-review-toolkit, d'Anthropic, regroupe des agents de relecture de PR spécialisés dans les commentaires, les tests, la gestion des erreurs, la conception des types, la qualité et la simplification du code.",
+       "source": "https://raw.githubusercontent.com/anthropics/claude-plugins-official/main/.claude-plugin/marketplace.json",
+       "releve_le": "2026-10-30",
+       "caduc_si": "Le plugin est retiré du marketplace ou ses agents changent de spécialités."
+      },
+      {
+       "affirmation": "Sur trading-sim, les commits sont rares et formels et passent par une PR.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-30",
+       "caduc_si": "trading-sim cesse de passer ses changements par des pull requests."
+      },
+      {
+       "affirmation": "Sur trading-sim, Claude Code exécute et Codex fait l'audit adversarial.",
+       "source": "contexte:projet.chatgpt-trading-sim",
+       "releve_le": "2026-10-30",
+       "caduc_si": "Codex cesse d'auditer trading-sim."
+      }
+     ],
+     "raison": "section:methode.travail"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur trading-sim, les changements passent par une PR que Codex audite : essaie ces agents sur une seule PR (tests, gestion des erreurs) et compare leurs constats à l'audit Codex. Essai limité à une PR, car tu préfères optimiser l'existant et les audits coûtent déjà cher en jetons."
+     },
+     "raison": "section:methode.travail"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Commits de trading-sim passés par une PR ; coût en jetons des audits parmi les frictions."
-    },
-    "projet.chatgpt-trading-sim": {
-     "sha1": "b2d088d49e79f8b0e71fd1a93af7ae9b9cb79d73",
-     "pourquoi": "Codex fait l'audit adversarial sur trading-sim ; le plugin serait une relecture complémentaire."
-    },
     "config.claude-code.sous-agents": {
-     "sha1": "5ee183a9303b683bb41985498260b10b233ebba0",
-     "pourquoi": "Principe : optimiser l'existant plutôt qu'adopter des outils tiers, d'où l'essai sur une seule PR."
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "Le relecteur indépendant vérifie un diff borné sur la révision, selon les critères de l'équipe."
+    },
+    "methode.travail": {
+     "sha1": "d7ae52a8fbc2956e4c6a09e49ca30dbe889af42a",
+     "pourquoi": "Tests affaiblis et rustines interdits : ce que chercheraient les agents tests et erreurs du plugin."
+    },
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Branche livrée depuis un worktree, relue sur la révision livrée avant la fusion."
     }
    },
    "provenance": [
     {
      "affirmation": "pr-review-toolkit, d'Anthropic, regroupe des agents de relecture de PR spécialisés dans les commentaires, les tests, la gestion des erreurs, la conception des types, la qualité et la simplification du code.",
      "source": "https://raw.githubusercontent.com/anthropics/claude-plugins-official/main/.claude-plugin/marketplace.json",
-     "releve_le": "2026-10-30",
+     "releve_le": "2026-12-17",
      "caduc_si": "Le plugin est retiré du marketplace ou ses agents changent de spécialités."
     },
     {
-     "affirmation": "Sur trading-sim, les commits sont rares et formels et passent par une PR.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-30",
-     "caduc_si": "trading-sim cesse de passer ses changements par des pull requests."
+     "affirmation": "Le relecteur indépendant vérifie un diff borné sur la révision et selon les critères indiqués par l'équipe.",
+     "source": "contexte:config.claude-code.sous-agents",
+     "releve_le": "2026-12-17",
+     "caduc_si": "CONTEXTE.md ne décrit plus de relecteur indépendant sur un diff borné."
     },
     {
-     "affirmation": "Sur trading-sim, Claude Code exécute et Codex fait l'audit adversarial.",
-     "source": "contexte:projet.chatgpt-trading-sim",
-     "releve_le": "2026-10-30",
-     "caduc_si": "Codex cesse d'auditer trading-sim."
+     "affirmation": "L'équipe interdit les rustines, les tests affaiblis et le contournement d'une garde.",
+     "source": "contexte:methode.travail",
+     "releve_le": "2026-12-17",
+     "caduc_si": "CONTEXTE.md lève l'interdiction des tests affaiblis."
+    },
+    {
+     "affirmation": "Un développeur livre une branche depuis son worktree ; le relecteur vérifie la révision livrée avant la fusion par le chef d'intégration.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-17",
+     "caduc_si": "La livraison ne passe plus par une branche relue sur sa révision."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "relecteur-sonnet"
+    ],
+    "outil": "plugin pr-review-toolkit",
+    "niveau": "surveiller",
+    "action": "Sur une seule branche livrée, lancer les agents tests et gestion des erreurs du plugin et comparer leurs constats à la relecture indépendante du même diff.",
+    "commande": "/plugin install pr-review-toolkit@claude-plugins-official",
+    "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/pr-review-toolkit"
+   }
   },
   {
    "id": "claude-code-plugins-project-artifact",
@@ -2846,8 +2977,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "trading-sim est en Python 3.12 avec la bibliothèque standard : installe le plugin, fais modifier un module par Claude et vérifie qu'il signale les erreurs de type dès l'édition, avant les tests `unittest`."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne précise le langage ni l'outillage de typage d'aucun dépôt de l'équipe : pas de scénario d'essai identifié pour un serveur de langage Python."
    },
    "sources": [
     {
@@ -2860,7 +2991,7 @@
    "retiree": false,
    "origine": "cc-plugins",
    "groupe": "development",
-   "maj_le": "2026-10-30",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2937,31 +3068,56 @@
     {
      "date": "2026-10-30",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le plugin pyright-lsp fournit le serveur de langage Python Pyright pour la vérification des types et l'intelligence de code.",
+       "source": "https://raw.githubusercontent.com/anthropics/claude-plugins-official/main/.claude-plugin/marketplace.json",
+       "releve_le": "2026-10-30",
+       "caduc_si": "La description du plugin change ou le plugin disparaît du marketplace claude-plugins-official."
+      },
+      {
+       "affirmation": "trading-sim est écrit en Python 3.12 avec la bibliothèque standard et des tests `unittest`.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-30",
+       "caduc_si": "La stack de trading-sim ne repose plus sur Python ou unittest."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "trading-sim est en Python 3.12 avec la bibliothèque standard : installe le plugin, fais modifier un module par Claude et vérifie qu'il signale les erreurs de type dès l'édition, avant les tests `unittest`."
+     },
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Python 3.12, bibliothèque standard, tests unittest."
+    "projet.vue-ensemble": {
+     "sha1": "ee88afb227c2d23fbaed38b44c15219be98e1e8b",
+     "pourquoi": "Cinq dépôts décrits par leur rôle, sans langage ni outillage de typage."
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "Le plugin pyright-lsp fournit le serveur de langage Python Pyright pour la vérification des types et l'intelligence de code.",
-     "source": "https://raw.githubusercontent.com/anthropics/claude-plugins-official/main/.claude-plugin/marketplace.json",
-     "releve_le": "2026-10-30",
-     "caduc_si": "La description du plugin change ou le plugin disparaît du marketplace claude-plugins-official."
-    },
-    {
-     "affirmation": "trading-sim est écrit en Python 3.12 avec la bibliothèque standard et des tests `unittest`.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-30",
-     "caduc_si": "La stack de trading-sim ne repose plus sur Python ou unittest."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "plugin pyright-lsp",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/pyright-lsp"
+   }
   },
   {
    "id": "claude-code-plugins-ralph-loop",
@@ -3209,8 +3365,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "carnet est un dépôt public qui ne doit contenir ni secret ni donnée personnelle ; le plugin vérifierait chaque changement, au prix de jetons à chaque édition."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun critère de sécurité dans la relecture indépendante ni besoin de contrôle automatique, et le plugin consommerait des jetons à chaque édition : pas de scénario d'essai identifié."
    },
    "sources": [
     {
@@ -3223,7 +3379,7 @@
    "retiree": false,
    "origine": "cc-plugins",
    "groupe": "security",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3248,54 +3404,79 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le plugin security-guidance s'installe dans Claude Code avec la commande /plugin install security-guidance@claude-plugins-official.",
+       "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/security-guidance",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande d'installation change ou le plugin disparaît du dépôt claude-plugins-official."
+      },
+      {
+       "affirmation": "Le plugin relit la sécurité du code généré par Claude : avertissements par motifs lors des éditions, relecture du diff par LLM à l'événement Stop et relecteur agentique des commits.",
+       "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/security-guidance",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation ne décrit plus l'un de ces trois mécanismes (alertes sur édition, relecture du diff à Stop, relecteur de commits)."
+      },
+      {
+       "affirmation": "Le relecteur détecte notamment les injections, le XSS, le SSRF, les secrets en dur (hardcoded secrets) et plus de 25 autres classes de vulnérabilités.",
+       "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/security-guidance",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation retire la détection des secrets en dur ou la liste des classes de vulnérabilités couvertes."
+      },
+      {
+       "affirmation": "carnet est un dépôt public qui ne doit contenir aucun secret ni donnée personnelle, règle observée dans son AGENTS.md.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus carnet comme dépôt public ou lève l'interdiction des secrets et données personnelles."
+      },
+      {
+       "affirmation": "Sylvain développe carnet avec Claude Code (développement et session « coach »).",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md n'indique plus l'usage de Claude Code sur carnet."
+      },
+      {
+       "affirmation": "carnet est le projet le plus actif de Sylvain, avec 403 commits en 60 jours, et n'a pas de CI GitHub Actions.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne présente plus carnet comme le projet le plus actif ou signale l'ajout d'une CI GitHub Actions."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "carnet est un dépôt public qui ne doit contenir ni secret ni donnée personnelle ; le plugin vérifierait chaque changement, au prix de jetons à chaque édition."
+     },
+     "raison": "section:projet.carnet"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "b16da5843eaa37fcbbe79cb3541ba4f3477c5064",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.carnet": {
-     "sha1": "fd08c925758ef0c7d719d220bc4e8c67d1442f19",
-     "pourquoi": "Dépôt public, aucun secret ni donnée personnelle admis."
+    "config.claude-code.sous-agents": {
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "Relecture indépendante d'un diff borné selon les critères de l'équipe, sans critère de sécurité décrit."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "Le plugin security-guidance s'installe dans Claude Code avec la commande /plugin install security-guidance@claude-plugins-official.",
-     "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/security-guidance",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La commande d'installation change ou le plugin disparaît du dépôt claude-plugins-official."
-    },
-    {
-     "affirmation": "Le plugin relit la sécurité du code généré par Claude : avertissements par motifs lors des éditions, relecture du diff par LLM à l'événement Stop et relecteur agentique des commits.",
-     "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/security-guidance",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation ne décrit plus l'un de ces trois mécanismes (alertes sur édition, relecture du diff à Stop, relecteur de commits)."
-    },
-    {
-     "affirmation": "Le relecteur détecte notamment les injections, le XSS, le SSRF, les secrets en dur (hardcoded secrets) et plus de 25 autres classes de vulnérabilités.",
-     "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/security-guidance",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation retire la détection des secrets en dur ou la liste des classes de vulnérabilités couvertes."
-    },
-    {
-     "affirmation": "carnet est un dépôt public qui ne doit contenir aucun secret ni donnée personnelle, règle observée dans son AGENTS.md.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus carnet comme dépôt public ou lève l'interdiction des secrets et données personnelles."
-    },
-    {
-     "affirmation": "Sylvain développe carnet avec Claude Code (développement et session « coach »).",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md n'indique plus l'usage de Claude Code sur carnet."
-    },
-    {
-     "affirmation": "carnet est le projet le plus actif de Sylvain, avec 403 commits en 60 jours, et n'a pas de CI GitHub Actions.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne présente plus carnet comme le projet le plus actif ou signale l'ajout d'une CI GitHub Actions."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "plugin security-guidance",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/security-guidance"
+   }
   },
   {
    "id": "claude-code-plugins-sentry",
@@ -3376,7 +3557,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Bilan du Max (20x) à l'essai à préparer avant le 03/11 (renouvellement le 07/11) : installe le plugin et génère le rapport d'ici là pour voir quelles sessions et quels prompts consomment le plus, et décider du forfait et des modèles par rôle."
+    "pourquoi": "Plusieurs comptes Claude servent au développement et leurs limites planifient le travail : sur le compte d'un développeur Claude, installer le plugin, générer le rapport et confronter les sous-agents et prompts les plus coûteux au tableau des modèles et efforts par rôle. Le rapport lit les transcripts locaux d'un seul poste et ne remplace pas les jauges de quota déjà relevées."
    },
    "sources": [
     {
@@ -3386,25 +3567,25 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "profil": {
-     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
-     "pourquoi": "Max (20x) à l'essai depuis le 07/10, bilan d'usage avant le 07/11 (date du 03/11 venue de Delta)."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Plusieurs comptes Claude ; limites et remises de chaque compte servent à planifier le travail."
     },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Limites d'usage hebdomadaires et Fable, friction récurrente."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Modèle et effort déclarés par rôle et par tâche, à confronter à la consommation réelle."
     },
     "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 11 : choix du modèle et de l'effort par session pour étaler la charge."
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Priorité de veille : modèles, efforts et limites utiles à l'équipe."
     }
    },
    "retiree": false,
    "origine": "cc-plugins",
    "groupe": "productivity",
-   "maj_le": "2026-10-30",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-26",
@@ -3489,6 +3670,51 @@
     {
      "date": "2026-10-30",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le plugin session-report génère un rapport HTML explorable de l'usage des sessions Claude Code (jetons, efficacité du cache, sous-agents, skills, prompts les plus coûteux) à partir des transcripts locaux de ~/.claude/projects.",
+       "source": "https://raw.githubusercontent.com/anthropics/claude-plugins-official/main/.claude-plugin/marketplace.json",
+       "releve_le": "2026-10-30",
+       "caduc_si": "La description du plugin change ou le plugin disparaît du marketplace claude-plugins-official."
+      },
+      {
+       "affirmation": "Abonnement Claude Max (20x) pris le 07/10/2026 à l'essai d'un mois, renouvellement le 07/11, bilan d'usage à préparer avant le 07/11 (date du 03/11 venue de Delta).",
+       "source": "contexte:profil",
+       "releve_le": "2026-10-30",
+       "caduc_si": "CONTEXTE.md ne décrit plus l'essai du Max (20x) ou le bilan est fait.",
+       "revoir_le": "2026-11-03"
+      },
+      {
+       "affirmation": "Les limites d'usage (hebdomadaire et Fable) figurent parmi les frictions récurrentes de Sylvain.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-30",
+       "caduc_si": "CONTEXTE.md ne liste plus les limites d'usage parmi les frictions."
+      },
+      {
+       "affirmation": "Piste 11 : la consommation approche les plafonds hebdomadaires ; le choix du modèle et de l'effort par session pourrait étaler la charge.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-30",
+       "caduc_si": "La piste 11 est retirée de CONTEXTE.md."
+      }
+     ],
+     "raison": "section:profil"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Bilan du Max (20x) à l'essai à préparer avant le 03/11 (renouvellement le 07/11) : installe le plugin et génère le rapport d'ici là pour voir quelles sessions et quels prompts consomment le plus, et décider du forfait et des modèles par rôle."
+     },
+     "raison": "section:profil"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
@@ -3496,30 +3722,39 @@
     {
      "affirmation": "Le plugin session-report génère un rapport HTML explorable de l'usage des sessions Claude Code (jetons, efficacité du cache, sous-agents, skills, prompts les plus coûteux) à partir des transcripts locaux de ~/.claude/projects.",
      "source": "https://raw.githubusercontent.com/anthropics/claude-plugins-official/main/.claude-plugin/marketplace.json",
-     "releve_le": "2026-10-30",
+     "releve_le": "2026-12-17",
      "caduc_si": "La description du plugin change ou le plugin disparaît du marketplace claude-plugins-official."
     },
     {
-     "affirmation": "Abonnement Claude Max (20x) pris le 07/10/2026 à l'essai d'un mois, renouvellement le 07/11, bilan d'usage à préparer avant le 07/11 (date du 03/11 venue de Delta).",
-     "source": "contexte:profil",
-     "releve_le": "2026-10-30",
-     "caduc_si": "CONTEXTE.md ne décrit plus l'essai du Max (20x) ou le bilan est fait.",
-     "revoir_le": "2026-11-03"
+     "affirmation": "Plusieurs comptes Claude participent au développement ; les limites et remises de chaque compte servent à planifier le travail.",
+     "source": "contexte:config.claude-code",
+     "releve_le": "2026-12-17",
+     "caduc_si": "CONTEXTE.md ne rattache plus la planification aux limites des comptes Claude."
     },
     {
-     "affirmation": "Les limites d'usage (hebdomadaire et Fable) figurent parmi les frictions récurrentes de Sylvain.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-30",
-     "caduc_si": "CONTEXTE.md ne liste plus les limites d'usage parmi les frictions."
+     "affirmation": "Le tableau des rôles déclare un modèle et un effort par tâche, par exemple claude-opus-5-5 en effort high pour une mission de code du dev-claude.",
+     "source": "contexte:methode.modeles-equipe",
+     "releve_le": "2026-12-17",
+     "caduc_si": "Le tableau des modèles et efforts par rôle est retiré de CONTEXTE.md."
     },
     {
-     "affirmation": "Piste 11 : la consommation approche les plafonds hebdomadaires ; le choix du modèle et de l'effort par session pourrait étaler la charge.",
+     "affirmation": "Les modèles, efforts et limites utiles à l'équipe figurent parmi les priorités de veille.",
      "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-30",
-     "caduc_si": "La piste 11 est retirée de CONTEXTE.md."
+     "releve_le": "2026-12-17",
+     "caduc_si": "Les limites ne figurent plus parmi les priorités de veille."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude",
+     "chef-dev"
+    ],
+    "outil": "plugin session-report",
+    "niveau": "surveiller",
+    "action": "Sur le compte d'un développeur Claude, générer le rapport et comparer les sous-agents et prompts les plus coûteux au tableau des modèles et efforts par rôle.",
+    "commande": "/plugin install session-report@claude-plugins-official",
+    "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/session-report"
+   }
   },
   {
    "id": "claude-code-plugins-skill-creator",
@@ -3535,8 +3770,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Essai : faire de la revue machine d'une campagne trading-sim, encore faite à la main (piste 5), un skill avec skill-creator, puis comparer ses évaluations avant de l'adopter."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun skill d'équipe à créer ou à mesurer : pas de scénario d'essai identifié."
    },
    "sources": [
     {
@@ -3546,17 +3781,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 5 : revue machine d'une campagne et synchronisation git encore faites à la main."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code en CLI, aucun skill d'équipe décrit."
     }
    },
    "retiree": false,
    "origine": "cc-plugins",
    "groupe": "development",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-26",
@@ -3585,42 +3820,67 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le plugin skill-creator sert à créer de nouveaux skills, à améliorer des skills existants et à mesurer leurs performances.",
+       "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/skill-creator",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation du plugin ne décrit plus la création ou l'amélioration de skills, ou le plugin disparaît du dépôt claude-plugins-official."
+      },
+      {
+       "affirmation": "skill-creator permet de lancer des evals pour tester un skill et de comparer ses performances par un benchmark avec analyse de variance.",
+       "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/skill-creator",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation retire les evals ou le benchmark avec analyse de variance des fonctions du plugin."
+      },
+      {
+       "affirmation": "Le plugin s'installe avec la commande /plugin install skill-creator@claude-plugins-official.",
+       "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/skill-creator",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La commande d'installation change de syntaxe ou le plugin quitte la marketplace claude-plugins-official."
+      },
+      {
+       "affirmation": "Selon la piste 5, la revue machine d'une campagne reste faite à la main.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md indique que la revue machine d'une campagne est automatisée ou retire la piste 5."
+      },
+      {
+       "affirmation": "Sylvain n'a aucune commande slash perso : ses gestes répétés sont des scripts de ~/.local/bin (mission-dev, mission-codex, operer, regler-advisor).",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md mentionne une commande slash perso ou ne décrit plus ces scripts comme le mode d'automatisation des gestes répétés."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Essai : faire de la revue machine d'une campagne trading-sim, encore faite à la main (piste 5), un skill avec skill-creator, puis comparer ses évaluations avant de l'adopter."
+     },
+     "raison": "section:optimisation.pistes"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "Le plugin skill-creator sert à créer de nouveaux skills, à améliorer des skills existants et à mesurer leurs performances.",
-     "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/skill-creator",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation du plugin ne décrit plus la création ou l'amélioration de skills, ou le plugin disparaît du dépôt claude-plugins-official."
-    },
-    {
-     "affirmation": "skill-creator permet de lancer des evals pour tester un skill et de comparer ses performances par un benchmark avec analyse de variance.",
-     "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/skill-creator",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation retire les evals ou le benchmark avec analyse de variance des fonctions du plugin."
-    },
-    {
-     "affirmation": "Le plugin s'installe avec la commande /plugin install skill-creator@claude-plugins-official.",
-     "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/skill-creator",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La commande d'installation change de syntaxe ou le plugin quitte la marketplace claude-plugins-official."
-    },
-    {
-     "affirmation": "Selon la piste 5, la revue machine d'une campagne reste faite à la main.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md indique que la revue machine d'une campagne est automatisée ou retire la piste 5."
-    },
-    {
-     "affirmation": "Sylvain n'a aucune commande slash perso : ses gestes répétés sont des scripts de ~/.local/bin (mission-dev, mission-codex, operer, regler-advisor).",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md mentionne une commande slash perso ou ne décrit plus ces scripts comme le mode d'automatisation des gestes répétés."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "plugin skill-creator",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/skill-creator"
+   }
   },
   {
    "id": "claude-code-plugins-slack",
@@ -3917,8 +4177,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "carnet est une app React et Vite ; Claude y verrait les erreurs dès l'édition, en plus d'`oxlint`."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne précise le langage d'aucun dépôt de l'équipe, Bureau compris : pas de scénario d'essai identifié pour un serveur de langage TypeScript."
    },
    "sources": [
     {
@@ -3931,7 +4191,7 @@
    "retiree": false,
    "origine": "cc-plugins",
    "groupe": "development",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3956,48 +4216,73 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le plugin typescript-lsp s'installe par la commande `/plugin install typescript-lsp@claude-plugins-official`.",
+       "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/typescript-lsp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la commande d'installation change ou le plugin disparaît du dépôt claude-plugins-official"
+      },
+      {
+       "affirmation": "typescript-lsp est décrit comme un « TypeScript/JavaScript language server for enhanced code intelligence ».",
+       "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/typescript-lsp",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la description du plugin ne mentionne plus un serveur de langage TypeScript/JavaScript"
+      },
+      {
+       "affirmation": "carnet est une PWA dont la stack est React 19, Vite, Tailwind v4 et Recharts, sans backend.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus carnet ou sa stack ne repose plus sur React et Vite"
+      },
+      {
+       "affirmation": "Le lint de carnet se fait avec `oxlint` ; les tests passent par `node --test` et il n'y a pas de CI GitHub Actions.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md indique que carnet n'utilise plus oxlint ou qu'une autre vérification remplace ce lint"
+      },
+      {
+       "affirmation": "carnet est le projet le plus actif de Sylvain et il y utilise Claude Code pour le développement.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne présente plus carnet comme actif ou n'y mentionne plus l'usage de Claude Code"
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "carnet est une app React et Vite ; Claude y verrait les erreurs dès l'édition, en plus d'`oxlint`."
+     },
+     "raison": "section:projet.carnet"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "b16da5843eaa37fcbbe79cb3541ba4f3477c5064",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.carnet": {
-     "sha1": "fd08c925758ef0c7d719d220bc4e8c67d1442f19",
-     "pourquoi": "React 19, Vite, lint oxlint."
+    "projet.vue-ensemble": {
+     "sha1": "ee88afb227c2d23fbaed38b44c15219be98e1e8b",
+     "pourquoi": "Cinq dépôts décrits par leur rôle, sans langage ni outillage de typage."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "Le plugin typescript-lsp s'installe par la commande `/plugin install typescript-lsp@claude-plugins-official`.",
-     "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/typescript-lsp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la commande d'installation change ou le plugin disparaît du dépôt claude-plugins-official"
-    },
-    {
-     "affirmation": "typescript-lsp est décrit comme un « TypeScript/JavaScript language server for enhanced code intelligence ».",
-     "source": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/typescript-lsp",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la description du plugin ne mentionne plus un serveur de langage TypeScript/JavaScript"
-    },
-    {
-     "affirmation": "carnet est une PWA dont la stack est React 19, Vite, Tailwind v4 et Recharts, sans backend.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus carnet ou sa stack ne repose plus sur React et Vite"
-    },
-    {
-     "affirmation": "Le lint de carnet se fait avec `oxlint` ; les tests passent par `node --test` et il n'y a pas de CI GitHub Actions.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md indique que carnet n'utilise plus oxlint ou qu'une autre vérification remplace ce lint"
-    },
-    {
-     "affirmation": "carnet est le projet le plus actif de Sylvain et il y utilise Claude Code pour le développement.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne présente plus carnet comme actif ou n'y mentionne plus l'usage de Claude Code"
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "plugin typescript-lsp",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/typescript-lsp"
+   }
   },
   {
    "id": "claude-code-plugins-vercel",
