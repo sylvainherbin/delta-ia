@@ -1025,7 +1025,7 @@
    "categorie": "commandes",
    "nom": "/approve",
    "gabarit": "complet",
-   "description": "Autorise une seule nouvelle tentative après le refus récent d'une action par la revue automatique. Elle ne change pas durablement la politique d'approbation.",
+   "description": "Autorise une seule nouvelle tentative de l’action récemment refusée par la revue automatique, après confirmation de l’action concernée. La tentative reste soumise à la politique de la session.",
    "description_source": "Approve one retry of a recent auto review denial. — Retry a command or action that the auto reviewer denied.",
    "usage": "/approve",
    "usage_nature": "syntaxe",
@@ -1034,7 +1034,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucun refus récent de revue automatique Codex n’est décrit ; autoriser une nouvelle tentative sans action identifiée n’a pas d’essai défini."
+    "pourquoi": "Le contexte décrit des missions Codex en CLI, sans refus précis de revue automatique à réexaminer ni scénario d’essai de /approve."
    },
    "sources": [
     {
@@ -1047,7 +1047,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-12",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1068,17 +1068,28 @@
     {
      "date": "2026-10-12",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "348415614e356a98053a789013951fce3ceb4a3f",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Codex est utilisé dans la CLI sous tmux, avec pilotage depuis l’iPhone."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "Les missions et relectures utilisent Codex CLI ; aucun usage de /approve n’est déclaré."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex CLI /approve",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-apps",
@@ -1222,7 +1233,7 @@
    "categorie": "commandes",
    "nom": "/archive",
    "gabarit": "complet",
-   "description": "Archive la session courante en conservant son transcript. Sur un serveur partagé, la commande revient au centre de commandes ; sinon Codex quitte, et un tour actif est arrêté après confirmation.",
+   "description": "Archive la session courante après confirmation, tout en conservant son transcript. La commande revient au centre de commandes avec un serveur partagé, sinon Codex quitte ; confirmer l’archivage arrête un tour en cours.",
    "description_source": "Archive the current session. — Remove the current session from active session lists without deleting its transcript.",
    "usage": "/archive",
    "usage_nature": "syntaxe",
@@ -1231,7 +1242,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Les sessions Codex sous tmux sont durables ; archiver un fil le retire des listes actives et peut arrêter son tour, sans besoin d’archivage établi."
+    "pourquoi": "L’organisation décrit des missions et relectures indépendantes, sans besoin d’archivage ; /archive retire le fil des listes actives et sa confirmation peut arrêter le tour en cours."
    },
    "sources": [
     {
@@ -1244,7 +1255,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-14",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1273,17 +1284,28 @@
     {
      "date": "2026-10-14",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "CLI sous tmux et pilotage depuis l’iPhone."
+    "methode.organisation": {
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "Les missions Codex et les relecteurs indépendants ont des rôles distincts ; aucun archivage n’est décrit."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex CLI /archive",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-cd",
@@ -1401,7 +1423,7 @@
    "categorie": "commandes",
    "nom": "/clear",
    "gabarit": "complet",
-   "description": "Efface le terminal et ouvre une nouvelle conversation Codex dans la même session CLI. Le transcript visible et le contexte de chat repartent de zéro.",
+   "description": "Efface le terminal et démarre une nouvelle conversation dans la même session CLI, en réinitialisant le transcript visible et le contexte de chat. Ctrl+L efface seulement l’affichage du terminal et conserve la conversation.",
    "description_source": "Clear the terminal and start a fresh chat. — Reset the visible UI and chat context together when you want a fresh start.",
    "usage": "/clear",
    "usage_nature": "syntaxe",
@@ -1410,7 +1432,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Les sessions Codex sont durables ; aucun besoin déclaré ne justifie d’effacer le terminal et de réinitialiser leur contexte avec `/clear`."
+    "pourquoi": "Aucun scénario de mission ou de relecture Codex ne demande une nouvelle conversation avec /clear ; son effet inclut la réinitialisation du contexte, tandis que Ctrl+L ne fait qu’effacer l’affichage."
    },
    "sources": [
     {
@@ -1423,7 +1445,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-12",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1444,17 +1466,28 @@
     {
      "date": "2026-10-12",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "348415614e356a98053a789013951fce3ceb4a3f",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Codex est utilisé dans la CLI sous tmux, avec pilotage depuis l’iPhone."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI sert aux missions et relectures ; aucun usage de /clear n’est déclaré."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex CLI /clear",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-cloud",
@@ -1990,7 +2023,7 @@
    "categorie": "commandes",
    "nom": "codex archive",
    "gabarit": "complet",
-   "description": "Archive une session désignée par son nom ou identifiant. Le transcript est conservé.",
+   "description": "Archive une session sauvegardée désignée par son identifiant ou son nom, en conservant son transcript. Codex tente aussi d’archiver les sessions de ses sous-agents et de leurs descendants ; codex unarchive permet de les restaurer.",
    "description_source": "Archive a saved interactive session by session ID or session name. (maturité : Stable)",
    "usage": "codex archive <SESSION>",
    "usage_nature": "syntaxe",
@@ -1999,7 +2032,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Les audits trading-sim sont conservés en rapports ; aucune session précise à archiver n’est identifiée."
+    "pourquoi": "Les missions Codex de l’équipe n’identifient aucune session à archiver ; cette commande affecte aussi les sessions descendantes et ne répond à aucun essai déclaré."
    },
    "sources": [
     {
@@ -2012,7 +2045,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Command overview",
-   "maj_le": "2026-10-12",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2041,17 +2074,28 @@
     {
      "date": "2026-10-12",
      "changement": "exemple impossible"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Codex audite une spécification gelée et conserve ses verdicts dans des rapports."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI sert aux missions et relectures, sans besoin déclaré d’archivage."
     }
    },
    "exemple_impossible": "Aucune session réelle à archiver n’est identifiée pour remplir l’argument obligatoire.",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex CLI codex archive",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview"
+   }
   },
   {
    "id": "codex-commandes-codex-cloud",
@@ -2250,16 +2294,16 @@
    "categorie": "commandes",
    "nom": "codex debug app-server send-message-v2",
    "gabarit": "complet",
-   "description": "Envoie un message par le client de test V2. Ce flux démarre un fil et un tour expérimentaux.",
+   "description": "Envoie un message par le client de test V2 d’app-server, avec l’API expérimentale activée. Ce flux crée un fil, lance un tour et diffuse les notifications du serveur pour examiner le protocole localement.",
    "description_source": "Debug app-server by sending a single V2 message through the built-in test client. (maturité : Experimental)",
    "usage": "codex debug app-server send-message-v2 <USER_MESSAGE>",
    "usage_nature": "syntaxe",
-   "exemple": "codex debug app-server send-message-v2 \"Décris la structure de trading-sim sans modifier ses fichiers.\"",
+   "exemple": "codex debug app-server send-message-v2 \"Décris la structure de delta-ia sans modifier ses fichiers.\"",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucun développement du protocole app-server n’est décrit pour tes audits trading-sim ; ce test ne remet pas un message à une session existante."
+    "pourquoi": "La fiabilité des missions et preuves OPÉRER est une priorité, mais aucun développement du protocole app-server n’est déclaré ; cette commande crée un nouveau fil et un tour de test."
    },
    "sources": [
     {
@@ -2272,7 +2316,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Command overview",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2293,17 +2337,28 @@
     {
      "date": "2026-10-11",
      "changement": "exemple ajouté"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Codex audite une spécification gelée et conserve ses verdicts dans des rapports."
+    "projet.discipline": {
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "Delta Core porte OPÉRER et le moteur de missions ; aucun chantier du protocole app-server n’est décrit."
     }
    },
    "exemple_origine": "compose",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex CLI app-server V2 test client",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview"
+   }
   },
   {
    "id": "codex-commandes-codex-debug-models",
