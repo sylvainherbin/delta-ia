@@ -1,7 +1,7 @@
 {
  "perimetre": "openai",
  "categorie": "fonctionnalites",
- "maj_le": "2026-12-15",
+ "maj_le": "2026-12-17",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -6596,8 +6596,8 @@
    "categorie": "fonctionnalites",
    "nom": "Auto-review",
    "gabarit": "complet",
-   "description": "Auto-review transmet les demandes d’approbation admissibles à un agent relecteur distinct, avec une politique interactive. L’exemple CLI sélectionne explicitement le profil de permissions :workspace ; la personnalisation documentée remplace la politique entière via [auto_review].policy, dont les règles omises disparaissent.",
-   "description_source": "Auto-review sends eligible approval requests to a separate reviewer agent. Your sandbox, command rules, and tool settings determine which actions need approval. The reviewer decides whether those actions can proceed.",
+   "description": "Auto-review confie les demandes d’approbation admissibles à un réviseur IA distinct ; la CLI exige une politique interactive compatible, et never ne lui adresse aucune demande. Le mode devient le défaut sur desktop sauf choix préalable ou politique de l’espace ; les contrôles éligibles sont exclus des limites Codex des forfaits ChatGPT, sans modifier le sandbox.",
+   "description_source": "With Approve for me, Codex can keep working without interrupting you for every approval. A separate AI reviewer checks what a proposed action would do, whether it matches your request, and whether your workspace policy allows it. If the reviewer approves, Codex continues. If it declines, Codex can try a safer approach or pause to ask for your input.",
    "usage": "approval_policy = \"on-request\"\napprovals_reviewer = \"auto_review\"\ndefault_permissions = \":workspace\"",
    "usage_nature": "syntaxe",
    "exemple": "approval_policy = \"on-request\"\napprovals_reviewer = \"auto_review\"\ndefault_permissions = \":workspace\"",
@@ -6605,7 +6605,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Les missions Codex de développement utilisent danger-full-access et D70 un profil explicite sans approbation interactive ; aucun besoin d’Auto-review n’est déclaré pour ces flux."
+    "pourquoi": "L’équipe réalise ses missions et relectures en CLI, où le réviseur utilisateur reste le défaut sauf configuration contraire ; aucun besoin déclaré ne justifie de changer ce réglage. Revérifier les conditions de décompte le 18/12/2026, aucune échéance publiée."
    },
    "sources": [
     {
@@ -6618,7 +6618,7 @@
    "retiree": false,
    "origine": "oa-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-11-12",
+   "maj_le": "2026-12-17",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6663,21 +6663,32 @@
     {
      "date": "2026-11-12",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-17",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "Les missions de développement utilisent danger-full-access."
-    },
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "La chaîne D70 impose un profil de permissions explicite."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "L’équipe utilise Codex CLI pour les missions et les relectures ; aucun usage d’Auto-review n’est déclaré."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Codex Auto-review",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/sandboxing/auto-review"
+   }
   },
   {
    "id": "codex-fonctionnalites-page-security",
