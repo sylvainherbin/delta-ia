@@ -320,16 +320,16 @@
    "categorie": "skills",
    "nom": "/claude-api",
    "gabarit": "complet",
-   "description": "Skill de référence sur l'API Claude et les Managed Agents, dans le langage du projet, actif aussi quand le code importe `anthropic` ou `@anthropic-ai/sdk`. Sous-commandes : migrer vers un modèle récent (`migrate`, `preserved-thinking-migration`), changer de version du SDK (`upgrade`) ou d'API (`api-version`, 2.1.307), lancer les Managed Agents (`managed-agents-onboard`), vérifier leurs réglages de sécurité (`managed-agents-secure`, avec la CLI `ant`), auditer les prompts (`prompt-audit`), repérer le code de harnais écrit pour d'anciens modèles, correctifs en diff (`harness-audit`, 2.1.335), analyser coûts et lenteurs (`cost-optimize`, `latency-optimize`, 2.1.319), construire des évaluations (`build-eval`, `hillclimb`).",
+   "description": "Skill de référence sur l'API Claude et les Managed Agents, dans le langage du projet, actif aussi quand le code importe `anthropic` ou `@anthropic-ai/sdk`. Sous-commandes : migrer vers un modèle récent (`migrate`, `preserved-thinking-migration`), changer de version du SDK (`upgrade`) ou d'API (`api-version`), lancer et sécuriser les Managed Agents (`managed-agents-onboard`, `managed-agents-secure`), auditer prompts et harnais (`prompt-audit`, `harness-audit`), analyser coûts et lenteurs (`cost-optimize`, `latency-optimize`), construire des évaluations (`build-eval`, `hillclimb`).",
    "description_source": "Skill. Load Claude API and Managed Agents reference material for your project's language. For what each subcommand does and the version it requires, see Work on Claude API projects",
    "usage": "/claude-api [migrate|upgrade|api-version|managed-agents-onboard|managed-agents-secure|prompt-audit|harness-audit|cost-optimize|latency-optimize|build-eval|hillclimb|preserved-thinking-migration]",
    "usage_nature": "syntaxe",
-   "exemple": "/claude-api harness-audit",
+   "exemple": "/claude-api migrate",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Sur `discipline`, essaie `/claude-api harness-audit` dans un worktree sur le code qui pilote les rôles LLM de JUGER par `claude -p` : résultat attendu, une liste de réglages datés avec leur correctif en diff, à lire avant d'appliquer, ou aucun."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun dépôt de l'équipe qui appelle l'API Claude ou les Managed Agents par le SDK ; sans ce code, aucune sous-commande n'a de cible."
    },
    "sources": [
     {
@@ -342,7 +342,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-12-04",
+   "maj_le": "2026-12-18",
    "historique": [
     {
      "date": "2026-09-23",
@@ -407,35 +407,60 @@
     {
      "date": "2026-12-04",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/claude-api harness-audit` repère le code de harnais d'agent écrit pour d'anciens modèles (limites de boucle, sous-agents, gestion du contexte) et propose des correctifs en diff, à partir de Claude Code 2.1.335.",
+       "source": "https://code.claude.com/docs/en/skills",
+       "releve_le": "2026-12-04",
+       "caduc_si": "La sous-commande disparaît du tableau de la page Skills ou change de rôle."
+      },
+      {
+       "affirmation": "Les rôles LLM de JUGER, dans le dépôt `discipline`, sont appelés par `claude -p`.",
+       "source": "contexte:methode.juger-design",
+       "releve_le": "2026-12-04",
+       "caduc_si": "JUGER cesse d'appeler ses rôles LLM par `claude -p`."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur `discipline`, essaie `/claude-api harness-audit` dans un worktree sur le code qui pilote les rôles LLM de JUGER par `claude -p` : résultat attendu, une liste de réglages datés avec leur correctif en diff, à lire avant d'appliquer, ou aucun."
+     },
+     "raison": "section:projet.discipline"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "projet.discipline": {
-     "sha1": "94f7999d4a666931335a8f8526affbd6ca45ac97",
-     "pourquoi": "Delta Core (OPÉRER, JUGER) : cible de l'audit de harnais, une branche et un worktree par mission."
+     "sha1": "e61af17786ea67e03316cac3460514fe02ec194f",
+     "pourquoi": "Delta Core (OPÉRER, JUGER, files de fusion) : aucun appel à l'API Claude par SDK n'y est décrit."
     },
-    "methode.juger-design": {
-     "sha1": "a29bfdc69df21b83f21baf17bf47637eb2ce50bd",
-     "pourquoi": "Les rôles LLM de JUGER sont appelés par `claude -p`."
+    "projet.vue-ensemble": {
+     "sha1": "ee88afb227c2d23fbaed38b44c15219be98e1e8b",
+     "pourquoi": "Les cinq dépôts décrits ne citent aucun code qui importe le SDK Anthropic."
     }
    },
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "`/claude-api harness-audit` repère le code de harnais d'agent écrit pour d'anciens modèles (limites de boucle, sous-agents, gestion du contexte) et propose des correctifs en diff, à partir de Claude Code 2.1.335.",
-     "source": "https://code.claude.com/docs/en/skills",
-     "releve_le": "2026-12-04",
-     "caduc_si": "La sous-commande disparaît du tableau de la page Skills ou change de rôle."
-    },
-    {
-     "affirmation": "Les rôles LLM de JUGER, dans le dépôt `discipline`, sont appelés par `claude -p`.",
-     "source": "contexte:methode.juger-design",
-     "releve_le": "2026-12-04",
-     "caduc_si": "JUGER cesse d'appeler ses rôles LLM par `claude -p`."
-    }
-   ],
-   "impact_equipe": null
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [],
+    "outil": "/claude-api",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-skills-claude-approvals",
@@ -730,12 +755,12 @@
    "description_source": "Skill. Design guidance for charts, graphs, and dashboards. Claude picks the chart form for the data, assigns color by role, validates the palette for colorblind safety and contrast with a bundled script, and applies mark, interaction, and accessibility rules. Uses a brand-neutral placeholder palette that you replace with your own",
    "usage": "/dataviz [request]",
    "usage_nature": "syntaxe",
-   "exemple": "/dataviz courbes de nuit de l'onglet Stats de carnet : durée de sommeil avec seuil et SpO2",
+   "exemple": "/dataviz graphique du nombre de changements collectés par jour par delta-ia",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Les courbes de nuit de l'onglet Stats de carnet (durée de sommeil avec seuil, SpO2, en Recharts) sont le travail en cours : le skill en vérifierait lisibilité et contraste en thème clair et sombre."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne cite aucun graphique ni tableau de bord en chantier dans les cinq dépôts de l'équipe ; sans ce besoin, le skill n'a pas d'usage identifié."
    },
    "sources": [
     {
@@ -748,7 +773,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-18",
    "historique": [
     {
      "date": "2026-09-23",
@@ -769,61 +794,86 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "/dataviz est un skill Claude Code, invoqué par /dataviz [request], qui fournit des conseils de conception pour les charts, graphs et dashboards.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le skill /dataviz disparaît de la documentation des commandes ou change de syntaxe d'appel."
+      },
+      {
+       "affirmation": "Le skill valide la palette pour la sécurité daltonisme (colorblind safety) et le contraste à l'aide d'un script fourni (bundled script).",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation ne mentionne plus la validation de palette (daltonisme, contraste) par script fourni."
+      },
+      {
+       "affirmation": "Avec ce skill, Claude choisit la forme du graphique selon les données, attribue les couleurs par rôle et applique des règles de marques, d'interaction et d'accessibilité.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La description du skill dans la documentation ne couvre plus le choix de forme, la couleur par rôle ou les règles d'accessibilité."
+      },
+      {
+       "affirmation": "Le skill utilise une palette provisoire neutre (brand-neutral placeholder palette) à remplacer par la sienne.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation ne décrit plus de palette par défaut à remplacer."
+      },
+      {
+       "affirmation": "Le travail en cours sur carnet porte sur les courbes de nuit de l'onglet Stats : durée de sommeil avec seuil et SpO2.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne cite plus les courbes de nuit de l'onglet Stats comme travail en cours de carnet."
+      },
+      {
+       "affirmation": "La stack de carnet comprend React 19, Vite, Tailwind v4 et Recharts, sans backend.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus Recharts dans la stack de carnet."
+      },
+      {
+       "affirmation": "carnet est le projet le plus actif de Sylvain, d'après le rythme des commits.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne présente plus carnet comme le projet le plus actif."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Les courbes de nuit de l'onglet Stats de carnet (durée de sommeil avec seuil, SpO2, en Recharts) sont le travail en cours : le skill en vérifierait lisibilité et contraste en thème clair et sombre."
+     },
+     "raison": "section:projet.carnet"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.carnet": {
-     "sha1": "fd08c925758ef0c7d719d220bc4e8c67d1442f19",
-     "pourquoi": "Travail en cours : courbes de nuit de l'onglet Stats (sommeil avec seuil, SpO2), en Recharts."
+    "projet.vue-ensemble": {
+     "sha1": "ee88afb227c2d23fbaed38b44c15219be98e1e8b",
+     "pourquoi": "Cinq dépôts décrits, aucun chantier de graphique ou de tableau de bord cité."
     }
    },
    "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "/dataviz est un skill Claude Code, invoqué par /dataviz [request], qui fournit des conseils de conception pour les charts, graphs et dashboards.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le skill /dataviz disparaît de la documentation des commandes ou change de syntaxe d'appel."
-    },
-    {
-     "affirmation": "Le skill valide la palette pour la sécurité daltonisme (colorblind safety) et le contraste à l'aide d'un script fourni (bundled script).",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation ne mentionne plus la validation de palette (daltonisme, contraste) par script fourni."
-    },
-    {
-     "affirmation": "Avec ce skill, Claude choisit la forme du graphique selon les données, attribue les couleurs par rôle et applique des règles de marques, d'interaction et d'accessibilité.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La description du skill dans la documentation ne couvre plus le choix de forme, la couleur par rôle ou les règles d'accessibilité."
-    },
-    {
-     "affirmation": "Le skill utilise une palette provisoire neutre (brand-neutral placeholder palette) à remplacer par la sienne.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation ne décrit plus de palette par défaut à remplacer."
-    },
-    {
-     "affirmation": "Le travail en cours sur carnet porte sur les courbes de nuit de l'onglet Stats : durée de sommeil avec seuil et SpO2.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne cite plus les courbes de nuit de l'onglet Stats comme travail en cours de carnet."
-    },
-    {
-     "affirmation": "La stack de carnet comprend React 19, Vite, Tailwind v4 et Recharts, sans backend.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus Recharts dans la stack de carnet."
-    },
-    {
-     "affirmation": "carnet est le projet le plus actif de Sylvain, d'après le rythme des commits.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne présente plus carnet comme le projet le plus actif."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "/dataviz",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-skills-debug",
@@ -883,12 +933,12 @@
    "description_source": "Skill. Draft UI mockups, screen flows, landing pages, or posters as artboards on one canvas, published as a Claude Design artifact, for example /design a settings screen for a mobile banking app. You edit the artboards in a desktop browser, and your edits save automatically. You can export each artboard as PNG or PDF. Requires Claude Code v2.1.265 or later, a session where artifacts are available, and an account where the Design template is available; if your organization has turned that template off, /design doesn't draft designs. Available on the Anthropic API. On Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry, and Claude Platform on AWS, artifacts aren't available, so the command is unavailable there",
    "usage": "/design [brief]",
    "usage_nature": "syntaxe",
-   "exemple": "/design maquette mobile de l'onglet Atelier de la console de pilotage, jetons monochrome avec violet #a78bfa, cyan #22d3ee et rouge #ff6b61",
+   "exemple": "/design écran du Bureau qui présente les outils de l'instance",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Tu utilises Claude Design intensivement dans Claude Desktop pour la Console de pilotage ; essaie `/design` dans une session Claude Code (2.1.265 ou plus) sur la maquette d'un onglet de la console, avec les jetons Delta (violet, cyan, rouge), et compare l'artefact à ce que produit la session Design. Vérifie d'abord que le modèle Design est activé sur ton compte."
+    "pourquoi": "Pour delta-desktop, Design | desktop-univers pourrait lancer `/design` avec le brief d'un écran du Bureau et joindre l'artboard exporté en PNG comme critère visuel avant la réception ; résultat attendu : une maquette éditable à comparer au rendu prouvé au banc. Prérequis : Claude Code 2.1.265 ou plus, artefacts disponibles et modèle Design actif sur le compte."
    },
    "sources": [
     {
@@ -901,7 +951,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-18",
    "historique": [
     {
      "date": "2026-09-23",
@@ -926,65 +976,130 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "/design est un skill qui dessine des maquettes d'interface, des enchaînements d'écrans, des landing pages ou des affiches sous forme d'artboards sur un canevas, publié comme artefact Claude Design.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la commande /design change de fonction ou disparaît de la documentation"
+      },
+      {
+       "affirmation": "Les artboards produits par /design se modifient dans un navigateur de bureau avec sauvegarde automatique, et chacun s'exporte en PNG ou PDF.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "la documentation retire l'édition dans le navigateur ou l'export PNG/PDF"
+      },
+      {
+       "affirmation": "/design exige Claude Code v2.1.265 ou plus, une session où les artefacts sont disponibles et un compte où le modèle Design est disponible ; si l'organisation a désactivé ce modèle, /design ne produit pas de maquettes.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "les prérequis de version, d'artefacts ou de modèle Design changent dans la documentation"
+      },
+      {
+       "affirmation": "Sylvain utilise Claude Design intensivement depuis une session Claude Desktop ; c'est le constructeur de la Console de pilotage (carnet-console, en React avec Vite), et il veut découvrir toutes ses possibilités.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus un usage intensif de Claude Design pour la Console de pilotage"
+      },
+      {
+       "affirmation": "Le langage visuel Delta repose sur des jetons de couleur : monochrome, violet #a78bfa, cyan #22d3ee et rouge #ff6b61.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md change ou retire les jetons de couleur Delta"
+      },
+      {
+       "affirmation": "CONTEXTE.md demande que /design soit recommandé et expliqué concrètement par la veille, et non plus ignoré.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md remet /design dans les outils à ignorer"
+      },
+      {
+       "affirmation": "La Console de pilotage carnet-console est une console web jointe depuis l'iPhone, avec les onglets Atelier, Console et Télécommande, développée par Design.",
+       "source": "contexte:projet.delta-desktop",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus la Console de pilotage ou son onglet Atelier"
+      }
+     ],
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Tu utilises Claude Design intensivement dans Claude Desktop pour la Console de pilotage ; essaie `/design` dans une session Claude Code (2.1.265 ou plus) sur la maquette d'un onglet de la console, avec les jetons Delta (violet, cyan, rouge), et compare l'artefact à ce que produit la session Design. Vérifie d'abord que le modèle Design est activé sur ton compte."
+     },
+     "raison": "section:config.claude-code.skills"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Claude Design utilisé intensivement ; /design à recommander et expliquer (consigne du 29/09)."
-    },
     "projet.delta-desktop": {
-     "sha1": "bcdecc74bfe1927a9a93fd72ed85838462d80929",
-     "pourquoi": "Console de pilotage en React avec Vite, construite par la session Design."
+     "sha1": "8f504cb798db7c8cdd5d126fc2cdd0f429d20969",
+     "pourquoi": "Bureau, Univers 3D, Lanternes : une nouveauté de rendu s'évalue sur un critère visible et une preuve au banc."
+    },
+    "methode.juger-design": {
+     "sha1": "adb514acbb67917045bb3ba63e4ddf050035a1d6",
+     "pourquoi": "Les équipes Design définissent les effets attendus dans le Bureau avant la réception visuelle."
+    },
+    "methode.organisation": {
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "Design | univers-3d et Design | desktop-univers préparent les critères visuels avec l'équipe Desktop."
     }
    },
    "exemple_origine": "compose",
    "provenance": [
     {
-     "affirmation": "/design est un skill qui dessine des maquettes d'interface, des enchaînements d'écrans, des landing pages ou des affiches sous forme d'artboards sur un canevas, publié comme artefact Claude Design.",
+     "affirmation": "/design dessine des maquettes d'interface, des enchaînements d'écrans, des landing pages ou des affiches comme artboards sur un canevas publié en artefact Claude Design ; les artboards se modifient dans un navigateur de bureau et s'exportent en PNG ou PDF.",
      "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la commande /design change de fonction ou disparaît de la documentation"
+     "releve_le": "2026-12-18",
+     "caduc_si": "La commande /design change de fonction, perd l'export PNG/PDF ou disparaît de la page des commandes."
     },
     {
-     "affirmation": "Les artboards produits par /design se modifient dans un navigateur de bureau avec sauvegarde automatique, et chacun s'exporte en PNG ou PDF.",
+     "affirmation": "/design exige Claude Code v2.1.265 ou plus, une session où les artefacts sont disponibles et un compte où le modèle Design est disponible ; si l'organisation a désactivé ce modèle, /design ne produit rien.",
      "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "la documentation retire l'édition dans le navigateur ou l'export PNG/PDF"
+     "releve_le": "2026-12-18",
+     "caduc_si": "Les prérequis de version, d'artefacts ou de modèle Design changent dans la documentation."
     },
     {
-     "affirmation": "/design exige Claude Code v2.1.265 ou plus, une session où les artefacts sont disponibles et un compte où le modèle Design est disponible ; si l'organisation a désactivé ce modèle, /design ne produit pas de maquettes.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "les prérequis de version, d'artefacts ou de modèle Design changent dans la documentation"
+     "affirmation": "Les équipes Design définissent les effets attendus dans le Bureau et l'Univers 3D avant la réception visuelle.",
+     "source": "contexte:methode.juger-design",
+     "releve_le": "2026-12-18",
+     "caduc_si": "CONTEXTE.md ne confie plus aux équipes Design la définition des effets attendus avant réception."
     },
     {
-     "affirmation": "Sylvain utilise Claude Design intensivement depuis une session Claude Desktop ; c'est le constructeur de la Console de pilotage (carnet-console, en React avec Vite), et il veut découvrir toutes ses possibilités.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus un usage intensif de Claude Design pour la Console de pilotage"
-    },
-    {
-     "affirmation": "Le langage visuel Delta repose sur des jetons de couleur : monochrome, violet #a78bfa, cyan #22d3ee et rouge #ff6b61.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md change ou retire les jetons de couleur Delta"
-    },
-    {
-     "affirmation": "CONTEXTE.md demande que /design soit recommandé et expliqué concrètement par la veille, et non plus ignoré.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md remet /design dans les outils à ignorer"
-    },
-    {
-     "affirmation": "La Console de pilotage carnet-console est une console web jointe depuis l'iPhone, avec les onglets Atelier, Console et Télécommande, développée par Design.",
+     "affirmation": "Sur delta-desktop, une nouveauté de rendu ou d'interaction s'évalue à partir d'un critère visible et d'une preuve au banc.",
      "source": "contexte:projet.delta-desktop",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus la Console de pilotage ou son onglet Atelier"
+     "releve_le": "2026-12-18",
+     "caduc_si": "CONTEXTE.md change la façon d'évaluer une nouveauté de rendu du Bureau."
+    },
+    {
+     "affirmation": "Design | univers-3d et Design | desktop-univers préparent les critères visuels avec l'équipe Desktop.",
+     "source": "contexte:methode.organisation",
+     "releve_le": "2026-12-18",
+     "caduc_si": "Ces rôles Design disparaissent de CONTEXTE.md ou ne préparent plus les critères visuels."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "design-desktop-univers",
+     "design-univers-3d",
+     "chef-desktop"
+    ],
+    "outil": "/design",
+    "niveau": "surveiller",
+    "action": "Essayer `/design` sur la maquette d'un écran du Bureau et comparer l'artboard exporté au critère visuel attendu.",
+    "commande": "/design [brief]",
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-skills-design-sync",
@@ -1227,16 +1342,16 @@
    "categorie": "skills",
    "nom": "/doctor",
    "gabarit": "complet",
-   "description": "Skill de bilan d'installation : doublons, PATH, fichiers de réglages illisibles, skills, serveurs MCP et plugins inutilisés rapportés à leur coût en contexte, hooks lents, nouvelle version disponible ; il peut aussi alléger les CLAUDE.md et proposer le mode auto par défaut, après confirmation. `/doctor prompt-audit [path]` fait auditer par Claude les CLAUDE.md, skills et autres réglages à la recherche de consignes périmées ou contradictoires, au lieu du bilan (Claude Code 2.1.283 ou plus). `claude doctor` dans le terminal donne un diagnostic en lecture seule, sans session ; alias `/checkup`.",
+   "description": "Skill de bilan d'installation : doublons, PATH, fichiers de réglages illisibles, skills, serveurs MCP et plugins inutilisés rapportés à leur coût en contexte, hooks lents, nouvelle version disponible ; les correctifs proposés ne s'appliquent qu'après confirmation. `/doctor prompt-audit [path]` fait auditer les CLAUDE.md, skills et autres instructions à la recherche de consignes périmées ou contradictoires, au lieu du bilan (Claude Code 2.1.283 ou plus). `claude doctor` dans le terminal donne un diagnostic en lecture seule, sans session ; alias `/checkup`.",
    "description_source": "Skill. Run a setup checkup that diagnoses installation, settings, extension, and CLAUDE.md problems and proposes fixes that Claude applies after you confirm. For what the checkup covers, or to audit your instructions with prompt-audit instead, see Check your setup with /doctor. The prompt-audit subcommand requires Claude Code v2.1.283 or later. Alias: /checkup",
    "usage": "/doctor [prompt-audit [path]]",
    "usage_nature": "syntaxe",
-   "exemple": "/doctor prompt-audit ~/projets",
+   "exemple": "/doctor",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Dans la session qui travaille sur `~/projets`, `/doctor prompt-audit` signalerait les consignes dispersées entre mémoires et CLAUDE.md (piste 1) et les skills dormants `latex-manuscrit` et `verif-numerique` (piste 4). Le bilan interactif `/doctor` propose de modifier CLAUDE.md et le mode par défaut : commence par `claude doctor`, en lecture seule, et n'accepte aucun changement sur trading-sim, gouverné par Work."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne signale ni problème d'installation ni consignes à auditer dans les sessions Claude Code de l'équipe, donc aucun scénario d'essai ; le bilan interactif modifie des fichiers après confirmation, `claude doctor` reste en lecture seule."
    },
    "sources": [
     {
@@ -1249,7 +1364,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-18",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1282,69 +1397,86 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "/doctor est un skill qui lance un bilan de configuration : il diagnostique les problèmes d'installation, de réglages, d'extensions et de CLAUDE.md, puis propose des correctifs que Claude applique après confirmation.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation ne décrit plus /doctor comme un bilan qui propose des correctifs soumis à confirmation, ou le skill disparaît."
+      },
+      {
+       "affirmation": "La sous-commande prompt-audit de /doctor sert à auditer les instructions au lieu du bilan ; elle exige Claude Code v2.1.283 ou plus récent.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La sous-commande prompt-audit change de syntaxe, de version minimale ou disparaît de la documentation."
+      },
+      {
+       "affirmation": "~/.claude/CLAUDE.md se limite pour l'instant à la consigne connecteur delta-ia ; les règles transversales (français, tutoiement, validation pas à pas, factuel/déduit) restent dispersées entre projets dans les mémoires.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md indique que les règles transversales ont été centralisées dans ~/.claude/CLAUDE.md."
+      },
+      {
+       "affirmation": "La centralisation de ces règles dans ~/.claude/CLAUDE.md doit se faire sur proposition et accord explicite de Sylvain ; elle n'est pas faite.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne soumet plus cette centralisation à l'accord de Sylvain ou la déclare réalisée."
+      },
+      {
+       "affirmation": "Parmi les skills perso, latex-manuscrit et verif-numerique n'ont jamais été invoqués.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Un relevé d'usage montre que latex-manuscrit ou verif-numerique a été invoqué, ou l'un d'eux est supprimé."
+      },
+      {
+       "affirmation": "La piste 4 classe latex-manuscrit et verif-numerique comme skills dormants à revoir, à supprimer, ou à rendre déclenchables sur trading-sim.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La piste 4 est retirée de CONTEXTE.md ou déclarée traitée."
+      },
+      {
+       "affirmation": "trading-sim/CLAUDE.md est gelé jusqu'au micro-lot « AGENT INSTRUCTIONS NORMALIZATION » ; le correctif recommandé a été soumis à ChatGPT Work le 23/09.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md indique que trading-sim/CLAUDE.md n'est plus gelé ou que le micro-lot a été appliqué."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Dans la session qui travaille sur `~/projets`, `/doctor prompt-audit` signalerait les consignes dispersées entre mémoires et CLAUDE.md (piste 1) et les skills dormants `latex-manuscrit` et `verif-numerique` (piste 4). Le bilan interactif `/doctor` propose de modifier CLAUDE.md et le mode par défaut : commence par `claude doctor`, en lecture seule, et n'accepte aucun changement sur trading-sim, gouverné par Work."
+     },
+     "raison": "section:optimisation.pistes"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Pistes 1 (règles dispersées) et 4 (skills dormants) : cibles directes de prompt-audit et du bilan."
-    },
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Skills perso dont latex-manuscrit et verif-numerique jamais invoqués."
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Dépôt gouverné par Work, CLAUDE.md gelé : aucun changement proposé par /doctor à y accepter."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Usage de Claude Code en CLI décrit, sans problème d'installation ni d'instructions signalé."
     }
    },
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "/doctor est un skill qui lance un bilan de configuration : il diagnostique les problèmes d'installation, de réglages, d'extensions et de CLAUDE.md, puis propose des correctifs que Claude applique après confirmation.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation ne décrit plus /doctor comme un bilan qui propose des correctifs soumis à confirmation, ou le skill disparaît."
-    },
-    {
-     "affirmation": "La sous-commande prompt-audit de /doctor sert à auditer les instructions au lieu du bilan ; elle exige Claude Code v2.1.283 ou plus récent.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La sous-commande prompt-audit change de syntaxe, de version minimale ou disparaît de la documentation."
-    },
-    {
-     "affirmation": "~/.claude/CLAUDE.md se limite pour l'instant à la consigne connecteur delta-ia ; les règles transversales (français, tutoiement, validation pas à pas, factuel/déduit) restent dispersées entre projets dans les mémoires.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md indique que les règles transversales ont été centralisées dans ~/.claude/CLAUDE.md."
-    },
-    {
-     "affirmation": "La centralisation de ces règles dans ~/.claude/CLAUDE.md doit se faire sur proposition et accord explicite de Sylvain ; elle n'est pas faite.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne soumet plus cette centralisation à l'accord de Sylvain ou la déclare réalisée."
-    },
-    {
-     "affirmation": "Parmi les skills perso, latex-manuscrit et verif-numerique n'ont jamais été invoqués.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Un relevé d'usage montre que latex-manuscrit ou verif-numerique a été invoqué, ou l'un d'eux est supprimé."
-    },
-    {
-     "affirmation": "La piste 4 classe latex-manuscrit et verif-numerique comme skills dormants à revoir, à supprimer, ou à rendre déclenchables sur trading-sim.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La piste 4 est retirée de CONTEXTE.md ou déclarée traitée."
-    },
-    {
-     "affirmation": "trading-sim/CLAUDE.md est gelé jusqu'au micro-lot « AGENT INSTRUCTIONS NORMALIZATION » ; le correctif recommandé a été soumis à ChatGPT Work le 23/09.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md indique que trading-sim/CLAUDE.md n'est plus gelé ou que le micro-lot a été appliqué."
-    }
-   ],
-   "impact_equipe": null
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [],
+    "outil": "/doctor",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-skills-eval-builder",
@@ -1466,7 +1598,7 @@
    "categorie": "skills",
    "nom": "/loop",
    "gabarit": "complet",
-   "description": "Skill de Claude Code qui relance un prompt de façon répétée tant que la session reste ouverte. Sans intervalle, Claude règle lui-même le rythme entre les itérations ; sans prompt, il lance le prompt de maintenance intégré ou votre `loop.md`. Exemple : `/loop 5m check if the deploy finished` ; alias : `/proactive`.",
+   "description": "Skill de Claude Code qui relance un prompt de façon répétée tant que la session reste ouverte. Sans intervalle, Claude règle lui-même le rythme entre les itérations ; sans prompt, il lance le prompt de maintenance intégré ou ton `loop.md`. Alias : `/proactive`.",
    "description_source": "Skill. Run a prompt repeatedly while the session stays open. Omit the interval and Claude self-paces between iterations. Omit the prompt and Claude runs the built-in maintenance prompt or your loop.md. Example: /loop 5m check if the deploy finished. See Run prompts on a schedule. Alias: /proactive",
    "usage": "/loop [interval] [prompt]",
    "usage_nature": "syntaxe",
@@ -1474,8 +1606,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Sur trading-sim, ta priorité, les campagnes exhaustives sont longues sur une machine lente : `/loop 10m` pourrait faire le point sur leur avancement pendant que la session reste ouverte, en complément de Monitor que tu utilises déjà beaucoup. Garde un intervalle large, car chaque itération relance un prompt et les limites d'usage sont déjà une friction récurrente."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucune attente surveillée depuis une session ouverte : la preuve vient du banc et la chaîne de nuit part d'un minuteur ; chaque itération relancerait un prompt sur le quota du compte."
    },
    "sources": [
     {
@@ -1488,7 +1620,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-18",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1516,50 +1648,72 @@
      "changement": "description corrigée",
      "avant": "Skill qui relance un prompt à intervalle régulier tant que la session reste ouverte ; sans intervalle, Claude choisit lui-même le rythme, et sans prompt il lance la maintenance intégrée ou `loop.md`. Alias : `/proactive`.",
      "raison": "recommentaire D128 : Le verdict tester est conservé, mais il s'appuie désormais sur les sections citées (trading-sim et ses campagnes longues, usage de Monitor, friction des limites) et ne prétend plu"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "/loop exécute un prompt de façon répétée tant que la session reste ouverte ; sans intervalle, Claude règle lui-même le rythme ; sans prompt, il lance la maintenance intégrée ou loop.md.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation retire /loop ou change son fonctionnement (fin à la fermeture de session, rôle de l'intervalle ou de loop.md)."
+      },
+      {
+       "affirmation": "trading-sim connaît des difficultés liées à une machine lente pour les campagnes exhaustives.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Les campagnes de trading-sim passent sur une machine plus puissante ou cessent d'être longues."
+      },
+      {
+       "affirmation": "Le relevé d'usage réel compte environ 151 appels Monitor.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Un nouveau relevé montre que Monitor n'est plus utilisé."
+      },
+      {
+       "affirmation": "Les limites d'usage (hebdomadaire et Fable) font partie des frictions récurrentes observées.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Les limites d'usage cessent d'être une friction (forfait sans plafond ou consommation nettement sous les seuils)."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur trading-sim, ta priorité, les campagnes exhaustives sont longues sur une machine lente : `/loop 10m` pourrait faire le point sur leur avancement pendant que la session reste ouverte, en complément de Monitor que tu utilises déjà beaucoup. Garde un intervalle large, car chaque itération relance un prompt et les limites d'usage sont déjà une friction récurrente."
+     },
+     "raison": "section:projet.trading-sim"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Projet prioritaire dont les campagnes exhaustives sont longues sur une machine lente : un suivi périodique y a un usage concret."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "La preuve vient du banc sur la révision livrée, sans attente décrite dans une session."
     },
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Le relevé d'usage montre Monitor très employé : /loop est une autre façon de surveiller une tâche longue."
-    },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Les limites d'usage sont une friction récurrente, d'où la prudence sur l'intervalle."
+    "methode.chaine-nuit": {
+     "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+     "pourquoi": "Les passages sont lancés par un minuteur à 04 h 00, pas par une boucle de session."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "/loop exécute un prompt de façon répétée tant que la session reste ouverte ; sans intervalle, Claude règle lui-même le rythme ; sans prompt, il lance la maintenance intégrée ou loop.md.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation retire /loop ou change son fonctionnement (fin à la fermeture de session, rôle de l'intervalle ou de loop.md)."
-    },
-    {
-     "affirmation": "trading-sim connaît des difficultés liées à une machine lente pour les campagnes exhaustives.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Les campagnes de trading-sim passent sur une machine plus puissante ou cessent d'être longues."
-    },
-    {
-     "affirmation": "Le relevé d'usage réel compte environ 151 appels Monitor.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Un nouveau relevé montre que Monitor n'est plus utilisé."
-    },
-    {
-     "affirmation": "Les limites d'usage (hebdomadaire et Fable) font partie des frictions récurrentes observées.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Les limites d'usage cessent d'être une friction (forfait sans plafond ou consommation nettement sous les seuils)."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "/loop",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   },
+   "exemple_origine": "source"
   },
   {
    "id": "claude-code-skills-motion",
@@ -1844,7 +1998,7 @@
    "categorie": "skills",
    "nom": "/run",
    "gabarit": "complet",
-   "description": "Skill qui lance et pilote l'application du projet pour constater qu'un changement fonctionne vraiment, au-delà des tests qui passent.",
+   "description": "Skill qui lance et pilote l'application du projet pour constater qu'un changement fonctionne vraiment, au-delà des tests qui passent. Sans réglage, il déduit le lancement du type de projet (CLI, serveur, TUI, navigateur) et du README, `package.json` ou `Makefile` ; la page juge cette déduction peu fiable quand il faut une base de données, un fichier d'environnement, une session graphique ou un build en plusieurs étapes.",
    "description_source": "Skill. Launch and drive your project's app to see a change working, not only passing tests. See Run and verify your app",
    "usage": "/run",
    "usage_nature": "syntaxe",
@@ -1853,7 +2007,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Sur carnet (Vite), `/run` lance la PWA pour constater à l'écran une correction de saisie ou une nouvelle courbe de l'onglet Stats, que les fichiers `node --test` ne couvrent pas ; résultat attendu : le comportement vu dans l'app lancée."
+    "pourquoi": "Sur delta-desktop, un développeur Claude pourrait lancer `/run` dans son worktree après un changement de rendu du Bureau pour constater le comportement à l'écran avant la preuve au banc ; résultat attendu : le Bureau lancé et le comportement observé, ou un échec de lancement qui oriente vers `/run-skill-generator`."
    },
    "sources": [
     {
@@ -1866,7 +2020,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-18",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1887,49 +2041,107 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "/run est une skill qui lance et pilote l'application du projet pour voir un changement fonctionner, et pas seulement des tests qui passent.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La skill /run disparaît de la documentation ou ne lance plus l'application du projet."
+      },
+      {
+       "affirmation": "carnet est une PWA personnelle hors ligne, construite avec React 19, Vite, Tailwind v4 et Recharts, sans backend.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus carnet ou change sa stack (abandon de Vite ou de la PWA)."
+      },
+      {
+       "affirmation": "Les tests de carnet passent par node --test, avec 13 fichiers de test sur des copies figées de vrais fichiers, plus le lint oxlint ; il n'y a pas de CI GitHub Actions.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md décrit une autre façon de tester carnet, par exemple des tests d'interface ou une CI."
+      },
+      {
+       "affirmation": "Le travail en cours sur carnet porte sur les courbes de nuit de l'onglet Stats (durée de sommeil avec seuil, SpO2) et sur des corrections de saisie.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus ces courbes de l'onglet Stats ni les corrections de saisie comme travail en cours."
+      },
+      {
+       "affirmation": "carnet est le projet le plus actif de Sylvain, d'après le rythme des commits.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne présente plus carnet comme le projet le plus actif."
+      }
+     ],
+     "raison": "section:projet.carnet"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur carnet (Vite), `/run` lance la PWA pour constater à l'écran une correction de saisie ou une nouvelle courbe de l'onglet Stats, que les fichiers `node --test` ne couvrent pas ; résultat attendu : le comportement vu dans l'app lancée."
+     },
+     "raison": "section:projet.carnet"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.carnet": {
-     "sha1": "fd08c925758ef0c7d719d220bc4e8c67d1442f19",
-     "pourquoi": "PWA React/Vite, tests node --test sans contrôle à l'écran"
+    "projet.delta-desktop": {
+     "sha1": "8f504cb798db7c8cdd5d126fc2cdd0f429d20969",
+     "pourquoi": "Une nouveauté de rendu ou d'interaction du Bureau s'évalue sur un critère visible."
+    },
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Le développeur livre une branche depuis son worktree ; le banc fournit la preuve."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "/run est une skill qui lance et pilote l'application du projet pour voir un changement fonctionner, et pas seulement des tests qui passent.",
+     "affirmation": "/run est un skill qui lance et pilote l'application du projet pour voir un changement fonctionner, et pas seulement des tests qui passent.",
      "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La skill /run disparaît de la documentation ou ne lance plus l'application du projet."
+     "releve_le": "2026-12-18",
+     "caduc_si": "Le skill /run disparaît de la page des commandes ou ne lance plus l'application du projet."
     },
     {
-     "affirmation": "carnet est une PWA personnelle hors ligne, construite avec React 19, Vite, Tailwind v4 et Recharts, sans backend.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus carnet ou change sa stack (abandon de Vite ou de la PWA)."
+     "affirmation": "/run et /verify fonctionnent sans réglage en déduisant le lancement du type de projet et du README, package.json ou Makefile ; la déduction devient peu fiable avec une base de données, un fichier d'environnement, une session graphique ou un build en plusieurs étapes.",
+     "source": "https://code.claude.com/docs/en/skills",
+     "releve_le": "2026-12-18",
+     "caduc_si": "La section « Run and verify your app » change la façon dont /run déduit le lancement."
     },
     {
-     "affirmation": "Les tests de carnet passent par node --test, avec 13 fichiers de test sur des copies figées de vrais fichiers, plus le lint oxlint ; il n'y a pas de CI GitHub Actions.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md décrit une autre façon de tester carnet, par exemple des tests d'interface ou une CI."
+     "affirmation": "Sur delta-desktop, une nouveauté de rendu ou d'interaction s'évalue à partir d'un critère visible et d'une preuve au banc.",
+     "source": "contexte:projet.delta-desktop",
+     "releve_le": "2026-12-18",
+     "caduc_si": "CONTEXTE.md change la façon d'évaluer une nouveauté de rendu du Bureau."
     },
     {
-     "affirmation": "Le travail en cours sur carnet porte sur les courbes de nuit de l'onglet Stats (durée de sommeil avec seuil, SpO2) et sur des corrections de saisie.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus ces courbes de l'onglet Stats ni les corrections de saisie comme travail en cours."
-    },
-    {
-     "affirmation": "carnet est le projet le plus actif de Sylvain, d'après le rythme des commits.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne présente plus carnet comme le projet le plus actif."
+     "affirmation": "Un développeur livre une branche depuis son worktree et le banc fournit la preuve sur la révision livrée.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-18",
+     "caduc_si": "Les livraisons ne passent plus par un worktree et une preuve au banc."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude",
+     "chef-desktop"
+    ],
+    "outil": "/run",
+    "niveau": "surveiller",
+    "action": "Essayer `/run` dans un worktree de delta-desktop après un changement de rendu et noter si le Bureau se lance sans recette.",
+    "commande": "/run",
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-skills-run-skill-generator",
@@ -1937,7 +2149,7 @@
    "categorie": "skills",
    "nom": "/run-skill-generator",
    "gabarit": "complet",
-   "description": "Skill qui apprend à `/run` et `/verify` comment construire, lancer et piloter l'application du projet depuis un environnement propre, en écrivant un skill propre au projet.",
+   "description": "Skill qui apprend à `/run` et `/verify` comment construire, lancer et piloter l'application du projet depuis un environnement propre. Il fait tourner l'app, capture ce qui a marché (commandes d'installation, variables d'environnement, script de lancement) et le commite comme skill de projet dans `.claude/skills/run-<name>/` ; à relancer si le build ou le lancement change.",
    "description_source": "Skill. Teach /run and /verify how to build, launch, and drive your project's app from a clean environment by writing a per-project skill",
    "usage": "/run-skill-generator",
    "usage_nature": "syntaxe",
@@ -1946,7 +2158,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Si `/run` ne sait pas démarrer carnet seul (Vite, service worker), `/run-skill-generator` écrit un skill propre au projet dans `~/projets/carnet` ; résultat attendu : `/run` puis `/verify` lancent la PWA sans explication."
+    "pourquoi": "Si `/run` ne sait pas lancer seul le Bureau de delta-desktop (la page cite la session graphique et le build en plusieurs étapes comme cas peu fiables), `/run-skill-generator` enregistre la recette ; résultat attendu : `/run` et `/verify` la suivent ensuite. Effet de bord : le skill est commité dans le dépôt, donc à livrer en branche et à faire relire comme une mission."
    },
    "sources": [
     {
@@ -1959,7 +2171,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-18",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1980,49 +2192,107 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "/run-skill-generator est un skill qui apprend à /run et /verify comment construire, lancer et piloter l'application du projet depuis un environnement propre, en écrivant un skill propre au projet.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le skill /run-skill-generator disparaît de la documentation ou cesse d'écrire un skill par projet pour /run et /verify."
+      },
+      {
+       "affirmation": "carnet est une PWA personnelle, hors ligne et mono-utilisateur, utilisée surtout sur iPhone.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus carnet comme une PWA."
+      },
+      {
+       "affirmation": "La stack de carnet est React 19, Vite, Tailwind v4 et Recharts, sans backend, avec un service worker versionné.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "carnet quitte Vite ou abandonne son service worker versionné selon CONTEXTE.md."
+      },
+      {
+       "affirmation": "carnet est le projet le plus actif de Sylvain, d'après le rythme des commits.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne présente plus carnet comme le projet le plus actif."
+      },
+      {
+       "affirmation": "Sylvain utilise Claude Code sur carnet pour le développement et pour le coach.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md n'indique plus l'usage de Claude Code pour développer carnet."
+      }
+     ],
+     "raison": "section:projet.carnet"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Si `/run` ne sait pas démarrer carnet seul (Vite, service worker), `/run-skill-generator` écrit un skill propre au projet dans `~/projets/carnet` ; résultat attendu : `/run` puis `/verify` lancent la PWA sans explication."
+     },
+     "raison": "section:projet.carnet"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.carnet": {
-     "sha1": "fd08c925758ef0c7d719d220bc4e8c67d1442f19",
-     "pourquoi": "PWA Vite avec service worker versionné à lancer pour la vérifier"
+    "projet.delta-desktop": {
+     "sha1": "8f504cb798db7c8cdd5d126fc2cdd0f429d20969",
+     "pourquoi": "Le Bureau est jugé sur un critère visible : il faut pouvoir le lancer pour l'observer."
+    },
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Tout changement du dépôt est livré en branche et relu avant fusion."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "/run-skill-generator est un skill qui apprend à /run et /verify comment construire, lancer et piloter l'application du projet depuis un environnement propre, en écrivant un skill propre au projet.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le skill /run-skill-generator disparaît de la documentation ou cesse d'écrire un skill par projet pour /run et /verify."
+     "affirmation": "/run-skill-generator fait tourner l'app depuis un environnement propre, capture ce qui a marché et le commite comme skill de projet dans .claude/skills/run-<name>/ ; /run, /verify et les autres agents du dépôt suivent ensuite cette recette.",
+     "source": "https://code.claude.com/docs/en/skills",
+     "releve_le": "2026-12-18",
+     "caduc_si": "La documentation change l'emplacement de la recette ou cesse de la commiter."
     },
     {
-     "affirmation": "carnet est une PWA personnelle, hors ligne et mono-utilisateur, utilisée surtout sur iPhone.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus carnet comme une PWA."
+     "affirmation": "La déduction du lancement par /run et /verify devient peu fiable pour un projet qui demande une session graphique ou un build en plusieurs étapes.",
+     "source": "https://code.claude.com/docs/en/skills",
+     "releve_le": "2026-12-18",
+     "caduc_si": "La section « Run and verify your app » ne cite plus ces cas peu fiables."
     },
     {
-     "affirmation": "La stack de carnet est React 19, Vite, Tailwind v4 et Recharts, sans backend, avec un service worker versionné.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "carnet quitte Vite ou abandonne son service worker versionné selon CONTEXTE.md."
+     "affirmation": "Sur delta-desktop, une nouveauté de rendu ou d'interaction s'évalue à partir d'un critère visible et d'une preuve au banc.",
+     "source": "contexte:projet.delta-desktop",
+     "releve_le": "2026-12-18",
+     "caduc_si": "CONTEXTE.md change la façon d'évaluer une nouveauté de rendu du Bureau."
     },
     {
-     "affirmation": "carnet est le projet le plus actif de Sylvain, d'après le rythme des commits.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne présente plus carnet comme le projet le plus actif."
-    },
-    {
-     "affirmation": "Sylvain utilise Claude Code sur carnet pour le développement et pour le coach.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md n'indique plus l'usage de Claude Code pour développer carnet."
+     "affirmation": "Un développeur livre une branche depuis son worktree, le relecteur vérifie la révision livrée et le chef d'intégration traite la fusion.",
+     "source": "contexte:methode.missions",
+     "releve_le": "2026-12-18",
+     "caduc_si": "Les changements du dépôt ne passent plus par une branche relue avant fusion."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude",
+     "chef-desktop"
+    ],
+    "outil": "/run-skill-generator",
+    "niveau": "surveiller",
+    "action": "Si `/run` échoue sur delta-desktop, lancer `/run-skill-generator` dans une branche et faire relire la recette enregistrée.",
+    "commande": "/run-skill-generator",
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-skills-ship",
@@ -2159,12 +2429,12 @@
    "description_source": "Skill. Review the changed code for cleanup opportunities and apply the fixes. Four review agents run in parallel, covering reuse of existing helpers, simplification, efficiency, and whether the change is at the right level of abstraction. The review doesn't look for correctness bugs. Use /code-review to find bugs. Pass a path or PR reference to review a specific target",
    "usage": "/simplify [target]",
    "usage_nature": "syntaxe",
-   "exemple": "/simplify ~/projets/carnet",
+   "exemple": "/simplify",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Utilisable sur les petits commits de carnet ; le skill applique ses corrections sans demander, donc à éviter sur trading-sim, dont les noyaux gelés en lecture seule et la spécification passent par l'audit."
+    "verdict": "ignorer",
+    "pourquoi": "Le skill modifie lui-même le code et ne cherche pas les bugs, alors que CONTEXTE.md confie la vérification d'une branche à un relecteur indépendant sur la révision livrée ; aucun besoin de nettoyage automatique n'y est déclaré."
    },
    "sources": [
     {
@@ -2177,7 +2447,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-18",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2198,63 +2468,84 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "/simplify est un skill qui relit le code modifié pour y trouver des occasions de nettoyage et applique lui-même les corrections (« apply the fixes »).",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation indique que /simplify propose les corrections sans les appliquer, ou le skill disparaît de la page."
+      },
+      {
+       "affirmation": "Quatre agents de relecture tournent en parallèle : réutilisation des helpers existants, simplification, efficacité, niveau d'abstraction. La relecture ne cherche pas les bugs de correction ; /code-review sert à cela.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation change le nombre ou le périmètre des agents, ou donne à /simplify la recherche de bugs."
+      },
+      {
+       "affirmation": "/simplify accepte un chemin ou une référence de PR pour relire une cible précise (usage : /simplify [target]).",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "L'argument [target] change de syntaxe ou disparaît de la documentation."
+      },
+      {
+       "affirmation": "carnet est le projet le plus actif : 403 commits en 60 jours, jusqu'à 47 par jour, dont environ 65 commits de fonctionnalités.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus carnet comme le projet le plus actif ou ne mentionne plus ce rythme de commits."
+      },
+      {
+       "affirmation": "Sur trading-sim, une convention fixe que les noyaux Python sont gelés en lecture seule ; Codex en fait l'audit adversarial.",
+       "source": "contexte:projet.chatgpt-trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus la convention de noyaux gelés en lecture seule."
+      },
+      {
+       "affirmation": "trading-sim suit une spécification d'architecture versionnée et gelée, avec 17 rapports d'audit Codex. Une modification locale de la spécification (r3.5) reste non commitée, car l'audit l'a rejetée.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus de spécification gelée soumise à l'audit pour trading-sim."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Utilisable sur les petits commits de carnet ; le skill applique ses corrections sans demander, donc à éviter sur trading-sim, dont les noyaux gelés en lecture seule et la spécification passent par l'audit."
+     },
+     "raison": "section:projet.carnet"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.carnet": {
-     "sha1": "fd08c925758ef0c7d719d220bc4e8c67d1442f19",
-     "pourquoi": "commits petits et fréquents"
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Le relecteur vérifie la révision livrée ; aucun nettoyage automatique n'est prévu."
     },
-    "projet.chatgpt-trading-sim": {
-     "sha1": "b2d088d49e79f8b0e71fd1a93af7ae9b9cb79d73",
-     "pourquoi": "noyaux gelés en lecture seule, audités par Codex"
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "spécification gelée, audits contradictoires"
+    "config.claude-code.sous-agents": {
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "Le relecteur indépendant vérifie un diff borné selon les critères de l'équipe."
     }
    },
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "/simplify est un skill qui relit le code modifié pour y trouver des occasions de nettoyage et applique lui-même les corrections (« apply the fixes »).",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation indique que /simplify propose les corrections sans les appliquer, ou le skill disparaît de la page."
-    },
-    {
-     "affirmation": "Quatre agents de relecture tournent en parallèle : réutilisation des helpers existants, simplification, efficacité, niveau d'abstraction. La relecture ne cherche pas les bugs de correction ; /code-review sert à cela.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation change le nombre ou le périmètre des agents, ou donne à /simplify la recherche de bugs."
-    },
-    {
-     "affirmation": "/simplify accepte un chemin ou une référence de PR pour relire une cible précise (usage : /simplify [target]).",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "L'argument [target] change de syntaxe ou disparaît de la documentation."
-    },
-    {
-     "affirmation": "carnet est le projet le plus actif : 403 commits en 60 jours, jusqu'à 47 par jour, dont environ 65 commits de fonctionnalités.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus carnet comme le projet le plus actif ou ne mentionne plus ce rythme de commits."
-    },
-    {
-     "affirmation": "Sur trading-sim, une convention fixe que les noyaux Python sont gelés en lecture seule ; Codex en fait l'audit adversarial.",
-     "source": "contexte:projet.chatgpt-trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus la convention de noyaux gelés en lecture seule."
-    },
-    {
-     "affirmation": "trading-sim suit une spécification d'architecture versionnée et gelée, avec 17 rapports d'audit Codex. Une modification locale de la spécification (r3.5) reste non commitée, car l'audit l'a rejetée.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus de spécification gelée soumise à l'audit pour trading-sim."
-    }
-   ],
-   "impact_equipe": null
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [],
+    "outil": "/simplify",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-skills-slides",
@@ -2376,12 +2667,12 @@
    "description_source": "Skill. Describe a settings change, such as allowing a command, setting an environment variable, or adding a hook, and Claude edits the matching settings.json file. For options such as theme and model, use /config instead",
    "usage": "/update-config [request]",
    "usage_nature": "syntaxe",
-   "exemple": "/update-config ajoute la variable d'environnement PYTHONDONTWRITEBYTECODE=1 à ~/.claude/settings.json",
+   "exemple": "/update-config autorise la commande git status",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Essai sur la piste 3 : lui demander d'ajouter `PYTHONDONTWRITEBYTECODE=1` à `env` de `~/.claude/settings.json`, puis vérifier le fichier ; le changement est durable et vaut pour toutes les sessions."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun changement de réglages de Claude Code en attente dans l'équipe ; le skill modifie un `settings.json` de façon durable, pour toutes les sessions qui le lisent."
    },
    "sources": [
     {
@@ -2394,7 +2685,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-18",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2411,47 +2702,68 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "/update-config est un skill invoqué sous la forme `/update-config [request]` : on décrit un changement de réglages, par exemple autoriser une commande, définir une variable d'environnement ou ajouter un hook, et Claude modifie le fichier settings.json correspondant.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le skill /update-config disparaît de la documentation ou ne modifie plus settings.json à partir d'une demande décrite."
+      },
+      {
+       "affirmation": "La documentation renvoie vers /config pour les options comme le thème et le modèle, plutôt que vers /update-config.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "La documentation ne distingue plus /config et /update-config pour le thème et le modèle."
+      },
+      {
+       "affirmation": "Le settings.json de Sylvain contient un thème sombre, les notifications push des agents, le modèle Sonnet par défaut, une liste `allow` globale et un seul hook (`PermissionDenied`).",
+       "source": "contexte:config.claude-code.interface",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md décrit un autre contenu pour settings.json, par exemple plusieurs hooks ou une autre organisation des réglages."
+      },
+      {
+       "affirmation": "Piste 3 : un seul hook existe (`PermissionDenied` → `operer refus`) et des contrôles répétés à la main, dont la vérification SHA-256 des missions et `PYTHONDONTWRITEBYTECODE=1`, pourraient devenir des hooks.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md retire la piste 3, ou indique que `PYTHONDONTWRITEBYTECODE=1` n'est plus contrôlé à la main."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Essai sur la piste 3 : lui demander d'ajouter `PYTHONDONTWRITEBYTECODE=1` à `env` de `~/.claude/settings.json`, puis vérifier le fichier ; le changement est durable et vaut pour toutes les sessions."
+     },
+     "raison": "section:optimisation.pistes"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 3 : PYTHONDONTWRITEBYTECODE=1 et SHA-256 des missions contrôlés à la main."
-    },
-    "config.claude-code.interface": {
-     "sha1": "585bf9bde6f77d1a08b743563de158ea53fe1360",
-     "pourquoi": "~/.claude/settings.json : thème, notifications, modèle, liste allow, un hook."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Usage de Claude Code en CLI décrit sans réglage à modifier."
     }
    },
    "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "/update-config est un skill invoqué sous la forme `/update-config [request]` : on décrit un changement de réglages, par exemple autoriser une commande, définir une variable d'environnement ou ajouter un hook, et Claude modifie le fichier settings.json correspondant.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le skill /update-config disparaît de la documentation ou ne modifie plus settings.json à partir d'une demande décrite."
-    },
-    {
-     "affirmation": "La documentation renvoie vers /config pour les options comme le thème et le modèle, plutôt que vers /update-config.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "La documentation ne distingue plus /config et /update-config pour le thème et le modèle."
-    },
-    {
-     "affirmation": "Le settings.json de Sylvain contient un thème sombre, les notifications push des agents, le modèle Sonnet par défaut, une liste `allow` globale et un seul hook (`PermissionDenied`).",
-     "source": "contexte:config.claude-code.interface",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md décrit un autre contenu pour settings.json, par exemple plusieurs hooks ou une autre organisation des réglages."
-    },
-    {
-     "affirmation": "Piste 3 : un seul hook existe (`PermissionDenied` → `operer refus`) et des contrôles répétés à la main, dont la vérification SHA-256 des missions et `PYTHONDONTWRITEBYTECODE=1`, pourraient devenir des hooks.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md retire la piste 3, ou indique que `PYTHONDONTWRITEBYTECODE=1` n'est plus contrôlé à la main."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "/update-config",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-skills-verify",
@@ -2459,7 +2771,7 @@
    "categorie": "skills",
    "nom": "/verify",
    "gabarit": "complet",
-   "description": "Skill qui confirme qu'un changement fait ce qu'il doit en construisant, lançant et observant l'application, plutôt qu'en se fiant aux tests ou aux vérifications de types.",
+   "description": "Skill qui confirme qu'un changement fait ce qu'il doit en construisant, lançant et observant l'application, plutôt qu'en se fiant aux tests ou aux vérifications de types. Sans recette enregistrée, il écrit ce qui a marché dans `.claude/skills/verify/SKILL.md` à la racine du dépôt, fichier qui remplace alors le `/verify` fourni.",
    "description_source": "Skill. Confirm a code change does what it should by building your project's app, running it, and observing the result, rather than relying on tests or type checks. See Run and verify your app",
    "usage": "/verify",
    "usage_nature": "syntaxe",
@@ -2468,7 +2780,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Même usage que `/run` sur carnet : constater dans l'app lancée une correction de la PWA avant de la déployer avec `scripts/deploy.sh` ; résultat attendu : le comportement observé à l'écran, au-delà de `node --test`."
+    "pourquoi": "Sur delta-desktop, un développeur Claude pourrait lancer `/verify` avant de livrer un changement de rendu pour confronter le Bureau lancé au critère visible de Design, en complément de la preuve au banc. Effet de bord : le `.claude/skills/verify/SKILL.md` qu'il écrit serait lancé avant chaque commit (2.1.286 ou plus) : à relire avant de le commiter."
    },
    "sources": [
     {
@@ -2481,7 +2793,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-16",
+   "maj_le": "2026-12-18",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2502,55 +2814,137 @@
     {
      "date": "2026-10-16",
      "changement": "provenance ajoutée"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "/verify est un skill qui confirme qu'un changement de code fait ce qu'il doit en construisant l'app du projet, en la lançant et en observant le résultat, plutôt qu'en se fiant aux tests ou aux vérifications de types.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-10-16",
+       "caduc_si": "Le skill /verify disparaît de la documentation ou ne construit et ne lance plus l'application."
+      },
+      {
+       "affirmation": "carnet est une PWA personnelle, hors ligne, mono-utilisateur, utilisée surtout sur iPhone, construite avec React 19, Vite, Tailwind v4 et Recharts, sans backend.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus carnet comme une PWA React/Vite sans backend."
+      },
+      {
+       "affirmation": "carnet est hébergé sur GitHub Pages (branche gh-pages) via scripts/deploy.sh, avec un service worker versionné.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus scripts/deploy.sh comme moyen de déploiement de carnet."
+      },
+      {
+       "affirmation": "Les tests de carnet passent par node --test (13 fichiers de test sur des copies figées de vrais fichiers), avec le lint oxlint et sans CI GitHub Actions.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md décrit une autre chaîne de tests pour carnet ou l'ajout d'une CI."
+      },
+      {
+       "affirmation": "Le travail en cours sur carnet porte sur des courbes de nuit dans l'onglet Stats (durée de sommeil avec seuil, SpO2) et sur des corrections de saisie.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne mentionne plus de travail en cours sur l'interface de carnet."
+      },
+      {
+       "affirmation": "carnet est le projet le plus actif de Sylvain et il y utilise Claude Code pour le développement.",
+       "source": "contexte:projet.carnet",
+       "releve_le": "2026-10-16",
+       "caduc_si": "CONTEXTE.md ne décrit plus carnet comme actif ou n'y mentionne plus Claude Code pour le développement."
+      }
+     ],
+     "raison": "section:projet.carnet"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Même usage que `/run` sur carnet : constater dans l'app lancée une correction de la PWA avant de la déployer avec `scripts/deploy.sh` ; résultat attendu : le comportement observé à l'écran, au-delà de `node --test`."
+     },
+     "raison": "section:projet.carnet"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Sur delta-desktop, un développeur Claude pourrait lancer `/verify` avant de livrer un changement de rendu pour confronter le Bureau lancé au critère visible fixé par Design ; résultat attendu : le comportement observé, en complément de la preuve au banc. Effet de bord : le `.claude/skills/verify/SKILL.md` qu'il écrit serait ensuite lancé avant chaque commit (2.1.286 ou plus), sauf avec `disable-model-invocation: true` : à relire avant de le commiter."
+     },
+     "raison": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.carnet": {
-     "sha1": "fd08c925758ef0c7d719d220bc4e8c67d1442f19",
-     "pourquoi": "PWA déployée par scripts/deploy.sh, tests node --test sans contrôle à l'écran"
+    "projet.delta-desktop": {
+     "sha1": "8f504cb798db7c8cdd5d126fc2cdd0f429d20969",
+     "pourquoi": "Une nouveauté de rendu du Bureau s'évalue sur un critère visible et une preuve au banc."
+    },
+    "methode.juger-design": {
+     "sha1": "adb514acbb67917045bb3ba63e4ddf050035a1d6",
+     "pourquoi": "Les équipes Design définissent les effets attendus avant la réception visuelle."
+    },
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Livraison en branche depuis un worktree, preuve au banc sur la révision livrée."
     }
    },
    "exemple_origine": "source",
    "provenance": [
     {
-     "affirmation": "/verify est un skill qui confirme qu'un changement de code fait ce qu'il doit en construisant l'app du projet, en la lançant et en observant le résultat, plutôt qu'en se fiant aux tests ou aux vérifications de types.",
+     "affirmation": "/verify confirme qu'un changement de code fait ce qu'il doit en construisant l'app du projet, en la lançant et en observant le résultat, plutôt qu'en se fiant aux tests ou aux vérifications de types.",
      "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-10-16",
-     "caduc_si": "Le skill /verify disparaît de la documentation ou ne construit et ne lance plus l'application."
+     "releve_le": "2026-12-18",
+     "caduc_si": "Le skill /verify disparaît de la page des commandes ou ne lance plus l'application."
     },
     {
-     "affirmation": "carnet est une PWA personnelle, hors ligne, mono-utilisateur, utilisée surtout sur iPhone, construite avec React 19, Vite, Tailwind v4 et Recharts, sans backend.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus carnet comme une PWA React/Vite sans backend."
+     "affirmation": "Sans recette enregistrée, /verify écrit ce qui a marché dans .claude/skills/verify/SKILL.md à la racine du dépôt ; ce skill enregistré remplace alors le /verify fourni.",
+     "source": "https://code.claude.com/docs/en/skills",
+     "releve_le": "2026-12-18",
+     "caduc_si": "La documentation change l'emplacement ou le rôle de la recette écrite par /verify."
     },
     {
-     "affirmation": "carnet est hébergé sur GitHub Pages (branche gh-pages) via scripts/deploy.sh, avec un service worker versionné.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus scripts/deploy.sh comme moyen de déploiement de carnet."
+     "affirmation": "Quand une session démarre avec un skill projet ou personnel nommé verify que Claude peut invoquer, les consignes de commit lui font lancer ce skill avant chaque commit, hors docs et tests (v2.1.286 ou plus).",
+     "source": "https://code.claude.com/docs/en/skills",
+     "releve_le": "2026-12-18",
+     "caduc_si": "La documentation retire ce lancement avant commit ou en change les conditions."
     },
     {
-     "affirmation": "Les tests de carnet passent par node --test (13 fichiers de test sur des copies figées de vrais fichiers), avec le lint oxlint et sans CI GitHub Actions.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md décrit une autre chaîne de tests pour carnet ou l'ajout d'une CI."
+     "affirmation": "Sur delta-desktop, une nouveauté de rendu ou d'interaction s'évalue à partir d'un critère visible et d'une preuve au banc.",
+     "source": "contexte:projet.delta-desktop",
+     "releve_le": "2026-12-18",
+     "caduc_si": "CONTEXTE.md change la façon d'évaluer une nouveauté de rendu du Bureau."
     },
     {
-     "affirmation": "Le travail en cours sur carnet porte sur des courbes de nuit dans l'onglet Stats (durée de sommeil avec seuil, SpO2) et sur des corrections de saisie.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne mentionne plus de travail en cours sur l'interface de carnet."
-    },
-    {
-     "affirmation": "carnet est le projet le plus actif de Sylvain et il y utilise Claude Code pour le développement.",
-     "source": "contexte:projet.carnet",
-     "releve_le": "2026-10-16",
-     "caduc_si": "CONTEXTE.md ne décrit plus carnet comme actif ou n'y mentionne plus Claude Code pour le développement."
+     "affirmation": "Les équipes Design définissent les effets attendus dans le Bureau et l'Univers 3D avant la réception visuelle.",
+     "source": "contexte:methode.juger-design",
+     "releve_le": "2026-12-18",
+     "caduc_si": "CONTEXTE.md ne confie plus aux équipes Design la définition des effets attendus."
     }
    ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude",
+     "chef-desktop",
+     "design-desktop-univers"
+    ],
+    "outil": "/verify",
+    "niveau": "surveiller",
+    "action": "Essayer `/verify` dans un worktree de delta-desktop avant de livrer un changement de rendu, puis relire tout `.claude/skills/verify/SKILL.md` écrit avant de le commiter.",
+    "commande": "/verify",
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-skills-whiteboard",
