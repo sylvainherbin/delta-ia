@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "commandes",
- "maj_le": "2026-12-17",
+ "maj_le": "2026-12-18",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -46,8 +46,8 @@
   "projet.veille-shopify",
   "usage.hors-machine"
  ],
- "total": 142,
- "commentees": 139,
+ "total": 143,
+ "commentees": 138,
  "entrees": [
   {
    "id": "claude-code-commandes-access",
@@ -6578,7 +6578,7 @@
    "nom": "/feedback",
    "gabarit": "complet",
    "description": "Envoie un retour produit sur Claude Code, avec le même dialogue et le même consentement que `/bug`. Sans argument, dans une session où Claude a rédigé des retours, ouvre la file des brouillons à relire, modifier, envoyer ou jeter.",
-   "description_source": "Send product feedback about Claude Code. Opens the same dialog as /bug, with the same consent step, sending rules, and mid-turn behavior. In sessions with Claude-drafted feedback, /feedback with no argument opens the drafts queue instead, where you review, edit, send, or discard the drafts Claude queued; the queue includes an option to write a new report in the dialog. With an argument, and for /bug always, the dialog opens directly",
+   "description_source": "Send product feedback about Claude Code. Opens the same dialog as /bug, with the same consent step, sending rules, and mid-turn behavior. For feedback drafts that Claude saved earlier, see SendFeedback tool behavior",
    "usage": "/feedback [report]",
    "usage_nature": "syntaxe",
    "exemple": "/feedback",
@@ -6595,11 +6595,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-10",
+   "maj_le": "2026-12-18",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6612,6 +6612,10 @@
     {
      "date": "2026-10-10",
      "changement": "exemple ajouté"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "2fa92cb8330a7a739ee1e983ca4f3cd5ea23e6ec",
@@ -8944,7 +8948,7 @@
    "nom": "/plan",
    "gabarit": "complet",
    "description": "Fait écrire à Claude un plan avant le travail, en mode plan ou dans une barre latérale ; une description en argument lance aussitôt la tâche. `/plan open` ouvre le plan de la session dans la barre latérale ou l'éditeur (session de terminal locale) ; l'ouvrir dans l'éditeur active aussi le mode plan. Depuis Claude Code 2.1.346, dans une session démarrée en plein écran dans un terminal d'au moins 110 colonnes, `/plan` ouvre la barre latérale et la session reste dans son mode de permission courant, modifications comprises.",
-   "description_source": "Have Claude write a plan before it starts the work, in plan mode or a sidebar. Pass an optional description to start with that task, for example /plan fix the auth bug. To open the session's plan in the sidebar or your editor, run /plan open in a local terminal session. Opening the plan in your editor also turns on plan mode",
+   "description_source": "Have Claude write a plan before it starts the work, in plan mode or a sidebar. Pass an optional description to start with that task, for example /plan fix the auth bug. To open the session's plan in the sidebar or your editor, run /plan open in a local terminal session. When /plan open uses your editor, Claude Code also turns on plan mode",
    "usage": "/plan [open|description]",
    "usage_nature": "syntaxe",
    "exemple": "/plan fix the auth bug",
@@ -8961,11 +8965,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-12-17",
+   "maj_le": "2026-12-18",
    "historique": [
     {
      "date": "2026-09-23",
@@ -9110,6 +9114,31 @@
     {
      "date": "2026-12-17",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Have Claude write a plan before it starts the work, in plan mode or a sidebar. Pass an optional description to start with that task, for example /plan fix the auth bug. To open the session's plan in the sidebar or your editor, run /plan open in a local terminal session. Opening the plan in your editor also turns on plan mode",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/plan [open|description]` fait écrire un plan avant le travail ; une description en argument lance la tâche, `/plan open` ouvre le plan dans la barre latérale ou l'éditeur en session de terminal locale.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-12-17",
+       "caduc_si": "La commande change de syntaxe, perd son argument optionnel ou disparaît de la documentation des commandes."
+      },
+      {
+       "affirmation": "Toute correction traite une cause établie par une mesure ou une ligne du code ; en cas de cause inconnue, la mission l'indique et poursuit le diagnostic.",
+       "source": "contexte:methode.travail",
+       "releve_le": "2026-12-17",
+       "caduc_si": "CONTEXTE.md change la règle de correction par une cause établie."
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
@@ -9120,21 +9149,7 @@
     }
    },
    "impact_equipe": null,
-   "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "`/plan [open|description]` fait écrire un plan avant le travail ; une description en argument lance la tâche, `/plan open` ouvre le plan dans la barre latérale ou l'éditeur en session de terminal locale.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-12-17",
-     "caduc_si": "La commande change de syntaxe, perd son argument optionnel ou disparaît de la documentation des commandes."
-    },
-    {
-     "affirmation": "Toute correction traite une cause établie par une mesure ou une ligne du code ; en cas de cause inconnue, la mission l'indique et poursuit le diagnostic.",
-     "source": "contexte:methode.travail",
-     "releve_le": "2026-12-17",
-     "caduc_si": "CONTEXTE.md change la règle de correction par une cause établie."
-    }
-   ]
+   "exemple_origine": "source"
   },
   {
    "id": "claude-code-commandes-plugin",
@@ -9534,6 +9549,49 @@
    "contexte_sections": {},
    "exemple_origine": "source",
    "impact_equipe": null
+  },
+  {
+   "id": "claude-code-commandes-project",
+   "produit": "claude-code",
+   "categorie": "commandes",
+   "nom": "/project",
+   "gabarit": "complet",
+   "description": "Rattache la session courante à un Project de claude.ai pour ses rapports d'usage : `/project [id|address|clear] [--save]`. Selon la documentation, la commande demande Claude Code 2.1.345 ou plus et la récupération des feature flags, et elle est en bêta sur les forfaits Enterprise.",
+   "description_source": "Set the claude.ai Project for this session's usage reports. Requires Claude Code v2.1.345 or later and feature-flag fetching. Available in beta on Enterprise plans, depending on your organization's data and compliance setup. See Set the claude.ai Project for a session",
+   "usage": "/project [id|address|clear] [--save]",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": "Enterprise (bêta), Claude Code 2.1.345 ou plus",
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "Réservée à Enterprise selon la page ; CONTEXTE.md ne décrit ni forfait Enterprise ni suivi d'usage par Project claude.ai."
+   },
+   "impact_equipe": null,
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/commands",
+     "libelle": "commands",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
+   "retiree": false,
+   "origine": "cc-commandes",
+   "groupe": "All commands",
+   "maj_le": "2026-12-18",
+   "historique": [
+    {
+     "date": "2026-12-18",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-18",
+     "changement": "commentée"
+    }
+   ]
   },
   {
    "id": "claude-code-commandes-radio",

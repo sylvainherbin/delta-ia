@@ -1,0 +1,493 @@
+{
+  "date": "2026-12-18",
+  "perimetre": "claude",
+  "agent": "claude-code",
+  "genere_le": "2026-12-18T03:02:49+00:00",
+  "contrat": "equipe-1",
+  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+  "synthese": "Compte et quotas : la page d'aide des forfaits d'usage supplémentaires (usage bundles) retire la grille de remise de 10, 20 et 30 % et le « jusqu'à 30 % » : la remise dépend désormais de la taille du forfait et du compte, et ne s'affiche qu'avant le paiement ; les plafonds mensuels d'achat remisé (2000 $ pour Pro, Max et Ultra, 3000 $ pour Team) restent. Le relevé de `rapports/usage.json` du 18/12 à 03 h 00 UTC donne Claude semaine à 98 % (remise à zéro le 20/12 à 16 h 00 UTC), au-dessus du seuil D71 : vérifie tes remises à zéro disponibles (Paramètres > Utilisation) avant d'économiser ; ChatGPT semaine est à 49 % (remise à zéro le 22/12 à 00 h 25 UTC) et la jauge de session 5 h n'est pas relevée. Claude Code 2.1.352, installée et à jour, ajoute `/code-review --stack` pour relire une branche et celles sur lesquelles elle repose, et corrige entre autres la reprise des agents de workflow après une remise à zéro de limite. Le reste (Sheets, Whiteboards, Motion, quick write, Enterprise Frontier Safeguards) concerne les apps Claude ou la plateforme et ne change rien aux projets de l'équipe.",
+  "sources_en_echec": [],
+  "elements": [
+    {
+      "id": "claude-aide-bundles-article",
+      "ids_bruts": [
+        "claude-aide-bundles-article"
+      ],
+      "produit": "claude",
+      "titre": "Forfaits d'usage supplémentaires : la grille de remise 10, 20 et 30 % disparaît, la remise varie selon la taille du forfait et le compte",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "revision": true,
+      "resume": "Page d'aide « Buy usage bundles », révisée. Retirés : la grille (50 $ payés 45 $, 250 $ payés 200 $, 1000 $ payés 700 $), « Bigger bundles save you more » et la formule « save up to 30% ». Ajoutés : les remises varient selon la taille du forfait et peuvent différer d'un compte à l'autre, la remise s'affiche avant le paiement, et sur Team certains écrans de configuration montrent le prix plein, la remise étant déduite au paiement. Inchangés : plafonds mensuels d'achat remisé (2000 $ pour Pro, Max et Ultra, 3000 $ pour l'ensemble d'une équipe Team, au-delà : aucune remise), solde unique valable dans Claude, Claude Code, Cowork et les produits tiers, achats non remboursables, forfaits qui ne remplacent pas l'usage inclus au forfait.",
+      "sources": [
+        {
+          "url": "https://support.claude.com/en/articles/14246112-buy-usage-bundles#buy-usage-bundles",
+          "libelle": "Buy usage bundles",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "fort",
+      "pour_toi": "Le « jusqu'à 30 % » devient une remise variable, propre à chaque compte et connue seulement avant le paiement : le coût des crédits achetés par forfait n'est plus calculable d'avance, et la page ne dit pas si les remises en cours changent. CONTEXTE.md dit que plusieurs comptes Claude participent au développement et que leurs limites et remises planifient le travail (`config.claude-code`). Le relevé de `rapports/usage.json` du 18/12 à 03 h 00 UTC donne Claude semaine à 98 % (remise à zéro le 20/12 à 16 h 00 UTC), au-dessus du seuil D71 : vérifie tes remises à zéro disponibles (Paramètres > Utilisation) avant d'économiser. Selon la page, les crédits ne s'appliquent qu'après dépassement des limites du forfait : si un compte les a activés, l'usage au-delà de la semaine passerait en crédits.",
+      "projets_concernes": [],
+      "action": {
+        "description": "Avant tout achat de forfait d'usage, lire la remise propre au compte, affichée avant paiement ; revérifier le 23/12/2026, aucune échéance publiée, que la page garde les plafonds mensuels de 2000 $ et de 3000 $.",
+        "etapes": [
+          "Ouvre `https://claude.ai/settings/usage` (Settings > Usage), clique « Buy usage credits », choisis une taille de forfait et lis la remise affichée sans confirmer l'achat ; résultat attendu : la remise du compte est visible avant paiement, sur un compte où les usage credits sont activés.",
+          "Revérifier le 23/12/2026 (aucune échéance publiée) la page `https://support.claude.com/en/articles/14246112-buy-usage-bundles` ; résultat attendu : plafonds de 2000 $ (Pro, Max, Ultra) et de 3000 $ (Team) inchangés."
+        ],
+        "effort": "5min"
+      },
+      "kb_refs": [],
+      "contexte_sections": {
+        "config.claude-code": {
+          "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+          "pourquoi": "Plusieurs comptes Claude servent au développement ; limites et remises planifient le travail."
+        }
+      },
+      "impact_equipe": {
+        "roles": [
+          "superviseur"
+        ],
+        "outil": "Forfaits d'usage supplémentaires Claude (usage bundles)",
+        "niveau": "agir",
+        "action": "Lire la remise du compte affichée avant paiement dans Settings > Usage > Buy usage credits sans confirmer l'achat, et revérifier la page le 23/12/2026 (aucune échéance publiée).",
+        "commande": null,
+        "url": "https://support.claude.com/en/articles/14246112-buy-usage-bundles#buy-usage-bundles"
+      }
+    },
+    {
+      "id": "claude-code-2.1.352",
+      "ids_bruts": [
+        "claude-code-2.1.352"
+      ],
+      "produit": "claude-code",
+      "titre": "Claude Code 2.1.352 : `/code-review --stack`, règles deny/ask sur un paramètre d'outil MCP, onglets `/diff` par dépôt, reprise des agents de workflow après une remise à zéro de limite",
+      "version": "2.1.352",
+      "date_publication": "2026-12-17",
+      "type": "nouveaute",
+      "resume": "Ajouts : `/code-review --stack` relit une branche et celles sur lesquelles elle repose en une exécution, constats groupés par branche (avec `--comment`, chaque constat va sur la pull request de sa branche) ; règles deny et ask sur un seul paramètre d'un outil MCP, par exemple `mcp__github__create_pull_request(repo:acme*)` ; onglets `/diff` pour chaque dépôt de la session, y compris ceux ajoutés par `/add-dir` ; `/fast` sur Claude Models on Google Cloud ; `OTEL_LOG_TOOL_NAMES` ; Rust dans la skill `/claude-api` ; avertissements de `/doctor` et `claude doctor` sur macOS (service de surveillance des fichiers trop gourmand, shell lent au démarrage). Correctifs : agents de workflow qui repartaient de zéro après une remise à zéro de limite, résultats de `claude -p` tronqués, sessions Claude Desktop qui écrasaient le compte connecté de `~/.claude.json` (un terminal ou VS Code pouvait passer sur un autre compte ou une autre organisation), message perdu après `/clear`, `claude purge` qui supprimait les sessions d'un projet au chemin voisin, transcriptions longues qui grossissaient de plusieurs gigaoctets. Changements : `/code-review` dans `claude -p` et VS Code, sur Opus 5.5 et Fable sous l'effort max, cherche les bugs manqués et masque les remarques mineures (`--include-nits`, `--include-pre-existing` les rétablit) ; le chemin des requêtes de modèle des forfaits payants derrière un proxy ou une autorité de certification personnalisée passe sous `/v1/messages/` (annoncé pour tous les forfaits payants à partir du 05/01/2027 : les règles de proxy doivent couvrir le préfixe `/v1/messages`) ; retrait de la connexion expérimentale `CLAUDE_CODE_ENABLE_XAA` pour les serveurs MCP ; deux changements incompatibles du runner auto-hébergé.",
+      "sources": [
+        {
+          "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21352",
+          "libelle": "Claude Code 2.1.352 — CHANGELOG.md",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "moyen",
+      "pour_toi": "Claude Code 2.1.352 est installée et à jour (`docs/data/versions.json`) : ces changements sont déjà actifs. CONTEXTE.md dit qu'un développeur livre une branche depuis son worktree et que le relecteur vérifie cette révision (`methode.missions`) : `/code-review --stack` relirait une branche avec celles sur lesquelles elle repose, utile si une livraison empile des branches non fusionnées, ce que CONTEXTE.md ne dit pas. Il dit aussi que plusieurs comptes Claude participent au développement (`config.claude-code`) : le correctif de `~/.claude.json` concerne un terminal qui partage la machine avec des sessions Claude Desktop, usage que CONTEXTE.md ne décrit pas, et celui des agents de workflow qui reprennent après une remise à zéro de limite répond à la priorité sur les limites (Claude semaine à 98 % au relevé du 18/12). Les étapes de veille Claude de la chaîne de nuit (`methode.chaine-nuit`) profitent du correctif des résultats tronqués de `claude -p`. Le connecteur de référence du dépôt est un serveur MCP (`config.claude-code.mcp`) : la règle par paramètre d'outil MCP pourrait le restreindre, sans paramètre documenté à citer aujourd'hui. Le préfixe `/v1/messages` ne vise que les sessions derrière un proxy, aucun n'est décrit dans CONTEXTE.md.",
+      "projets_concernes": [
+        "discipline"
+      ],
+      "action": {
+        "description": "Essayer `/code-review --stack` sur une branche de livraison qui repose sur une autre branche non fusionnée de discipline, avant de la remettre au banc.",
+        "etapes": [
+          "Commande : `/code-review --stack` ; essai : depuis le worktree d'un développeur Claude sur `discipline`, sur une branche de livraison empilée sur une autre branche non fusionnée, avant la remise au banc ; résultat attendu : les constats sont regroupés par branche et la branche empilée est relue avec sa base dans la même exécution."
+        ],
+        "effort": "30min"
+      },
+      "kb_refs": [
+        "claude-code-commandes-diff"
+      ],
+      "contexte_sections": {
+        "methode.missions": {
+          "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+          "pourquoi": "Branche livrée depuis un worktree, relecteur sur la révision livrée : cadre de `/code-review --stack`."
+        },
+        "config.claude-code": {
+          "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+          "pourquoi": "Plusieurs comptes Claude et limites qui planifient le travail : correctifs de compte et de reprise."
+        },
+        "methode.chaine-nuit": {
+          "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+          "pourquoi": "Passages Claude lancés par le minuteur à 04 h 00 : correctif des résultats de `claude -p`."
+        },
+        "config.claude-code.mcp": {
+          "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+          "pourquoi": "Connecteur de référence MCP consulté par les sessions : règles deny/ask par paramètre."
+        }
+      },
+      "impact_equipe": {
+        "roles": [
+          "dev-claude",
+          "relecteur-sonnet"
+        ],
+        "outil": "Claude Code",
+        "niveau": "agir",
+        "action": "Essayer `/code-review --stack` sur une branche de livraison empilée de discipline avant la remise au banc, et vérifier que les constats sont groupés par branche.",
+        "commande": "/code-review --stack",
+        "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21352"
+      }
+    },
+    {
+      "id": "claude-aide-index-19079163",
+      "ids_bruts": [
+        "claude-aide-index-19079163"
+      ],
+      "produit": "claude",
+      "titre": "Nouvel article d'aide : se connecter à d'autres applications avec Claude sur Team et Enterprise (bêta)",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Article d'aide : sur les forfaits Team et Enterprise, un utilisateur peut se connecter à une application avec son compte Claude (bêta). L'application reçoit un identifiant, la date et le mode de la dernière connexion à Claude et, si elle le demande, nom et adresse e-mail, mais ni conversations, ni projets, ni fichiers, ni mémoire, et elle ne peut pas utiliser ni facturer le forfait. Les propriétaires ne peuvent ni désactiver la fonction, ni limiter les applications, ni voir la liste ; retirer un utilisateur de l'organisation ne coupe pas ses liens. Aucune limite, aucun tarif ni aucune remise à zéro n'est concerné.",
+      "sources": [
+        {
+          "url": "https://support.claude.com/en/articles/19079163-sign-in-to-other-apps-with-claude-on-team-and-enterprise-plans",
+          "libelle": "Sign in to other apps with Claude on Team and Enterprise plans",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "x-2133656801111679125",
+      "ids_bruts": [
+        "x-2133656801111679125"
+      ],
+      "produit": "claude-code",
+      "titre": "Claude Code sur desktop répond aux messages pendant qu'il travaille (annoncé sur X)",
+      "version": null,
+      "date_publication": "2026-12-17",
+      "type": "nouveaute",
+      "resume": "@ClaudeDevs annonce que Claude Code sur l'app desktop peut répondre à un message pendant qu'il exécute une tâche, sans l'interrompre, en déploiement progressif avec mise à jour de l'app. Annoncé sur X, pas encore confirmé par la documentation.",
+      "sources": [
+        {
+          "url": "https://x.com/ClaudeDevs/status/2133656801111679125",
+          "libelle": "@ClaudeDevs — réponses pendant une tâche (desktop)",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "x-2133677663692947473",
+      "ids_bruts": [
+        "x-2133677663692947473"
+      ],
+      "produit": "claude-code",
+      "titre": "Guide de l'équipe Claude Code sur les sessions longues et la préparation d'un dépôt (annoncé sur X)",
+      "version": null,
+      "date_publication": "2026-12-17",
+      "type": "nouveaute",
+      "resume": "@ClaudeDevs renvoie vers un guide qui décrit comment le travail avec Claude Code change quand les sessions durent plus longtemps, et comment préparer un dépôt pour pouvoir se fier au résultat. Le post ne porte ni commande ni réglage, et la page du guide n'a pas été lue.",
+      "sources": [
+        {
+          "url": "https://x.com/ClaudeDevs/status/2133677663692947473",
+          "libelle": "@ClaudeDevs — sessions longues et préparation du dépôt",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "claude-platform-notes-2026-12-17",
+      "ids_bruts": [
+        "claude-platform-notes-2026-12-17",
+        "https://claude.com/blog/offer-zero-data-retention-with-enterprise-frontier-safeguards",
+        "x-2133640163351777650"
+      ],
+      "produit": "claude",
+      "titre": "Enterprise Frontier Safeguards : les entreprises agréées peuvent offrir la rétention zéro des données à leurs clients (bêta publique)",
+      "version": null,
+      "date_publication": "2026-12-17",
+      "type": "nouveaute",
+      "resume": "Les entreprises agréées qui bâtissent des produits sur la Claude Platform peuvent proposer à leurs clients éligibles la rétention zéro des données (ZDR) avec Enterprise Frontier Safeguards (EFS), en bêta publique. Jusqu'ici, la ZDR d'EFS ne couvrait que l'usage interne d'une entreprise. Le blog cite Claude Fable 5.2 comme exemple de modèle accessible avec ZDR et surveillance automatique des usages détournés.",
+      "sources": [
+        {
+          "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+          "libelle": "Claude Platform — notes de version",
+          "officielle": true
+        },
+        {
+          "url": "https://claude.com/blog/offer-zero-data-retention-with-enterprise-frontier-safeguards",
+          "libelle": "Offer zero data retention with Enterprise Frontier Safeguards to your eligible customers",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/claudeai/status/2133640163351777650",
+          "libelle": "@claudeai — ZDR avec EFS",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "claude-platform-notes-2026-11-24",
+      "ids_bruts": [
+        "claude-platform-notes-2026-11-24"
+      ],
+      "produit": "claude",
+      "titre": "Notes de la plateforme du 24/11 : API de contrôles de données (bêta) pour Enterprise Frontier Safeguards sur Google Cloud",
+      "version": null,
+      "date_publication": "2026-11-24",
+      "type": "nouveaute",
+      "resume": "Ajout de l'API de contrôles de données, en bêta : elle définit les buckets Cloud Storage et les clés Cloud KMS qu'Enterprise Frontier Safeguards utilise pour un projet sur l'Agent Platform de Google Cloud. Définir une clé ou un bucket demande l'accord d'Anthropic.",
+      "sources": [
+        {
+          "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+          "libelle": "Claude Platform — notes de version",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "claude-apps-notes-2026-12-17",
+      "ids_bruts": [
+        "claude-apps-notes-2026-12-17",
+        "https://claude.com/blog/talk-instead-of-type",
+        "x-2133624245741580689",
+        "x-2133624242889687348",
+        "x-2133624240683589660"
+      ],
+      "produit": "claude",
+      "titre": "Notes des apps Claude : Sheets, Whiteboards et Motion en disponibilité générale, quick write et traduction en direct en bêta",
+      "version": null,
+      "date_publication": "2026-12-17",
+      "type": "nouveaute",
+      "resume": "Claude Sheets et Claude Whiteboards sont en disponibilité générale, Claude Motion aussi sur Team et Enterprise ; les requêtes certifiées et le partage en direct de Claude Data sortent de la bêta ; Smart Reports MCP (bêta) permet aux administrateurs Enterprise de demander dans un chat comment l'organisation utilise Claude. Quick write (bêta, app desktop, Free, Pro, Max et Ultra) dicte dans d'autres applications sur macOS, Windows et Linux (X11) ; la traduction en direct est en bêta sur iPhone et Android pour Pro, Max et Ultra ; la dictée couvre 60 langues et le mode vocal 50.",
+      "sources": [
+        {
+          "url": "https://claude.com/changelog?product=claude",
+          "libelle": "Claude — notes de version des apps",
+          "officielle": true
+        },
+        {
+          "url": "https://claude.com/blog/talk-instead-of-type",
+          "libelle": "Talk instead of type with Claude in more apps and languages",
+          "officielle": true
+        },
+        {
+          "url": "https://x.com/claudeai/status/2133624240683589660",
+          "libelle": "@claudeai — quick write",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "claude-apps-notes-2026-12-16",
+      "ids_bruts": [
+        "claude-apps-notes-2026-12-16",
+        "claude-apps-notes-2026-12-14"
+      ],
+      "produit": "claude",
+      "titre": "Notes des apps des 16 et 14/12 révisées : comptes Google multiples, trois lignes retirées de la page du 14/12",
+      "version": null,
+      "date_publication": "2026-12-16",
+      "type": "nouveaute",
+      "revision": true,
+      "resume": "La note du 16/12 ajoute la connexion de plusieurs comptes Gmail, Google Calendar ou Google Drive dans un même chat. La note du 14/12 ne porte plus trois lignes : widget d'écran d'accueil créé par Claude, routeur de modèles Auto en bêta pour Enterprise, liens Claude Docs ouvrables sans compte ; la page n'annonce aucun retrait, et les lignes ont été couvertes les jours précédents.",
+      "sources": [
+        {
+          "url": "https://claude.com/changelog?product=claude",
+          "libelle": "Claude — notes de version des apps",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "https://claude.com/blog/the-path-to-an-ai-native-sdlc-where-and-how-to-start",
+      "ids_bruts": [
+        "https://claude.com/blog/the-path-to-an-ai-native-sdlc-where-and-how-to-start"
+      ],
+      "produit": "claude-code",
+      "titre": "Vers un cycle de développement natif IA : par où commencer (guide pour entreprises)",
+      "version": null,
+      "date_publication": "2026-12-17",
+      "type": "nouveaute",
+      "resume": "Article de bonnes pratiques, suite du guide sur le cycle de développement natif IA : il propose trois étapes (convenir d'objectifs, trouver le principal goulot, le lever avec une équipe) pour qu'une accélération à une étape ne soit pas freinée par une autre. Il ne porte ni commande ni réglage.",
+      "sources": [
+        {
+          "url": "https://claude.com/blog/the-path-to-an-ai-native-sdlc-where-and-how-to-start",
+          "libelle": "The path to an AI-native SDLC: where and how to start",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "https://claude.com/blog/how-teams-evaluate-new-models",
+      "ids_bruts": [
+        "https://claude.com/blog/how-teams-evaluate-new-models"
+      ],
+      "produit": "claude",
+      "titre": "Évaluer de nouveaux modèles : quatre bonnes pratiques de six équipes",
+      "version": null,
+      "date_publication": "2026-12-17",
+      "type": "nouveaute",
+      "resume": "Article de bonnes pratiques : six entreprises décrivent comment construire des évaluations à partir de travail réel et chercher l'équilibre entre qualité et coût, les benchmarks publics saturant (le blog cite 89,9 % de tâches résolues par Claude Opus 5.5 sur un sous-ensemble de SWE-bench Pro). Il ne porte ni commande ni réglage.",
+      "sources": [
+        {
+          "url": "https://claude.com/blog/how-teams-evaluate-new-models",
+          "libelle": "How to evaluate new models: four best practices from six teams",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "kb-claude-code-commandes-project",
+      "ids_bruts": [
+        "kb-claude-code-commandes-project",
+        "kb-claude-code-parametres-allowmobilesimulatortoolsoutsidesandbox",
+        "kb-claude-code-parametres-claude-code-mcp-tool-discovery"
+      ],
+      "produit": "claude-code",
+      "titre": "Base de référence : `/project`, `allowMobileSimulatorToolsOutsideSandbox` et `CLAUDE_CODE_MCP_TOOL_DISCOVERY` ajoutés",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Trois fiches ajoutées : `/project [id|address|clear] [--save]` rattache la session à un Project claude.ai pour ses rapports d'usage (bêta sur Enterprise, 2.1.345 ou plus) ; la clé `allowMobileSimulatorToolsOutsideSandbox` laisse Claude utiliser les outils du volet iOS Simulator de l'app desktop sous sandbox géré (app desktop v5.1231.0 ou plus, ignorée par la CLI) ; `CLAUDE_CODE_MCP_TOOL_DISCOVERY` (1 ou 0) indique aux serveurs MCP si tool search ou Code Mode est actif (2.1.333 ou plus).",
+      "sources": [
+        {
+          "url": "https://code.claude.com/docs/en/commands",
+          "libelle": "Claude Code — commandes",
+          "officielle": true
+        },
+        {
+          "url": "https://code.claude.com/docs/en/settings-reference#allowmobilesimulatortoolsoutsidesandbox",
+          "libelle": "Claude Code — référence des réglages",
+          "officielle": true
+        },
+        {
+          "url": "https://code.claude.com/docs/en/env-vars",
+          "libelle": "Claude Code — variables d'environnement",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-code-commandes-project",
+        "claude-code-parametres-allowmobilesimulatortoolsoutsidesandbox",
+        "claude-code-parametres-claude-code-mcp-tool-discovery"
+      ],
+      "contexte_sections": {},
+      "impact_equipe": null
+    }
+  ],
+  "ecartes": [
+    {
+      "id": "x-2133640119160598638",
+      "raison": "déjà couvert le 2026-12-17 (https://claude.com/blog/how-the-claude-code-team-uses-artifacts)"
+    },
+    {
+      "id": "x-2133613684727615524",
+      "raison": "post X sans rapport (podcast sur Claude Conjectures)"
+    },
+    {
+      "id": "x-2133613477864284239",
+      "raison": "post X sans rapport (biologie, avis de scientifiques)"
+    },
+    {
+      "id": "x-2133613476178256299",
+      "raison": "post X sans rapport (subventions de recherche en biologie)"
+    },
+    {
+      "id": "x-2133613474370683280",
+      "raison": "post X sans rapport (catalogue de conjectures de biologie)"
+    },
+    {
+      "id": "x-2133613472479064284",
+      "raison": "post X sans rapport (tests en laboratoire, biologie)"
+    },
+    {
+      "id": "x-2133613468846797158",
+      "raison": "post X sans rapport (biologie, gènes olfactifs du requin)"
+    },
+    {
+      "id": "x-2133613466539762175",
+      "raison": "post X sans rapport (biologie, édition d'ADN)"
+    },
+    {
+      "id": "x-2133613464740614466",
+      "raison": "post X sans rapport (biologie, codes génétiques)"
+    },
+    {
+      "id": "x-2133613462404436075",
+      "raison": "post X sans rapport (biologie, solidité des preuves)"
+    },
+    {
+      "id": "x-2133613460378243115",
+      "raison": "post X sans rapport (annonce de Claude Conjectures, biologie)"
+    },
+    {
+      "id": "https://www.anthropic.com/conjectures",
+      "raison": "application sectorielle hors sujet (catalogue de conjectures de biologie et subventions de recherche)"
+    },
+    {
+      "id": "https://claude.com/blog/how-t-mobile-uses-claude",
+      "raison": "retour d'expérience client sans rapport avec les outils ni les conditions d'usage"
+    }
+  ]
+}
