@@ -1,0 +1,293 @@
+{
+  "date": "2026-12-18",
+  "perimetre": "openai",
+  "agent": "codex",
+  "genere_le": "2026-12-18T04:13:08+01:00",
+  "synthese": "Compte et accès : le nouvel article Daybreak Red Team exige une habilitation du compte et de l’espace, sans annoncer de tarif ni de changement de quota. Codex CLI 0.179.0 corrige les approbations et l’isolation par liens symboliques et ajoute des outils de navigation ; le relevé local reste en 0.175.0. La base ajoute un paramètre de passerelle OAuth sans scénario d’usage établi pour l’équipe.",
+  "sources_en_echec": [],
+  "elements": [
+    {
+      "id": "openai-aide-index-docs-security-daybreak-red-team",
+      "ids_bruts": [
+        "openai-aide-index-docs-security-daybreak-red-team"
+      ],
+      "produit": "codex",
+      "titre": "Daybreak Red Team : accès requis sur le compte et l’espace de travail",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Un nouvel article décrit Daybreak Red Team dans l’application Codex : le compte ChatGPT et l’espace de travail doivent tous deux disposer de Daybreak Red access. Il décrit la revue d’une campagne avant son lancement ; aucun tarif, changement de quota ni date d’ouverture générale ne sont indiqués.",
+      "sources": [
+        {
+          "url": "https://learn.chatgpt.com/docs/security/daybreak-red-team",
+          "libelle": "openai-aide-index",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "fort",
+      "pour_toi": "L’accès à Daybreak Red Team exige une habilitation du compte et de l’espace de travail ; aucun relèvement ni abaissement des limites de l’équipe n’est établi. L’équipe réalise ses missions et relectures avec la CLI Codex : ce guide desktop ne prouve pas une disponibilité identique dans ce flux. Pour delta-ia, la disponibilité de ce parcours desktop reste donc à distinguer du flux CLI déclaré.",
+      "action": {
+        "description": "Revérifier le 19/12/2026, aucune échéance publiée : faire confirmer par l’administrateur de l’espace l’habilitation Daybreak Red du compte et de l’espace avant de retenir cet outil pour les audits de l’équipe.",
+        "etapes": [
+          "Consulter « Install the plugins » dans l’article et demander confirmation de l’accès alpha à l’administrateur de l’espace."
+        ],
+        "effort": "5min"
+      },
+      "projets_concernes": [],
+      "kb_refs": [
+        "codex-fonctionnalites-page-security"
+      ],
+      "contexte_sections": {
+        "config.codex": {
+          "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+          "pourquoi": "L’équipe utilise Codex CLI pour les missions et les relectures ; le guide porte sur l’application desktop."
+        }
+      },
+      "impact_equipe": {
+        "url": "https://learn.chatgpt.com/docs/security/daybreak-red-team",
+        "outil": "Daybreak Red Team",
+        "roles": [
+          "chef-dev"
+        ],
+        "niveau": "surveiller",
+        "action": "Faire confirmer l’habilitation du compte et de l’espace ; revérifier le 19/12/2026.",
+        "commande": null
+      }
+    },
+    {
+      "id": "rust-v0.179.0",
+      "ids_bruts": [
+        "rust-v0.179.0"
+      ],
+      "produit": "codex",
+      "titre": "Codex CLI 0.179.0 : isolation préservée, navigation et connexions réutilisées",
+      "version": "0.179.0",
+      "date_publication": "2026-12-17",
+      "type": "amelioration",
+      "resume": "La version ajoute `Ctrl+X` puis `o`, la copie par mouvements Vim et l’ouverture de liens avec `Enter` en sélection, les épingles de tâches Cloud, l’ouverture de fichiers depuis la barre latérale sous Linux, le dépliage des commandes groupées et la complétion de `/mcp login`. Les correctifs imposent une nouvelle approbation pour une reprise hors sandbox, préservent les restrictions de lecture seule via les liens symboliques, rétablissent MCP après certains échecs HTTP et corrigent les réponses Cloud dupliquées ; le démarrage évite des opérations Git redondantes et les appels réutilisent les connexions HTTP, sans mesure de gain sur l’équipe. Le détail ajoute aussi `--log-dir` à app-server, des indicateurs de sous-agents pour `codex exec` sans en donner la syntaxe, et signale les surcharges `-c` dépréciées sans préciser ici lesquelles.",
+      "sources": [
+        {
+          "url": "https://github.com/openai/codex/releases/tag/rust-v0.179.0",
+          "libelle": "codex-cli-releases",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "moyen",
+      "pour_toi": "L’équipe utilise Codex CLI pour les missions et relectures : le relevé du 18 décembre indique 0.175.0, antérieure à 0.179.0 et à ses correctifs de permissions. Pour relire delta-ia, le mode conversation seul conserve le brouillon, les mouvements Vim permettent de copier et `Enter` ouvre les liens ; les actions de fichiers Linux et le dépliage des commandes rendent les preuves plus accessibles. Les épingles concernent les tâches Cloud, dont l’usage courant n’est pas établi ; la complétion de `/mcp login` concerne les serveurs configurés, absents du relevé Codex de ce jour. Les gains annoncés sur le démarrage, Git et HTTP peuvent concerner les lancements de la chaîne de nuit, sans gain mesuré sur le coût du tic OPÉRER. Les nouveaux indicateurs de `codex exec` ne peuvent recevoir une commande d’essai précise à partir de cette seule note.",
+      "action": {
+        "description": "Exécute `codex --version` ; essai : dans une CLI 0.179.0 ouverte sur delta-ia, rédige un brouillon puis presse `Ctrl+X` et `o` ; résultat attendu : les deux panneaux latéraux se masquent et le brouillon reste présent.",
+        "etapes": [
+          "Le chef dev fait traiter l’écart de version de la CLI avant cet essai ; ce passage ne modifie pas l’installation.",
+          "En mode sélection, essayer la copie Vim et `Enter` sur un lien ; ouvrir un fichier du dépôt depuis le panneau Linux et déplier une commande groupée."
+        ],
+        "effort": "30min"
+      },
+      "projets_concernes": [],
+      "kb_refs": [
+        "codex-commandes-mcp",
+        "codex-commandes-codex-exec",
+        "codex-commandes-codex-app-server"
+      ],
+      "contexte_sections": {
+        "config.codex": {
+          "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+          "pourquoi": "La CLI est l’outil des missions et relectures, concernées par les correctifs de permissions et la navigation."
+        },
+        "methode.chaine-nuit": {
+          "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+          "pourquoi": "La chaîne lance des étapes Codex ; aucun gain local de démarrage n’a été mesuré."
+        },
+        "projet.delta-ia": {
+          "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+          "pourquoi": "Dépôt choisi pour l’essai du raccourci et des actions du transcript."
+        }
+      },
+      "impact_equipe": {
+        "url": "https://github.com/openai/codex/releases/tag/rust-v0.179.0",
+        "outil": "Codex CLI",
+        "roles": [
+          "chef-dev",
+          "mission-codex",
+          "relecteur-codex"
+        ],
+        "niveau": "agir",
+        "action": "Traiter l’écart 0.175.0 → 0.179.0 puis essayer le mode conversation seul sur delta-ia.",
+        "commande": "Ctrl+X puis o"
+      }
+    },
+    {
+      "id": "openai-status-01MA2FKGW2GF5JCKBP5WPB5PNC",
+      "ids_bruts": [
+        "openai-status-01MA2FKGW2GF5JCKBP5WPB5PNC"
+      ],
+      "produit": "chatgpt",
+      "titre": "ChatGPT : réponses interrompues le 17 décembre, incident résolu",
+      "version": null,
+      "date_publication": "2026-12-17",
+      "type": "correction",
+      "resume": "OpenAI déclare résolu un incident mineur sur certaines réponses ChatGPT pouvant se terminer prématurément le 17 décembre. Le relevé va de 17:08:10 à 18:25:41 UTC (18:08:10 à 19:25:41 Paris) ; la cause racine n’est pas publiée et aucun effet sur la CLI Codex n’est établi.",
+      "sources": [
+        {
+          "url": "https://status.openai.com/incidents/01MA2FKGW2GF5JCKBP5WPB5PNC",
+          "libelle": "openai-status",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "action": null,
+      "projets_concernes": [],
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": {
+        "url": "https://status.openai.com/incidents/01MA2FKGW2GF5JCKBP5WPB5PNC",
+        "outil": "chatgpt",
+        "roles": [],
+        "niveau": "sans_objet",
+        "action": null,
+        "commande": null
+      }
+    },
+    {
+      "id": "x-2133690825628688765",
+      "ids_bruts": [
+        "x-2133690825628688765"
+      ],
+      "produit": "chatgpt",
+      "titre": "Exa : recherche web agentique annoncée pour ChatGPT et Codex",
+      "version": null,
+      "date_publication": "2026-12-17",
+      "type": "nouveaute",
+      "resume": "OpenAI présente le plugin Exa comme un accès à la recherche web agentique dans ChatGPT et Codex : annoncé sur X, pas encore confirmé par la documentation consultée pendant ce passage. Le post cite aussi ATLAS, un banc d’évaluation de recherche web ; il ne fournit pas de commande ni de réglage utilisable dans la CLI de l’équipe.",
+      "sources": [
+        {
+          "url": "https://x.com/OpenAIDevs/status/2133690825628688765",
+          "libelle": "x-liste-openai",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "action": null,
+      "projets_concernes": [],
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": {
+        "url": "https://x.com/OpenAIDevs/status/2133690825628688765",
+        "outil": "chatgpt",
+        "roles": [],
+        "niveau": "sans_objet",
+        "action": null,
+        "commande": null
+      }
+    },
+    {
+      "id": "releasebot-87145",
+      "ids_bruts": [
+        "releasebot-87145"
+      ],
+      "produit": "chatgpt",
+      "titre": "ChatGPT : le relais réintroduit une mention de l’édition des plugins",
+      "version": null,
+      "date_publication": "2026-12-03",
+      "type": "amelioration",
+      "resume": "Ajoutée au relais des notes du 3 décembre : une synthèse mentionnant à nouveau l’édition directe des détails et skills des plugins, pour les utilisateurs autorisés, sans ouvrir de conversation. Retirée : la formulation précédente centrée uniquement sur Tax Checkup ; cette révision de la source tierce ne prouve ni un nouveau lancement ni un changement d’accès à l’édition déjà couverte le 6 décembre.",
+      "sources": [
+        {
+          "url": "https://releasebot.io/updates/openai/chatgpt",
+          "libelle": "releasebot-chatgpt",
+          "officielle": false
+        }
+      ],
+      "certitude": "rapporte",
+      "impact": "nul",
+      "pour_toi": null,
+      "action": null,
+      "projets_concernes": [],
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": {
+        "url": "https://releasebot.io/updates/openai/chatgpt",
+        "outil": "chatgpt",
+        "roles": [],
+        "niveau": "sans_objet",
+        "action": null,
+        "commande": null
+      },
+      "revision": true
+    },
+    {
+      "id": "kb-codex-parametres-model-providers-id-gateway-oauth-openai-delivery",
+      "ids_bruts": [
+        "kb-codex-parametres-model-providers-id-gateway-oauth-openai-delivery"
+      ],
+      "produit": "codex",
+      "titre": "Base Codex — paramètres : model_providers.<id>.gateway_oauth.openai_delivery",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Paramètres : la base ajoute `model_providers.<id>.gateway_oauth.openai_delivery`, dont l’usage extrait est cette clé et le type indiqué est table ; aucun exemple de valeur n’est fourni dans la fiche extraite.",
+      "sources": [
+        {
+          "url": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+          "libelle": "config-reference",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "faible",
+      "pour_toi": "delta-ia publie une référence commune des outils IA : cette ligne inventorie la nouvelle clé Codex, sans recommandation d’activation faute de passerelle OAuth déclarée dans les pratiques de l’équipe.",
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "codex-parametres-model-providers-id-gateway-oauth-openai-delivery"
+      ],
+      "contexte_sections": {
+        "config.codex": {
+          "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+          "pourquoi": "Décrit les usages CLI de l’équipe, sans passerelle OAuth personnalisée ; citation documentaire D44, sans adoption."
+        },
+        "projet.delta-ia": {
+          "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+          "pourquoi": "Delta-IA publie le catalogue de référence ; la ligne D44 inventorie la clé sans recommander son activation."
+        }
+      },
+      "impact_equipe": {
+        "url": "https://learn.chatgpt.com/docs/config-file/config-reference#configtoml",
+        "outil": "Codex CLI — passerelle OAuth",
+        "roles": [],
+        "niveau": "sans_objet",
+        "action": null,
+        "commande": null
+      }
+    }
+  ],
+  "ecartes": [
+    {
+      "id": "x-2133750215706571160",
+      "raison": "post X sans rapport : fonctions Dots pour Apple Watch, applications iPhone ou barre de menus Mac, sans flux correspondant déclaré pour l’équipe."
+    },
+    {
+      "id": "x-2133750214498587071",
+      "raison": "post X sans rapport : fonctions Dots pour Apple Watch, applications iPhone ou barre de menus Mac, sans flux correspondant déclaré pour l’équipe."
+    },
+    {
+      "id": "x-2133750213110321174",
+      "raison": "post X sans rapport : fonctions Dots pour Apple Watch, applications iPhone ou barre de menus Mac, sans flux correspondant déclaré pour l’équipe."
+    },
+    {
+      "id": "x-2133750211990425714",
+      "raison": "post X sans rapport : fonctions Dots pour Apple Watch, applications iPhone ou barre de menus Mac, sans flux correspondant déclaré pour l’équipe."
+    },
+    {
+      "id": "x-2133672576673026071",
+      "raison": "Rapport institutionnel d’impact ; aucune commande, fonctionnalité ou condition d’usage des outils de l’équipe annoncée dans l’extrait."
+    }
+  ],
+  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+  "contrat": "equipe-1"
+}
