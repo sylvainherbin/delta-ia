@@ -2952,16 +2952,16 @@
    "categorie": "skills",
    "nom": "/whiteboard",
    "gabarit": "complet",
-   "description": "Skill qui crée un tableau blanc à partir d'un brief sous la forme d'un artefact Claude Whiteboards (par exemple une carte de services) ; exige Claude Code 2.1.323 ou plus, une session où les artefacts sont disponibles et un compte où le modèle Whiteboards existe, sinon la commande n'apparaît pas.",
+   "description": "Skill qui crée un tableau blanc à partir d'un brief sous la forme d'un artefact Claude Whiteboards (par exemple une carte de services). Elle exige Claude Code 2.1.323 ou plus, une session où les artefacts sont disponibles et un compte où le modèle Whiteboards est actif ; sinon la commande n'apparaît pas et seul un Owner de l'organisation peut l'activer.",
    "description_source": "Skill. Make a new whiteboard from your brief as a Claude Whiteboards artifact, for example /whiteboard a service map of the checkout flow. Requires Claude Code v2.1.323 or later, a session where artifacts are available, and an account where the Whiteboards template is available. When your organization has that template off, the command doesn't appear, so ask an Owner to turn it on",
    "usage": "/whiteboard [brief]",
    "usage_nature": "syntaxe",
-   "exemple": "/whiteboard le cycle d'une mission OPÉRER, de BRIEF à CLOSE",
+   "exemple": "/whiteboard a service map of the checkout flow",
    "disponibilite": "Claude Code 2.1.323 ou plus ; session avec artefacts ; compte où le modèle Whiteboards existe",
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Tu utilises les artefacts et l'onglet Code de Claude Desktop pour construire la console : `/whiteboard` sur le cycle d'une mission OPÉRER (BRIEF à CLOSE) produirait un tableau blanc, ou n'apparaîtrait pas dans `/` si ton compte n'a pas le modèle Whiteboards."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun usage des artefacts ni des tableaux blancs dans le travail de l'équipe, qui emploie Claude Code en CLI."
    },
    "sources": [
     {
@@ -2971,21 +2971,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "methode.operer": {
-     "sha1": "425acd49cde7e0dfcd53b9c32b7bc485b64fa04f",
-     "pourquoi": "Cycle d'une mission OPÉRER : BRIEF, EN_COURS, A_RELIRE, OK, FUSIONNEE, POUSSEE, CLOSE."
-    },
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Claude Design et artefacts dans Claude Desktop en mode Claude Code, usage intensif déclaré."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI ; aucun usage d'artefacts ou de Whiteboards déclaré."
     }
    },
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-25",
+   "maj_le": "2026-12-19",
    "historique": [
     {
      "date": "2026-11-25",
@@ -2994,30 +2990,55 @@
     {
      "date": "2026-11-25",
      "changement": "commentée"
-    }
-   ],
-   "exemple_origine": "compose",
-   "provenance": [
-    {
-     "affirmation": "`/whiteboard [brief]` crée un artefact Claude Whiteboards ; il exige Claude Code 2.1.323 ou plus, une session où les artefacts sont disponibles et un compte où le modèle Whiteboards existe, sinon la commande n'apparaît pas.",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-11-25",
-     "caduc_si": "La page des commandes retire `/whiteboard` ou change ses conditions de disponibilité."
     },
     {
-     "affirmation": "Sylvain utilise les artefacts, et Claude Design depuis Claude Desktop en mode Claude Code, de façon intensive pour construire la console.",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-11-25",
-     "caduc_si": "Sylvain cesse d'utiliser Claude Desktop en mode Claude Code ou les artefacts."
+     "date": "2026-12-19",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/whiteboard [brief]` crée un artefact Claude Whiteboards ; il exige Claude Code 2.1.323 ou plus, une session où les artefacts sont disponibles et un compte où le modèle Whiteboards existe, sinon la commande n'apparaît pas.",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-11-25",
+       "caduc_si": "La page des commandes retire `/whiteboard` ou change ses conditions de disponibilité."
+      },
+      {
+       "affirmation": "Sylvain utilise les artefacts, et Claude Design depuis Claude Desktop en mode Claude Code, de façon intensive pour construire la console.",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-11-25",
+       "caduc_si": "Sylvain cesse d'utiliser Claude Desktop en mode Claude Code ou les artefacts."
+      },
+      {
+       "affirmation": "Le cycle d'une mission OPÉRER va de BRIEF à CLOSE par EN_COURS, A_RELIRE, OK, FUSIONNEE et POUSSEE.",
+       "source": "contexte:methode.operer",
+       "releve_le": "2026-11-25",
+       "caduc_si": "Le cycle d'une mission OPÉRER change."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
     },
     {
-     "affirmation": "Le cycle d'une mission OPÉRER va de BRIEF à CLOSE par EN_COURS, A_RELIRE, OK, FUSIONNEE et POUSSEE.",
-     "source": "contexte:methode.operer",
-     "releve_le": "2026-11-25",
-     "caduc_si": "Le cycle d'une mission OPÉRER change."
+     "date": "2026-12-19",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Tu utilises les artefacts et l'onglet Code de Claude Desktop pour construire la console : `/whiteboard` sur le cycle d'une mission OPÉRER (BRIEF à CLOSE) produirait un tableau blanc, ou n'apparaîtrait pas dans `/` si ton compte n'a pas le modèle Whiteboards."
+     },
+     "raison": "section:methode.operer"
+    },
+    {
+     "date": "2026-12-19",
+     "changement": "commentaire révisé"
     }
    ],
-   "impact_equipe": null
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /whiteboard",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-skills-workflow-authoring",
