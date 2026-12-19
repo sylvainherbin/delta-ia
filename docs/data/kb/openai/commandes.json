@@ -4621,7 +4621,7 @@
    "categorie": "commandes",
    "nom": "codex unarchive",
    "gabarit": "complet",
-   "description": "Restaure une session archivée désignée. Son transcript redevient accessible.",
+   "description": "Restaure une session interactive archivée, désignée par son identifiant ou son nom. Codex tente aussi de restaurer les sessions descendantes qu’elle a engendrées.",
    "description_source": "Restore an archived interactive session by session ID or session name. (maturité : Stable)",
    "usage": "codex unarchive <SESSION>",
    "usage_nature": "syntaxe",
@@ -4630,7 +4630,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucune session d’audit trading-sim précise à restaurer n’est identifiée ; un exemple avec un identifiant fictif serait inexécutable."
+    "pourquoi": "Aucune session archivée à restaurer n’est identifiée dans les missions ou relectures de l’équipe ; aucun essai concret n’est défini."
    },
    "sources": [
     {
@@ -4643,7 +4643,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Command overview",
-   "maj_le": "2026-10-12",
+   "maj_le": "2026-12-19",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4664,17 +4664,31 @@
     {
      "date": "2026-10-12",
      "changement": "exemple impossible"
+    },
+    {
+     "date": "2026-12-19",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Codex audite une spécification gelée et conserve ses verdicts dans des rapports."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI Codex sert aux missions de développement et aux relectures ; aucun usage de cette commande n’est déclaré."
     }
    },
    "exemple_impossible": "Aucune session réelle archivée à restaurer n’est identifiée pour remplir l’argument obligatoire.",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "Codex CLI",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#command-overview"
+   }
   },
   {
    "id": "codex-commandes-codex-update",
@@ -4990,7 +5004,7 @@
    "categorie": "commandes",
    "nom": "/copy",
    "gabarit": "complet",
-   "description": "Ouvre le choix d’une réponse, d’un bloc de code ou d’une citation à copier. Ctrl+O copie directement la dernière réponse terminée.",
+   "description": "Permet de choisir une réponse, un bloc de code ou une citation à copier. Ctrl+O copie directement la dernière réponse terminée.",
    "description_source": "Copy a response, code block, or quote. — Use Ctrl + O to copy the latest completed response without using the menu.",
    "usage": "/copy",
    "usage_nature": "syntaxe",
@@ -4999,7 +5013,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Les rapports d’audit trading-sim se transmettent comme fichiers ; aucun transfert par presse-papiers n’est décrit."
+    "pourquoi": "Le contexte des missions et relectures Codex ne décrit aucun besoin de copie par le presse-papiers ni scénario d’essai ciblé."
    },
    "sources": [
     {
@@ -5012,7 +5026,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-11-03",
+   "maj_le": "2026-12-19",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5045,21 +5059,31 @@
     {
      "date": "2026-11-03",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-19",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Codex est piloté sous tmux via remote control."
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Les rapports d’audit doivent rester vérifiables."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI Codex sert aux missions de développement et aux relectures ; aucun usage de cette commande n’est déclaré."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "Codex CLI",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-daemon",
@@ -5177,16 +5201,16 @@
    "categorie": "commandes",
    "nom": "/daybreak",
    "gabarit": "complet",
-   "description": "Active ou désactive Daybreak lorsque le compte et le modèle disposent d’un programme cyber approuvé chez OpenAI. Le choix s’applique au fil actuel et devient le défaut des futurs fils.",
+   "description": "Active ou désactive Daybreak lorsque le compte et le modèle disposent de cet accès chez OpenAI. Le choix s’applique au fil courant et devient le défaut des futurs fils.",
    "description_source": "Toggle Daybreak when your account and model are eligible. — Use an approved cyber access program for a chat.",
    "usage": "/daybreak",
    "usage_nature": "syntaxe",
    "exemple": "/daybreak",
-   "disponibilite": "Compte et modèle éligibles Daybreak",
+   "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Le profil securite ne prouve pas l’éligibilité Daybreak ; la commande enregistre aussi un défaut pour les futurs fils, sans besoin de changement déclaré."
+    "pourquoi": "Le contexte ne documente ni accès Daybreak ni besoin de changement pour les missions Codex ; la commande enregistre aussi un défaut pour les futurs fils."
    },
    "sources": [
     {
@@ -5196,17 +5220,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Codex est piloté sous tmux via remote control."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI Codex sert aux missions de développement et aux relectures ; aucun usage de cette commande n’est déclaré."
     }
    },
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-11-03",
+   "maj_le": "2026-12-19",
    "historique": [
     {
      "date": "2026-11-03",
@@ -5215,10 +5239,24 @@
     {
      "date": "2026-11-03",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-19",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "Codex CLI",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-debug-config",
@@ -5388,7 +5426,7 @@
    "categorie": "commandes",
    "nom": "/delete",
    "gabarit": "complet",
-   "description": "Supprime définitivement le transcript de la session et ses sessions descendantes. La commande est indisponible pendant un tour actif ou dans une conversation secondaire.",
+   "description": "Supprime définitivement le transcript de la session courante, ses conversations secondaires sauvegardées et ses sessions descendantes. La commande est indisponible pendant un tour actif ou dans une conversation secondaire.",
    "description_source": "Permanently delete the current session. — Remove the transcript and descendant sessions when archiving isn’t enough.",
    "usage": "/delete",
    "usage_nature": "syntaxe",
@@ -5397,7 +5435,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Les audits trading-sim conservent des traces ; cette suppression définitive des transcripts et descendants ne répond pas à cet usage."
+    "pourquoi": "La chaîne de livraison de l’équipe s’appuie sur des preuves ; aucun besoin de suppression définitive des transcripts et descendants n’est déclaré."
    },
    "sources": [
     {
@@ -5410,7 +5448,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-14",
+   "maj_le": "2026-12-19",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5431,17 +5469,31 @@
     {
      "date": "2026-10-14",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-19",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Audits formels et rapports conservés."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "La livraison repose sur une révision vérifiée et sur des preuves de banc et de relecture."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "Codex CLI",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-diff",
@@ -5655,7 +5707,7 @@
    "categorie": "commandes",
    "nom": "/experimental",
    "gabarit": "complet",
-   "description": "Ouvre les fonctions expérimentales du TUI, dont Network proxy et Prevent sleep while running. Les choix sont enregistrés dans la configuration et peuvent exiger un redémarrage de Codex.",
+   "description": "Ouvre les fonctions expérimentales du TUI, dont Network proxy et Prevent sleep while running. Les choix sont enregistrés dans la configuration et appliqués au redémarrage.",
    "description_source": "Toggle experimental features. — Enable options such as Network proxy or Prevent sleep while running.",
    "usage": "/experimental",
    "usage_nature": "syntaxe",
@@ -5664,7 +5716,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucun besoin précis ne justifie ces options expérimentales ; les choix persistent dans la configuration et peuvent nécessiter un redémarrage."
+    "pourquoi": "Aucun essai précis de ces fonctions n’est rattaché aux missions ou relectures de l’équipe ; les choix persistent dans la configuration et peuvent imposer un redémarrage."
    },
    "sources": [
     {
@@ -5677,7 +5729,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-12",
+   "maj_le": "2026-12-19",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5698,17 +5750,31 @@
     {
      "date": "2026-10-12",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-19",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "348415614e356a98053a789013951fce3ceb4a3f",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Codex est utilisé dans la CLI sous tmux, avec pilotage depuis l’iPhone."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI Codex sert aux missions de développement et aux relectures ; aucun usage de cette commande n’est déclaré."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "Codex CLI",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-export",
@@ -5874,7 +5940,7 @@
    "categorie": "commandes",
    "nom": "/feedback",
    "gabarit": "complet",
-   "description": "Ouvre le formulaire de retour et permet de choisir l’inclusion des journaux. Dans l’éditeur de note d’une connexion locale, Ctrl+S enregistre un ZIP de diagnostic et affiche son chemin au lieu de soumettre le retour, même si les envois sont interdits.",
+   "description": "Ouvre un formulaire de retour avec choix de la catégorie et de l’inclusion des journaux. Dans l’éditeur de note d’une connexion locale, Ctrl+S enregistre un ZIP de diagnostic et affiche son chemin, même si les envois sont interdits.",
    "description_source": "Send feedback or save a diagnostic ZIP. — Report issues or share diagnostics with support.",
    "usage": "/feedback",
    "usage_nature": "syntaxe",
@@ -5883,7 +5949,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucun bug Codex reproductible nécessitant un diagnostic n’est décrit pour les audits trading-sim ; réserver cette commande à un incident identifié."
+    "pourquoi": "Aucun incident Codex nécessitant un retour ou un diagnostic n’est identifié dans le contexte des missions et relectures de l’équipe."
    },
    "sources": [
     {
@@ -5896,7 +5962,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-11-17",
+   "maj_le": "2026-12-19",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5917,17 +5983,31 @@
     {
      "date": "2026-11-17",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-19",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Codex est utilisé pour auditer en CLI sous tmux."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI Codex sert aux missions de développement et aux relectures ; aucun usage de cette commande n’est déclaré."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "Codex CLI",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-fork",
@@ -6181,16 +6261,16 @@
    "categorie": "commandes",
    "nom": "/hooks",
    "gabarit": "complet",
-   "description": "`/hooks` affiche les hooks de cycle de vie et permet de faire confiance à un handler, de le désactiver ou de le réactiver. Les hooks gérés apparaissent comme tels et ne peuvent pas être désactivés depuis ce navigateur utilisateur.",
+   "description": "Affiche les hooks de cycle de vie et permet d’inspecter leurs handlers, de leur faire confiance ou de les désactiver et réactiver. Les hooks gérés ne peuvent pas être désactivés depuis ce navigateur utilisateur.",
    "description_source": "View and manage lifecycle hooks. — Inspect configured hooks, trust new or changed hooks, or disable non-managed hooks before they run.",
    "usage": "/hooks",
    "usage_nature": "syntaxe",
    "exemple": "/hooks",
    "disponibilite": null,
-   "statut_usage": "non_utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Le relevé actuel constate l'absence de hooks Codex, tandis que les gestes répétés passent par les scripts de Delta ; aucun handler existant ne demande une gestion avec `/hooks`."
+    "pourquoi": "Le contexte actuel ne décrit aucun hook Codex à gérer ni essai ciblé pour les missions ou les relectures ; leur présence reste inconnue."
    },
    "sources": [
     {
@@ -6203,7 +6283,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-09",
+   "maj_le": "2026-12-19",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6228,17 +6308,31 @@
     {
      "date": "2026-10-09",
      "changement": "exemple ajouté"
+    },
+    {
+     "date": "2026-12-19",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "78e53aace0a24f2de1b71f74c402b68ab64c6e23",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Le relevé du 07/10 constate un seul hook Claude PermissionDenied et aucun hook Codex."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI Codex sert aux missions de développement et aux relectures ; aucun usage de cette commande n’est déclaré."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "Codex CLI",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-ide",
@@ -6678,7 +6772,7 @@
    "categorie": "commandes",
    "nom": "/init",
    "gabarit": "complet",
-   "description": "Génère un squelette `AGENTS.md` dans le répertoire courant. Le fichier sert ensuite d'instructions persistantes pour le dépôt ou un sous-répertoire.",
+   "description": "Génère un squelette AGENTS.md dans le répertoire courant. Le fichier peut ensuite être relu, adapté et versionné pour donner des instructions persistantes au dépôt ou au sous-répertoire.",
    "description_source": "Generate an AGENTS.md scaffold in the current directory. — Capture persistent instructions for the repository or subdirectory you’re working in.",
    "usage": "/init",
    "usage_nature": "syntaxe",
@@ -6687,7 +6781,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "trading-sim n’a volontairement pas d’AGENTS.md et carnet possède déjà ce fichier ; `/init` créerait des instructions persistantes sans besoin déclaré."
+    "pourquoi": "Aucun dépôt de l’équipe n’est désigné comme nécessitant un nouveau squelette AGENTS.md ; la commande créerait un fichier d’instructions persistantes sans besoin établi."
    },
    "sources": [
     {
@@ -6700,7 +6794,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-12",
+   "maj_le": "2026-12-19",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6717,25 +6811,31 @@
     {
      "date": "2026-10-12",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-19",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "348415614e356a98053a789013951fce3ceb4a3f",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Codex est utilisé dans la CLI sous tmux, avec pilotage depuis l’iPhone."
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Les audits conservent des preuves dans des rapports et utilisent le dépôt local."
-    },
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "L’absence d’AGENTS.md dans trading-sim est volontaire."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI Codex sert aux missions de développement et aux relectures ; aucun usage de cette commande n’est déclaré."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "Codex CLI",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-keymap",
@@ -6743,7 +6843,7 @@
    "categorie": "commandes",
    "nom": "/keymap",
    "gabarit": "complet",
-   "description": "Affiche et modifie les raccourcis clavier du TUI Codex. Les liaisons personnalisées sont enregistrées dans `tui.keymap` de `config.toml`.",
+   "description": "Affiche et modifie les raccourcis clavier du TUI Codex. Les liaisons personnalisées sont enregistrées dans tui.keymap du fichier config.toml.",
    "description_source": "Remap TUI keyboard shortcuts. — Inspect and persist custom shortcut bindings in config.toml .",
    "usage": "/keymap",
    "usage_nature": "syntaxe",
@@ -6752,7 +6852,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucun conflit de raccourcis TUI n’est décrit ; `/keymap` enregistrerait des liaisons personnalisées dans `config.toml` sans essai ciblé."
+    "pourquoi": "Aucun conflit de raccourcis n’est décrit pour les missions ou relectures Codex ; la commande enregistrerait des liaisons persistantes sans essai ciblé."
    },
    "sources": [
     {
@@ -6765,7 +6865,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Built-in slash commands",
-   "maj_le": "2026-10-12",
+   "maj_le": "2026-12-19",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6782,17 +6882,31 @@
     {
      "date": "2026-10-12",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-19",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "348415614e356a98053a789013951fce3ceb4a3f",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Codex est utilisé dans la CLI sous tmux, avec pilotage depuis l’iPhone."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI Codex sert aux missions de développement et aux relectures ; aucun usage de cette commande n’est déclaré."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "Codex CLI",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-local",
@@ -6800,7 +6914,7 @@
    "categorie": "commandes",
    "nom": "/local",
    "gabarit": "complet",
-   "description": "La commande demande l’exécution de la conversation dans l’espace de travail local. La fiche ne fournit pas d’options ni de procédure de basculement supplémentaires.",
+   "description": "Demande l’exécution de la conversation dans l’espace de travail local. La fiche ne précise pas d’option supplémentaire pour ce basculement.",
    "description_source": "Run the chat in your local workspace.",
    "usage": "/local",
    "usage_nature": "syntaxe",
@@ -6809,7 +6923,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Les audits Codex portent déjà sur les dépôts locaux ; aucun basculement vers le mode local n’est demandé par le contexte."
+    "pourquoi": "Aucun besoin de basculement de conversation vers l’espace local n’est décrit pour les missions et relectures Codex de l’équipe."
    },
    "sources": [
     {
@@ -6822,7 +6936,7 @@
    "retiree": false,
    "origine": "oa-cli",
    "groupe": "Available slash commands",
-   "maj_le": "2026-10-12",
+   "maj_le": "2026-12-19",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6847,21 +6961,31 @@
     {
      "date": "2026-10-12",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-19",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "348415614e356a98053a789013951fce3ceb4a3f",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.interface": {
-     "sha1": "7eb749e4dc132ac2d595114af8f72069c77953dd",
-     "pourquoi": "Codex est utilisé dans la CLI sous tmux, avec pilotage depuis l’iPhone."
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Les audits conservent des preuves dans des rapports et utilisent le dépôt local."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "La CLI Codex sert aux missions de développement et aux relectures ; aucun usage de cette commande n’est déclaré."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "mission-codex",
+     "relecteur-codex"
+    ],
+    "outil": "Codex CLI",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#available-slash-commands"
+   }
   },
   {
    "id": "codex-commandes-logout",
