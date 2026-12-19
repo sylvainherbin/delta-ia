@@ -2579,8 +2579,8 @@
   },
   {
    "categorie": "commandes",
-   "description_source": "Send product feedback about Claude Code. Opens the same dialog as /bug, with the same consent step, sending rules, and mid-turn behavior. In sessions with Claude-drafted feedback, /feedback with no argument opens the drafts queue instead, where you review, edit, send, or discard the drafts Claude queued; the queue includes an option to write a new report in the dialog. With an argument, and for /bug always, the dialog opens directly",
-   "empreinte": "582eb1c07a3f215ec23d742b183cf08db6b3a550c708bc161dbb90883c5612da",
+   "description_source": "Send product feedback about Claude Code. Opens the same dialog as /bug, with the same consent step, sending rules, and mid-turn behavior. For feedback drafts that Claude saved earlier, see SendFeedback tool behavior",
+   "empreinte": "4a8a30873506b5beeeb33c1c360ef3ce4ff97dab5214392d851e0d96512e0724",
    "gabarit": "complet",
    "groupe": "All commands",
    "id": "claude-code-commandes-feedback",
@@ -2602,14 +2602,7 @@
      "en": {
       "origine": "description_source",
       "statut": "source",
-      "texte": "Send product feedback about Claude Code. Opens the same dialog as /bug, with the same consent step, sending rules, and mid-turn behavior. In sessions with Claude-drafted feedback, /feedback with no argument opens the drafts queue instead, where you review, edit, send, or discard the drafts Claude queued; the queue includes an option to write a new report in the dialog. With an argument, and for /bug always, the dialog opens directly"
-     },
-     "fr": {
-      "de": "en",
-      "glossaire": "r1",
-      "source_sha256": "da4830360badc9bd9f329ab166608a183e896120116eefbe0098baaae4ec53f6",
-      "statut": "automatique",
-      "texte": "Envoyer un retour sur le produit concernant Claude Code. Ouvre la même boîte de dialogue que /bug, avec la même étape de consentement, les mêmes règles d'envoi et le même comportement en cours de tour. Dans les sessions avec des retours rédigés par Claude, /feedback sans argument ouvre plutôt la file des brouillons, où l'on examine, modifie, envoie ou supprime les brouillons mis en file par Claude ; la file comporte une option pour rédiger un nouveau rapport dans la boîte de dialogue. Avec un argument, et pour /bug dans tous les cas, la boîte de dialogue s'ouvre directement"
+      "texte": "Send product feedback about Claude Code. Opens the same dialog as /bug, with the same consent step, sending rules, and mid-turn behavior. For feedback drafts that Claude saved earlier, see SendFeedback tool behavior"
      }
     }
    },
@@ -3473,8 +3466,8 @@
   },
   {
    "categorie": "commandes",
-   "description_source": "Have Claude write a plan before it starts the work, in plan mode or a sidebar. Pass an optional description to start with that task, for example /plan fix the auth bug. To open the session's plan in the sidebar or your editor, run /plan open in a local terminal session. Opening the plan in your editor also turns on plan mode",
-   "empreinte": "3bc5bf167dd4571914e74e8a84ada70050594fcac6ce4bc9b40246e5ecf1a644",
+   "description_source": "Have Claude write a plan before it starts the work, in plan mode or a sidebar. Pass an optional description to start with that task, for example /plan fix the auth bug. To open the session's plan in the sidebar or your editor, run /plan open in a local terminal session. When /plan open uses your editor, Claude Code also turns on plan mode",
+   "empreinte": "7e6502912ac985357771bbf00b5e02ca5eb18250e6894724d83bf2f66ffc7b46",
    "gabarit": "complet",
    "groupe": "All commands",
    "id": "claude-code-commandes-plan",
@@ -3496,7 +3489,7 @@
      "en": {
       "origine": "description_source",
       "statut": "source",
-      "texte": "Have Claude write a plan before it starts the work, in plan mode or a sidebar. Pass an optional description to start with that task, for example /plan fix the auth bug. To open the session's plan in the sidebar or your editor, run /plan open in a local terminal session. Opening the plan in your editor also turns on plan mode"
+      "texte": "Have Claude write a plan before it starts the work, in plan mode or a sidebar. Pass an optional description to start with that task, for example /plan fix the auth bug. To open the session's plan in the sidebar or your editor, run /plan open in a local terminal session. When /plan open uses your editor, Claude Code also turns on plan mode"
      }
     }
    },
@@ -3689,6 +3682,38 @@
     }
    },
    "usage": "/privacy-settings",
+   "usage_nature": "syntaxe"
+  },
+  {
+   "categorie": "commandes",
+   "description_source": "Set the claude.ai Project for this session's usage reports. Requires Claude Code v2.1.345 or later and feature-flag fetching. Available on Enterprise plans, depending on your organization's data and compliance setup. See Set the claude.ai Project for a session",
+   "empreinte": "59ded838545ab8216eac7019967f4a35c1cce562b56ba52552551727ded86d36",
+   "gabarit": "complet",
+   "groupe": "All commands",
+   "id": "claude-code-commandes-project",
+   "identite": "kb:claude:claude-code-commandes-project",
+   "nom": "/project",
+   "origine": "cc-commandes",
+   "produit": "claude-code",
+   "retiree": false,
+   "sources": [
+    {
+     "libelle": "commands",
+     "officielle": true,
+     "url": "https://code.claude.com/docs/en/commands"
+    }
+   ],
+   "systemes": null,
+   "textes": {
+    "description": {
+     "en": {
+      "origine": "description_source",
+      "statut": "source",
+      "texte": "Set the claude.ai Project for this session's usage reports. Requires Claude Code v2.1.345 or later and feature-flag fetching. Available on Enterprise plans, depending on your organization's data and compliance setup. See Set the claude.ai Project for a session"
+     }
+    }
+   },
+   "usage": "/project [id|address|clear] [--save]",
    "usage_nature": "syntaxe"
   },
   {
@@ -4665,8 +4690,8 @@
   },
   {
    "categorie": "commandes",
-   "description_source": "Choose up to five of your admin's tags for this session's usage reports. Run /tags alone to pick from a list. Available in beta on Enterprise plans, depending on your organization's data and compliance setup. Requires Claude Code v2.1.345 or later, a claude.ai sign-in, feature-flag fetching, and a tag with predefined values that's Optional or Required for Chats and sessions. Not available in cloud sessions",
-   "empreinte": "73deafcd912607495842ecc43374e3f0bbe211e144a918ca8517daa41b75cb9e",
+   "description_source": "Choose up to five of your admin's tags for this session's usage reports. Run /tags alone to pick from a list. Available on Enterprise plans, depending on your organization's data and compliance setup. Requires Claude Code v2.1.345 or later, a claude.ai sign-in, feature-flag fetching, and a tag with predefined values that's Optional or Required for Chats and sessions. Not available in cloud sessions",
+   "empreinte": "91860308c04186cd716c0918de2251a93f3a3ea6012c4278f49129d7315ff3ba",
    "gabarit": "complet",
    "groupe": "All commands",
    "id": "claude-code-commandes-tags",
@@ -4688,7 +4713,7 @@
      "en": {
       "origine": "description_source",
       "statut": "source",
-      "texte": "Choose up to five of your admin's tags for this session's usage reports. Run /tags alone to pick from a list. Available in beta on Enterprise plans, depending on your organization's data and compliance setup. Requires Claude Code v2.1.345 or later, a claude.ai sign-in, feature-flag fetching, and a tag with predefined values that's Optional or Required for Chats and sessions. Not available in cloud sessions"
+      "texte": "Choose up to five of your admin's tags for this session's usage reports. Run /tags alone to pick from a list. Available on Enterprise plans, depending on your organization's data and compliance setup. Requires Claude Code v2.1.345 or later, a claude.ai sign-in, feature-flag fetching, and a tag with predefined values that's Optional or Required for Chats and sessions. Not available in cloud sessions"
      }
     }
    },
@@ -5226,9 +5251,9 @@
   }
  ],
  "famille": "kb",
- "maj_le": "2026-12-17",
+ "maj_le": "2026-12-19",
  "perimetre": "claude",
  "schema": "delta.commun",
  "schema_version": 1,
- "total": 142
+ "total": 143
 }
