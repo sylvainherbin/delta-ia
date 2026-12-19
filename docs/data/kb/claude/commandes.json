@@ -47,7 +47,7 @@
   "usage.hors-machine"
  ],
  "total": 143,
- "commentees": 137,
+ "commentees": 142,
  "entrees": [
   {
    "id": "claude-code-commandes-access",
@@ -8963,7 +8963,7 @@
    "categorie": "commandes",
    "nom": "/plan",
    "gabarit": "complet",
-   "description": "Fait écrire à Claude un plan avant le travail, en mode plan ou dans une barre latérale ; une description en argument lance aussitôt la tâche. `/plan open` ouvre le plan de la session dans la barre latérale ou l'éditeur (session de terminal locale) ; l'ouvrir dans l'éditeur active aussi le mode plan. Depuis Claude Code 2.1.346, dans une session démarrée en plein écran dans un terminal d'au moins 110 colonnes, `/plan` ouvre la barre latérale et la session reste dans son mode de permission courant, modifications comprises.",
+   "description": "Fait écrire à Claude un plan avant le travail, en mode plan ou dans une barre latérale ; une description en argument lance aussitôt la tâche (`/plan fix the auth bug`). `/plan open` ouvre le plan de la session dans la barre latérale ou l'éditeur (session de terminal locale), et l'ouverture dans l'éditeur active aussi le mode plan. Depuis Claude Code 2.1.346, une session démarrée en plein écran dans un terminal d'au moins 110 colonnes ouvre le plan dans une barre latérale et garde son mode de permission courant.",
    "description_source": "Have Claude write a plan before it starts the work, in plan mode or a sidebar. Pass an optional description to start with that task, for example /plan fix the auth bug. To open the session's plan in the sidebar or your editor, run /plan open in a local terminal session. When /plan open uses your editor, Claude Code also turns on plan mode",
    "usage": "/plan [open|description]",
    "usage_nature": "syntaxe",
@@ -8972,7 +8972,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Une correction doit partir d'une cause établie par une mesure : au début d'une mission de correction, `/plan` suivi du but ferait écrire la démarche avant le travail ; attendu : un plan qui cite la cause mesurée ou annonce la suite du diagnostic. Effet de bord : avec la barre latérale, Claude peut modifier pendant qu'il planifie ; pour planifier sans rien modifier, lancer `claude --permission-mode plan`."
+    "pourquoi": "Toute correction part d'une cause établie : en début de mission de correction, `/plan` suivi du but ferait écrire la démarche avant le travail ; attendu, un plan qui cite la cause mesurée ou annonce la suite du diagnostic. Effet de bord : avec la barre latérale, Claude peut modifier pendant qu'il planifie ; pour planifier sans éditer par les outils de fichier, lancer `claude --permission-mode plan`."
    },
    "sources": [
     {
@@ -8981,11 +8981,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-12-18",
+   "maj_le": "2026-12-19",
    "historique": [
     {
      "date": "2026-09-23",
@@ -9155,17 +9155,79 @@
       }
      ],
      "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-19",
+     "changement": "commentée"
+    },
+    {
+     "date": "2026-12-19",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Toute correction part d'une cause établie : au début d'une mission de correction, `/plan` suivi du but ferait écrire la démarche avant le travail ; attendu, un plan qui cite la cause mesurée ou annonce la suite du diagnostic. Effet de bord : avec la barre latérale, Claude peut modifier pendant qu'il planifie, et même en mode plan une commande shell peut changer des fichiers ; pour planifier sans éditer par les outils de fichier, lancer `claude --permission-mode plan`."
+     },
+     "raison": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-19",
+     "changement": "commentaire révisé"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "methode.travail": {
      "sha1": "d7ae52a8fbc2956e4c6a09e49ca30dbe889af42a",
-     "pourquoi": "Toute correction traite une cause établie par une mesure ou une ligne du code."
+     "pourquoi": "Toute correction traite une cause établie ; une cause inconnue se dit et le diagnostic continue."
+    },
+    "env.multi-sessions": {
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Des développeurs Claude travaillent en session manuelle."
     }
    },
-   "impact_equipe": null,
-   "exemple_origine": "source"
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "Claude Code /plan",
+    "niveau": "surveiller",
+    "action": "Au début d'une mission de correction, lancer /plan suivi du but et vérifier que le plan cite la cause mesurée avant toute modification.",
+    "commande": "/plan [open|description]",
+    "url": "https://code.claude.com/docs/en/commands"
+   },
+   "exemple_origine": "source",
+   "provenance": [
+    {
+     "affirmation": "`/plan [open|description]` fait écrire un plan avant le travail, en mode plan ou dans une barre latérale ; une description optionnelle lance la tâche.",
+     "source": "https://code.claude.com/docs/en/commands",
+     "releve_le": "2026-12-19",
+     "caduc_si": "La commande /plan change de syntaxe ou disparaît de la page des commandes."
+    },
+    {
+     "affirmation": "Quand /plan ouvre une barre latérale (Claude Code 2.1.346 ou plus, plein écran, terminal d'au moins 110 colonnes), la session reste dans son mode courant et Claude peut modifier des fichiers pendant qu'il planifie ; `--permission-mode plan` rétablit le mode plan pour une session.",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "releve_le": "2026-12-19",
+     "caduc_si": "La documentation change le comportement de la barre latérale ou retire `--permission-mode plan`."
+    },
+    {
+     "affirmation": "En mode plan, les éditions par les outils de fichier sont en général bloquées jusqu'à l'approbation, mais une commande shell lancée pendant la planification peut changer les fichiers.",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "releve_le": "2026-12-19",
+     "caduc_si": "La documentation change ce que le mode plan bloque."
+    },
+    {
+     "affirmation": "Toute correction traite une cause établie par une mesure ou une ligne du code ; une cause inconnue s'indique et le diagnostic continue.",
+     "source": "contexte:methode.travail",
+     "releve_le": "2026-12-19",
+     "caduc_si": "CONTEXTE.md ne déclare plus cette règle de correction."
+    },
+    {
+     "affirmation": "Des développeurs Claude travaillent en session manuelle.",
+     "source": "contexte:env.multi-sessions",
+     "releve_le": "2026-12-19",
+     "caduc_si": "CONTEXTE.md ne décrit plus de développeurs Claude en session manuelle."
+    }
+   ]
   },
   {
    "id": "claude-code-commandes-plugin",
@@ -9572,7 +9634,7 @@
    "categorie": "commandes",
    "nom": "/project",
    "gabarit": "complet",
-   "description": "Rattache la session courante à un Project de claude.ai pour ses rapports d'usage : `/project [id|address|clear] [--save]`. Selon la documentation, la commande demande Claude Code 2.1.345 ou plus et la récupération des feature flags, et elle est en bêta sur les forfaits Enterprise.",
+   "description": "Rattache la session courante à un Project de claude.ai pour ses rapports d'usage : `/project [id|address|clear] [--save]`. Selon la documentation, la commande demande Claude Code 2.1.345 ou plus et la récupération des feature flags, et elle n'est disponible que sur les forfaits Enterprise, selon la configuration de données et de conformité de l'organisation.",
    "description_source": "Set the claude.ai Project for this session's usage reports. Requires Claude Code v2.1.345 or later and feature-flag fetching. Available on Enterprise plans, depending on your organization's data and compliance setup. See Set the claude.ai Project for a session",
    "usage": "/project [id|address|clear] [--save]",
    "usage_nature": "syntaxe",
@@ -9581,9 +9643,16 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Réservée à Enterprise selon la page ; CONTEXTE.md ne décrit ni forfait Enterprise ni suivi d'usage par Project claude.ai."
+    "pourquoi": "Réservée à Enterprise selon la page, périmètre exclu de la base (D42) ; CONTEXTE.md ne décrit aucun suivi d'usage par Project claude.ai."
    },
-   "impact_equipe": null,
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /project",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   },
    "sources": [
     {
      "url": "https://code.claude.com/docs/en/commands",
@@ -9591,9 +9660,14 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
-   "contexte_sections": {},
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Comptes Claude de l'équipe en CLI ; aucun forfait Enterprise ni suivi par Project décrit."
+    }
+   },
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
@@ -9614,9 +9688,17 @@
     {
      "date": "2026-12-19",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-19",
+     "changement": "commentée"
+    },
+    {
+     "date": "2026-12-19",
+     "changement": "exemple impossible"
     }
    ],
-   "exemple_impossible": "Commande en bêta réservée aux forfaits Enterprise, exclus du périmètre (D42) ; id et address exigent une valeur réelle inconnue."
+   "exemple_impossible": "Commande réservée aux forfaits Enterprise, exclus du périmètre (D42) ; id et address exigent une valeur réelle inconnue."
   },
   {
    "id": "claude-code-commandes-radio",
@@ -10599,7 +10681,7 @@
    "categorie": "commandes",
    "nom": "/rename",
    "gabarit": "complet",
-   "description": "Renomme la session courante et affiche le nom dans la barre de prompt ; sans argument, génère un nom à partir de l'historique, et fonctionne aussi avec `-p`. Depuis la v2.1.221, les caractères de contrôle ou invisibles deviennent des espaces, le nom est limité à 200 caractères et un nom vide après ce nettoyage est refusé.",
+   "description": "Renomme la session courante et affiche le nom dans la barre de prompt ; sans argument, génère un nom à partir de l'historique, et fonctionne aussi en mode non interactif (`-p`). Le nom est limité à 200 caractères, les caractères de contrôle et la plupart des caractères invisibles deviennent des espaces, et un nom vide après ce nettoyage est refusé.",
    "description_source": "Rename the current session and show the name on the prompt bar. Without a name, auto-generates one from conversation history. Also available in non-interactive mode (-p). Claude Code caps the name at 200 characters and replaces its control characters and most invisible characters with spaces. If that leaves the name empty, you see That name is empty once invisible characters are removed. Usage: /rename <name>",
    "usage": "/rename [name]",
    "usage_nature": "syntaxe",
@@ -10608,7 +10690,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Tes sessions durables sont déjà nommées par `--remote-control <nom>` dans leur service systemd ; les renommer en cours de route n'apporte rien à ce flux."
+    "pourquoi": "CONTEXTE.md identifie le travail par la mission, sa branche et son worktree, et ne décrit aucun besoin de nommer les sessions."
    },
    "sources": [
     {
@@ -10617,11 +10699,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-12-17",
+   "maj_le": "2026-12-19",
    "historique": [
     {
      "date": "2026-09-23",
@@ -10662,17 +10744,28 @@
     {
      "date": "2026-12-17",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-19",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions lancées par `claude --resume <id> --remote-control <nom>`, nommées à la création."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Un développeur livre une branche depuis son worktree ; aucun nommage de session décrit."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /rename",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-restart",
@@ -12619,7 +12712,7 @@
    "categorie": "commandes",
    "nom": "/tags",
    "gabarit": "complet",
-   "description": "Commande en bêta sur les forfaits Enterprise : choisit jusqu'à cinq étiquettes définies par l'administrateur pour les rapports d'usage de la session. Lancée seule, elle propose une liste ; `clear` retire les étiquettes. Elle exige Claude Code 2.1.345 ou plus, une connexion claude.ai, la récupération des feature flags et une étiquette à valeurs prédéfinies ; indisponible en session cloud.",
+   "description": "Choisit jusqu'à cinq étiquettes définies par l'administrateur pour les rapports d'usage de la session ; lancée seule, la commande propose une liste et `clear` retire les étiquettes. Disponible sur les forfaits Enterprise selon la configuration de l'organisation, elle exige Claude Code 2.1.345 ou plus, une connexion claude.ai, la récupération des feature flags et une étiquette à valeurs prédéfinies ; indisponible en session cloud.",
    "description_source": "Choose up to five of your admin's tags for this session's usage reports. Run /tags alone to pick from a list. Available on Enterprise plans, depending on your organization's data and compliance setup. Requires Claude Code v2.1.345 or later, a claude.ai sign-in, feature-flag fetching, and a tag with predefined values that's Optional or Required for Chats and sessions. Not available in cloud sessions",
    "usage": "/tags [tag=value ...|clear]",
    "usage_nature": "syntaxe",
@@ -12628,9 +12721,16 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "CONTEXTE.md ne décrit aucune organisation Enterprise ni étiquette de coût pour les comptes Claude de l'équipe : la commande n'a pas d'objet à ce jour."
+    "pourquoi": "CONTEXTE.md ne décrit aucune organisation Enterprise ni étiquette de coût pour les comptes Claude de l'équipe."
    },
-   "impact_equipe": null,
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /tags",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   },
    "sources": [
     {
      "url": "https://code.claude.com/docs/en/commands",
@@ -12638,7 +12738,7 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code": {
@@ -12674,6 +12774,10 @@
     {
      "date": "2026-12-19",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-19",
+     "changement": "commentée"
     }
    ],
    "exemple_origine": "source"
@@ -12805,7 +12909,7 @@
    "categorie": "commandes",
    "nom": "/team-onboarding",
    "gabarit": "complet",
-   "description": "Génère un guide d'accueil d'équipe à partir de ton usage de Claude Code sur les 30 derniers jours (sessions, commandes, serveurs MCP), qu'un coéquipier colle comme premier message. Sur les forfaits Team et Enterprise de claude.ai, il renvoie aussi un lien de partage.",
+   "description": "Génère un guide d'accueil d'équipe à partir de l'historique d'usage de Claude Code sur les 30 derniers jours (sessions, commandes, serveurs MCP), qu'un coéquipier colle comme premier message. Pour les abonnés claude.ai Team et Enterprise, la commande peut aussi renvoyer un lien de partage à ouvrir directement dans Claude Code.",
    "description_source": "Generate a team onboarding guide from your Claude Code usage history. Claude analyzes your sessions, commands, and MCP server usage from the past 30 days. It produces a markdown guide a teammate can paste as a first message to get set up quickly. For claude.ai subscribers on Team and Enterprise plans, it can also return a share link teammates can open directly in Claude Code",
    "usage": "/team-onboarding",
    "usage_nature": "syntaxe",
@@ -12814,7 +12918,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Tu développes seul avec des agents IA, sans coéquipier humain à accueillir, et ton forfait Max n'ouvre pas le lien de partage réservé à Team et Enterprise."
+    "pourquoi": "Les méthodes et rôles de l'équipe sont déjà décrits dans work-methods ; un guide tiré de l'historique d'un seul compte n'y répond à aucun besoin déclaré, et CONTEXTE.md ne mentionne pas de forfait Team ou Enterprise pour le lien de partage."
    },
    "sources": [
     {
@@ -12823,11 +12927,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-12-17",
+   "maj_le": "2026-12-19",
    "historique": [
     {
      "date": "2026-09-23",
@@ -12864,17 +12968,28 @@
     {
      "date": "2026-12-17",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-19",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "profil": {
-     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
-     "pourquoi": "Développeur seul avec des agents IA, abonnement Claude Max (20x) individuel."
+    "projet.work-methods": {
+     "sha1": "4d708de974efacea5400ce8285bff6a1f1cc9e05",
+     "pourquoi": "Ce dépôt décrit déjà les méthodes de travail avec les assistants et les rôles."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /team-onboarding",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-teleport",
