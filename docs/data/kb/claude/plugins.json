@@ -4449,7 +4449,7 @@
    "categorie": "plugins",
    "nom": "Browse skills, connectors, and plugins in one directory",
    "gabarit": "complet",
-   "description": "Répertoire unifié de Claude et Claude Desktop : Customize (ou Plugins) dans la barre latérale, puis l'onglet Skills, Connectors ou Plugins, puis Discover, pour trouver et installer skills, connecteurs et plugins au même endroit ; sur le web, la page claude.ai/customize y mène aussi. Un skill installé depuis le répertoire est en lecture seule ; un plugin ajouté est enregistré sur le compte et ses skills et commandes servent dans le chat, Cowork et les sessions Claude Code connectées au même compte.",
+   "description": "Répertoire unifié de Claude et Claude Desktop : Customize (ou Plugins) dans la barre latérale, puis l'onglet Skills, Connectors ou Plugins, puis Discover, pour trouver et installer skills, connecteurs et plugins au même endroit ; sur le web, claude.ai/customize y mène aussi. Un skill installé depuis le répertoire est en lecture seule ; un plugin ajouté est enregistré sur le compte et ses skills et commandes servent dans le chat, Cowork et les sessions Claude Code connectées au même compte.",
    "description_source": "Our unified directory brings skills, connectors, and plugins together in one place so you can find and install everything that customizes Claude without switching between separate menus. On Team and Enterprise plans, the directory is also where skills and plugins published to your organization appear.",
    "usage": "1. Open Claude or Claude Desktop\n2. Click \"Customize\" or \"Plugins\" in the left sidebar. On the web, you can also go to the Customize page (**[claude.ai/customize](http://claude.ai/customize)**).\n3. Click on the tab you want to view: Skills, Connectors, or Plugins.\n4. Open the **Discover** tab.",
    "usage_nature": "etapes",
@@ -4457,8 +4457,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Essai dans Claude Desktop, où Claude Design construit la Console de pilotage : ouvrir Customize > Plugins > Discover et repérer un plugin de design pour la Console ; avant « Add », noter qu'il serait chargé dans toutes tes sessions Claude Code du compte, a priori trading-sim compris, dont la politique de capacités est restrictive."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne cite ni Claude Desktop ni plugin du répertoire. Effet de bord à connaître : un plugin ajouté par « Add » s'enregistre sur le compte et arrive dans toutes les sessions Claude Code connectées à ce compte ; « Remove » sur le plugin l'en retire."
    },
    "sources": [
     {
@@ -4471,7 +4471,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-12-02",
+   "maj_le": "2026-12-20",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4595,56 +4595,73 @@
     {
      "date": "2026-12-02",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-20",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le répertoire unifié réunit skills, connectors et plugins ; accès par Customize ou Plugins dans la barre latérale (ou claude.ai/customize sur le web), choix de l'onglet, puis l'onglet Discover.",
+       "source": "https://support.claude.com/en/articles/14328846-browse-skills-connectors-and-plugins-in-one-directory",
+       "releve_le": "2026-12-02",
+       "caduc_si": "Le chemin Customize > onglet > Discover change ou disparaît de la documentation."
+      },
+      {
+       "affirmation": "Un plugin ajouté est enregistré sur le compte ; ses skills et commandes sont disponibles dans le chat, dans Cowork et dans les sessions Claude Code connectées au même compte Claude.",
+       "source": "https://support.claude.com/en/articles/14328846-browse-skills-connectors-and-plugins-in-one-directory",
+       "releve_le": "2026-12-02",
+       "caduc_si": "La documentation limite les plugins du répertoire au chat ou à Cowork."
+      },
+      {
+       "affirmation": "Sylvain utilise intensivement Claude Design depuis Claude Desktop ; c'est le constructeur de la Console de pilotage (carnet-console, en React avec Vite).",
+       "source": "contexte:config.claude-code.skills",
+       "releve_le": "2026-12-02",
+       "caduc_si": "CONTEXTE.md ne décrit plus Claude Design comme constructeur de la Console."
+      },
+      {
+       "affirmation": "Sylvain veut utiliser toutes les fonctionnalités de Claude Desktop utiles au développement de ses projets.",
+       "source": "contexte:usage.hors-machine",
+       "releve_le": "2026-12-02",
+       "caduc_si": "CONTEXTE.md ne mentionne plus ce souhait."
+      },
+      {
+       "affirmation": "Le .claude/settings.json de trading-sim interdit WebFetch, WebSearch, le navigateur et tous les connecteurs claude.ai.",
+       "source": "contexte:projet.trading-sim",
+       "releve_le": "2026-12-02",
+       "caduc_si": "CONTEXTE.md décrit une autre politique de capacités pour trading-sim."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-20",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Essai dans Claude Desktop, où Claude Design construit la Console de pilotage : ouvrir Customize > Plugins > Discover et repérer un plugin de design pour la Console ; avant « Add », noter qu'il serait chargé dans toutes tes sessions Claude Code du compte, a priori trading-sim compris, dont la politique de capacités est restrictive."
+     },
+     "raison": "section:usage.hors-machine"
+    },
+    {
+     "date": "2026-12-20",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Il veut utiliser toutes les fonctionnalités de Claude Desktop utiles au développement."
-    },
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Claude Design utilisé intensivement pour la Console de pilotage (React) ; plugin frontend-design en essai, non adopté."
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Politique de capacités restrictive dans .claude/settings.json de trading-sim."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code en CLI sur plusieurs comptes Claude ; ni Claude Desktop ni plugin du répertoire cités."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "Le répertoire unifié réunit skills, connectors et plugins ; accès par Customize ou Plugins dans la barre latérale (ou claude.ai/customize sur le web), choix de l'onglet, puis l'onglet Discover.",
-     "source": "https://support.claude.com/en/articles/14328846-browse-skills-connectors-and-plugins-in-one-directory",
-     "releve_le": "2026-12-02",
-     "caduc_si": "Le chemin Customize > onglet > Discover change ou disparaît de la documentation."
-    },
-    {
-     "affirmation": "Un plugin ajouté est enregistré sur le compte ; ses skills et commandes sont disponibles dans le chat, dans Cowork et dans les sessions Claude Code connectées au même compte Claude.",
-     "source": "https://support.claude.com/en/articles/14328846-browse-skills-connectors-and-plugins-in-one-directory",
-     "releve_le": "2026-12-02",
-     "caduc_si": "La documentation limite les plugins du répertoire au chat ou à Cowork."
-    },
-    {
-     "affirmation": "Sylvain utilise intensivement Claude Design depuis Claude Desktop ; c'est le constructeur de la Console de pilotage (carnet-console, en React avec Vite).",
-     "source": "contexte:config.claude-code.skills",
-     "releve_le": "2026-12-02",
-     "caduc_si": "CONTEXTE.md ne décrit plus Claude Design comme constructeur de la Console."
-    },
-    {
-     "affirmation": "Sylvain veut utiliser toutes les fonctionnalités de Claude Desktop utiles au développement de ses projets.",
-     "source": "contexte:usage.hors-machine",
-     "releve_le": "2026-12-02",
-     "caduc_si": "CONTEXTE.md ne mentionne plus ce souhait."
-    },
-    {
-     "affirmation": "Le .claude/settings.json de trading-sim interdit WebFetch, WebSearch, le navigateur et tous les connecteurs claude.ai.",
-     "source": "contexte:projet.trading-sim",
-     "releve_le": "2026-12-02",
-     "caduc_si": "CONTEXTE.md décrit une autre politique de capacités pour trading-sim."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude, répertoire Customize",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://support.claude.com/en/articles/14328846-browse-skills-connectors-and-plugins-in-one-directory"
+   }
   }
  ]
 }

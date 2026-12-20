@@ -42427,7 +42427,7 @@
    "categorie": "parametres",
    "nom": "Change the model, effort, and thinking settings",
    "gabarit": "court",
-   "description": "Dans l'app Claude, le menu à côté du bouton d'envoi règle le modèle, le niveau d'effort et la réflexion, modifiables à tout moment d'une conversation et appliqués dès la réponse suivante.",
+   "description": "Dans l'app Claude, le menu à côté du bouton d'envoi règle le modèle, le niveau d'effort et la réflexion ; un changement en cours de conversation s'applique dès la réponse suivante, et un effort plus élevé consomme plus de jetons, donc rapproche des limites d'usage.",
    "description_source": "The model menu next to the send button controls three settings: which Claude model you're chatting with, how much effort it puts into each response, and whether it uses thinking. This article explains how to change each one and when to use them.",
    "usage": "1. Start chatting with Claude or open an existing chat.\n2. The selected model and effort level appear next to the send button.\n3. To change the model, click on the model name and choose which Claude model you'd like to chat with instead.\n4. Click \"More models\" to view additional options.",
    "usage_nature": "etapes",
@@ -42435,8 +42435,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Essai dans une conversation claude.ai routinière : passer l'effort en Low ou Medium, niveaux que la page dit étirer l'usage, et suivre l'effet dans le relevé hebdomadaire Claude d'OBSERVATORY (92 % le 31/10) plutôt que dans la jauge."
+    "verdict": "ignorer",
+    "pourquoi": "Réglage de l'app Claude, que CONTEXTE.md ne compte pas parmi les outils de l'équipe (Claude Code en CLI) ; fiche D71 par le lien effort-limites, sans action de compte : l'effort de Claude Code relève de la fiche `/effort`."
    },
    "sources": [
     {
@@ -42449,7 +42449,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-10-31",
+   "maj_le": "2026-12-20",
    "historique": [
     {
      "date": "2026-09-23",
@@ -42556,46 +42556,67 @@
     {
      "date": "2026-10-31",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-20",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Le menu de modèle à côté du bouton d'envoi règle le modèle, l'effort et le thinking ; un changement en cours de conversation s'applique dès la réponse suivante.",
+       "source": "https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings",
+       "releve_le": "2026-10-31",
+       "caduc_si": "La documentation déplace ce menu ou ne permet plus d'y régler modèle, effort et thinking."
+      },
+      {
+       "affirmation": "Un effort plus élevé consomme plus de jetons et rapproche des limites d'usage ; Low et Medium conviennent aux tâches routinières et étirent l'usage.",
+       "source": "https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings",
+       "releve_le": "2026-10-31",
+       "caduc_si": "La documentation ne lie plus le niveau d'effort à la consommation des limites d'usage."
+      },
+      {
+       "affirmation": "Piste 11 (déduit) : la consommation approche les plafonds hebdomadaires ; choisir modèle et effort par session pourrait étaler la charge.",
+       "source": "contexte:optimisation.pistes",
+       "releve_le": "2026-10-31",
+       "caduc_si": "CONTEXTE.md retire la piste 11."
+      },
+      {
+       "affirmation": "La consigne de veille demande de signaler en priorité ce qui allège la consommation des limites hebdomadaires.",
+       "source": "contexte:usage.hors-machine",
+       "releve_le": "2026-10-31",
+       "caduc_si": "La consigne de veille ne fait plus de l'allègement des limites hebdomadaires une priorité."
+      }
+     ],
+     "raison": "verdict passé à ignorer"
+    },
+    {
+     "date": "2026-12-20",
+     "changement": "recommandation corrigée",
+     "avant": {
+      "verdict": "tester",
+      "pourquoi": "Essai dans une conversation claude.ai routinière : passer l'effort en Low ou Medium, niveaux que la page dit étirer l'usage, et suivre l'effet dans le relevé hebdomadaire Claude d'OBSERVATORY (92 % le 31/10) plutôt que dans la jauge."
+     },
+     "raison": "section:optimisation.pistes"
+    },
+    {
+     "date": "2026-12-20",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 11 : choisir modèle et effort pourrait étaler la charge sur les plafonds hebdomadaires."
-    },
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Priorité de veille déclarée : ce qui allège la consommation des limites hebdomadaires."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI ; limites des comptes suivies pour planifier, aucun usage de l'app Claude déclaré."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "Le menu de modèle à côté du bouton d'envoi règle le modèle, l'effort et le thinking ; un changement en cours de conversation s'applique dès la réponse suivante.",
-     "source": "https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings",
-     "releve_le": "2026-10-31",
-     "caduc_si": "La documentation déplace ce menu ou ne permet plus d'y régler modèle, effort et thinking."
-    },
-    {
-     "affirmation": "Un effort plus élevé consomme plus de jetons et rapproche des limites d'usage ; Low et Medium conviennent aux tâches routinières et étirent l'usage.",
-     "source": "https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings",
-     "releve_le": "2026-10-31",
-     "caduc_si": "La documentation ne lie plus le niveau d'effort à la consommation des limites d'usage."
-    },
-    {
-     "affirmation": "Piste 11 (déduit) : la consommation approche les plafonds hebdomadaires ; choisir modèle et effort par session pourrait étaler la charge.",
-     "source": "contexte:optimisation.pistes",
-     "releve_le": "2026-10-31",
-     "caduc_si": "CONTEXTE.md retire la piste 11."
-    },
-    {
-     "affirmation": "La consigne de veille demande de signaler en priorité ce qui allège la consommation des limites hebdomadaires.",
-     "source": "contexte:usage.hors-machine",
-     "releve_le": "2026-10-31",
-     "caduc_si": "La consigne de veille ne fait plus de l'allègement des limites hebdomadaires une priorité."
-    }
-   ],
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude, menu modèle et effort",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings"
+   }
   },
   {
    "id": "claude-parametres-page-8887527-customizing-your-appearance-settings",
