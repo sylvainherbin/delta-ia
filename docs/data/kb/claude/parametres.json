@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "parametres",
- "maj_le": "2026-12-19",
+ "maj_le": "2026-12-20",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -46,8 +46,8 @@
   "projet.veille-shopify",
   "usage.hors-machine"
  ],
- "total": 732,
- "commentees": 555,
+ "total": 733,
+ "commentees": 551,
  "entrees": [
   {
    "id": "claude-code-parametres-add-dir",
@@ -99,7 +99,7 @@
    "nom": "--advisor <model>",
    "gabarit": "court",
    "description": "Option de lancement qui active l'outil advisor côté serveur pour la seule session, avec un alias (`fable`, `opus`, `sonnet`) ou un identifiant complet de modèle ; elle prime sur le réglage `advisorModel` pour cette session, et `fable` exige un accès Fable.",
-   "description_source": "Enable the server-side advisor tool for this session with a model alias, fable, opus, or sonnet, or a full model ID. Takes precedence over the advisorModel setting for the session. fable requires Fable access — claude --advisor opus",
+   "description_source": "The advisor is deprecated and turns off starting in January 2027. Enable the server-side advisor tool for this session with a model alias, fable, opus, or sonnet, or a full model ID. Takes precedence over the advisorModel setting for the session. fable requires Fable access — claude --advisor opus",
    "usage": "--advisor <model>",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -116,11 +116,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI flags",
-   "maj_le": "2026-12-15",
+   "maj_le": "2026-12-20",
    "historique": [
     {
      "date": "2026-09-23",
@@ -244,6 +244,37 @@
     {
      "date": "2026-12-15",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-20",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Enable the server-side advisor tool for this session with a model alias, fable, opus, or sonnet, or a full model ID. Takes precedence over the advisorModel setting for the session. fable requires Fable access — claude --advisor opus",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-20",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`--advisor <model>` active l'outil advisor côté serveur pour la session, avec `fable`, `opus`, `sonnet` ou un identifiant complet, et prime sur `advisorModel` pour cette session ; exemple documenté : `claude --advisor opus`.",
+       "source": "https://code.claude.com/docs/en/cli-reference",
+       "releve_le": "2026-12-15",
+       "caduc_si": "La référence CLI retire l'option ou change sa priorité sur `advisorModel`."
+      },
+      {
+       "affirmation": "Avec Sonnet 5.5 comme modèle principal, les advisors acceptés sont Fable, Opus 5 ou ultérieur et Sonnet 5.5 ; sur abonnement, l'usage de l'advisor compte dans les limites du forfait (Fable sur crédits d'usage selon le forfait).",
+       "source": "https://code.claude.com/docs/en/advisor",
+       "releve_le": "2026-12-15",
+       "caduc_si": "Le tableau des appariements ou la section Cost de la page change."
+      },
+      {
+       "affirmation": "Le relecteur-sonnet relit les diffs avec claude-sonnet-5-5 en effort high.",
+       "source": "contexte:methode.modeles-equipe",
+       "releve_le": "2026-12-15",
+       "caduc_si": "Le couple du relecteur-sonnet change dans le tableau des rôles."
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
@@ -257,37 +288,7 @@
      "pourquoi": "Priorité de veille : modèles, efforts et limites utiles à l'équipe."
     }
    },
-   "provenance": [
-    {
-     "affirmation": "`--advisor <model>` active l'outil advisor côté serveur pour la session, avec `fable`, `opus`, `sonnet` ou un identifiant complet, et prime sur `advisorModel` pour cette session ; exemple documenté : `claude --advisor opus`.",
-     "source": "https://code.claude.com/docs/en/cli-reference",
-     "releve_le": "2026-12-15",
-     "caduc_si": "La référence CLI retire l'option ou change sa priorité sur `advisorModel`."
-    },
-    {
-     "affirmation": "Avec Sonnet 5.5 comme modèle principal, les advisors acceptés sont Fable, Opus 5 ou ultérieur et Sonnet 5.5 ; sur abonnement, l'usage de l'advisor compte dans les limites du forfait (Fable sur crédits d'usage selon le forfait).",
-     "source": "https://code.claude.com/docs/en/advisor",
-     "releve_le": "2026-12-15",
-     "caduc_si": "Le tableau des appariements ou la section Cost de la page change."
-    },
-    {
-     "affirmation": "Le relecteur-sonnet relit les diffs avec claude-sonnet-5-5 en effort high.",
-     "source": "contexte:methode.modeles-equipe",
-     "releve_le": "2026-12-15",
-     "caduc_si": "Le couple du relecteur-sonnet change dans le tableau des rôles."
-    }
-   ],
-   "impact_equipe": {
-    "roles": [
-     "relecteur-sonnet",
-     "chef-dev"
-    ],
-    "outil": "Claude Code (advisor)",
-    "niveau": "surveiller",
-    "action": "Essayer une relecture de diff avec `claude --advisor opus` et comparer constats et consommation à une relecture sans advisor.",
-    "commande": "claude --advisor opus",
-    "url": "https://code.claude.com/docs/en/cli-reference"
-   }
+   "impact_equipe": null
   },
   {
    "id": "claude-code-parametres-advisormodel",
@@ -296,7 +297,7 @@
    "nom": "advisorModel",
    "gabarit": "court",
    "description": "Réglage qui choisit le modèle consulté quand Claude appelle l'outil advisor côté serveur (`\"opus\"`, `\"sonnet\"`, `\"fable\"` ou un ID complet), au moins aussi capable que le modèle principal ; non défini, l'advisor est coupé.",
-   "description_source": "Pick which model answers when Claude calls the server-side advisor tool. Unset it to turn the advisor off. The advisor must be at least as capable as your main model. See Choose an advisor model for the accepted pairings and what happens when you pick one that isn't accepted.",
+   "description_source": "The advisor is deprecated and turns off starting in January 2027. Pick which model answers when Claude calls the server-side advisor tool. Unset it to turn the advisor off. The advisor must be at least as capable as your main model. See Choose an advisor model for the accepted pairings and what happens when you pick one that isn't accepted.",
    "usage": "{\n  \"advisorModel\": \"opus\"\n}",
    "usage_nature": "syntaxe",
    "exemple": "{\n  \"advisorModel\": \"opus\"\n}",
@@ -313,11 +314,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Model and responses",
-   "maj_le": "2026-12-07",
+   "maj_le": "2026-12-20",
    "historique": [
     {
      "date": "2026-09-23",
@@ -406,6 +407,37 @@
     {
      "date": "2026-12-07",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-20",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Pick which model answers when Claude calls the server-side advisor tool. Unset it to turn the advisor off. The advisor must be at least as capable as your main model. See Choose an advisor model for the accepted pairings and what happens when you pick one that isn't accepted.",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-20",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`advisorModel` choisit le modèle de l'outil advisor ; `/advisor` enregistre le choix dans `~/.claude/settings.json`, et `--advisor` le remplace pour une seule session.",
+       "source": "https://code.claude.com/docs/en/settings-reference#advisormodel",
+       "releve_le": "2026-12-07",
+       "caduc_si": "la documentation renomme `advisorModel` ou change la portée de `/advisor` ou de `--advisor`"
+      },
+      {
+       "affirmation": "Avec Sonnet 5.5 comme modèle principal, les advisors acceptés sont Fable, Opus 5 ou ultérieur et Sonnet 5.5 ; avec un abonnement, l'usage de l'advisor compte dans les limites du forfait.",
+       "source": "https://code.claude.com/docs/en/advisor",
+       "releve_le": "2026-12-07",
+       "caduc_si": "le tableau des appariements ou la section Cost de la page change"
+      },
+      {
+       "affirmation": "Le relecteur-sonnet relit les diffs avec claude-sonnet-5-5 en effort high.",
+       "source": "contexte:methode.modeles-equipe",
+       "releve_le": "2026-12-07",
+       "caduc_si": "le couple du relecteur-sonnet change dans le tableau des rôles"
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
@@ -420,37 +452,7 @@
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "`advisorModel` choisit le modèle de l'outil advisor ; `/advisor` enregistre le choix dans `~/.claude/settings.json`, et `--advisor` le remplace pour une seule session.",
-     "source": "https://code.claude.com/docs/en/settings-reference#advisormodel",
-     "releve_le": "2026-12-07",
-     "caduc_si": "la documentation renomme `advisorModel` ou change la portée de `/advisor` ou de `--advisor`"
-    },
-    {
-     "affirmation": "Avec Sonnet 5.5 comme modèle principal, les advisors acceptés sont Fable, Opus 5 ou ultérieur et Sonnet 5.5 ; avec un abonnement, l'usage de l'advisor compte dans les limites du forfait.",
-     "source": "https://code.claude.com/docs/en/advisor",
-     "releve_le": "2026-12-07",
-     "caduc_si": "le tableau des appariements ou la section Cost de la page change"
-    },
-    {
-     "affirmation": "Le relecteur-sonnet relit les diffs avec claude-sonnet-5-5 en effort high.",
-     "source": "contexte:methode.modeles-equipe",
-     "releve_le": "2026-12-07",
-     "caduc_si": "le couple du relecteur-sonnet change dans le tableau des rôles"
-    }
-   ],
-   "impact_equipe": {
-    "roles": [
-     "relecteur-sonnet",
-     "chef-dev"
-    ],
-    "outil": "Claude Code (advisor)",
-    "niveau": "surveiller",
-    "action": "Essayer une relecture de diff avec `claude --advisor opus` et comparer constats et consommation à une relecture sans advisor.",
-    "commande": "claude --advisor opus",
-    "url": "https://code.claude.com/docs/en/settings-reference#advisormodel"
-   }
+   "impact_equipe": null
   },
   {
    "id": "claude-code-parametres-agent",
@@ -1630,7 +1632,7 @@
    "nom": "ANTHROPIC_BASE_URL",
    "gabarit": "court",
    "description": "Variable qui remplace l'adresse de l'API pour passer par un proxy ou une passerelle ; depuis la v2.1.196, Remote Control est désactivé quand elle pointe ailleurs que sur api.anthropic.com.",
-   "description_source": "Override the API endpoint to route requests through a proxy or gateway. For what happens when that gateway rejects MCP tool search, see Tool search through an LLM gateway. As of v2.1.196, Remote Control is disabled when this points at a host other than api.anthropic.com, matching its behavior on Amazon Bedrock, Google Cloud's Agent Platform, and Microsoft Foundry",
+   "description_source": "Override the API endpoint to route requests through a proxy or gateway. For what happens when that gateway rejects MCP tool search, see Tool search through an LLM gateway. Remote Control is disabled when this points at a host other than api.anthropic.com, matching its behavior on Amazon Bedrock, Google Cloud's Agent Platform, and Microsoft Foundry",
    "usage": "ANTHROPIC_BASE_URL",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -1647,11 +1649,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-11-09",
+   "maj_le": "2026-12-20",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1668,6 +1670,10 @@
     {
      "date": "2026-11-09",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-20",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
@@ -6888,7 +6894,7 @@
    "nom": "CLAUDE_BYTE_STREAM_IDLE_TIMEOUT_MS",
    "gabarit": "court",
    "description": "Variable qui fixe le délai du chien de garde d'inactivité du flux au niveau des octets.",
-   "description_source": "Timeout in milliseconds for the byte-level streaming idle watchdog; when set, it takes precedence over CLAUDE_STREAM_IDLE_TIMEOUT_MS for that watchdog and leaves the event-level watchdog unchanged. Claude Code clamps this variable to between 10 seconds and 30 minutes. Requires Claude Code v2.1.210 or later",
+   "description_source": "Timeout in milliseconds for the byte-level streaming idle watchdog; when set, it takes precedence over CLAUDE_STREAM_IDLE_TIMEOUT_MS for that watchdog and leaves the event-level watchdog unchanged. Claude Code clamps this variable to between 10 seconds and 30 minutes",
    "usage": "CLAUDE_BYTE_STREAM_IDLE_TIMEOUT_MS",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -6905,11 +6911,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-20",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6918,6 +6924,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-20",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
@@ -12493,6 +12503,49 @@
    "impact_equipe": null
   },
   {
+   "id": "claude-code-parametres-claude-code-enable-deprecated-advisor",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR",
+   "gabarit": "court",
+   "description": "Variable d'environnement (à `1`) qui garde l'outil advisor déprécié actif après son arrêt ; ignorée dans les réglages de projet et locaux, elle exige Claude Code 2.1.353 ou plus.",
+   "description_source": "Set to 1 in your shell, user settings, or managed settings to keep using the deprecated advisor tool after it turns off. Ignored in project and local settings. Requires Claude Code v2.1.353 or later",
+   "usage": "CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne mentionne aucun usage de l'outil advisor dans les sessions de l'équipe : rien ne justifie de garder un outil déprécié actif."
+   },
+   "impact_equipe": null,
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/env-vars",
+     "libelle": "env-vars",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
+   "retiree": false,
+   "origine": "cc-variables",
+   "groupe": "Variables",
+   "maj_le": "2026-12-20",
+   "historique": [
+    {
+     "date": "2026-12-20",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-20",
+     "changement": "commentée"
+    }
+   ]
+  },
+  {
    "id": "claude-code-parametres-claude-code-enable-fine-grained-tool-streaming",
    "produit": "claude-code",
    "categorie": "parametres",
@@ -12585,7 +12638,7 @@
    "nom": "CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION",
    "gabarit": "court",
    "description": "Variable qui coupe, à `false`, les suggestions de prompt grisées dans la zone de saisie ; la page ajoute que Claude Code les met en pause quand le compte approche de sa limite d'usage ou l'atteint, et que `true` retarde cette pause jusqu'à la limite.",
-   "description_source": "Set to false to turn off prompt suggestions, the grayed-out predictions that appear in your prompt input. Takes precedence over the promptSuggestionEnabled setting, which is what the Prompt suggestions toggle in /config writes. Claude Code also pauses suggestions while your account is close to or at its usage limit. Set to true to keep that pause from applying until you reach the limit. Requires Claude Code v2.1.238 or later. See Prompt suggestions",
+   "description_source": "Set to false to turn off prompt suggestions, the grayed-out predictions that appear in your prompt input. Takes precedence over the promptSuggestionEnabled setting, which is what the Prompt suggestions toggle in /config writes. Claude Code also pauses suggestions while your account is close to or at its usage limit. Set to true to keep that pause from applying until you reach the limit. See Prompt suggestions",
    "usage": "CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -12606,7 +12659,7 @@
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-10-20",
+   "maj_le": "2026-12-20",
    "historique": [
     {
      "date": "2026-09-23",
@@ -12627,9 +12680,17 @@
     {
      "date": "2026-10-20",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-20",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-20",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {},
    "impact_equipe": null
   },
@@ -14220,7 +14281,7 @@
    "nom": "CLAUDE_CODE_MAX_CONTEXT_TOKENS",
    "gabarit": "court",
    "description": "Variable qui remplace la taille de fenêtre de contexte supposée pour le modèle, surtout derrière une passerelle.",
-   "description_source": "Override the context window size Claude Code assumes for the active model. As of v2.1.193, how it applies depends on how Claude Code resolves the model ID; see Correct the window for a gateway or custom model ID",
+   "description_source": "Override the context window size Claude Code assumes for the active model. How it applies depends on how Claude Code resolves the model ID; see Correct the window for a gateway or custom model ID",
    "usage": "CLAUDE_CODE_MAX_CONTEXT_TOKENS",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -14241,7 +14302,7 @@
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-12-17",
+   "maj_le": "2026-12-20",
    "historique": [
     {
      "date": "2026-09-23",
@@ -14253,6 +14314,10 @@
     },
     {
      "date": "2026-12-17",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-20",
      "changement": "description d'origine modifiée dans la documentation"
     }
    ],
@@ -39012,7 +39077,7 @@
    "nom": "skipAutoPermissionPrompt",
    "gabarit": "court",
    "description": "Réglage qui saute l'avis unique décrivant le mode auto à la première entrée volontaire dans ce mode.",
-   "description_source": "Skip the one-time notice describing auto mode that Claude Code shows when you first enter auto mode yourself, for example through your own settings or the mode selector, rather than when the built-in default starts a session in it. Claude Code shows that notice once and then records that it was shown, so this key only matters where the notice hasn't appeared yet.",
+   "description_source": "The skipAutoPermissionPrompt setting does nothing in v2.1.353 and later. Claude Code still accepts the key, so you can leave it in your settings file.",
    "usage": "{\n  \"skipAutoPermissionPrompt\": true\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -39029,11 +39094,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Permission settings",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-20",
    "historique": [
     {
      "date": "2026-09-23",
@@ -39042,6 +39107,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-20",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",

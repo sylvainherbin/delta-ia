@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "commandes",
- "maj_le": "2026-12-19",
+ "maj_le": "2026-12-20",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -47,7 +47,7 @@
   "usage.hors-machine"
  ],
  "total": 143,
- "commentees": 142,
+ "commentees": 141,
  "entrees": [
   {
    "id": "claude-code-commandes-access",
@@ -318,7 +318,7 @@
    "nom": "/advisor",
    "gabarit": "complet",
    "description": "Active ou coupe l'outil advisor, qui consulte un second modèle (`fable`, `opus`, `sonnet` ou un ID complet) aux moments clés d'une tâche. Sans argument, ouvre un sélecteur ; sans terminal interactif ou par Remote Control, le modèle ou `off` se passe en argument (Claude Code 2.1.260 ou plus). `fable` exige l'accès à Fable.",
-   "description_source": "Enable or disable the advisor tool, which consults a second model for guidance at key moments during a task. Accepts fable, opus, sonnet, or a full model ID. fable requires Fable access. Without an argument, opens a picker. In a session without an interactive terminal, or over Remote Control, pass the model or off as an argument; with no argument there, the command prints the current advisor as text. These forms require Claude Code v2.1.260 or later",
+   "description_source": "The advisor is deprecated and turns off starting in January 2027. Enable or disable the advisor tool, which consults a second model for guidance at key moments during a task. Accepts fable, opus, sonnet, or a full model ID. fable requires Fable access",
    "usage": "/advisor [model|off]",
    "usage_nature": "syntaxe",
    "exemple": "/advisor opus",
@@ -335,11 +335,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-12-05",
+   "maj_le": "2026-12-20",
    "historique": [
     {
      "date": "2026-09-23",
@@ -442,6 +442,43 @@
     {
      "date": "2026-12-05",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-20",
+     "changement": "description d'origine modifiée dans la documentation",
+     "avant": "Enable or disable the advisor tool, which consults a second model for guidance at key moments during a task. Accepts fable, opus, sonnet, or a full model ID. fable requires Fable access. Without an argument, opens a picker. In a session without an interactive terminal, or over Remote Control, pass the model or off as an argument; with no argument there, the command prints the current advisor as text. These forms require Claude Code v2.1.260 or later",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-20",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "`/advisor [model|off]` active ou coupe le conseiller (fable, opus, sonnet ou un ID complet) ; sans terminal interactif ou par Remote Control, le modèle ou `off` se passe en argument (2.1.260 ou plus).",
+       "source": "https://code.claude.com/docs/en/commands",
+       "releve_le": "2026-12-05",
+       "caduc_si": "la commande change de syntaxe ou disparaît de la documentation"
+      },
+      {
+       "affirmation": "Un conseiller doit être classé au moins au niveau du modèle principal ; pour Sonnet 5.5, Fable, Opus 5 ou plus et Sonnet 5.5 sont acceptés. Une session avec conseiller peut consommer plus de jetons.",
+       "source": "https://code.claude.com/docs/en/advisor",
+       "releve_le": "2026-12-05",
+       "caduc_si": "le tableau des conseillers acceptés change pour Sonnet 5.5"
+      },
+      {
+       "affirmation": "`/advisor` enregistre le choix dans `advisorModel`, qui persiste entre les sessions ; `claude --advisor opus` règle le conseiller pour une seule session sans changer le réglage enregistré.",
+       "source": "https://code.claude.com/docs/en/advisor",
+       "releve_le": "2026-12-05",
+       "caduc_si": "`/advisor` cesse d'enregistrer le défaut ou l'option `--advisor` disparaît"
+      },
+      {
+       "affirmation": "Le relecteur-sonnet fait les relectures de diff avec claude-sonnet-5-5 en effort high.",
+       "source": "contexte:methode.modeles-equipe",
+       "releve_le": "2026-12-05",
+       "caduc_si": "le tableau des rôles change de modèle pour la relecture de diff"
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
@@ -456,42 +493,7 @@
     }
    },
    "exemple_origine": "source",
-   "provenance": [
-    {
-     "affirmation": "`/advisor [model|off]` active ou coupe le conseiller (fable, opus, sonnet ou un ID complet) ; sans terminal interactif ou par Remote Control, le modèle ou `off` se passe en argument (2.1.260 ou plus).",
-     "source": "https://code.claude.com/docs/en/commands",
-     "releve_le": "2026-12-05",
-     "caduc_si": "la commande change de syntaxe ou disparaît de la documentation"
-    },
-    {
-     "affirmation": "Un conseiller doit être classé au moins au niveau du modèle principal ; pour Sonnet 5.5, Fable, Opus 5 ou plus et Sonnet 5.5 sont acceptés. Une session avec conseiller peut consommer plus de jetons.",
-     "source": "https://code.claude.com/docs/en/advisor",
-     "releve_le": "2026-12-05",
-     "caduc_si": "le tableau des conseillers acceptés change pour Sonnet 5.5"
-    },
-    {
-     "affirmation": "`/advisor` enregistre le choix dans `advisorModel`, qui persiste entre les sessions ; `claude --advisor opus` règle le conseiller pour une seule session sans changer le réglage enregistré.",
-     "source": "https://code.claude.com/docs/en/advisor",
-     "releve_le": "2026-12-05",
-     "caduc_si": "`/advisor` cesse d'enregistrer le défaut ou l'option `--advisor` disparaît"
-    },
-    {
-     "affirmation": "Le relecteur-sonnet fait les relectures de diff avec claude-sonnet-5-5 en effort high.",
-     "source": "contexte:methode.modeles-equipe",
-     "releve_le": "2026-12-05",
-     "caduc_si": "le tableau des rôles change de modèle pour la relecture de diff"
-    }
-   ],
-   "impact_equipe": {
-    "roles": [
-     "relecteur-sonnet"
-    ],
-    "outil": "/advisor",
-    "niveau": "agir",
-    "action": "Relire un diff de discipline avec `/advisor opus` et comparer les constats à une relecture sans conseiller.",
-    "commande": "/advisor opus",
-    "url": "https://code.claude.com/docs/en/commands"
-   }
+   "impact_equipe": null
   },
   {
    "id": "claude-code-commandes-agents",

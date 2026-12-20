@@ -1,0 +1,160 @@
+{
+  "date": "2026-12-20",
+  "perimetre": "claude",
+  "agent": "claude-code",
+  "genere_le": "2026-12-20T03:10:00+00:00",
+  "contrat": "equipe-1",
+  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+  "synthese": "Compte et quotas : le relevé de `rapports/usage.json` du 20/12 à 03 h 00 UTC donne Claude semaine à 100 % (remise à zéro le 20/12 à 16 h 00 UTC), Claude session 5 h non relevée (champ vide) et ChatGPT semaine à 49 % (remise à zéro le 22/12 à 00 h 25 UTC, relevé du 19/12 à 03 h 23 UTC) : vérifie tes remises à zéro disponibles (Paramètres > Utilisation) avant d'économiser. La fiche de la base sur `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` (suggestions de prompt mises en pause près de la limite d'usage) a changé à la source, sans aucune limite modifiée. Rien d'autre ne touche les projets de l'équipe : une variable de Claude Code ajoutée pour garder l'outil advisor déprécié, une révision de la note des apps du 18/12 (Skills from MCP servers, transfert de fichiers avec les connecteurs) et un incident mineur de connexion Apple sur l'app iOS. Claude Code 2.1.353 est installée et à jour.",
+  "sources_en_echec": [],
+  "ecartes": [
+    {
+      "id": "claude-apps-notes-2026-12-16",
+      "raison": "révision de forme : trois lignes retirées de la note, déjà couvertes le 2026-12-17 (claude-apps-notes-2026-12-16)"
+    }
+  ],
+  "elements": [
+    {
+      "id": "kb-claude-code-parametres-claude-code-enable-prompt-suggestion",
+      "ids_bruts": [
+        "kb-claude-code-parametres-claude-code-enable-prompt-suggestion"
+      ],
+      "produit": "claude-code",
+      "titre": "Base de référence : `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` (suggestions de prompt mises en pause près de la limite d'usage), description d'origine modifiée",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "La description d'origine de `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` a été modifiée dans la documentation Claude Code. Elle indique que `false` coupe les suggestions de prompt grisées, que la variable prime sur le réglage `promptSuggestionEnabled` écrit par le bouton « Prompt suggestions » de `/config`, que Claude Code met les suggestions en pause quand le compte approche de sa limite d'usage ou l'atteint, et que `true` retarde cette pause jusqu'à la limite. La page ne donne ni date d'application ni valeur de limite.",
+      "sources": [
+        {
+          "url": "https://code.claude.com/docs/en/env-vars",
+          "libelle": "env-vars",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "fort",
+      "pour_toi": "Aucune limite ne change : le comportement décrit est que les suggestions de prompt s'arrêtent d'elles-mêmes près de la limite d'usage, sauf si la variable est à `true`. CONTEXTE.md dit que plusieurs comptes Claude servent au développement et que leurs limites planifient le travail (`config.claude-code`), sans dire que l'équipe règle cette variable. Le relevé de `rapports/usage.json` du 20/12 à 03 h 00 UTC donne Claude semaine à 100 % (remise à zéro le 20/12 à 16 h 00 UTC) : vérifie tes remises à zéro disponibles (Paramètres > Utilisation) avant d'économiser.",
+      "projets_concernes": [],
+      "action": {
+        "description": "Aucun geste de compte pour cette fiche ; revérifier le 26/12/2026, aucune échéance publiée, la page des variables d'environnement.",
+        "etapes": [
+          "Revérifier le 26/12/2026 (aucune échéance publiée) la page `https://code.claude.com/docs/en/env-vars`, entrée `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` ; résultat attendu : la phrase sur la pause des suggestions près de la limite d'usage est inchangée."
+        ],
+        "effort": "5min"
+      },
+      "kb_refs": [
+        "claude-code-parametres-claude-code-enable-prompt-suggestion"
+      ],
+      "contexte_sections": {
+        "config.claude-code": {
+          "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+          "pourquoi": "Plusieurs comptes Claude servent au développement ; limites et remises planifient le travail."
+        },
+        "optimisation.pistes": {
+          "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+          "pourquoi": "Priorité limites de Claude : une limite change la capacité de livrer, relire ou poser un lot."
+        }
+      },
+      "impact_equipe": {
+        "roles": [
+          "superviseur"
+        ],
+        "outil": "Claude Code : suggestions de prompt et limite d'usage",
+        "niveau": "surveiller",
+        "action": "Revérifier le 26/12/2026 (aucune échéance publiée) l'entrée `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` de la page des variables d'environnement.",
+        "commande": null,
+        "url": "https://code.claude.com/docs/en/env-vars"
+      }
+    },
+    {
+      "id": "kb-claude-code-parametres-claude-code-enable-deprecated-advisor",
+      "ids_bruts": [
+        "kb-claude-code-parametres-claude-code-enable-deprecated-advisor"
+      ],
+      "produit": "claude-code",
+      "titre": "Base de référence : nouvelle variable `CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR` pour garder l'outil advisor déprécié",
+      "version": null,
+      "date_publication": null,
+      "type": "nouveaute",
+      "resume": "Entrée ajoutée à la base (catégorie paramètres, variables d'environnement) : `CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR` à `1`, dans le shell, les réglages utilisateur ou gérés, garde l'outil advisor déprécié après son arrêt. Elle est ignorée dans les réglages de projet et locaux et demande Claude Code 2.1.353 ou plus. La page ne donne pas de date d'arrêt de l'outil.",
+      "sources": [
+        {
+          "url": "https://code.claude.com/docs/en/env-vars",
+          "libelle": "env-vars",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [
+        "claude-code-parametres-claude-code-enable-deprecated-advisor"
+      ],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "claude-apps-notes-2026-12-18",
+      "ids_bruts": [
+        "claude-apps-notes-2026-12-18"
+      ],
+      "produit": "claude",
+      "titre": "Notes des apps Claude du 18/12 révisées : mode confidentiel de Personal Finance, transfert de fichiers avec les connecteurs, Skills from MCP servers en disponibilité générale",
+      "version": null,
+      "date_publication": "2026-12-18",
+      "type": "nouveaute",
+      "revision": true,
+      "resume": "Trois lignes ajoutées à la note du 18/12. Ajoutée : le mode confidentiel de Personal Finance (bêta) masque les soldes aux personnes proches. Ajoutée : le transfert de fichiers avec les connecteurs est en disponibilité générale (envoi vers des applications connectées prises en charge, enregistrement de leurs fichiers). Ajoutée : les skills fournis par les serveurs MCP sont en disponibilité générale, activés par défaut sur les forfaits Pro, Max et Ultra. Les autres lignes (connexions enregistrées du navigateur cloud, formulaire sécurisé, codes de vérification Team, étiquettes de projets) étaient déjà couvertes le 19/12.",
+      "sources": [
+        {
+          "url": "https://claude.com/changelog?product=claude",
+          "libelle": "Claude apps — notes de version",
+          "officielle": true
+        },
+        {
+          "url": "https://claude.com/changelog/skills-from-mcp-servers-are-generally-available",
+          "libelle": "Skills from MCP servers are now generally available",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    },
+    {
+      "id": "anthropic-status-km1ylh66ddcx",
+      "ids_bruts": [
+        "anthropic-status-km1ylh66ddcx"
+      ],
+      "produit": "claude",
+      "titre": "Incident du 19/12 : connexion avec Apple en échec pour certains utilisateurs de l'app Claude iOS, en cours d'investigation",
+      "version": null,
+      "date_publication": "2026-12-19",
+      "type": "nouveaute",
+      "resume": "Incident mineur ouvert le 19/12 à 17 h 55 UTC, statut « investigating » à la dernière mise à jour de 19 h 56 UTC : une partie des connexions par « Sign in with Apple » échouent sur l'app Claude iOS, une nouvelle tentative réussit souvent. La connexion avec Apple sur claude.ai dans un navigateur n'est pas touchée. Composant : claude.ai.",
+      "sources": [
+        {
+          "url": "https://status.claude.com/incidents/km1ylh66ddcx",
+          "libelle": "Some users unable to sign in with Apple on the Claude iOS app",
+          "officielle": true
+        }
+      ],
+      "certitude": "officiel",
+      "impact": "nul",
+      "pour_toi": null,
+      "projets_concernes": [],
+      "action": null,
+      "kb_refs": [],
+      "contexte_sections": {},
+      "impact_equipe": null
+    }
+  ]
+}
