@@ -47,7 +47,7 @@
   "usage.hors-machine"
  ],
  "total": 143,
- "commentees": 141,
+ "commentees": 142,
  "entrees": [
   {
    "id": "claude-code-commandes-access",
@@ -328,7 +328,7 @@
    "categorie": "commandes",
    "nom": "/advisor",
    "gabarit": "complet",
-   "description": "Active ou coupe l'outil advisor, qui consulte un second modèle (`fable`, `opus`, `sonnet` ou un ID complet) aux moments clés d'une tâche. Sans argument, ouvre un sélecteur ; sans terminal interactif ou par Remote Control, le modèle ou `off` se passe en argument (Claude Code 2.1.260 ou plus). `fable` exige l'accès à Fable.",
+   "description": "Active ou coupe l'outil advisor, qui consulte un second modèle (`fable`, `opus`, `sonnet` ou un ID complet) aux moments clés d'une tâche ; `fable` exige l'accès à Fable. La documentation le déclare déprécié : l'advisor s'éteint à partir de janvier 2027.",
    "description_source": "The advisor is deprecated and turns off starting in January 2027. Enable or disable the advisor tool, which consults a second model for guidance at key moments during a task. Accepts fable, opus, sonnet, or a full model ID. fable requires Fable access",
    "usage": "/advisor [model|off]",
    "usage_nature": "syntaxe",
@@ -336,8 +336,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Essai pour le relecteur-sonnet (claude-sonnet-5-5, effort high) : relire un diff de discipline avec `/advisor opus`, Opus 5 ou plus étant accepté comme conseiller de Sonnet 5.5, et comparer les constats à ceux d'une relecture sans conseiller. Effet de bord : `/advisor` enregistre le conseiller dans `advisorModel` pour les sessions suivantes ; `claude --advisor opus` le limite à la session."
+    "verdict": "ignorer",
+    "pourquoi": "Dépréciation : l'advisor s'éteint à partir de janvier 2027 selon la page, ce qui retire l'essai prévu pour le relecteur-sonnet (`/advisor opus` sur un diff) ; CONTEXTE.md ne déclare aucun usage actuel, rien à migrer."
    },
    "sources": [
     {
@@ -346,7 +346,7 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
@@ -490,21 +490,28 @@
       }
      ],
      "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-20",
+     "changement": "commentée"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "methode.modeles-equipe": {
      "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
-     "pourquoi": "Le relecteur-sonnet relit les diffs en claude-sonnet-5-5, effort high : modèle principal de l'essai du conseiller."
-    },
-    "config.claude-code.sous-agents": {
-     "sha1": "a5779c91484048197dafff993f48a8a982194069",
-     "pourquoi": "Le relecteur indépendant vérifie un diff borné sur la révision : cadre de l'essai."
+     "pourquoi": "Le relecteur-sonnet relit en claude-sonnet-5-5, effort high, sans conseiller déclaré dans le tableau des couples."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /advisor",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-agents",
