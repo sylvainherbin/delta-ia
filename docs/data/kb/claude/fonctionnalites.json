@@ -47,7 +47,7 @@
   "usage.hors-machine"
  ],
  "total": 105,
- "commentees": 100,
+ "commentees": 105,
  "entrees": [
   {
    "id": "claude-code-fonctionnalites-page-advisor",
@@ -7324,7 +7324,7 @@
    "categorie": "fonctionnalites",
    "nom": "Tools reference",
    "gabarit": "complet",
-   "description": "Table des outils intégrés de Claude Code (Agent, Bash, Edit, Read, SendMessage, WebFetch…), avec leur rôle et le fait qu'ils demandent ou non une autorisation en mode manuel ; leurs noms sont les chaînes exactes des règles `permissions.allow` et `permissions.deny`, des listes `tools` des sous-agents et des matchers de hooks. Sous Linux, `Glob` et `Grep` sont absents par défaut et Claude cherche par `find` et `grep` via `Bash`, sauf notamment pour un sous-agent dont le champ `tools` les liste sans `Bash`.",
+   "description": "Table des outils intégrés de Claude Code (Agent, Bash, Edit, Read, Glob, Grep…), dont les noms sont les chaînes exactes des règles de permission, des listes `tools` des sous-agents et des matchers de hooks. Sous Linux, `Glob` et `Grep` sont absents par défaut : Claude cherche avec `find` et `grep` via `Bash`, et ces recherches arrivent aux hooks et aux règles comme des appels `Bash`, sauf notamment pour un sous-agent dont le champ `tools` liste `Glob` ou `Grep` sans `Bash`. La page détaille aussi l'outil PowerShell, optionnel sous Linux, activé par `CLAUDE_CODE_USE_POWERSHELL_TOOL=1` avec PowerShell 7 ou plus.",
    "description_source": "Reference for the tools Claude Code can use, including permission rule formats and per-tool behavior.",
    "usage": "{\n  \"env\": {\n    \"CLAUDE_CODE_USE_POWERSHELL_TOOL\": \"1\"\n  }\n}",
    "usage_nature": "syntaxe",
@@ -7342,11 +7342,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-12-16",
+   "maj_le": "2026-12-21",
    "historique": [
     {
      "date": "2026-09-23",
@@ -7475,6 +7475,10 @@
       }
      ],
      "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-21",
+     "changement": "commentée"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
@@ -7482,10 +7486,43 @@
     "config.claude-code.sous-agents": {
      "sha1": "a5779c91484048197dafff993f48a8a982194069",
      "pourquoi": "L'explorateur relève les faits en lecture seule : sa liste d'outils doit le garantir."
+    },
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Pour un inventaire, le développeur Claude délègue la lecture à l'explorateur."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "Claude Code, champ tools des sous-agents",
+    "niveau": "agir",
+    "action": "Vérifier que le champ `tools` de la définition de l'explorateur liste `Read`, `Grep` et `Glob` sans `Bash`.",
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/tools-reference"
+   },
+   "provenance": [
+    {
+     "affirmation": "Sous macOS, Linux et WSL, Glob et Grep sont absents de l'ensemble d'outils par défaut ; Claude cherche avec find et grep via l'outil Bash, et ces recherches arrivent aux hooks et aux règles de permission comme des appels Bash.",
+     "source": "https://code.claude.com/docs/en/tools-reference",
+     "releve_le": "2026-12-21",
+     "caduc_si": "Glob et Grep redeviennent des outils par défaut sous Linux, ou la page change ce comportement."
+    },
+    {
+     "affirmation": "Un sous-agent qui liste Glob ou Grep dans son champ tools et omet Bash récupère les outils listés pour lui seul.",
+     "source": "https://code.claude.com/docs/en/tools-reference",
+     "releve_le": "2026-12-21",
+     "caduc_si": "La page ne mentionne plus ce cas de retour de Glob et Grep pour un sous-agent."
+    },
+    {
+     "affirmation": "L'explorateur de l'équipe relève les faits en lecture seule.",
+     "source": "contexte:config.claude-code.sous-agents",
+     "releve_le": "2026-12-21",
+     "caduc_si": "CONTEXTE.md ne décrit plus l'explorateur comme un sous-agent en lecture seule."
+    }
+   ]
   },
   {
    "id": "claude-code-fonctionnalites-page-ultrareview",
@@ -8146,16 +8183,16 @@
    "categorie": "fonctionnalites",
    "nom": "Use dictation on Claude Mobile",
    "gabarit": "complet",
-   "description": "Dans l'app Claude pour iOS et Android, l'icône micro du champ de saisie transforme la parole en prompt écrit, envoyé par la flèche, et Claude répond par écrit, à la différence du mode vocal. Le français fait partie des langues prises en charge (les langues autres que l'anglais sont en bêta) et l'enregistrement audio est supprimé après la transcription.",
+   "description": "Dans l'app Claude pour iOS et Android, l'icône micro du champ de saisie transforme la parole en prompt écrit, envoyé par la flèche, et Claude répond par écrit, à la différence du mode vocal. Le français fait partie des langues prises en charge (les langues autres que l'anglais sont en bêta) et l'enregistrement audio est supprimé par défaut après la transcription.",
    "description_source": "Dictation allows you to speak your prompts instead of typing them when using Claude for iOS or Android.",
    "usage": "1. Open Claude for iOS or Android.\n2. Start a new chat with Claude.\n3. Tap the microphone icon on the right side of the chat input field.",
    "usage_nature": "etapes",
    "exemple": null,
-   "disponibilite": "Free, Pro, Max, Ultra, Team et Enterprise ; iOS et Android",
+   "disponibilite": "iOS et Android ; offres Free, Pro, Max, Ultra, Team et Enterprise",
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "La page vise une nouvelle conversation de l'app, alors que tu te sers de l'iPhone surtout pour piloter tes sessions Claude Code ; rien dans CONTEXTE.md ne signale une gêne à la saisie."
+    "pourquoi": "CONTEXTE.md décrit un usage de Claude Code en CLI et aucun usage de l'app Claude mobile par l'équipe ; la dictée ne touche aucun dépôt ni rôle."
    },
    "sources": [
     {
@@ -8164,11 +8201,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-12-18",
+   "maj_le": "2026-12-21",
    "historique": [
     {
      "date": "2026-09-23",
@@ -8201,20 +8238,27 @@
     {
      "date": "2026-12-18",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-21",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "App Claude sur iPhone : sert surtout à piloter les sessions Claude Code à distance."
-    },
-    "env.machine": {
-     "sha1": "32d47308f4c332cc00a692719ee6cfb6cd844fc9",
-     "pourquoi": "iPhone utilisé pour piloter le PC à distance (Remote Control, app Claude iOS)."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "L'équipe utilise Claude Code en CLI ; aucun usage de l'app mobile n'est déclaré."
     }
    },
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Mobile, dictée",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://support.claude.com/en/articles/10065434-use-dictation-on-claude-mobile"
+   }
   },
   {
    "id": "claude-fonctionnalites-page-10185728-understanding-claude-s-personalization-features",
@@ -8613,7 +8657,7 @@
    "categorie": "fonctionnalites",
    "nom": "Enable and use web search",
    "gabarit": "complet",
-   "description": "Active la recherche web dans les conversations de Claude (bouton « + » en bas de la zone de saisie), pour des réponses appuyées sur des données récentes, avec les modèles listés (Opus 5.5, Fable 5.1, Sonnet 5…).",
+   "description": "Active la recherche web dans les conversations de Claude (bouton « + » en bas à gauche de la zone de saisie, puis « Web search ») pour des réponses appuyées sur des données récentes, avec citations ; la récupération directe d'une URL (web fetch) en dépend. Dans la nouvelle apparence de Claude, il n'y a plus d'interrupteur : Claude cherche quand c'est utile. Indisponible avec Claude Opus 3.",
    "description_source": "You can have Claude search the internet to provide you with up-to-date information and insights. Web search isn't available with Claude Opus 3.",
    "usage": "1. Click on the “+” button in the lower left corner of the chat window.\n2. Find \"Web search” in the dropdown and click on it.\n3. A checkmark will appear next to “Web search” when it’s enabled.",
    "usage_nature": "etapes",
@@ -8622,7 +8666,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Fonction de base de l'app ; aucun besoin particulier dans CONTEXTE, et trading-sim refuse volontairement l'accès web côté Claude Code."
+    "pourquoi": "Fonction des conversations de l'app Claude ; CONTEXTE.md décrit un usage de Claude Code en CLI et aucune recherche dans l'app liée à un dépôt ou à un rôle."
    },
    "sources": [
     {
@@ -8631,11 +8675,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-12-18",
+   "maj_le": "2026-12-21",
    "historique": [
     {
      "date": "2026-09-23",
@@ -8656,16 +8700,27 @@
     {
      "date": "2026-12-18",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-21",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "d50578986ee9e32b4049e889616af9a8d2214702",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Accès web refusé côté Claude Code par la politique de capacités."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "L'équipe utilise Claude Code en CLI ; aucun usage des conversations de l'app n'est déclaré."
     }
    },
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude, recherche web",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search"
+   }
   },
   {
    "id": "claude-fonctionnalites-page-11088861-use-research-on-claude",
@@ -9192,16 +9247,16 @@
    "categorie": "fonctionnalites",
    "nom": "Get started with Claude in Chrome",
    "gabarit": "complet",
-   "description": "Claude in Chrome est une extension qui lit, clique et navigue sur les sites aux côtés de l'utilisateur, activée dans Settings > Customize > Connectors, puis lancée depuis le panneau latéral de Chrome, Cowork ou Claude Code. Avec Claude Code, elle sert à tester et déboguer une app déployée (console, requêtes réseau, DOM).",
+   "description": "Claude in Chrome est une extension qui lit, clique et navigue sur les sites aux côtés de l'utilisateur, activée par Settings, page des connecteurs, « Claude in Chrome » puis « Configure », et lancée depuis le panneau latéral de Chrome, Claude Cowork ou Claude Code. Avec Claude Code, elle sert à tester une app déployée à une URL accessible et à la déboguer (console, requêtes réseau, DOM). L'éditeur la juge encore risquée malgré ses classificateurs de sécurité.",
    "description_source": "Claude in Chrome is a browser extension that allows Claude to read, click, and navigate websites alongside you. You can launch Claude in Chrome tasks from the side panel in your Chrome browser, or through Claude Cowork or Claude Code.",
    "usage": "1. Click your initials in the lower left corner, then select “Settings.”\n2. Go to **[the connectors page](https://claude.ai/customize/connectors)**.\n3. Find **Claude in Chrome** in the list and click “Configure.”\n4. Toggle the connector on, then download and install the extension if you haven’t already.",
    "usage_nature": "etapes",
    "exemple": null,
-   "disponibilite": null,
-   "statut_usage": "utilise",
+   "disponibilite": "Offres payantes Pro, Max, Ultra, Team et Enterprise ; panneau latéral de Chrome, Claude Cowork et Claude Code",
+   "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Depuis Claude Code, ouvrir carnet déployé sur GitHub Pages avec Claude in Chrome et lire la console après une correction de graphique ; l'extension étant souvent déconnectée, vérifier d'abord sa connexion."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne dit pas que le Bureau ou l'Univers 3D se vérifie dans un navigateur : une nouveauté visuelle s'y juge sur un critère visible et une preuve au banc, sans étape Chrome décrite."
    },
    "sources": [
     {
@@ -9210,11 +9265,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-12-15",
+   "maj_le": "2026-12-21",
    "historique": [
     {
      "date": "2026-09-23",
@@ -9323,20 +9378,27 @@
       }
      ],
      "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-21",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Friction récurrente : extension Chrome souvent déconnectée."
-    },
-    "projet.carnet": {
-     "sha1": "fd08c925758ef0c7d719d220bc4e8c67d1442f19",
-     "pourquoi": "PWA déployée sur GitHub Pages, corrections de saisie et de graphiques."
+    "projet.delta-desktop": {
+     "sha1": "8f504cb798db7c8cdd5d126fc2cdd0f429d20969",
+     "pourquoi": "Une nouveauté de rendu s'évalue par un critère visible et une preuve au banc, sans navigateur cité."
     }
    },
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude in Chrome",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome"
+   }
   },
   {
    "id": "claude-fonctionnalites-page-12111783-create-and-edit-files-with-claude",
@@ -12163,12 +12225,12 @@
    "categorie": "fonctionnalites",
    "nom": "Get started with Claude Docs",
    "gabarit": "complet",
-   "description": "Claude Docs rédige avec Claude des documents vivants enregistrés dans le compte (titres, tableaux, onglets), qu'on édite, commente, partage par lien ou exporte. On les demande dans une conversation (ou avec /docs), ou depuis l'onglet « Artifacts » (« Library » puis « New » dans la nouvelle apparence).",
+   "description": "Claude Docs rédige avec Claude des documents vivants enregistrés dans le compte (titres, tableaux, onglets), qu'on édite, commente et partage par lien. On les demande dans une conversation (ou en commençant par /docs), ou depuis l'onglet Artifacts en choisissant un modèle Docs.",
    "description_source": "Claude Docs lets you write living documents with Claude and the people you work with. Ask for a doc in any conversation, and Claude drafts it in front of you, asks clarifying questions up front, and leaves comments explaining its choices. You can edit the doc yourself, ask Claude for the next pass, and share it by link, without moving your work into another tool.",
    "usage": "1. Go to the **[Artifacts](https://claude.ai/artifacts)** tab. If you see your library instead, open it and select \"Artifacts\" if you see tabs. If there are no templates on the page, click \"New\" in the top right.\n2. Select a Docs template from the gallery.\n3. Describe the doc you want.",
    "usage_nature": "etapes",
    "exemple": null,
-   "disponibilite": "Free, Pro, Max, Ultra, Team et Enterprise, activé par défaut",
+   "disponibilite": "Offres Free, Pro, Max, Ultra, Team et Enterprise",
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
@@ -12181,11 +12243,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-12-15",
+   "maj_le": "2026-12-21",
    "historique": [
     {
      "date": "2026-09-23",
@@ -12214,6 +12276,10 @@
     {
      "date": "2026-12-15",
      "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-21",
+     "changement": "commentée"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
@@ -12223,7 +12289,14 @@
      "pourquoi": "Un fait qui fonde une décision s'appuie sur un fichier, une mesure ou une source."
     }
    },
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Docs",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://support.claude.com/en/articles/16923645-get-started-with-claude-docs"
+   }
   },
   {
    "id": "claude-fonctionnalites-page-17007452-what-is-a-limit-reset",
