@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "fonctionnalites",
- "maj_le": "2026-12-18",
+ "maj_le": "2026-12-21",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -4655,9 +4655,9 @@
    "categorie": "fonctionnalites",
    "nom": "Model configuration",
    "gabarit": "complet",
-   "description": "Configuration du modèle : alias (`opus`, `sonnet`…) ou nom complet, niveau d'effort, contexte étendu et fenêtre d'auto-compaction, réglables par `--model`, `/model`, le réglage `model` ou une variable d'environnement. Opus 5.5, Sonnet 5.5 et Haiku 5.5 démarrent à l'effort `medium` faute de niveau choisi ; l'effort se résout dans l'ordre `CLAUDE_CODE_EFFORT_LEVEL`, choix en session, `--effort`, réglages, défaut du modèle.",
+   "description": "Configuration du modèle : alias (`opus`, `sonnet`…) ou nom complet, niveau d'effort, contexte étendu et fenêtre d'auto-compaction, réglables par `--model`, `/model`, le réglage `model` ou une variable d'environnement. Opus 5.5, Sonnet 5.5 et Haiku 5.5 démarrent à l'effort `medium` faute de niveau choisi ; l'effort se résout dans l'ordre `CLAUDE_CODE_EFFORT_LEVEL`, choix en session, `--effort`, réglages, défaut du modèle. Sonnet 4.6 a quitté la liste des modèles des forfaits Pro, Max et Ultra le 17/12/2026 ; un réglage enregistré sur Sonnet 4.6 peut être remplacé par l'alias `sonnet`.",
    "description_source": "Configure which model Claude Code uses, effort levels, extended context, and the auto-compact window",
-   "usage": "claude --model opus",
+   "usage": "Your default is now Sonnet 5.5, as 4.6 left the model list",
    "usage_nature": "syntaxe",
    "exemple": "claude --model opus",
    "disponibilite": null,
@@ -4677,7 +4677,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-12-06",
+   "maj_le": "2026-12-21",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4834,6 +4834,41 @@
     {
      "date": "2026-12-06",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-21",
+     "changement": "usage modifié dans la documentation",
+     "avant": "claude --model opus",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-21",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Opus 5.5, Sonnet 5.5 et Haiku 5.5 ont `medium` pour effort par défaut ; l'effort se résout dans l'ordre `CLAUDE_CODE_EFFORT_LEVEL`, choix en session, `--effort`, réglages, défaut du modèle ; `/effort status` montre le niveau de la session.",
+       "source": "https://code.claude.com/docs/en/model-config",
+       "releve_le": "2026-12-06",
+       "caduc_si": "le défaut d'effort de ces modèles ou l'ordre de résolution change"
+      },
+      {
+       "affirmation": "`/model` enregistre le choix dans les réglages utilisateur comme défaut des nouvelles sessions ; `s` dans le sélecteur ne change que la session courante.",
+       "source": "https://code.claude.com/docs/en/model-config",
+       "releve_le": "2026-12-06",
+       "caduc_si": "`/model` cesse d'enregistrer le défaut ou la touche `s` change"
+      },
+      {
+       "affirmation": "Le tableau des rôles fixe claude-opus-5-5 en high pour la mission de code du dev-claude et claude-sonnet-5-5 en high pour la relecture du relecteur-sonnet.",
+       "source": "contexte:methode.modeles-equipe",
+       "releve_le": "2026-12-06",
+       "caduc_si": "le tableau des rôles change ces couples"
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-21",
+     "changement": "commentée"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
@@ -4848,37 +4883,33 @@
     }
    },
    "exemple_origine": "source",
+   "impact_equipe": null,
    "provenance": [
     {
      "affirmation": "Opus 5.5, Sonnet 5.5 et Haiku 5.5 ont `medium` pour effort par défaut ; l'effort se résout dans l'ordre `CLAUDE_CODE_EFFORT_LEVEL`, choix en session, `--effort`, réglages, défaut du modèle ; `/effort status` montre le niveau de la session.",
      "source": "https://code.claude.com/docs/en/model-config",
-     "releve_le": "2026-12-06",
+     "releve_le": "2026-12-21",
      "caduc_si": "le défaut d'effort de ces modèles ou l'ordre de résolution change"
     },
     {
      "affirmation": "`/model` enregistre le choix dans les réglages utilisateur comme défaut des nouvelles sessions ; `s` dans le sélecteur ne change que la session courante.",
      "source": "https://code.claude.com/docs/en/model-config",
-     "releve_le": "2026-12-06",
+     "releve_le": "2026-12-21",
      "caduc_si": "`/model` cesse d'enregistrer le défaut ou la touche `s` change"
     },
     {
      "affirmation": "Le tableau des rôles fixe claude-opus-5-5 en high pour la mission de code du dev-claude et claude-sonnet-5-5 en high pour la relecture du relecteur-sonnet.",
      "source": "contexte:methode.modeles-equipe",
-     "releve_le": "2026-12-06",
+     "releve_le": "2026-12-21",
      "caduc_si": "le tableau des rôles change ces couples"
+    },
+    {
+     "affirmation": "Sonnet 4.6 a été retiré de la liste des modèles des forfaits Pro, Max et Ultra le 17/12/2026 ; l'alias `sonnet` désigne Sonnet 5.5.",
+     "source": "https://code.claude.com/docs/en/model-config",
+     "releve_le": "2026-12-21",
+     "caduc_si": "la page change la date de retrait de Sonnet 4.6 ou l'alias `sonnet`"
     }
-   ],
-   "impact_equipe": {
-    "roles": [
-     "dev-claude",
-     "relecteur-sonnet"
-    ],
-    "outil": "--model / --effort",
-    "niveau": "agir",
-    "action": "Au lancement d'une mission de code ou d'une relecture, fixer le modèle et l'effort du tableau des rôles, puis vérifier le niveau appliqué par `/effort status`.",
-    "commande": "/effort status",
-    "url": "https://code.claude.com/docs/en/model-config"
-   }
+   ]
   },
   {
    "id": "claude-code-fonctionnalites-page-output-styles",
