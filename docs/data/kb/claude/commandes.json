@@ -2454,7 +2454,7 @@
    "categorie": "commandes",
    "nom": "claude auth login",
    "gabarit": "complet",
-   "description": "Connecte la CLI Claude Code à ton compte Anthropic depuis le terminal. `--email` préremplit l'adresse, `--sso` force l'authentification SSO et `--console` ouvre une session Anthropic Console facturée à l'usage de l'API au lieu de l'abonnement Claude. Si la commande renvoie vers `/login`, la connexion se fait dans `claude`.",
+   "description": "Connecte la CLI Claude Code à un compte Anthropic depuis le terminal. `--email` préremplit l'adresse, `--sso` force l'authentification SSO et `--console` ouvre une session Anthropic Console facturée à l'usage de l'API au lieu de l'abonnement Claude. Si la commande renvoie vers `/login`, la connexion se fait dans `claude`.",
    "description_source": "Sign in to your Anthropic account. Use --email to pre-fill your email address, --sso to force SSO authentication, and --console to sign in with Anthropic Console for API usage billing instead of a Claude subscription. If managed settings require a Claude apps gateway sign-in, run the command with no flags in a terminal, on v2.1.316 or later. If the command points you to /login, run that inside claude — claude auth login --console",
    "usage": "claude auth login",
    "usage_nature": "syntaxe",
@@ -2463,7 +2463,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Geste de compte ponctuel, qui reste à toi ; avec ton abonnement Max, n'emploie pas `--console`, qui ferait facturer tes sessions à l'usage de l'API au lieu du forfait."
+    "pourquoi": "Geste de compte ponctuel, sans scénario d'équipe décrit dans CONTEXTE.md ; effet de bord à connaître : `--console` fait facturer les sessions à l'usage de l'API au lieu de l'abonnement Claude du compte."
    },
    "sources": [
     {
@@ -2476,7 +2476,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI commands",
-   "maj_le": "2026-11-19",
+   "maj_le": "2026-12-21",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2493,21 +2493,28 @@
     {
      "date": "2026-11-19",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-21",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "profil": {
-     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
-     "pourquoi": "Abonnement Claude Max (20x) et aucun crédit Claude Code cloud : `--console` basculerait vers une facturation API."
-    },
-    "config.claude-code.mode-auto": {
-     "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
-     "pourquoi": "Les gestes de compte et d'identifiants (connexion, OAuth) restent à Sylvain."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Plusieurs comptes Claude participent au développement ; aucune procédure de connexion n'y est décrite."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code claude auth login",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-commandes-claude-auth-logout",
@@ -2563,7 +2570,7 @@
    "categorie": "commandes",
    "nom": "claude auth status",
    "gabarit": "complet",
-   "description": "Affiche l'état d'authentification du CLI en JSON (`--text` pour un texte lisible), avec `configDirectory` (dossier de configuration utilisé, 2.1.268 ou plus), `authMethod` (none, claude.ai, oauth_token, api_key, api_key_helper ou third_party) et, depuis 2.1.318, `loginExpiresAt` (date de fin attendue au plus tard d'une connexion enregistrée, ou `null`). Le code de sortie vaut 0 si la session est connectée, 1 sinon.",
+   "description": "Affiche l'état d'authentification de la CLI en JSON (`--text` pour un texte lisible), avec `configDirectory` (dossier de configuration utilisé, v2.1.268 ou plus), `authMethod` (none, claude.ai, oauth_token, api_key, api_key_helper ou third_party) et, depuis v2.1.318, `loginExpiresAt` (date de fin attendue au plus tard d'une connexion enregistrée, ou `null`). Le code de sortie vaut 0 si la session est connectée, 1 sinon.",
    "description_source": "Show authentication status as JSON. Use --text for human-readable output. Exits with code 0 if logged in, 1 if not. The JSON includes a configDirectory field naming the configuration directory the CLI uses. The field requires Claude Code v2.1.268 or later. The JSON's authMethod field is one of none, claude.ai, oauth_token, api_key, api_key_helper, or third_party. From v2.1.318, its loginExpiresAt field gives a stored login's latest expected end date, or null — claude auth status",
    "usage": "claude auth status",
    "usage_nature": "syntaxe",
@@ -2572,7 +2579,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "CONTEXTE.md ne décrit ni expiration de connexion ni contrôle scripté de l'authentification des sessions systemd ou de la chaîne de nuit ; lire `loginExpiresAt` resterait une précaution sans scénario arrêté."
+    "pourquoi": "CONTEXTE.md ne rapporte aucune panne d'authentification, ni dans les sessions manuelles ni dans la chaîne de nuit ; un contrôle par code de sortie resterait une précaution sans scénario arrêté."
    },
    "sources": [
     {
@@ -2585,7 +2592,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI commands",
-   "maj_le": "2026-11-20",
+   "maj_le": "2026-12-21",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2634,21 +2641,32 @@
     {
      "date": "2026-11-20",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-21",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions systemd durables : terrain plausible d'un contrôle de connexion scripté, non décrit dans CONTEXTE.md."
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Sessions Claude manuelles coordonnées par les chefs ; aucun incident de connexion décrit."
     },
     "methode.chaine-nuit": {
-     "sha1": "55ede10fc3a20e1689f47e5a626e0a1aa76ead9a",
-     "pourquoi": "Chaîne D70 lancée sans surveillance à 04:00 : aucune panne d'authentification n'y est rapportée."
+     "sha1": "a72d39b56afaca3381e99e1c6bb378c6850dad5f",
+     "pourquoi": "Chaîne lancée à 04 h 00 sans surveillance ; aucune panne d'authentification rapportée."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code claude auth status",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-commandes-claude-auto-mode-defaults",
@@ -2656,7 +2674,7 @@
    "categorie": "commandes",
    "nom": "claude auto-mode defaults",
    "gabarit": "complet",
-   "description": "Affiche en JSON les règles du classificateur du mode auto intégrées à Claude Code. `--label <prefix>` ne garde que les règles dont le libellé commence par ce préfixe, sans tenir compte de la casse ; `claude auto-mode config` montre ces règles avec tes réglages appliqués. Exige Claude Code v2.1.208 ou plus récent.",
+   "description": "Affiche en JSON les règles du classificateur du mode auto intégrées à Claude Code. `--label <prefix>` ne garde que les règles dont le libellé commence par ce préfixe, sans tenir compte de la casse ; `claude auto-mode config` montre ces règles avec les réglages appliqués. Exige Claude Code v2.1.208 ou plus récent.",
    "description_source": "Print the auto mode classifier rules built into Claude Code as JSON. Use claude auto-mode config to see those rules with your settings applied. --label <prefix> prints only the rules whose label starts with that prefix, matched case-insensitively. Requires Claude Code v2.1.208 or later — claude auto-mode defaults --label 'Git Destructive'",
    "usage": "claude auto-mode defaults",
    "usage_nature": "syntaxe",
@@ -2665,7 +2683,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Tes sessions locales tournent en `bypassPermissions` depuis le 06/10 (trading exceptée, sans mode décrit dans CONTEXTE) : le classificateur du mode auto ne s'y appliquerait plus, et lire ses règles n'a pas d'usage identifié."
+    "pourquoi": "CONTEXTE.md ne dit pas que l'équipe emploie le mode auto de Claude Code ; lire les règles de son classificateur n'a pas d'usage identifié."
    },
    "sources": [
     {
@@ -2678,7 +2696,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI commands",
-   "maj_le": "2026-11-18",
+   "maj_le": "2026-12-21",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2703,21 +2721,28 @@
     {
      "date": "2026-11-18",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-21",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.mode-auto": {
-     "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
-     "pourquoi": "Toutes les sessions locales en bypassPermissions depuis le 06/10, sauf trading."
-    },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Refus du classifieur du mode auto : friction levée le 06/10 par le régime bypassPermissions."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI ; aucun mode de permission déclaré."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code claude auto-mode defaults",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-commandes-claude-auto-mode-reset",
@@ -3012,7 +3037,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Sans objet : tes sessions passent par systemd et tmux, pas par le superviseur des sessions d'arrière-plan. Effet de bord à retenir : sans `--keep-workers`, la commande arrête aussi les sessions hébergées."
+    "pourquoi": "CONTEXTE.md ne décrit aucune session d'arrière-plan Claude Code : les développeurs Claude travaillent en session manuelle. Effet de bord : sans `--keep-workers`, la commande arrête aussi les sessions hébergées."
    },
    "sources": [
     {
@@ -3025,7 +3050,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI commands",
-   "maj_le": "2026-11-01",
+   "maj_le": "2026-12-21",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3050,17 +3075,28 @@
     {
      "date": "2026-11-01",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-21",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables en services claude-session@<nom> sous tmux, sans superviseur d'arrière-plan cité."
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Développeurs Claude en session manuelle ; aucun superviseur d'arrière-plan décrit."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code claude daemon stop",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-commandes-claude-doctor",
@@ -3260,7 +3296,7 @@
    "categorie": "commandes",
    "nom": "claude import [source]",
    "gabarit": "complet",
-   "description": "Démarre une session qui lance `/import` pour reprendre la configuration d'autres agents de code (Codex, Gemini CLI…). Accepte `--dry-run` et `--yes`.",
+   "description": "Démarre une session interactive qui lance `/import` pour reprendre dans Claude Code la configuration d'autres agents de code. Accepte les options `--dry-run` et `--yes` de la commande ; indisponible quand la récupération des feature flags est désactivée. Exige Claude Code v2.1.213 ou plus récent.",
    "description_source": "Start an interactive session that runs /import to bring configuration from other coding agents into Claude Code. Accepts the same --dry-run and --yes options as the command. Not available on Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry, or Claude Platform on AWS. Also unavailable when you turn off feature-flag fetching. Requires Claude Code v2.1.213 or later — claude import codex --dry-run",
    "usage": "claude import [source]",
    "usage_nature": "syntaxe",
@@ -3269,7 +3305,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Le `~/.claude/CLAUDE.md` et le `~/.codex/AGENTS.md` portent déjà la même consigne (consulter Delta-IA), et Codex n'a que ses skills système : rien d'utile à importer."
+    "pourquoi": "Claude Code et Codex servent chacun leurs rôles dans l'équipe ; CONTEXTE.md ne décrit aucune configuration Codex à reporter dans Claude Code."
    },
    "sources": [
     {
@@ -3282,7 +3318,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI commands",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-21",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3295,21 +3331,28 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-21",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.regles-globales": {
-     "sha1": "d97caf53e722e0a45e97662f11a418bb311ccb46",
-     "pourquoi": "`~/.codex/AGENTS.md` global existe déjà ; pas de prompts ni de skills Codex propres."
-    },
-    "config.claude-code.regles-globales": {
-     "sha1": "571d760f16857a79730fc43372b11d3cd17ddf08",
-     "pourquoi": "`~/.claude/CLAUDE.md` porte déjà la consigne connecteur delta-ia."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "CLI Codex employée pour les missions et les relectures, à côté de Claude ; aucune migration de configuration prévue."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code claude import",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-commandes-claude-install-version",
@@ -3416,7 +3459,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Elle vise les sessions d'arrière-plan ; tes sessions tournent chacune dans sa session tmux dédiée, où leur sortie se lit déjà, sans scénario d'essai concret ici."
+    "pourquoi": "CONTEXTE.md ne décrit aucune session d'arrière-plan Claude Code dont lire la sortie ; les développeurs Claude travaillent en session manuelle."
    },
    "sources": [
     {
@@ -3426,17 +3469,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables en services systemd, chacune dans sa session tmux dédiée."
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Développeurs Claude en session manuelle ; aucune session d'arrière-plan décrite."
     }
    },
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI commands",
-   "maj_le": "2026-11-01",
+   "maj_le": "2026-12-21",
    "historique": [
     {
      "date": "2026-10-06",
@@ -3461,10 +3504,21 @@
     {
      "date": "2026-11-01",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-21",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code claude logs",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-commandes-claude-mcp",
@@ -3520,16 +3574,16 @@
    "categorie": "commandes",
    "nom": "claude mcp add --web <name> <url>",
    "gabarit": "complet",
-   "description": "Ajoute un serveur MCP distant (`https://`) à ton compte claude.ai sous forme de connecteur, et non à la configuration locale de Claude Code ; la commande ouvre claude.ai pour finir l'ajout (bouton Connect, ou formulaire d'ajout si l'adresse n'est pas dans l'annuaire vérifié) puis attend jusqu'à 10 minutes. Elle exige une connexion claude.ai et Claude Code 2.1.330 ou plus (2.1.332 sur Team et Enterprise). Dans une session ouverte, `/reload-plugins` recharge les connecteurs, puis `/mcp` les liste.",
+   "description": "Ajoute un serveur MCP distant au compte claude.ai sous forme de connecteur, et non à la configuration locale de Claude Code ; la commande renvoie vers claude.ai pour finir l'ajout. Exige Claude Code v2.1.330 ou plus (v2.1.332 sur les offres Team et Enterprise).",
    "description_source": "Add a remote MCP server to your claude.ai account as a connector. Sends you to claude.ai to finish adding it. Requires Claude Code v2.1.330 or later, and v2.1.332 or later on Team and Enterprise plans. For the plans and steps, see Add a connector from your terminal — claude mcp add --web notion https://mcp.notion.com/mcp",
    "usage": "claude mcp add --web <name> <url>",
    "usage_nature": "syntaxe",
    "exemple": "claude mcp add --web notion https://mcp.notion.com/mcp",
-   "disponibilite": "Forfaits Pro, Max et Ultra ; Team et Enterprise à partir de Claude Code 2.1.332",
+   "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucun connecteur à ajouter n'est identifié dans CONTEXTE.md, et un connecteur de compte atteint tous les projets, trading-sim compris, sauf `deny` explicite ; pour limiter un serveur à un dossier, `claude mcp add --transport http --scope local` reste la forme employée pour delta-ia."
+    "pourquoi": "CONTEXTE.md ne dit pas comment les sessions accèdent au connecteur de référence ni qu'il manque à l'une d'elles ; aucun ajout de connecteur au compte n'est à prévoir."
    },
    "sources": [
     {
@@ -3539,21 +3593,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "Connecteurs de compte claude.ai appliqués à tous les projets ; serveur delta-ia ajouté en portée locale."
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Politique de capacités restrictive : un connecteur de compte y arriverait sans `deny` explicite."
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Les sessions consultent déjà le connecteur de référence ; aucun connecteur à ajouter n'est cité."
     }
    },
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI commands",
-   "maj_le": "2026-12-02",
+   "maj_le": "2026-12-21",
    "historique": [
     {
      "date": "2026-12-02",
@@ -3562,10 +3612,21 @@
     {
      "date": "2026-12-02",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-21",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code claude mcp add --web",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-commandes-claude-mcp-login-name",
@@ -3573,7 +3634,7 @@
    "categorie": "commandes",
    "nom": "claude mcp login <name>",
    "gabarit": "complet",
-   "description": "Lance depuis le shell le flux OAuth d'un serveur MCP configuré, sans ouvrir le panneau `/mcp` ; fonctionne pour les serveurs HTTP, SSE et les connecteurs claude.ai. Sans navigateur local (SSH, Linux sans affichage), ou avec `--no-browser`, il affiche l'URL d'autorisation et attend qu'on recolle l'URL de retour.",
+   "description": "Lance depuis le shell le flux OAuth d'un serveur MCP configuré, sans ouvrir le panneau `/mcp` ; fonctionne pour les serveurs HTTP, SSE et les connecteurs claude.ai. `--no-browser`, utile en SSH, affiche l'URL d'autorisation au lieu d'ouvrir un navigateur ; pour un serveur HTTP ou SSE, on recolle ensuite l'URL de retour à l'invite.",
    "description_source": "Run a configured MCP server's OAuth flow without opening the interactive /mcp panel. Works for HTTP, SSE, and claude.ai connector servers. Add --no-browser over SSH to print the authorization URL instead of opening a browser. For an HTTP or SSE server, paste the redirect URL back at the prompt. For a claude.ai connector, see Authorize a connector again from your shell. See Authenticate from the command line — claude mcp login sentry",
    "usage": "claude mcp login <name>",
    "usage_nature": "syntaxe",
@@ -3582,7 +3643,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucun serveur de ta configuration n'attend d'autorisation : le connecteur Vercel est de nouveau « Connected » au 12/10 et delta-ia n'a pas d'authentification ; une autorisation OAuth reste de toute façon un geste à toi."
+    "pourquoi": "CONTEXTE.md ne décrit aucune autorisation OAuth pour le connecteur de référence, dont l'adresse est publique ; aucun serveur n'attend d'autorisation."
    },
    "sources": [
     {
@@ -3595,7 +3656,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI commands",
-   "maj_le": "2026-10-14",
+   "maj_le": "2026-12-21",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3628,21 +3689,28 @@
     {
      "date": "2026-10-14",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-21",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "connecteur Vercel « Connected » au 12/10 ; delta-ia ajouté en HTTP sans authentification"
-    },
-    "config.claude-code.mode-auto": {
-     "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
-     "pourquoi": "les autorisations OAuth restent des gestes de Sylvain"
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Connecteur de référence à adresse publique ; aucune authentification OAuth décrite."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code claude mcp login",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-commandes-claude-mcp-logout-name",
@@ -3659,7 +3727,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Le seul MCP local, delta-ia, n'a pas d'identifiants OAuth, et le connecteur Vercel, autorisé côté compte claude.ai, n'est pas un serveur configuré localement ; aucun scénario d'usage dans CONTEXTE.md."
+    "pourquoi": "CONTEXTE.md ne décrit aucun identifiant OAuth enregistré pour le connecteur de référence ; aucun scénario d'usage."
    },
    "sources": [
     {
@@ -3672,7 +3740,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI commands",
-   "maj_le": "2026-10-14",
+   "maj_le": "2026-12-21",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3697,17 +3765,28 @@
     {
      "date": "2026-10-14",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-21",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "5581ae38d11b80bcceb826cca8322df8b2a058be",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "seul MCP local : delta-ia, sans authentification ; Vercel est un connecteur de compte"
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Connecteur de référence à adresse publique ; aucun identifiant OAuth décrit."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code claude mcp logout",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-commandes-claude-p-query",
@@ -3848,16 +3927,16 @@
    "categorie": "commandes",
    "nom": "claude purge [path]",
    "gabarit": "complet",
-   "description": "Supprime l'état local de Claude Code pour un projet : transcriptions et mémoire automatique, listes de tâches, journaux de débogage, historique d'édition de fichiers, lignes d'historique de prompts et l'entrée du projet dans `~/.claude.json`. La commande affiche le plan et demande confirmation ; sans `[path]`, elle ouvre une liste interactive. `--dry-run` prévisualise, `-y` saute la confirmation, `-i` confirme chaque élément, `--all` vise tous les projets.",
+   "description": "Supprime l'état local de Claude Code pour un projet : transcriptions, listes de tâches, journaux de débogage, historique d'édition de fichiers, lignes d'historique de prompts et entrée du projet dans `~/.claude.json`. Sans `[path]`, une liste interactive permet de choisir le projet. `--dry-run` prévisualise, `-y` saute la confirmation, `-i` confirme chaque élément, `--all` vise tous les projets.",
    "description_source": "Delete local Claude Code state for a project, such as transcripts, task lists, debug logs, file-edit history, prompt history lines, and the project's entry in ~/.claude.json. Omit [path] to pick from an interactive list. Flags: --dry-run to preview, -y/--yes to skip confirmation, -i/--interactive to confirm each item, --all for every project. See Clear local data — claude purge ~/work/repo --dry-run",
    "usage": "claude purge [path]",
    "usage_nature": "syntaxe",
-   "exemple": "claude purge ~/projets/delta-ia --dry-run",
+   "exemple": "claude purge ~/work/repo --dry-run",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Suppression irréversible, sans besoin décrit dans CONTEXTE.md : sur `~/projets/delta-ia`, elle emporterait la mémoire automatique, le serveur MCP delta-ia en portée locale et les transcriptions dont dépend `claude --resume`. Si tu y recours un jour, lance d'abord `--dry-run`, qui ne supprime rien."
+    "pourquoi": "Suppression irréversible sans besoin décrit dans CONTEXTE.md ; dans un worktree de développeur, elle effacerait les transcriptions de ses sessions. En cas de besoin, `--dry-run` montre le plan sans rien supprimer."
    },
    "sources": [
     {
@@ -3867,25 +3946,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "Serveur MCP delta-ia en portée locale, rattaché au dossier ~/projets/delta-ia."
-    },
-    "config.claude-code.interface": {
-     "sha1": "585bf9bde6f77d1a08b743563de158ea53fe1360",
-     "pourquoi": "Mémoire automatique très utilisée, que la commande supprime avec les transcriptions."
-    },
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables relancées par claude --resume <id>, qui dépend des transcriptions locales."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Les développeurs livrent depuis leur worktree, où l'état local des sessions serait supprimé."
     }
    },
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI commands",
-   "maj_le": "2026-12-04",
+   "maj_le": "2026-12-21",
    "historique": [
     {
      "date": "2026-10-03",
@@ -3918,10 +3989,21 @@
     {
      "date": "2026-12-04",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-21",
+     "changement": "commentaire révisé"
     }
    ],
-   "exemple_origine": "compose",
-   "impact_equipe": null
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code claude purge",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-commandes-claude-query",
