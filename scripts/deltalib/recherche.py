@@ -26,7 +26,10 @@ CHAMPS = {"genere_le", "statut", "raison", "sources", "total", "elements"}
 CHAMPS_ELEMENT = {"id", "date", "perimetre", "titre", "impact", "texte"}
 RE_JOUR = re.compile(r"\d{4}-\d{2}-\d{2}")
 DONNEES_PRIVEES = Detecteur()
-COMPTE_NOMME = re.compile(r"\b(?:compte|profil)(?: personnel)? d(?:e |['’])[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ'-]+\b")
+# Compte d'une personne : nommée, ou désignée par son rôle (D139), en forme longue ou courte. « le compte du propriétaire
+# du dépôt » parle d'un tiers quelconque : c'est de la documentation, gardée.
+COMPTE_NOMME = re.compile(r"\b(?:compte|profil)(?: personnel)? (?:d(?:e |['’])[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ'-]+\b"
+                          r"|du propriétaire\b(?: de l['’]instance\b|(?! d(?:e|u|es)\b| d['’])))")
 
 
 def _lire_json(chemin: Path):

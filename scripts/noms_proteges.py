@@ -157,7 +157,7 @@ def main(argv: list[str] | None = None) -> int:
         champs += changes
         if nouveau != texte:
             a_ecrire.append((f, nouveau))
-            print(f"{relatif} : {sum(changes.values())} champ(s)")
+            print(f"{politique.masquer(relatif)} : {sum(changes.values())} champ(s)")
     if refus:
         print(f"noms_proteges : {len(refus)} occurrence(s) non couverte(s), rien d'écrit", file=sys.stderr)
         for x in refus:

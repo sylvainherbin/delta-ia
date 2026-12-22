@@ -95,6 +95,22 @@ def test_index_avant_et_apres_la_bascule_conserve_la_documentation_et_les_ids(tm
     assert original == archive.read_bytes()
 
 
+@pytest.mark.parametrize("phrase, ecartee", [
+    ("Le compte de Camille demeure inconnu.", True),
+    ("Le compte du propriétaire de l'instance demeure inconnu.", True),
+    ("Le profil personnel du propriétaire de l’instance demeure inconnu.", True),
+    ("Le compte du propriétaire demeure inconnu.", True),
+    ("Le compte du propriétaire, lui, demeure inconnu.", True),
+    ("Le compte du propriétaire du dépôt GitHub reçoit l'alerte.", False),
+    ("Le compte de service reçoit l'alerte.", False)])
+def test_archive_ecarte_le_compte_d_une_personne_nommee_ou_designee_par_son_role(phrase, ecartee, tmp_path):
+    ecrire_jour(tmp_path, "claude", "2026-10-08", [element("a", titre="Titre public.", resume=f"Phrase publique. {phrase}")])
+    courant = ecrire_jour(tmp_path, "claude", "2026-10-09", [])
+    courant.write_text(json.dumps({**json.loads(courant.read_text(encoding="utf-8")), "contrat": "equipe-1"}), encoding="utf-8")
+    archive, = rech.construire(tmp_path, MAINTENANT)["elements"]
+    assert archive["texte"] == ("Phrase publique." if ecartee else f"Phrase publique. {phrase}")
+
+
 def test_texte_borne_chaque_champ_coupe_sur_un_mot(tmp_path):
     racine = tmp_path / "d"
     long = " ".join(["mot"] * 2000)

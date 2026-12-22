@@ -98,7 +98,7 @@ def charger() -> Politique:
     """La politique de la machine ; `PolitiqueAbsente` si le fichier manque, ne se lit pas ou ne porte aucun nom."""
     chemin = Path(os.environ.get(VARIABLE) or CHEMIN_PAR_DEFAUT).expanduser()
     try:
-        texte = chemin.read_text(encoding="utf-8")
+        texte = chemin.read_text(encoding="utf-8-sig")  # un BOM collé au premier nom le rendrait introuvable
     except FileNotFoundError:
         raise PolitiqueAbsente("introuvable") from None
     except (OSError, UnicodeDecodeError):

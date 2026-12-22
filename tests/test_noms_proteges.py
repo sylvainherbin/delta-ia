@@ -61,6 +61,13 @@ def test_politique_par_defaut_dans_le_dossier_personnel(monkeypatch, tmp_path):
     assert noms_proteges.charger().trouve(NOM)
 
 
+def test_politique_avec_bom_garde_son_premier_nom(monkeypatch, tmp_path):
+    f = _poser(monkeypatch, tmp_path, "")
+    f.write_bytes(b"\xef\xbb\xbf" + "Alphonse\nExemple\n".encode())
+    politique = noms_proteges.charger()
+    assert politique.trouve("demande d'Alphonse") and politique.trouve("demande d'Exemple")
+
+
 @pytest.mark.parametrize("cas", ["introuvable", "vide", "illisible"])
 def test_politique_absente_fait_echouer_la_garde_et_la_migration(cas, monkeypatch, tmp_path, capsys):
     f = _poser(monkeypatch, tmp_path, NOM + "\n")
@@ -257,6 +264,13 @@ def test_migration_change_les_seules_valeurs_visees_puis_plus_rien(tmp_path, cap
     assert migration.main(["--racine", str(tmp_path)]) == 0
     assert {f: f.read_bytes() for f in apres} == apres, "relancé : rien ne change"
     assert "0 champ(s) dans 0 fichier(s)" in capsys.readouterr().out
+
+
+def test_migration_masque_le_nom_de_fichier_affiche(tmp_path, capsys):
+    _ecrire(tmp_path, f"docs/data/{COLLE}.json", {"resume": f"Avis de {NOM}."})
+    assert migration.main(["--racine", str(tmp_path), "--dry-run"]) == 0
+    sortie = capsys.readouterr()
+    assert f"docs/data/{noms_proteges.MASQUE}.json : 1 champ(s)" in sortie.out and _sans_nom(sortie.out + sortie.err)
 
 
 @pytest.mark.parametrize("fautif", [{"resume": f"chez {NOM}"}, {NOM: "clé"}])
