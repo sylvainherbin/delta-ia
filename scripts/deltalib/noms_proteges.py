@@ -30,12 +30,10 @@ DOSSIERS_GARDES = ("docs/assets/", "docs/commun/", "docs/data/", "mcp/lib/", ".c
 FICHIERS_GARDES = ("REGLES.md",)
 # Texte de l'éditeur, cité tel quel : hors garde, à toute profondeur sous ces clés.
 CLES_EDITEUR = frozenset({"sources", "description_source", "url", "id"})
-# Les deux seules exceptions, temporaires : (début du chemin de fichier, champ ; `*` vaut une clé ou un rang).
+# La seule exception, temporaire : (début du chemin de fichier, champ ; `*` vaut une clé ou un rang).
 EXCEPTIONS = (
     # Étage 2 : les versions passées des fiches se migrent avec leur propre contrôle.
     ("docs/data/kb/", ("entrees", "*", "historique")),
-    # Livraison B : le titre est produit par fiches_modeles.py ; l'exception disparaît avec l'ancien libellé.
-    ("docs/data/kb/modeles.json", ("modeles", "*", "description_commune")),
 )
 
 # Titre de `description_commune` : l'ancien libellé n'est reconnu que par sa partie neutre, suivie d'un nom de la politique.
@@ -116,7 +114,7 @@ def est_garde(relatif: str) -> bool:
 
 
 def est_exempte(relatif: str, champ: tuple) -> bool:
-    """Vrai pour le texte de l'éditeur (`CLES_EDITEUR`) et pour les deux `EXCEPTIONS`."""
+    """Vrai pour le texte de l'éditeur (`CLES_EDITEUR`) et pour les `EXCEPTIONS`."""
     if not CLES_EDITEUR.isdisjoint(champ):
         return True
     return any(relatif.startswith(debut) and len(champ) >= len(motif)

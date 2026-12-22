@@ -182,10 +182,8 @@ def test_historique_admis_dans_la_base_seulement(tmp_path):
 
 
 def test_exceptions_bornees():
-    """La liste ne s'allonge pas en silence : au plus l'historique de la base et le titre des modèles."""
-    assert set(noms_proteges.EXCEPTIONS) <= {
-        ("docs/data/kb/", ("entrees", "*", "historique")),
-        ("docs/data/kb/modeles.json", ("modeles", "*", "description_commune"))}
+    """La liste ne s'allonge pas en silence : l'historique de la base, et rien d'autre."""
+    assert noms_proteges.EXCEPTIONS == (("docs/data/kb/", ("entrees", "*", "historique")),)
 
 
 # --------------------------------------------------------------------------------------------------------- migration

@@ -1,7 +1,7 @@
 """Fiches de modèles et d'efforts (kb-modeles/*.yaml → docs/data/kb/modeles.json).
 
 Chaque modèle lançable par OPÉRER est décrit dans `kb-modeles/<famille>.yaml` avec ses niveaux d'effort,
-son coût en quota sur les forfaits réels de Sylvain (`kb-modeles/forfaits.yaml`), son prix API public à part,
+son coût en quota sur les forfaits réels de l'instance (`kb-modeles/forfaits.yaml`), son prix API public à part,
 ses points forts/faibles et benchmarks sourcés et datés (`verifie: false` si source secondaire),
 et les constats internes datés. Aucun passage automatique ne réécrit ces fiches.
 """
@@ -237,7 +237,7 @@ def _formater_description_markdown(
             f"{e['effet_effort']}"
         )
     lignes.append("")
-    lignes.append("### Coût en quota sur les forfaits de Sylvain")
+    lignes.append("### Coût en quota sur les forfaits de l'instance")
     lignes.append(f"- **Forfait principal** : {forfait['nom']} (groupe `{forfait['groupe_quota']}`)")
     lignes.append(f"- **Fenêtre 5 h** : {forfait['fenetre_5h']}")
     lignes.append(f"- **Fenêtre semaine** : {forfait['fenetre_semaine']}")
