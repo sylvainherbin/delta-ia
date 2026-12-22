@@ -1,7 +1,7 @@
 """Règle `identifiants-locaux` : garde au validateur, compte public, masquage à l'écriture, arbre publié, idempotence.
 
 Hermétique : l'utilisateur local est un compte de fixture injecté (HOME et compte courant), aucun réseau. Aucun identifiant
-réel n'est écrit ici : le compte public du dépôt est lu dans `docs/assets/config.js`, l'utilisateur local à l'exécution.
+réel n'est écrit ici : le compte public du dépôt est lu dans `deltalib.http.USER_AGENT`, l'utilisateur local à l'exécution.
 """
 
 import copy
@@ -20,6 +20,7 @@ import valider
 from conftest import FIXTURES_PROFILS, RACINE, ecrire_quotidien
 from deltalib import identifiants
 from deltalib import selection as sel
+from deltalib.http import USER_AGENT
 from deltalib.kb import catalogue as cat
 from deltalib.kb.modeles import EntreeExtraite
 
@@ -53,9 +54,9 @@ def args(racine, *options):
 
 
 def proprietaire() -> str:
-    """Compte public propriétaire du dépôt, lu dans la configuration du site (jamais écrit dans ce test)."""
-    m = re.search(r"https://([a-z0-9-]+)\.github\.io/", (RACINE / "docs" / "assets" / "config.js").read_text(encoding="utf-8"))
-    assert m, "adresse du site introuvable dans docs/assets/config.js"
+    """Compte public propriétaire du dépôt, lu dans l'adresse que Delta envoie aux sources (jamais écrit dans ce test)."""
+    m = re.search(r"https://github\.com/([a-z0-9-]+)/delta-ia\b", USER_AGENT)
+    assert m, "adresse du dépôt introuvable dans deltalib.http.USER_AGENT"
     return m.group(1)
 
 

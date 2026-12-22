@@ -12,6 +12,7 @@ import noms_proteges as migration
 import valider
 from conftest import FIXTURES_PROFILS, NOM_DE_TEST, RACINE, ecrire_quotidien
 from deltalib import noms_proteges
+from deltalib.kb import catalogue as cat
 from deltalib.kb import fiches_modeles as fm
 
 NOM = NOM_DE_TEST  # « Prénom Nom »
@@ -85,6 +86,8 @@ def test_cli_appelle_la_garde_pour_chaque_perimetre(options, monkeypatch, tmp_pa
     racine.mkdir()
     shutil.copyfile(FIXTURES_PROFILS / "camille" / "CONTEXTE.md", racine / "CONTEXTE.md")
     ecrire_quotidien(racine, "openai", {}, "2026-10-04")
+    if "--kb" in options:
+        cat.ecrire(racine, "openai", {})  # base vide valide : `--kb` exige les sept catégories
     args = ["--racine", str(racine), "--perimetre", "openai", *options]
     assert valider.main(args) == 0, capsys.readouterr().err
     _ecrire(racine, "docs/index.html", f"<p>\nVeille de {NOM}</p>\n")
