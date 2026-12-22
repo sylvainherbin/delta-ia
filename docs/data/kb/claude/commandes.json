@@ -4247,7 +4247,7 @@
    "categorie": "commandes",
    "nom": "claude remote-control",
    "gabarit": "complet",
-   "description": "Démarre un serveur Remote Control (alias `claude rc`) sans session interactive locale, pour piloter Claude Code depuis claude.ai ou l'app Claude ; le serveur peut créer plusieurs sessions (`--spawn`, `--capacity`). Après un arrêt par Ctrl+C, les sessions qu'il servait se reprennent pendant environ quatre heures en relançant la commande dans le même dossier, ou une seule avec `--continue` ou `--session-id <id>` (Claude Code 2.1.200 ou plus).",
+   "description": "Démarre un serveur Remote Control (alias `claude rc`), sans session interactive locale, pour piloter Claude Code depuis claude.ai ou l'app Claude. `--spawn` choisit entre dossier partagé, worktree par session ou session unique, et `--capacity` plafonne les sessions simultanées (32 par défaut). Après un Ctrl+C, relancer la commande dans le même dossier reprend les sessions servies pendant environ quatre heures ; `--continue` ou `--session-id <id>` n'en reprend qu'une (v2.1.200 ou plus).",
    "description_source": "Start a Remote Control server to control Claude Code from claude.ai or the Claude app. Alias: claude rc. Runs in server mode (no local interactive session). See Server mode flags. After you stop the server, you can bring back the sessions it was serving. See Resume sessions after stopping the server — claude remote-control --name \"My Project\"",
    "usage": "claude remote-control",
    "usage_nature": "syntaxe",
@@ -4256,7 +4256,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Tes sessions tournent déjà en mode interactif par `claude --resume <id> --remote-control <nom>` dans tmux, sous systemd ; la documentation renvoie ces sessions vers `claude --resume`, pas vers le mode serveur, qui n'apporte rien d'identifié."
+    "pourquoi": "CONTEXTE.md décrit des développeurs Claude en session manuelle et des chefs qui les coordonnent, sans pilotage depuis claude.ai ou l'app Claude : aucun scénario ne demande un serveur Remote Control."
    },
    "sources": [
     {
@@ -4269,7 +4269,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI commands",
-   "maj_le": "2026-11-10",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4286,17 +4286,28 @@
     {
      "date": "2026-11-10",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Services claude-session@<nom> qui lancent claude --resume <id> --remote-control <nom> dans tmux."
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Développeurs Claude en session manuelle, coordonnés par les chefs ; aucun pilotage à distance décrit."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code claude remote-control",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-commandes-claude-respawn-id",
@@ -4368,7 +4379,7 @@
    "categorie": "commandes",
    "nom": "claude rm <id>",
    "gabarit": "complet",
-   "description": "Retire une session d'arrière-plan (agent view, `--bg`) de la liste des sessions gérées par Claude Code ; le transcript reste sur la machine et se rouvre avec `claude --resume`. Si Claude Code refuse la suppression à cause du worktree de la session, la documentation renvoie à la section « Delete a session after Claude Code refuses » de la page agent view.",
+   "description": "Retire une session d'arrière-plan de la liste et supprime le worktree que Claude a créé pour elle quand c'est sans risque ; la transcription reste sur la machine, accessible par `claude --resume`. Avec des modifications non commitées, la session et son worktree sont conservés ; avec des commits non poussés, Claude Code refuse la suppression et indique la commande à relancer.",
    "description_source": "Remove a background session from the list. If Claude Code refuses to delete the session because of its worktree, see Delete a session after Claude Code refuses. The conversation transcript stays on your local machine, available through claude --resume — claude rm 7c5dcf5d",
    "usage": "claude rm <id>",
    "usage_nature": "syntaxe",
@@ -4377,7 +4388,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Tes sessions durables sont des services systemd `claude-session@<nom>` sous tmux, lancés par `claude --resume <id> --remote-control <nom>`, pas des sessions d'arrière-plan d'agent view : rien à retirer avec `claude rm`."
+    "pourquoi": "CONTEXTE.md ne décrit aucune session d'arrière-plan Claude Code : les développeurs Claude travaillent en session manuelle. Effet de bord : la commande peut supprimer le worktree créé par Claude pour la session."
    },
    "sources": [
     {
@@ -4390,7 +4401,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI commands",
-   "maj_le": "2026-11-14",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4407,17 +4418,28 @@
     {
      "date": "2026-11-14",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables décrites comme services systemd sous tmux avec --resume et --remote-control, sans sessions --bg d'agent view."
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Développeurs Claude en session manuelle ; aucune session d'arrière-plan décrite."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code claude rm",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   }
   },
   {
    "id": "claude-code-commandes-claude-setup-token",
@@ -4516,7 +4538,7 @@
    "categorie": "commandes",
    "nom": "claude ultrareview [target]",
    "gabarit": "complet",
-   "description": "Lance ultrareview sans interaction : les résultats sortent sur stdout, code 0 en cas de succès, 1 sinon. `--json` donne la charge brute, `--timeout` remplace le délai de 45 minutes, `--post` publie le résultat en commentaire sur une PR github.com.",
+   "description": "Lance ultrareview depuis un script ou une CI, attend la fin de la revue dans le cloud et écrit les constats sur stdout ; code 0 si la revue aboutit, 1 si elle échoue, 130 après un Ctrl-C. La cible est un numéro de PR ou une branche de base ; `--json` donne la charge brute, `--timeout <minutes>` remplace le délai de 45 minutes et `--post` publie les constats en commentaire d'une PR github.com (v2.1.227 ou plus).",
    "description_source": "Run ultrareview non-interactively. Prints findings to stdout and exits 0 on success or 1 on failure. Use --json for the raw payload and --timeout <minutes> to override the 45-minute default. Use --post on a github.com pull request target to post the finished findings to the PR as one plain comment from your GitHub account. --no-post is the default. --post and --no-post require Claude Code v2.1.227 or later. See Post findings to the pull request — claude ultrareview 1234 --json",
    "usage": "claude ultrareview [target]",
    "usage_nature": "syntaxe",
@@ -4525,7 +4547,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Pour un essai d'ultrareview sur une PR de trading-sim, `/code-review ultra` dans la session suffit ; la forme non interactive ne sert que dans un script, et `--post` publierait un commentaire sur un dépôt gouverné par Work."
+    "pourquoi": "L'essai proposé à l'équipe passe par `/code-review ultra` ; aucun script de relecture n'est décrit. Compte : lancer cette forme vaut accord de facturation, sans confirmation ; après 3 essais gratuits définitifs par compte, 5 à 25 $ par revue en usage credits, donc le responsable du compte vérifie par `/usage-credits` qu'ils sont coupés avant tout lancement (aucune échéance publiée)."
    },
    "sources": [
     {
@@ -4538,7 +4560,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI commands",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4551,16 +4573,35 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "dépôt privé gouverné par Work, audits par Codex"
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Le relecteur vérifie la révision livrée après la preuve au banc ; aucun script de revue dans le cloud."
+    },
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Les limites de chaque compte servent à planifier le travail."
     }
    },
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "chef-dev",
+     "relecteur-sonnet"
+    ],
+    "outil": "Claude Code claude ultrareview",
+    "niveau": "surveiller",
+    "action": "Avant tout lancement, vérifier par `/usage-credits` que les usage credits du compte sont coupés : la commande ne demande pas de confirmer la facturation.",
+    "commande": "/usage-credits",
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   },
+   "exemple_origine": "source"
   },
   {
    "id": "claude-code-commandes-claude-update",
@@ -5197,7 +5238,7 @@
    "categorie": "commandes",
    "nom": "/config",
    "gabarit": "complet",
-   "description": "Ouvre l'interface des réglages (Settings). Des paires `clé=valeur` en argument modifient un réglage directement, y compris en mode non interactif (`-p`) et depuis l'app mobile Claude via Remote Control ; cette forme ne peut pas activer un réglage qui exige une confirmation dans le panneau, comme `autoContinueAtUsageLimit`. `/config --help` liste les clés acceptées ; alias : `/settings`.",
+   "description": "Ouvre l'interface des réglages (alias `/settings`). Des paires `clé=valeur` modifient un réglage directement, y compris en mode non interactif (`-p`) et depuis l'app mobile Claude par Remote Control, sauf ceux qui exigent une confirmation dans le panneau, comme `autoContinueAtUsageLimit`. `/config --help` liste les clés acceptées.",
    "description_source": "Open the Settings interface to adjust preferences. Pass key=value pairs to set a setting directly, for example /config verbose=true, /config theme=dark, or /config model=sonnet. That form also works in non-interactive mode (-p) and from the Claude mobile app via Remote Control. It can't turn on a setting that needs your confirmation in the panel, such as autoContinueAtUsageLimit. Run /config --help to list the keys it accepts. Alias: /settings",
    "usage": "/config [key=value ...]",
    "usage_nature": "syntaxe",
@@ -5206,7 +5247,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Le modèle et l'effort de chaque session sont fixés par son lanceur (`--model opus --effort medium` pour le chef) et Sonnet reste ton défaut voulu ; pour une seule session, le sélecteur de `/model` avec `s` suffit, sans réglage enregistré."
+    "pourquoi": "Le tableau des rôles fixe un modèle et un effort par tâche ; un `/config model=…` changerait un réglage au lieu du seul choix de la session, et aucun autre réglage à modifier n'est décrit dans CONTEXTE.md."
    },
    "sources": [
     {
@@ -5219,7 +5260,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-15",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5280,21 +5321,28 @@
     {
      "date": "2026-11-15",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Modèle et effort fixés au lancement de chaque service de session, selon le rôle."
-    },
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 11 : Sonnet par défaut voulu ; `/advisor opus` réactivé avant chaque mission."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Modèle et effort fixés par rôle et par tâche, pas par un réglage commun."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /config",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-context",
@@ -5456,7 +5504,7 @@
    "categorie": "commandes",
    "nom": "/copy",
    "gabarit": "complet",
-   "description": "Copie la dernière réponse dans le presse-papiers, ou la N-ième plus récente avec un nombre (`/copy 2` copie l'avant-dernière). Avec des blocs de code ou des citations, un sélecteur permet d'en choisir un ; `w` dans ce sélecteur écrit la sélection dans un fichier au lieu du presse-papiers, utile en SSH.",
+   "description": "Copie la dernière réponse dans le presse-papiers, ou la N-ième plus récente avec un nombre (`/copy 2` copie l'avant-dernière). Si la réponse contient des blocs de code ou des citations, un sélecteur permet d'en choisir un ; `w` y écrit la sélection dans un fichier au lieu du presse-papiers, ce qui sert en SSH.",
    "description_source": "Copy the last assistant response to clipboard. Pass a number N to copy the Nth-latest response: /copy 2 copies the second-to-last. When code blocks or blockquotes are present, shows an interactive picker to select individual blocks or the full response. Press w in the picker to write the selection to a file instead of the clipboard, which is useful over SSH",
    "usage": "/copy [N]",
    "usage_nature": "syntaxe",
@@ -5465,7 +5513,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Tu pilotes les sessions depuis l'iPhone par Remote Control, où le presse-papiers du PC ne te sert pas ; aucun scénario d'essai concret."
+    "pourquoi": "Les livraisons passent par une branche et des preuves au banc, pas par des réponses recopiées ; CONTEXTE.md ne décrit aucun besoin de presse-papiers à essayer."
    },
    "sources": [
     {
@@ -5478,7 +5526,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-01",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5503,17 +5551,28 @@
     {
      "date": "2026-11-01",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.machine": {
-     "sha1": "32d47308f4c332cc00a692719ee6cfb6cd844fc9",
-     "pourquoi": "iPhone qui pilote le PC à distance (Remote Control, app Claude iOS)."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Une mission se livre par une branche et une preuve au banc sur la révision."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /copy",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-cost",
@@ -5573,16 +5632,16 @@
    "categorie": "commandes",
    "nom": "/deep-research",
    "gabarit": "complet",
-   "description": "Workflow qui lance des recherches web en parallèle sur une question, récupère et recoupe les sources, puis rédige un rapport sourcé.",
+   "description": "Workflow intégré qui lance des recherches web en parallèle sous plusieurs angles, récupère et recoupe les sources, soumet chaque affirmation à un vote, puis rend un rapport sourcé sans celles qui n'ont pas résisté au recoupement. Il tourne en arrière-plan pendant que la session reste libre et exige l'outil WebSearch.",
    "description_source": "Workflow. Fan out web searches on a question, fetch and cross-check sources, and synthesize a cited report",
    "usage": "/deep-research <question>",
    "usage_nature": "syntaxe",
-   "exemple": "/deep-research quelles limites hebdomadaires s'appliquent au plan Max (20x) ?",
+   "exemple": "/deep-research What changed in the Node.js permission model between v20 and v22?",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "C'est un workflow multi-agents, que tu n'autorises que sur accord explicite, et il consomme beaucoup de la limite hebdomadaire, ta friction principale ; WebSearch est en outre interdit sur trading-sim."
+    "pourquoi": "La recherche documentaire de l'équipe passe par la collecte de delta-ia et par le connecteur de référence ; aucune question n'est décrite qui justifierait un workflow multi-agents, dont la consommation pèserait sur les limites des comptes."
    },
    "sources": [
     {
@@ -5595,7 +5654,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5612,21 +5671,36 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.sous-agents": {
-     "sha1": "5ee183a9303b683bb41985498260b10b233ebba0",
-     "pourquoi": "Workflows multi-agents (outil Workflow) seulement sur accord de Sylvain."
+    "projet.delta-ia": {
+     "sha1": "81e6d688dbbc420e30e19d491e5c1299eaa78d3c",
+     "pourquoi": "Collecte les changements des outils IA et publie la référence commune."
     },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Limites d'usage hebdomadaires : friction récurrente."
+    "config.claude-code.mcp": {
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Les sessions consultent le connecteur de référence avant un choix d'outil ou de modèle."
+    },
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Les limites de chaque compte servent à planifier le travail."
     }
    },
-   "exemple_origine": "compose",
-   "impact_equipe": null
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /deep-research",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-design",
@@ -6728,7 +6802,7 @@
    "categorie": "commandes",
    "nom": "/fast",
    "gabarit": "complet",
-   "description": "Active ou coupe le mode rapide (Opus jusqu'à 2,5 fois plus rapide, à un coût par jeton plus élevé) ; lancée pendant une réponse, elle bascule sans attendre la fin du tour, mais le tour en cours finit à la vitesse d'origine. Usage limité en mode `-p`.",
+   "description": "Active ou coupe le mode rapide, jusqu'à 2,5 fois plus rapide à un coût par jeton plus élevé, sur Fable 5.2, Opus 5.5 et Opus 5 avec l'API Anthropic ; Opus 5.6 y reste en vitesse standard. Lancée pendant une réponse, elle bascule sans attendre la fin du tour, qui se termine à sa vitesse d'origine. En mode `-p`, la session doit démarrer avec `fastMode` dans `--settings`.",
    "description_source": "Toggle fast mode on or off. Run it while Claude is responding and Claude Code toggles fast mode without waiting for the turn to end, though the running turn finishes at its original speed. Before v2.1.242, Claude Code decided from a feature flag it fetched from Anthropic whether to run the command mid-turn or queue it until the turn finished, and always queued it in a session that doesn't fetch feature flags. Availability in non-interactive mode with -p is limited; see Toggle fast mode",
    "usage": "/fast [on|off]",
    "usage_nature": "syntaxe",
@@ -6737,7 +6811,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Sur Max, il se paie seulement en crédits d'usage, hors quota : garde-le coupé et vérifie avant le 07/11 que « Usage credits » (Paramètres > Utilisation) ne montre aucune dépense. Activé, il persiste entre sessions, sauf `fastModePerSessionOptIn: true`."
+    "pourquoi": "Sur abonnement, le mode rapide se paie seulement en usage credits, même s'il reste du forfait (Opus 5.5, modèle des missions de code : 8 $ en entrée et 40 $ en sortie par MTok). Le responsable du compte vérifie que les usage credits sont coupés dans Settings > Usage, ce qui bloque `/fast` (aucune échéance publiée) ; activé, il persiste entre sessions, sauf `fastModePerSessionOptIn: true`."
    },
    "sources": [
     {
@@ -6750,7 +6824,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-01",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6779,21 +6853,35 @@
     {
      "date": "2026-11-01",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "profil": {
-     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
-     "pourquoi": "Max (20x) à l'essai, renouvellement le 07/11, bilan d'usage à préparer avant."
+    "methode.modeles-equipe": {
+     "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
+     "pourquoi": "Les missions de code du dev-claude tournent sur claude-opus-5-5, modèle compatible avec le mode rapide."
     },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Limites d'usage hebdomadaires parmi les frictions récurrentes."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Les limites de chaque compte servent à planifier le travail."
     }
    },
-   "exemple_origine": "compose",
-   "impact_equipe": null
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [
+     "chef-dev",
+     "dev-claude"
+    ],
+    "outil": "Claude Code /fast",
+    "niveau": "surveiller",
+    "action": "Vérifier dans Settings > Usage que les usage credits du compte sont coupés et laisser le mode rapide désactivé.",
+    "commande": "/fast off",
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-feedback",
@@ -7041,7 +7129,7 @@
    "categorie": "commandes",
    "nom": "/fork",
    "gabarit": "complet",
-   "description": "Copie la conversation courante dans une nouvelle session d'arrière-plan et te laisse continuer ici ; avec un prompt, la copie s'y met tout de suite, sans prompt elle attend dans l'agent view. Sauf édition sur place, Claude Code lui demande de créer son propre worktree avant de modifier du code (v2.1.221 ou plus) ; agent view désactivée, `/fork` lance un subagent forké.",
+   "description": "Copie la conversation dans une nouvelle session d'arrière-plan et laisse la session d'origine continuer ; avec un prompt, la copie démarre aussitôt, sinon elle attend dans l'agent view. Sauf édition sur place, Claude Code lui demande de créer son propre worktree avant de modifier du code (v2.1.221 ou plus). Pour une tâche annexe dont le résultat revient dans la conversation, la documentation renvoie à `/subtask` ; si l'agent view est désactivée, `/fork` lance un sous-agent forké.",
    "description_source": "Copy the current conversation into a new background session and keep working here. Pass a prompt and the copy starts working on it immediately; without one it waits in agent view for its first prompt. Except when the copy edits in place, Claude Code instructs it to create a worktree of its own before making code changes; the isolation instruction requires Claude Code v2.1.221 or later. To hand a side task to a subagent whose result comes back into this conversation, use /subtask; to switch into a copy yourself, use /branch. When agent view is turned off, /fork starts a forked subagent instead",
    "usage": "/fork [prompt]",
    "usage_nature": "syntaxe",
@@ -7050,7 +7138,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Tes travaux parallèles passent par OPÉRER, avec une branche et un worktree par mission sous `~/projets/.worktrees/` ; une copie d'arrière-plan qui crée son propre worktree échapperait à ce suivi."
+    "pourquoi": "Chaque développeur livre une branche depuis son worktree ; lancée dans un worktree lié, la copie démarre dans l'arbre principal du dépôt puis crée un autre worktree, hors de la branche que le banc et le relecteur vérifient."
    },
    "sources": [
     {
@@ -7063,7 +7151,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-17",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -7088,17 +7176,28 @@
     {
      "date": "2026-11-17",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "Une branche et un worktree par mission, créés par le chef ou par OPÉRER ; option --worktree de Claude Code non utilisée."
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Une branche livrée depuis le worktree du développeur, vérifiée au banc puis relue sur la même révision."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /fork",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-goal",
@@ -7562,7 +7661,7 @@
    "categorie": "commandes",
    "nom": "/import",
    "gabarit": "complet",
-   "description": "Reprend dans Claude Code la configuration d'OpenAI Codex, de Gemini CLI ou de Cursor présente sur la machine : fichiers d'instructions, serveurs MCP, commandes, subagents et skills. `--dry-run` prévisualise sans rien écrire, `--yes` saute le sélecteur ; en mode `-p`, elle liste ce qu'elle a trouvé et donne la commande qui confirme l'import.",
+   "description": "Reprend dans Claude Code la configuration d'OpenAI Codex, de Gemini CLI ou de Cursor présente sur la machine : fichiers d'instructions, serveurs MCP, commandes, sous-agents et skills. `--dry-run` prévisualise sans rien écrire et `--yes` saute le sélecteur ; en mode `-p`, elle liste ce qu'elle a trouvé et donne la commande qui confirme l'import. Indisponible si la récupération des feature flags est coupée ; l'import depuis Cursor exige v2.1.265 ou plus.",
    "description_source": "Bring configuration from OpenAI Codex, Google Gemini CLI, or Cursor on your machine into Claude Code, including instruction files, MCP servers, commands, subagents, and skills. In non-interactive mode with -p, /import lists what it found and gives you the command that confirms the import. Add --dry-run to preview without writing anything, or --yes to skip the interactive picker. Not available on Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry, or Claude Platform on AWS, or through a Claude apps gateway. Also unavailable when you turn off feature-flag fetching. Importing from Cursor requires v2.1.265 or later",
    "usage": "/import [codex|gemini|cursor] [--dry-run] [--yes]",
    "usage_nature": "syntaxe",
@@ -7571,7 +7670,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Côté Codex, tu n'as que les skills système, une seule `prefix_rule` et une consigne Delta-IA dont l'équivalent est déjà dans `~/.claude/CLAUDE.md` : rien d'utile à importer."
+    "pourquoi": "Claude Code et Codex servent chacun leurs rôles dans l'équipe ; CONTEXTE.md ne décrit aucune configuration Codex à reporter. Effet de bord : hors `--dry-run`, la commande écrit dans la configuration de Claude Code."
    },
    "sources": [
     {
@@ -7584,7 +7683,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-17",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -7609,25 +7708,28 @@
     {
      "date": "2026-11-17",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.codex.skills": {
-     "sha1": "35e81dfe61dbbdb4b2a2eca81104908981acc8ce",
-     "pourquoi": "Codex n'a que les skills système ; aucune skill propre à importer."
-    },
-    "config.codex.regles-globales": {
-     "sha1": "d97caf53e722e0a45e97662f11a418bb311ccb46",
-     "pourquoi": "~/.codex/AGENTS.md porte la consigne Delta-IA ; une seule prefix_rule dans default.rules."
-    },
-    "config.claude-code.regles-globales": {
-     "sha1": "571d760f16857a79730fc43372b11d3cd17ddf08",
-     "pourquoi": "~/.claude/CLAUDE.md porte déjà la consigne Delta-IA côté Claude Code."
+    "config.codex": {
+     "sha1": "6ac20c0b019c64ae5c5a8f6e52dec2d6d7048d20",
+     "pourquoi": "CLI Codex employée pour les missions et les relectures, à côté de Claude ; aucune migration prévue."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /import",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-init",
@@ -7635,7 +7737,7 @@
    "categorie": "commandes",
    "nom": "/init",
    "gabarit": "complet",
-   "description": "Initialise un projet avec un guide `CLAUDE.md`. Avec `CLAUDE_CODE_NEW_INIT=1`, un parcours interactif couvre aussi skills, hooks et fichiers de mémoire personnels. Si une configuration Codex ou Gemini CLI est trouvée, elle propose de la reprendre avec `/import`.",
+   "description": "Initialise un projet avec un guide `CLAUDE.md`. Avec `CLAUDE_CODE_NEW_INIT=1`, un parcours interactif couvre aussi les skills, les hooks et les fichiers de mémoire personnels. Si une configuration Codex ou Gemini CLI est trouvée, elle propose de la reprendre avec `/import`.",
    "description_source": "Initialize project with a CLAUDE.md guide. Set CLAUDE_CODE_NEW_INIT=1 for an interactive flow that also walks through skills, hooks, and personal memory files. If /init finds OpenAI Codex or Google Gemini CLI configuration, it offers to carry it over with /import",
    "usage": "/init",
    "usage_nature": "syntaxe",
@@ -7644,7 +7746,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "carnet a déjà son `CLAUDE.md` (`@AGENTS.md`), trading-sim aussi (périmé et gelé) et les sites, sans `CLAUDE.md`, sont en maintenance ; `/init` n'apporterait rien."
+    "pourquoi": "La veille couvre cinq dépôts déjà en développement ; CONTEXTE.md ne signale ni nouveau dépôt ni guide `CLAUDE.md` à créer."
    },
    "sources": [
     {
@@ -7657,7 +7759,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -7674,25 +7776,28 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.carnet": {
-     "sha1": "fd08c925758ef0c7d719d220bc4e8c67d1442f19",
-     "pourquoi": "CLAUDE.md réduit à @AGENTS.md"
-    },
-    "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "trading-sim/CLAUDE.md périmé, gelé"
-    },
-    "projet.ceramist": {
-     "sha1": "77a460848e4f24c9bd151f2e5141a2593c2d3a67",
-     "pourquoi": "site en maintenance, sans CLAUDE.md"
+    "projet.vue-ensemble": {
+     "sha1": "ee88afb227c2d23fbaed38b44c15219be98e1e8b",
+     "pourquoi": "Cinq dépôts couverts ; aucun projet à initialiser."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /init",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-insights",
