@@ -180,6 +180,18 @@ jobs:
         run: |
           set -euo pipefail
           python -I -m pip install -r "$CONFIANCE/requirements.txt"
+      # Liste des noms que la garde noms-proteges refuse (D139) : secret du dépôt, écrit hors de l'arbre contrôlé et de la
+      # référence, jamais affiché. Le secret n'est donné qu'à cette étape ; les suivantes ne reçoivent que le chemin.
+      - name: Politique noms-proteges
+        env:
+          POLITIQUE: ${{ secrets.DELTA_NOMS_PROTEGES }}
+        run: |
+          set -euo pipefail
+          [ -n "${POLITIQUE:-}" ] \
+            || { echo "::error title=garde de confiance::politique noms-proteges absente : secret DELTA_NOMS_PROTEGES vide"; exit 1; }
+          fichier="${RUNNER_TEMP}/noms-proteges.txt"
+          (umask 077; printf '%s\n' "$POLITIQUE" > "$fichier")
+          echo "DELTA_NOMS_PROTEGES=${fichier}" >> "$GITHUB_ENV"
       - name: Garde et contrôles de publication
         env:
           MODE: ${{ steps.reference.outputs.mode }}

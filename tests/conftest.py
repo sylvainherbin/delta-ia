@@ -222,6 +222,20 @@ def ecrire_quotidien(racine: Path, perimetre: str, brut: dict, jour: str, couvri
     return dossier / f"{jour}.json"
 
 
+NOM_DE_TEST = "Alphonse Exemple"  # nom fictif, le seul de la liste synthétique
+
+
+@pytest.fixture(scope="session", autouse=True)
+def noms_de_test(tmp_path_factory):
+    """D139 : liste des noms protégés, que la garde de valider.py lit hors du dépôt ; ici un nom fictif
+    (DELTA_NOMS_PROTEGES), jamais la vraie liste. Portée session : les fixtures de portée module la voient aussi."""
+    f = tmp_path_factory.mktemp("noms-proteges") / "noms.txt"
+    f.write_text(NOM_DE_TEST + "\n", encoding="utf-8")
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("DELTA_NOMS_PROTEGES", str(f))
+        yield f
+
+
 POLITIQUE_INSTANCE = {"alertes": {"quotas": {"semaine_pct": 80, "arret_session_5h_pct": 80, "arret_semaine_pct": 98}}}
 
 

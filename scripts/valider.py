@@ -40,7 +40,7 @@ from deltalib.sujet_d71 import mots_trouves_element  # noqa: E402
 from deltalib import recherche as index_recherche  # noqa: E402
 from deltalib.confidentialite import RE_ORGANISATION_PRIVEE, RE_SECRETS  # noqa: E402
 from deltalib.couches.sentinelles import nom_instance  # noqa: E402
-from deltalib import identifiants  # noqa: E402
+from deltalib import identifiants, noms_proteges  # noqa: E402
 from deltalib import semaine as bilan_semaine  # noqa: E402
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -617,6 +617,33 @@ def garder_fichier(chemin: Path, ou: str, servi: bool, utilisateurs: tuple[str, 
                 continue
             r.erreur(f"{ou}:{n}", f"{motif} interdit dans un fichier publié (règle {identifiants.REGLE} ; "
                                    f"{CONSIGNES_IDENTIFIANTS[motif]})")
+
+
+def verifier_noms_proteges(racine: Path, r: Rapport) -> None:
+    """D139 : aucun nom de personne dans ce que le site sert ou que les modèles lisent (deltalib.noms_proteges : fichiers
+    gardés, texte de l'éditeur et exceptions). Sans politique lisible, la garde échoue. L'erreur nomme le fichier, le champ
+    et la règle ; ni la valeur ni le motif ne sont recopiés."""
+    try:
+        politique = noms_proteges.charger()
+    except noms_proteges.PolitiqueAbsente as e:
+        r.erreur(noms_proteges.REGLE, str(e))
+        return
+    fichiers = {f.relative_to(racine).as_posix(): f for f in fichiers_publies(racine)}
+    if not (racine / ".git").exists():  # sans index, `fichiers_publies` ne rend que docs/ et rapports/
+        autres = [f for d in noms_proteges.DOSSIERS_GARDES for f in (racine / d).rglob("*")]
+        autres += [racine / f for f in noms_proteges.FICHIERS_GARDES]
+        fichiers |= {f.relative_to(racine).as_posix(): f for f in autres if f.is_file()}
+    for relatif, chemin in sorted(fichiers.items()):
+        if not noms_proteges.est_garde(relatif):
+            continue
+        try:
+            texte = chemin.read_bytes().decode("utf-8", errors="replace")
+        except OSError:
+            r.erreur(politique.masquer(relatif), f"fichier illisible pour la règle {noms_proteges.REGLE}")
+            continue
+        for o in noms_proteges.occurrences(relatif, texte, politique):
+            r.erreur(o.ou, f"nom protégé interdit{f' dans `{o.champ}`' if o.champ else ''} (règle {noms_proteges.REGLE} ; "
+                           "désigner la personne par son rôle : le propriétaire de l'instance)")
 
 
 def verifier_route_publiee(route: Path, racine: Path, r: Rapport) -> None:
@@ -1197,7 +1224,13 @@ def verifier_modeles(racine: Path, r: Rapport) -> None:
         r.erreur("kb-modeles", str(err))
         return
     verifier_absence_modeles_propres(racine, fm.portee_modeles(attendu), r)
-    if identifiants.masquer_valeur(fm.publication_modeles(attendu), servi=identifiants.servi_par(chemin_kb, racine)) != doc:
+    try:  # D139 : l'ancien titre des forfaits et le nouveau se valent, le temps que la livraison suivante régénère les catalogues
+        politique = noms_proteges.charger()
+        neutre = lambda d: noms_proteges.titre_forfaits_neutre(d, politique)  # noqa: E731
+    except noms_proteges.PolitiqueAbsente:  # déjà refusée par `verifier_noms_proteges` ; comparaison stricte
+        neutre = lambda d: d  # noqa: E731
+    publie = identifiants.masquer_valeur(fm.publication_modeles(attendu), servi=identifiants.servi_par(chemin_kb, racine))
+    if neutre(publie) != neutre(doc):
         r.erreur(ou, f"différent de ce que tirent les fichiers {fm.DOSSIER_SOURCE}/*.yaml : lancer `catalogue.py modeles`")
     local = racine / fm.CATALOGUE_LOCAL
     try:
@@ -1205,7 +1238,7 @@ def verifier_modeles(racine: Path, r: Rapport) -> None:
     except (OSError, ValueError):
         r.erreur(fm.CATALOGUE_LOCAL, "catalogue local absent ou illisible : lancer `catalogue.py modeles`")
     else:
-        if doc_local != identifiants.masquer_valeur(attendu, servi=identifiants.servi_par(local, racine)):
+        if neutre(doc_local) != neutre(identifiants.masquer_valeur(attendu, servi=identifiants.servi_par(local, racine))):
             r.erreur(fm.CATALOGUE_LOCAL, "catalogue local désynchronisé : lancer `catalogue.py modeles`")
 
 
@@ -1721,6 +1754,7 @@ def valider(perimetre: str, racine: Path, jour: date | None, brut: Path | None, 
     r = Rapport()
     verifier_organisation_privee(racine, r)
     verifier_chemins_personnels(racine, r)
+    verifier_noms_proteges(racine, r)
     charger_ctx_ids(racine, r)
     dossier = racine / "docs" / "data" / DOSSIERS[perimetre]
     projets = projets_du_contexte(contexte)
@@ -1831,6 +1865,7 @@ def main(argv: list[str] | None = None) -> int:
         rapport = Rapport()
         verifier_organisation_privee(args.racine, rapport)
         verifier_chemins_personnels(args.racine, rapport)
+        verifier_noms_proteges(args.racine, rapport)
         charger_ctx_ids(args.racine, rapport)
         ids = verifier_kb(args.racine, args.perimetre, rapport)
         if rapport.ok:

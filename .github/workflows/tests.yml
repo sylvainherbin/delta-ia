@@ -1,7 +1,8 @@
 name: tests
 
 # D87 : suite complète sur chaque push vers main et sur les branches claude/* et operer/*.
-# Lecture seule : aucun secret, aucune écriture dans le dépôt, aucune publication.
+# Lecture seule : aucune écriture dans le dépôt, aucune publication. Un seul secret, DELTA_NOMS_PROTEGES (liste des noms que
+# la garde noms-proteges refuse, D139) : écrit dans un fichier temporaire hors de l'arbre, jamais affiché.
 on:
   push:
     branches: [main, "claude/**", "operer/**"]
@@ -42,6 +43,15 @@ jobs:
       - run: pip install -r requirements.txt
       - name: pytest (hors tests marqués local)
         run: python -m pytest -q -m "not local" --durations=10
+      - name: Politique noms-proteges
+        env:
+          POLITIQUE: ${{ secrets.DELTA_NOMS_PROTEGES }}
+        run: |
+          set -euo pipefail
+          [ -n "${POLITIQUE:-}" ] || { echo "::error::politique noms-proteges absente : secret DELTA_NOMS_PROTEGES vide"; exit 1; }
+          fichier="${RUNNER_TEMP}/noms-proteges.txt"
+          (umask 077; printf '%s\n' "$POLITIQUE" > "$fichier")
+          echo "DELTA_NOMS_PROTEGES=${fichier}" >> "$GITHUB_ENV"
       - name: valider.py
         run: |
           for p in claude openai actu; do

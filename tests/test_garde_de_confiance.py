@@ -27,7 +27,7 @@ import yaml
 
 import site_langues
 import urls
-from conftest import RACINE
+from conftest import NOM_DE_TEST, RACINE
 from deltalib import identifiants
 from deltalib.couches import config as mod_config
 from route_candidate import publier_candidate
@@ -37,7 +37,8 @@ WORKFLOW = RACINE / ".github" / "workflows" / "pages.yml"
 MARQUE = "scripts/interface_garde.json"
 REFERENCE = "Référence de confiance"
 GARDE = "Garde et contrôles de publication"
-ETAPES_JOUEES = ("Arbre égal aux objets du SHA", REFERENCE, GARDE, "docs/ inchangé par les contrôles")
+POLITIQUE = "Politique noms-proteges"
+ETAPES_JOUEES = ("Arbre égal aux objets du SHA", REFERENCE, POLITIQUE, GARDE, "docs/ inchangé par les contrôles")
 GIT_ENV = {"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull, "GIT_AUTHOR_NAME": "t",
            "GIT_AUTHOR_EMAIL": "t@example.invalid", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid"}
 # Piège exécuté comme script : écrit la sentinelle et rend 0 (une garde qui l'exécuterait passerait).
@@ -146,14 +147,18 @@ def _publie(sha: str) -> dict:
 
 def _jouer(ws: Path, controle: Path, *, ref: str = "refs/heads/main", publie: dict | None = None,
            avant: str | None = None, sentinelle: Path | None = None,
-           etapes: tuple[str, ...] = ETAPES_JOUEES) -> Issue:
+           etapes: tuple[str, ...] = ETAPES_JOUEES, noms: str = NOM_DE_TEST) -> Issue:
     """Joue les étapes `run` du job `garde`, dans l'ordre et telles qu'écrites dans pages.yml, comme le runner : bash -e,
-    variables du job et de l'étape, `working-directory`, GITHUB_OUTPUT. S'arrête à la première étape en échec.
+    variables du job et de l'étape, `working-directory`, GITHUB_OUTPUT, GITHUB_ENV. S'arrête à la première étape en échec.
     `publie` : réponses de l'API des déploiements (None : API illisible). `avant` : `github.event.before` (défaut : le
-    parent du SHA contrôlé), servi si une étape le demande."""
+    parent du SHA contrôlé), servi si une étape le demande. `noms` : valeur du secret DELTA_NOMS_PROTEGES ; seule l'étape
+    qui le lit en transmet le chemin."""
     definies = _etapes_nommees()
     sortie = ws / "github_output"
     sortie.touch()
+    transmis = ws / "github_env"
+    transmis.write_text("", encoding="utf-8")
+    (ws / "temp").mkdir(exist_ok=True)
     faux = ws / "bin"
     faux.mkdir(exist_ok=True)
     (faux / "gh").write_text(f"#!{sys.executable} -I\n{FAUX_GH}", encoding="utf-8")
@@ -166,15 +171,18 @@ def _jouer(ws: Path, controle: Path, *, ref: str = "refs/heads/main", publie: di
         avant = parent.stdout.strip() if parent.returncode == 0 else "0" * 40
     env = {**os.environ, **GIT_ENV, "CONTROLE": str(controle), "CONFIANCE": str(ws / "confiance"),
            "GITHUB_SHA": sha, "GITHUB_REF": ref, "GITHUB_WORKSPACE": str(ws), "GITHUB_REPOSITORY": DEPOT_GITHUB,
-           "GITHUB_OUTPUT": str(sortie), "GH_FAUX": str(ws / "gh-faux.json"),
+           "GITHUB_OUTPUT": str(sortie), "GITHUB_ENV": str(transmis), "RUNNER_TEMP": str(ws / "temp"),
+           "GH_FAUX": str(ws / "gh-faux.json"),
            "SENTINELLE": str(sentinelle or ws / "sentinelle-inutilisee"),
            "PATH": os.pathsep.join([str(faux), str(Path(sys.executable).parent), os.environ.get("PATH", "")])}
+    env.pop("DELTA_NOMS_PROTEGES", None)  # le runner ne connaît que ce que l'étape a écrit dans GITHUB_ENV
     journal = []
     for i, nom in enumerate(etapes):
         etape = definies[nom]
-        env_etape = dict(env)
+        env_etape = {**env, **_sorties(transmis.read_text(encoding="utf-8"))}
         lues = _sorties(sortie.read_text(encoding="utf-8"))
-        expressions = {"${{ github.token }}": "jeton-factice", "${{ github.event.before }}": avant,
+        expressions = {"${{ secrets.DELTA_NOMS_PROTEGES }}": noms, "${{ github.token }}": "jeton-factice",
+                       "${{ github.event.before }}": avant,
                        "${{ steps.reference.outputs.mode }}": lues.get("mode", ""),
                        "${{ steps.reference.outputs.reference }}": lues.get("reference", "")}
         for cle, valeur in etape.get("env", {}).items():
@@ -301,6 +309,46 @@ def test_seul_le_code_de_la_reference_est_execute(depot_reel, tmp_path, injecte)
 
 
 # ------------------------------------------------------------------------------------------------------ amorçage
+
+def test_nom_protege_refuse_par_la_garde_de_confiance(depot_reel, tmp_path, injecte):
+    """D139 : la liste écrite par l'étape de politique arrive à la garde de confiance ; un nom protégé dans les données du
+    SHA est refusé, sans être recopié dans le journal, et la liste reste hors du dépôt contrôlé."""
+    ws = _espace(tmp_path)
+    controle = _cloner(depot_reel, ws / "controle")
+    reference = _git(controle, "rev-parse", "HEAD")
+    _ecrire(controle, "docs/data/essai-nom.json", json.dumps({"resume": f"demande de {NOM_DE_TEST}"}) + "\n")
+    _commit(controle, "ajoute un nom")
+    issue = _jouer(ws, controle, publie=_publie(reference))
+    assert issue.code != 0 and issue.etape == GARDE, issue.journal[-3000:]
+    assert "docs/data/essai-nom.json: nom protégé interdit dans `resume`" in issue.journal
+    assert NOM_DE_TEST not in issue.journal, "nom recopié dans le journal"
+    assert _git(controle, "status", "--porcelain") == ""
+
+
+@pytest.mark.parametrize("workflow", ["pages.yml", "tests.yml"])
+def test_secret_des_noms_vide_refuse_nomme(workflow, tmp_path):
+    """Secret non posé : l'étape de politique échoue en le nommant, au lieu de laisser une garde muette. Posé : elle écrit
+    la liste sous RUNNER_TEMP, lisible du seul runner, et n'en transmet que le chemin."""
+    doc = yaml.safe_load((WORKFLOW.parent / workflow).read_text(encoding="utf-8"))
+    etapes = [e for job in doc["jobs"].values() for e in job["steps"] if e.get("name") == POLITIQUE]
+    assert len(etapes) == 1 and etapes[0]["env"] == {"POLITIQUE": "${{ secrets.DELTA_NOMS_PROTEGES }}"}
+    transmis = tmp_path / "github_env"
+
+    def jouer(secret: str) -> subprocess.CompletedProcess:
+        transmis.write_text("", encoding="utf-8")
+        return subprocess.run(["bash", "-e", "-c", etapes[0]["run"]], capture_output=True, text=True, cwd=tmp_path,
+                              env={**os.environ, "POLITIQUE": secret, "RUNNER_TEMP": str(tmp_path),
+                                   "GITHUB_ENV": str(transmis)})
+
+    refus = jouer("")
+    assert refus.returncode != 0 and "politique noms-proteges absente" in refus.stdout
+    assert transmis.read_text(encoding="utf-8") == ""
+    pose = jouer(NOM_DE_TEST)
+    assert pose.returncode == 0 and pose.stdout + pose.stderr == ""
+    liste = Path(_sorties(transmis.read_text(encoding="utf-8"))["DELTA_NOMS_PROTEGES"])
+    assert liste.parent == tmp_path and liste.read_text(encoding="utf-8") == NOM_DE_TEST + "\n"
+    assert liste.stat().st_mode & 0o077 == 0
+
 
 def test_amorcage_bascule_en_lisant_la_reference(depot_avant_interface, tmp_path, injecte):
     """Amorçage : la référence n'a jamais porté l'interface (main d'avant cette garde) ; la garde exécute le code de la
@@ -850,7 +898,7 @@ def test_workflow_dossiers_distincts_et_code_de_la_reference_seul():
     assert len(setup) == 1 and "cache" not in setup[0].get("with", {}), "T-WORKFLOW : cache de dépendances partagé"
     noms = [e.get("name") or str(e.get("uses")).split("@")[0] for e in etapes]
     assert noms == ["actions/checkout", "Arbre égal aux objets du SHA", REFERENCE, "actions/setup-python",
-                    "Dépendances de la référence", GARDE, "docs/ inchangé par les contrôles", "Paquet de docs/ (ce SHA)"]
+                    "Dépendances de la référence", POLITIQUE, GARDE, "docs/ inchangé par les contrôles", "Paquet de docs/ (ce SHA)"]
     definies = _etapes_nommees()
     assert definies[REFERENCE].get("id") == "reference"
     # Référence = dernier SHA publié, lu par l'API des déploiements : lecture seule, au job `garde` seul ; aucune
@@ -884,6 +932,10 @@ def test_workflow_dossiers_distincts_et_code_de_la_reference_seul():
     assert lectures == ["deploiements", "etat"], f"T-WORKFLOW : lectures de l'API {lectures}"
     assert definies[GARDE]["env"] == {"MODE": "${{ steps.reference.outputs.mode }}",
                                       "REFERENCE": "${{ steps.reference.outputs.reference }}"}
+    # Le secret des noms protégés n'entre que dans l'étape qui l'écrit, hors de l'arbre contrôlé et de la référence.
+    assert definies[POLITIQUE]["env"] == {"POLITIQUE": "${{ secrets.DELTA_NOMS_PROTEGES }}"}
+    assert re.findall(r"secrets\.\w+", texte) == ["secrets.DELTA_NOMS_PROTEGES"], "T-WORKFLOW : autre secret, ou lu ailleurs"
+    assert 'fichier="${RUNNER_TEMP}/' in definies[POLITIQUE]["run"]
     assert definies["Arbre égal aux objets du SHA"].get("working-directory") == "controle"
     assert definies["docs/ inchangé par les contrôles"].get("working-directory") == "controle"
     assert definies["Paquet de docs/ (ce SHA)"]["with"] == {"path": "controle/docs"}
