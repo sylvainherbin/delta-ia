@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "parametres",
- "maj_le": "2026-12-20",
+ "maj_le": "2026-12-22",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -46,8 +46,8 @@
   "projet.veille-shopify",
   "usage.hors-machine"
  ],
- "total": 733,
- "commentees": 551,
+ "total": 736,
+ "commentees": 545,
  "entrees": [
   {
    "id": "claude-code-parametres-add-dir",
@@ -5198,7 +5198,7 @@
    "nom": "availableModels",
    "gabarit": "court",
    "description": "Réglage géré qui limite les modèles sélectionnables pour la session, les sous-agents, les skills et l'advisor ; il ne touche l'option Default qu'avec `enforceAvailableModels`.",
-   "description_source": "Restrict which models people can select for the main session, subagents, skills, and the advisor. A managed list constrains /model, --model, and the model key in a developer's own files; a model outside it can't be selected. With the default prefix matching, this doesn't touch the Default option on its own; pair it with enforceAvailableModels for that.",
+   "description_source": "Restrict which models people can select for the main session, subagents, skills, and the advisor. A managed list constrains /model, --model, and the model key in a developer's own files. With the default prefix matching, the Default option can still resolve to a model outside the list. To restrict the Default option too, see enforceAvailableModels.",
    "usage": "{\n  \"availableModels\": [\"sonnet\", \"haiku\"]\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -5215,11 +5215,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Model and responses",
-   "maj_le": "2026-11-02",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5244,6 +5244,10 @@
     {
      "date": "2026-11-02",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
@@ -6682,6 +6686,49 @@
     "commande": null,
     "url": "https://code.claude.com/docs/en/env-vars"
    }
+  },
+  {
+   "id": "claude-code-parametres-claude-ax-announcement-hold-ms",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "CLAUDE_AX_ANNOUNCEMENT_HOLD_MS",
+   "gabarit": "court",
+   "description": "En mode lecteur d'écran, durée en millisecondes pendant laquelle l'écran cesse de se mettre à jour après l'approbation d'un plan (défaut 1000, plafond 10000, ignorée dans les réglages de projet et locaux, Claude Code 2.1.288 ou plus).",
+   "description_source": "In screen reader mode, how many milliseconds the screen stops updating after you approve a plan. Default 1000. Claude Code caps the hold at 10000. Ignored in project and local settings. Requires Claude Code v2.1.288 or later",
+   "usage": "CLAUDE_AX_ANNOUNCEMENT_HOLD_MS",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne mentionne aucun usage d'un lecteur d'écran."
+   },
+   "impact_equipe": null,
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/env-vars",
+     "libelle": "env-vars",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
+   "retiree": false,
+   "origine": "cc-variables",
+   "groupe": "Variables",
+   "maj_le": "2026-12-22",
+   "historique": [
+    {
+     "date": "2026-12-22",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "commentée"
+    }
+   ]
   },
   {
    "id": "claude-code-parametres-claude-ax-prepark-ms",
@@ -10158,7 +10205,7 @@
    "nom": "CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS",
    "gabarit": "court",
    "description": "Variable qui désactive les sous-agents intégrés Explore et Plan.",
-   "description_source": "Set to 1 to disable the built-in Explore and Plan subagents. Claude explores with its search tools or the general-purpose subagent instead, and plan mode reads files directly rather than launching Explore and Plan agents. Custom subagents named Explore or Plan are unaffected. To remove every built-in subagent type in the Agent SDK or non-interactive mode, use CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS instead. Requires Claude Code v2.1.198 or later",
+   "description_source": "Set to 1 to disable the built-in Explore and Plan subagents. Claude explores with its search tools or the general-purpose subagent instead. To remove every built-in subagent type in the Agent SDK or non-interactive mode, use CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS instead. Requires Claude Code v2.1.198 or later",
    "usage": "CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -10175,11 +10222,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -10192,6 +10239,10 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
@@ -12309,6 +12360,54 @@
    "impact_equipe": null
   },
   {
+   "id": "claude-code-parametres-claude-code-emit-startup-timing",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "CLAUDE_CODE_EMIT_STARTUP_TIMING",
+   "gabarit": "court",
+   "description": "À `1`, ajoute au premier message `init` un objet `startup_timing` avec la durée de chaque phase du démarrage, avec l'Agent SDK ou avec `--print --output-format stream-json --verbose` (Claude Code 2.1.274 ou plus).",
+   "description_source": "Set to 1 to add a startup_timing object with per-phase startup durations to the first init message. Requires either the Agent SDK or --print, --output-format stream-json, and --verbose. Requires Claude Code v2.1.274 or later",
+   "usage": "CLAUDE_CODE_EMIT_STARTUP_TIMING",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "Aucune priorité de l'équipe ne porte sur la durée de démarrage de Claude Code ; la priorité de coût vise le tic d'OPÉRER."
+   },
+   "impact_equipe": null,
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/env-vars",
+     "libelle": "env-vars",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "optimisation.pistes": {
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "La priorité de coût porte sur le tic et la mémoire d'OPÉRER."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-variables",
+   "groupe": "Variables",
+   "maj_le": "2026-12-22",
+   "historique": [
+    {
+     "date": "2026-12-22",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "commentée"
+    }
+   ]
+  },
+  {
    "id": "claude-code-parametres-claude-code-enable-auto-mode",
    "produit": "claude-code",
    "categorie": "parametres",
@@ -13144,7 +13243,7 @@
    "nom": "CLAUDE_CODE_EXTRA_BODY",
    "gabarit": "court",
    "description": "Variable qui fusionne un objet JSON dans chaque corps de requête à l'API, pour des paramètres propres à un fournisseur.",
-   "description_source": "JSON object to merge into the top level of model request bodies except on some requests outside the conversation, such as /model checks. Useful for passing provider-specific parameters that Claude Code doesn't expose directly. A value exported in your shell also applies to the background sessions you dispatch with claude agents or --bg. Before v2.1.206, background sessions ignored a shell-exported value and used whatever copy the background supervisor process inherited",
+   "description_source": "JSON object to merge into the top level of model request bodies except on some requests outside the conversation, such as /model checks. Useful for passing provider-specific parameters that Claude Code doesn't expose directly",
    "usage": "CLAUDE_CODE_EXTRA_BODY",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -13165,7 +13264,7 @@
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-11-06",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -13177,6 +13276,10 @@
     },
     {
      "date": "2026-11-06",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-22",
      "changement": "description d'origine modifiée dans la documentation"
     }
    ],
@@ -14217,7 +14320,7 @@
    "nom": "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS",
    "gabarit": "court",
    "description": "Variable qui fixe combien de sous-agents peuvent tourner à la fois dans une session avant que l'outil Agent refuse d'en lancer un autre, 20 par défaut.",
-   "description_source": "How many subagents can be running in one session before the Agent tool refuses to spawn another (default: at least 20). Accepts a positive whole number in plain digits; anything else is ignored, so the variable can adjust the cap but can't disable it. Requires Claude Code v2.1.217 or later",
+   "description_source": "How many subagents can be running in one session before the Agent tool refuses to spawn another. The default on your machine is 64, or 32 with 4 GB of memory or less. Before v2.1.349, it could be as low as 20. Accepts a positive whole number in plain digits and ignores anything else. Requires Claude Code v2.1.217 or later",
    "usage": "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -14238,7 +14341,7 @@
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-12-02",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -14258,6 +14361,10 @@
     },
     {
      "date": "2026-12-02",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-22",
      "changement": "description d'origine modifiée dans la documentation"
     }
    ],
@@ -17221,7 +17328,7 @@
    "nom": "CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS",
    "gabarit": "court",
    "description": "Variable d'environnement qui plafonne, en millisecondes, l'attente de chaque requête face aux erreurs 429 et 529 quand `CLAUDE_CODE_RETRY_WATCHDOG` est posée (par exemple 1800000 pour 30 minutes) ; sans elle l'attente est illimitée (v2.1.295 ou plus).",
-   "description_source": "Maximum time in milliseconds that each API request spends waiting out 429 and 529 errors when CLAUDE_CODE_RETRY_WATCHDOG is set. Once that time is spent, the next such error ends the request. Give a positive whole number in plain digits, such as 1800000 for 30 minutes. When unset, the wait has no limit. Requires Claude Code v2.1.295 or later",
+   "description_source": "Maximum time in milliseconds that each API request spends waiting out 429 and 529 capacity errors when CLAUDE_CODE_RETRY_WATCHDOG is set. Once that time is spent, the next such error ends the request. Give a positive whole number in plain digits, such as 1800000 for 30 minutes. When unset, the wait has no limit. Requires Claude Code v2.1.295 or later",
    "usage": "CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -17238,7 +17345,7 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
    "contexte_sections": {
     "methode.chaine-nuit": {
@@ -17249,7 +17356,7 @@
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-10-09",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-10-09",
@@ -17258,6 +17365,10 @@
     {
      "date": "2026-10-09",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "impact_equipe": null
@@ -21704,7 +21815,7 @@
    "nom": "--dangerously-skip-permissions",
    "gabarit": "court",
    "description": "Option de lancement qui saute les demandes de permission, comme `--permission-mode bypassPermissions`.",
-   "description_source": "Skip permission prompts. Equivalent to --permission-mode bypassPermissions. See permission modes for what this does and does not skip. For sessions started with --bg, the mode persists when the supervisor restarts the session — claude --dangerously-skip-permissions",
+   "description_source": "Skip permission prompts. Equivalent to --permission-mode bypassPermissions. See permission modes for what this skips and what still applies. For sessions started with --bg, the mode persists when the supervisor restarts the session — claude --dangerously-skip-permissions",
    "usage": "--dangerously-skip-permissions",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -21721,11 +21832,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI flags",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -21738,6 +21849,10 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
@@ -22135,7 +22250,7 @@
    "nom": "--desktop",
    "gabarit": "court",
    "description": "Ouvre Claude Desktop sur le dossier courant, ou sur une session avec `--continue` ou `--resume <id>`, sans démarrer de session dans le terminal ; réservé à macOS et Windows x64, avec un abonnement Claude, depuis Claude Code 2.1.285.",
-   "description_source": "Open the Claude Desktop app on the current directory and exit without starting a session in the terminal. Add --continue, or --resume with a session ID, to open that session in Desktop. Takes no prompt and no other flags except --verbose and the --debug flags. Requires Claude Code v2.1.285 or later and a Claude subscription. See the /desktop requirements for supported platforms and their minimum versions — claude --desktop",
+   "description_source": "Open the Claude Desktop app on the current directory and exit without starting a session in the terminal. With a Claude subscription, add --continue, or --resume with a session ID, to open that session in Desktop. Takes no prompt and no other flags except --verbose and the --debug flags. Requires Claude Code v2.1.285 or later. See the /desktop requirements for supported platforms, sign-ins, and their minimum versions — claude --desktop",
    "usage": "--desktop",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -22163,7 +22278,7 @@
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI flags",
-   "maj_le": "2026-12-03",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-10-01",
@@ -22184,6 +22299,10 @@
     {
      "date": "2026-12-03",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "impact_equipe": null
@@ -22195,7 +22314,7 @@
    "nom": "desktopMcpServersListScope",
    "gabarit": "court",
    "description": "Réglage géré (`code` par défaut, `all` ou `off`) qui choisit où l'app Claude Desktop confronte les serveurs MCP ajoutés par les utilisateurs aux listes `allowedMcpServers` et `deniedMcpServers` (Claude Desktop v6.28899.2 ou ultérieure).",
-   "description_source": "Choose where the desktop app checks the MCP servers people add to it against your managed allowedMcpServers and deniedMcpServers lists. Requires Claude Desktop v6.28899.2 or later.",
+   "description_source": "Choose where the desktop app checks the MCP servers that users add to it against your managed allowedMcpServers and deniedMcpServers lists. Requires Claude Desktop v6.28899.2 or later.",
    "usage": "{\n  \"allowedMcpServers\": [{ \"serverName\": \"tickets\" }],\n  \"desktopMcpServersListScope\": \"all\"\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -22213,7 +22332,7 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code": {
@@ -22224,7 +22343,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "MCP",
-   "maj_le": "2026-12-09",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-12-09",
@@ -22233,6 +22352,10 @@
     {
      "date": "2026-12-09",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ]
   },
@@ -25890,7 +26013,7 @@
    "nom": "enforceAvailableModels",
    "gabarit": "court",
    "description": "Réglage qui oblige l'option Default du sélecteur `/model` à se résoudre dans la liste `availableModels`, ce que le seul filtrage par préfixe ne garantit pas ; Claude Code v2.1.175 ou plus.",
-   "description_source": "The /model picker has a Default option, and default model setting describes the model it resolves to. An availableModels allowlist limits the models you can name, but with the default prefix matching it doesn't remap your account type's default, so Default can still resolve to a model outside the list. This key closes that gap. Requires Claude Code v2.1.175 or later.",
+   "description_source": "The /model picker has a Default option, and default model setting describes the model it resolves to. An availableModels allowlist limits the models you can name, but with the default prefix matching, Default can still resolve to a model outside the list. To restrict Default too, set this key to true.",
    "usage": "{\n  \"availableModels\": [\"sonnet\", \"haiku\"],\n  \"enforceAvailableModels\": true\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -25907,11 +26030,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Model and responses",
-   "maj_le": "2026-11-06",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -25944,6 +26067,10 @@
     {
      "date": "2026-11-06",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
@@ -26488,7 +26615,7 @@
    "nom": "fallbackModel",
    "gabarit": "court",
    "description": "Réglage d'une chaîne de modèles de repli, essayés dans l'ordre quand le modèle principal est surchargé ou indisponible ; la documentation donne maintenant comme exemple `claude-sonnet-5` puis `claude-haiku-5-5`.",
-   "description_source": "Name backup models for Claude Code to try, in order, when your primary model is overloaded or unavailable. Claude Code switches to the next available backup model for the rest of the turn and shows a notice.",
+   "description_source": "Name backup models for Claude Code to try, in order, when your primary model is overloaded or unavailable. Claude Code switches to the next available backup model for the rest of the turn.",
    "usage": "{\n  \"fallbackModel\": [\"claude-sonnet-5\", \"claude-haiku-5-5\"]\n}",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -26509,7 +26636,7 @@
    "retiree": false,
    "origine": "cc-reglages",
    "groupe": "Model and responses",
-   "maj_le": "2026-12-18",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -26529,6 +26656,10 @@
     },
     {
      "date": "2026-12-18",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-22",
      "changement": "description d'origine modifiée dans la documentation"
     }
    ],
@@ -31414,7 +31545,7 @@
    "nom": "MAX_THINKING_TOKENS",
    "gabarit": "court",
    "description": "Variable qui fixe un budget de jetons de réflexion ; ignorée par les modèles à raisonnement adaptatif, et `0` ne coupe pas le raisonnement d'Opus 5.5, Sonnet 5.5 ni des modèles Fable.",
-   "description_source": "Fixed token budget for extended thinking. Claude Code caps it at one token below the request's max output tokens and never below 1,024. See CLAUDE_CODE_MAX_OUTPUT_TOKENS for how that limit is set. When unset and thinking is enabled, models with adaptive reasoning choose their own thinking depth, and other models use the cap. Set to 0 to disable thinking on the Anthropic API, except on Opus 5.5, Sonnet 5.5, Haiku 5.5, and the Fable models, which can't have thinking turned off. On third-party providers, 0 omits the thinking parameter instead. With thinking turned off on the Anthropic API, Claude Code sends effort high instead of a higher level to models it knows don't accept that combination, such as Opus 5. For a positive value, Claude Code ignores the number itself on adaptive reasoning models, except when CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING turns adaptive reasoning off",
+   "description_source": "Fixed token budget for extended thinking on models that aren't using adaptive reasoning. Claude Code keeps the budget between 1,024 and one token below the request's max output tokens, and uses that upper limit when you leave this unset. See CLAUDE_CODE_MAX_OUTPUT_TOKENS for how max output tokens are set. Set to 0 to turn thinking off on the Anthropic API for models that allow it",
    "usage": "MAX_THINKING_TOKENS",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -31431,11 +31562,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -31464,6 +31595,10 @@
     {
      "date": "2026-10-11",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
@@ -32132,7 +32267,7 @@
    "nom": "MCP_PROTOCOL_NEGOTIATION",
    "gabarit": "court",
    "description": "Variable qui, sur le runtime client MCP v2 seulement, décide si Claude Code sonde les serveurs pour la révision de protocole MCP 2026-07-28 : `auto` sonde les serveurs HTTP, stdio et connecteurs claude.ai, `legacy` n'en sonde aucun (v2.1.221 ou plus).",
-   "description_source": "On the v2 MCP client runtime only, controls whether Claude Code probes servers for MCP protocol revision 2026-07-28. Set legacy to keep every server on the earlier handshake, or auto to probe the server kinds that support it. Unset, Claude Code probes them but can skip some servers. Any other value is ignored with a warning in the debug log. Requires Claude Code v2.1.221 or later",
+   "description_source": "On the v2 MCP client runtime outside compatibility mode, controls whether Claude Code probes servers for MCP protocol revision 2026-07-28. Set legacy to turn the probe off, or auto to probe the server kinds that support it. Unset, Claude Code probes them but can skip some servers",
    "usage": "MCP_PROTOCOL_NEGOTIATION",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -32153,7 +32288,7 @@
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-11-07",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -32181,6 +32316,10 @@
     },
     {
      "date": "2026-11-07",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-22",
      "changement": "description d'origine modifiée dans la documentation"
     }
    ],
@@ -32243,7 +32382,7 @@
    "nom": "MCP_SDK_GENERATION",
    "gabarit": "court",
    "description": "Variable qui fixe le runtime client MCP (`v1` ou `v2`) ; `v2` par défaut.",
-   "description_source": "Pin which MCP client runtime this process connects to MCP servers with: v1, built on MCP TypeScript SDK 1.x, or v2, built on MCP TypeScript SDK 2.0. Without the variable, Claude Code uses v2, starting with the versions listed in that section. On Claude Code v2.1.221 or later, the v2 runtime checks the issuer an MCP OAuth server returns in its authorization response and fails the sign-in with an error that begins Issuer mismatch in authorization response when it doesn't match. The v1 runtime doesn't run this check. If you set an unrecognized value, Claude Code ignores it and writes a warning to the debug log. Claude Code reads the value once per process. Requires Claude Code v2.1.218 or later",
+   "description_source": "Set v1 to keep every MCP server on the earlier handshake, without MCP tasks and with weaker MCP OAuth sign-in checks. See compatibility mode. Claude Code reads the value once per process",
    "usage": "MCP_SDK_GENERATION",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -32260,11 +32399,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-variables",
    "groupe": "Variables",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -32273,6 +32412,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
@@ -35634,7 +35777,7 @@
    "nom": "--replay-user-messages",
    "gabarit": "court",
    "description": "Option CLI qui renvoie sur la sortie les messages utilisateur reçus en `stream-json`, pour accusé de réception.",
-   "description_source": "Re-emit user messages from stdin back on stdout for acknowledgment. Requires --input-format stream-json and --output-format stream-json — claude -p --input-format stream-json --output-format stream-json --verbose --replay-user-messages",
+   "description_source": "Re-emit most user messages from stdin back on stdout for acknowledgment. Requires --input-format stream-json and --output-format stream-json — claude -p --input-format stream-json --output-format stream-json --verbose --replay-user-messages",
    "usage": "--replay-user-messages",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -35651,11 +35794,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-cli",
    "groupe": "CLI flags",
-   "maj_le": "2026-09-24",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -35664,6 +35807,10 @@
     {
      "date": "2026-09-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "c6cd043311cbab0e210330de1b2387d07832d926",
@@ -37483,6 +37630,54 @@
     }
    },
    "impact_equipe": null
+  },
+  {
+   "id": "claude-code-parametres-sandbox-filesystem-ask",
+   "produit": "claude-code",
+   "categorie": "parametres",
+   "nom": "sandbox.filesystem.ask",
+   "gabarit": "court",
+   "description": "Liste de chemins pour lesquels une commande exécutée en bac à sable demande ton accord avant d'y accéder ; l'invite apparaît après la réponse de Claude quand l'erreur de la commande bloquée nomme le chemin (Claude Code 2.1.354 ou plus).",
+   "description_source": "List paths that you want to approve before sandboxed commands use them. If a blocked command's error names the path, you see a permission prompt after Claude finishes responding. Requires Claude Code v2.1.354 or later.",
+   "usage": "{\n  \"sandbox\": {\n    \"filesystem\": {\n      \"ask\": [\n        \"~/Notes\",\n        { \"path\": \"~/Reports\", \"access\": \"write\", \"yesLasts\": \"session\" }\n      ]\n    }\n  }\n}",
+   "usage_nature": "syntaxe",
+   "exemple": null,
+   "disponibilite": null,
+   "statut_usage": "inconnu",
+   "recommandation": {
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit aucun usage du bac à sable de Claude Code par l'équipe."
+   },
+   "impact_equipe": null,
+   "sources": [
+    {
+     "url": "https://code.claude.com/docs/en/settings-reference#sandboxfilesystemask",
+     "libelle": "settings-reference",
+     "officielle": true
+    }
+   ],
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "L'équipe utilise Claude Code en CLI ; aucun bac à sable n'est décrit."
+    }
+   },
+   "retiree": false,
+   "origine": "cc-reglages",
+   "groupe": "Sandbox settings",
+   "maj_le": "2026-12-22",
+   "historique": [
+    {
+     "date": "2026-12-22",
+     "changement": "ajoutée à l'inventaire"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "commentée"
+    }
+   ]
   },
   {
    "id": "claude-code-parametres-sandbox-filesystem-denyread",

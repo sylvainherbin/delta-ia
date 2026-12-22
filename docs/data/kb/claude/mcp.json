@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "mcp",
- "maj_le": "2026-12-19",
+ "maj_le": "2026-12-22",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -1792,16 +1792,16 @@
    "categorie": "mcp",
    "nom": "MCP client runtimes",
    "gabarit": "complet",
-   "description": "Claude Code se connecte aux serveurs MCP par l'un de deux moteurs : v1 (SDK MCP TypeScript 1.x) ou v2 (SDK 2.0, révision du protocole 2026-07-28), le second étant le défaut des installations ordinaires.",
-   "description_source": "Claude Code connects to MCP servers through one of two client runtimes. The v1 runtime is built on MCP TypeScript SDK 1.x. The v2 runtime is the same code on MCP TypeScript SDK 2.0, which adds MCP protocol revision 2026-07-28. The rest of this page applies to both runtimes, except where a section names the v2 runtime.",
-   "usage": "CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST",
+   "description": "Depuis la 2.1.323, Claude Code se connecte aux serveurs MCP uniquement par le moteur v2 (MCP TypeScript SDK 2.x, révision 2026-07-28). Ce moteur n'envoie les identifiants OAuth qu'à un point de jeton en HTTPS ou sur une adresse de boucle locale, et échoue la connexion si l'émetteur est inattendu.",
+   "description_source": "On v2.1.323 or later, Claude Code connects to MCP servers only through the v2 client runtime. That runtime is built on MCP TypeScript SDK 2.x and supports MCP protocol revision 2026-07-28.",
+   "usage": "localhost",
    "usage_nature": "syntaxe",
    "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Détail interne, sans réglage à faire pour ton usage."
+    "pourquoi": "Détail interne : le connecteur de référence de l'équipe est en HTTPS et n'appelle aucun réglage."
    },
    "sources": [
     {
@@ -1814,7 +1814,7 @@
    "retiree": false,
    "origine": "cc-mcp",
    "groupe": "Installing MCP servers",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1827,10 +1827,27 @@
     {
      "date": "2026-10-11",
      "changement": "exemple impossible"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "c56f9e8dbdb4db33a2f08dc37c2eb9a7d763cc64",
-   "contexte_sections": null,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {
+    "config.claude-code.mcp": {
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "L'adresse publique du connecteur est en HTTPS."
+    }
+   },
    "exemple_impossible": "Usage = variable posée par l'hôte (`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`) ; valeur absente de la source",
    "impact_equipe": null
   },

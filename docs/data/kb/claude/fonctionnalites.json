@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "fonctionnalites",
- "maj_le": "2026-12-21",
+ "maj_le": "2026-12-22",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -47,7 +47,7 @@
   "usage.hors-machine"
  ],
  "total": 105,
- "commentees": 105,
+ "commentees": 103,
  "entrees": [
   {
    "id": "claude-code-fonctionnalites-page-advisor",
@@ -199,7 +199,7 @@
    "nom": "Orchestrate teams of Claude Code sessions",
    "gabarit": "complet",
    "description": "Fait travailler plusieurs instances Claude Code en équipe : une session cheffe distribue les tâches d'une liste partagée, les coéquipiers travaillent chacun dans leur contexte et s'envoient des messages. Expérimental et désactivé par défaut, activé par la variable `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` ; la documentation prévient que le coût en jetons est nettement supérieur à celui d'une session seule.",
-   "description_source": "Coordinate multiple Claude Code instances working together as a team, with shared tasks, inter-agent messaging, and centralized management.",
+   "description_source": "Coordinate multiple Claude Code instances working together as a team, with inter-agent messaging and centralized management.",
    "usage": "{\n  \"env\": {\n    \"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS\": \"1\"\n  }\n}",
    "usage_nature": "syntaxe",
    "exemple": "I'm designing a CLI tool that helps developers track TODO comments across\ntheir codebase. Spawn three teammates to explore this from different angles:\none on UX, one on technical architecture, one playing devil's advocate.",
@@ -216,11 +216,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-11-02",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -237,6 +237,10 @@
     {
      "date": "2026-11-02",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
@@ -2376,7 +2380,7 @@
    "nom": "Let Claude use your computer from the CLI",
    "gabarit": "complet",
    "description": "Serveur MCP intégré `computer-use` qui laisse Claude ouvrir des applications, cliquer, taper et voir l'écran depuis le CLI, pour les outils sans API ni CLI. Aperçu de recherche sur macOS, forfait Pro ou Max, session interactive seulement (pas avec `-p`).",
-   "description_source": "Enable computer use in the Claude Code CLI so Claude can open apps, click, type, and see your screen on macOS. Test native apps, debug visual issues, and automate GUI-only tools without leaving your terminal.",
+   "description_source": "Enable computer use in the Claude Code CLI so Claude can open apps, click, type, and see your screen on macOS.",
    "usage": "/mcp",
    "usage_nature": "syntaxe",
    "exemple": null,
@@ -2393,11 +2397,11 @@
      "officielle": true
     }
    ],
-   "commentee": true,
+   "commentee": false,
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-24",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2418,6 +2422,10 @@
     {
      "date": "2026-10-24",
      "changement": "exemple impossible"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "description d'origine modifiée dans la documentation"
     }
    ],
    "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
@@ -3267,16 +3275,16 @@
    "categorie": "fonctionnalites",
    "nom": "Speed up responses with fast mode",
    "gabarit": "complet",
-   "description": "Configuration d'Opus et de Fable jusqu'à 2,5 fois plus rapide, à qualité identique mais à un prix par jeton plus élevé, activée par `/fast`. Sur les abonnements, elle est payée en crédits d'usage et n'entre pas dans les limites du plan.",
+   "description": "Le mode rapide (`/fast`) accélère les réponses à un prix par jeton plus élevé ; sur l'API Anthropic il couvre Fable 5.2, Opus 5.5 et Opus 5, pas Opus 5.6, et avec le mode activé les nouvelles sessions démarrent sur Opus 5.5. Sur les abonnements, il est payé en usage credits, hors limites du forfait.",
    "description_source": "Get faster Opus and Fable responses in Claude Code by toggling fast mode with /fast.",
-   "usage": "export VERTEX_REGION_CLAUDE_FABLE_5_2=global",
+   "usage": "claude -p \"Summarize this project\" --model claude-opus-5-5 --settings '{\"fastMode\": true}'",
    "usage_nature": "syntaxe",
    "exemple": "{\n  \"fastModePerSessionOptIn\": true\n}",
-   "disponibilite": "Pro, Max, Team et Enterprise, en crédits d'usage",
+   "disponibilite": "Pro, Max, Ultra, Team et Enterprise, en usage credits",
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Facturé en crédits d'usage en plus de l'abonnement Max, sans gain sur les limites hebdomadaires que CONTEXTE.md place parmi tes frictions. Activé en session interactive, il persiste par défaut pour les sessions suivantes."
+    "pourquoi": "Payé en usage credits sans rien ajouter à la capacité du forfait ; activé, il persiste et fait démarrer les nouvelles sessions sur Opus 5.5 au lieu de 5.6."
    },
    "sources": [
     {
@@ -3289,7 +3297,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-11-11",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3314,17 +3322,21 @@
     {
      "date": "2026-11-11",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "profil": {
-     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
-     "pourquoi": "Abonnement Max 20x, sans crédit Claude Code cloud : le mode rapide se paie en crédits d'usage."
-    },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Les limites hebdomadaires et Fable sont une friction récurrente."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Les limites et remises de chaque compte servent à planifier le travail."
     }
    },
    "exemple_origine": "source",
@@ -4655,16 +4667,16 @@
    "categorie": "fonctionnalites",
    "nom": "Model configuration",
    "gabarit": "complet",
-   "description": "Configuration du modèle : alias (`opus`, `sonnet`…) ou nom complet, niveau d'effort, contexte étendu et fenêtre d'auto-compaction, réglables par `--model`, `/model`, le réglage `model` ou une variable d'environnement. Opus 5.5, Sonnet 5.5 et Haiku 5.5 démarrent à l'effort `medium` faute de niveau choisi ; l'effort se résout dans l'ordre `CLAUDE_CODE_EFFORT_LEVEL`, choix en session, `--effort`, réglages, défaut du modèle. Sonnet 4.6 a quitté la liste des modèles des forfaits Pro, Max et Ultra le 17/12/2026 ; un réglage enregistré sur Sonnet 4.6 peut être remplacé par l'alias `sonnet`.",
+   "description": "Configuration du modèle par alias ou nom complet, effort, contexte étendu et fenêtre d'auto-compaction (`--model`, `/model`, réglage `model`, variables). Depuis la 2.1.354, `opus` désigne Opus 5.6 et `sonnet` Sonnet 5.6 sur l'API Anthropic (le défaut Enterprise reste Opus 5.5) ; Opus 5.5 et Sonnet 5.5 et suivants démarrent à l'effort `medium`, et le niveau est enregistré modèle par modèle.",
    "description_source": "Configure which model Claude Code uses, effort levels, extended context, and the auto-compact window",
-   "usage": "Your default is now Sonnet 5.5, as 4.6 left the model list",
+   "usage": "Your default is now Sonnet 5.6, as 4.6 left the model list",
    "usage_nature": "syntaxe",
    "exemple": "claude --model opus",
    "disponibilite": null,
-   "statut_usage": "inconnu",
+   "statut_usage": "utilise",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Le tableau des rôles fixe claude-opus-5-5 en high pour la mission de code du dev-claude et claude-sonnet-5-5 en high pour le relecteur-sonnet, alors que ces modèles démarrent à `medium` : le lancement doit fixer l'effort, et `/effort status` vérifie le niveau appliqué. Effet de bord : `/model` enregistre le modèle comme défaut des nouvelles sessions ; `s` dans le sélecteur ne change que la session courante."
+    "pourquoi": "Le tableau des rôles fixe claude-opus-5-5 et claude-sonnet-5-5 en high alors que `opus` et `sonnet` désignent désormais 5.6 : le lancement garde l'identifiant complet et `--effort high`, et `/effort status` vérifie le niveau. Effet de bord : `/model` enregistre le modèle comme défaut des nouvelles sessions ; `s` dans le sélecteur ne change que la session courante."
    },
    "sources": [
     {
@@ -4677,7 +4689,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-12-21",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4869,45 +4881,80 @@
     {
      "date": "2026-12-21",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "usage modifié dans la documentation",
+     "avant": "Your default is now Sonnet 5.5, as 4.6 left the model list",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Opus 5.5, Sonnet 5.5 et Haiku 5.5 ont `medium` pour effort par défaut ; l'effort se résout dans l'ordre `CLAUDE_CODE_EFFORT_LEVEL`, choix en session, `--effort`, réglages, défaut du modèle ; `/effort status` montre le niveau de la session.",
+       "source": "https://code.claude.com/docs/en/model-config",
+       "releve_le": "2026-12-21",
+       "caduc_si": "le défaut d'effort de ces modèles ou l'ordre de résolution change"
+      },
+      {
+       "affirmation": "`/model` enregistre le choix dans les réglages utilisateur comme défaut des nouvelles sessions ; `s` dans le sélecteur ne change que la session courante.",
+       "source": "https://code.claude.com/docs/en/model-config",
+       "releve_le": "2026-12-21",
+       "caduc_si": "`/model` cesse d'enregistrer le défaut ou la touche `s` change"
+      },
+      {
+       "affirmation": "Le tableau des rôles fixe claude-opus-5-5 en high pour la mission de code du dev-claude et claude-sonnet-5-5 en high pour la relecture du relecteur-sonnet.",
+       "source": "contexte:methode.modeles-equipe",
+       "releve_le": "2026-12-21",
+       "caduc_si": "le tableau des rôles change ces couples"
+      },
+      {
+       "affirmation": "Sonnet 4.6 a été retiré de la liste des modèles des forfaits Pro, Max et Ultra le 17/12/2026 ; l'alias `sonnet` désigne Sonnet 5.5.",
+       "source": "https://code.claude.com/docs/en/model-config",
+       "releve_le": "2026-12-21",
+       "caduc_si": "la page change la date de retrait de Sonnet 4.6 ou l'alias `sonnet`"
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "commentée"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "methode.modeles-equipe": {
      "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
-     "pourquoi": "Couples modèle et effort par rôle : high pour la mission de code du dev-claude et la relecture du relecteur-sonnet."
+     "pourquoi": "Les couples modèle et effort sont fixés par rôle, en 5.5 et high."
     },
     "optimisation.pistes": {
      "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
-     "pourquoi": "Priorité de veille : modèles et efforts utiles à l'équipe."
+     "pourquoi": "Les modèles et efforts sont une priorité."
     }
    },
    "exemple_origine": "source",
    "impact_equipe": null,
    "provenance": [
     {
-     "affirmation": "Opus 5.5, Sonnet 5.5 et Haiku 5.5 ont `medium` pour effort par défaut ; l'effort se résout dans l'ordre `CLAUDE_CODE_EFFORT_LEVEL`, choix en session, `--effort`, réglages, défaut du modèle ; `/effort status` montre le niveau de la session.",
+     "affirmation": "Sur l'API Anthropic, `opus` désigne Opus 5.6 et `sonnet` Sonnet 5.6 ; le défaut Enterprise reste Opus 5.5.",
      "source": "https://code.claude.com/docs/en/model-config",
-     "releve_le": "2026-12-21",
-     "caduc_si": "le défaut d'effort de ces modèles ou l'ordre de résolution change"
+     "releve_le": "2026-12-22",
+     "caduc_si": "les alias désignent d'autres versions"
     },
     {
-     "affirmation": "`/model` enregistre le choix dans les réglages utilisateur comme défaut des nouvelles sessions ; `s` dans le sélecteur ne change que la session courante.",
+     "affirmation": "Sans niveau choisi, Opus 5.5 et suivants et Sonnet 5.5 et suivants démarrent à l'effort `medium`.",
      "source": "https://code.claude.com/docs/en/model-config",
-     "releve_le": "2026-12-21",
-     "caduc_si": "`/model` cesse d'enregistrer le défaut ou la touche `s` change"
+     "releve_le": "2026-12-22",
+     "caduc_si": "le défaut d'effort de ces modèles change"
     },
     {
-     "affirmation": "Le tableau des rôles fixe claude-opus-5-5 en high pour la mission de code du dev-claude et claude-sonnet-5-5 en high pour la relecture du relecteur-sonnet.",
+     "affirmation": "Le tableau des rôles fixe claude-opus-5-5 en high pour la mission de code du dev-claude et claude-sonnet-5-5 en high pour la relecture.",
      "source": "contexte:methode.modeles-equipe",
-     "releve_le": "2026-12-21",
-     "caduc_si": "le tableau des rôles change ces couples"
-    },
-    {
-     "affirmation": "Sonnet 4.6 a été retiré de la liste des modèles des forfaits Pro, Max et Ultra le 17/12/2026 ; l'alias `sonnet` désigne Sonnet 5.5.",
-     "source": "https://code.claude.com/docs/en/model-config",
-     "releve_le": "2026-12-21",
-     "caduc_si": "la page change la date de retrait de Sonnet 4.6 ou l'alias `sonnet`"
+     "releve_le": "2026-12-22",
+     "caduc_si": "le tableau des rôles passe à d'autres modèles ou efforts"
     }
    ]
   },
@@ -5415,16 +5462,16 @@
    "categorie": "fonctionnalites",
    "nom": "How Claude Code uses prompt caching",
    "gabarit": "complet",
-   "description": "Claude Code met en cache le préfixe de chaque requête (invite système, contexte du projet, conversation) pour ne pas retraiter tout l'historique à chaque tour. Changer de modèle avec `/model` fait relire toute la conversation sans cache, et un CLAUDE.md modifié en cours de session ne s'applique qu'après `/clear`, `/compact` ou un redémarrage. Au-delà de la limite du forfait, quand Claude Code consomme des usage credits, la conversation principale passe d'un cache d'une heure à un cache de cinq minutes.",
+   "description": "Claude Code met en cache le préfixe de chaque requête (invite système, contexte du projet, conversation). Changer de modèle fait relire toute la conversation sans cache ; sur un abonnement ou une clé API, changer l'effort garde le cache avec Opus 5.5 ou Sonnet 5.5 et suivants. Au-delà de la limite du forfait, en usage credits, la conversation principale passe d'un cache d'une heure à cinq minutes ; `DISABLE_PROMPT_CACHING_OPUS` et `_SONNET` ne visent que la version par défaut (5.6).",
    "description_source": "See why a model switch triggers a slow uncached turn in Claude Code, what /compact costs, and how to check your prompt cache hit rate.",
-   "usage": "1. `FORCE_PROMPT_CACHING_5M=1`, which forces five minutes for both buckets\n2. The bucket's environment variable\n3. The bucket's setting\n4. For a subagent's requests, the `cacheTtl` value in the subagent's [`experimental` frontmatter field](https://code.claude.com/docs/en/sub-agents#supported-frontmatter-fields), which requires Claude Code v2.1.248 or later. Claude Code ignores a `1h` there while your Claude subscription is using usage credits\n5. `ENABLE_PROMPT_CACHING_1H=1`, which requests one hour for both buckets\n6. The [default for the request's bucket](#which-ttl-each-request-gets)",
-   "usage_nature": "etapes",
+   "usage": "{\n  \"env\": {\n    \"DISABLE_PROMPT_CACHING\": \"1\"\n  }\n}",
+   "usage_nature": "syntaxe",
    "exemple": null,
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "utiliser",
-    "pourquoi": "Priorité « limites » : un `/model` en cours de mission relit tout l'historique sans cache, donc le dev-claude fixe le modèle du tableau des rôles avant d'ouvrir la session. D71 : au-delà de la limite du forfait (usage credits), la conversation principale passe au cache de cinq minutes et un `cacheTtl` `1h` de sous-agent est ignoré ; rien à activer, aucune échéance publiée."
+    "pourquoi": "Priorité « limites » : le dev-claude choisit le modèle du tableau des rôles avant d'ouvrir la session, puisqu'un changement de modèle relit l'historique sans cache. D71 : au-delà de la limite du forfait, le cache passe à cinq minutes ; revérifier le 29/12/2026 (aucune échéance publiée), rien à activer."
    },
    "sources": [
     {
@@ -5437,7 +5484,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-12-07",
+   "maj_le": "2026-12-22",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5611,60 +5658,85 @@
     {
      "date": "2026-12-07",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "usage modifié dans la documentation",
+     "avant": "1. `FORCE_PROMPT_CACHING_5M=1`, which forces five minutes for both buckets\n2. The bucket's environment variable\n3. The bucket's setting\n4. For a subagent's requests, the `cacheTtl` value in the subagent's [`experimental` frontmatter field](https://code.claude.com/docs/en/sub-agents#supported-frontmatter-fields), which requires Claude Code v2.1.248 or later. Claude Code ignores a `1h` there while your Claude subscription is using usage credits\n5. `ENABLE_PROMPT_CACHING_1H=1`, which requests one hour for both buckets\n6. The [default for the request's bucket](#which-ttl-each-request-gets)",
+     "raison": "modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "provenance corrigée",
+     "avant": [
+      {
+       "affirmation": "Chaque modèle a son propre cache : changer de modèle avec `/model` fait relire toute la conversation sans cache, pour un tour plus lent et plus coûteux.",
+       "source": "https://code.claude.com/docs/en/prompt-caching",
+       "releve_le": "2026-12-07",
+       "caduc_si": "la page ne décrit plus le changement de modèle comme invalidant le cache"
+      },
+      {
+       "affirmation": "Avec un abonnement dans les limites du forfait, la conversation principale a un cache d'une heure ; quand Claude Code consomme des usage credits, elle passe à cinq minutes, et un `cacheTtl` `1h` de sous-agent est ignoré.",
+       "source": "https://code.claude.com/docs/en/prompt-caching",
+       "releve_le": "2026-12-07",
+       "caduc_si": "la page change les durées de cache par défaut ou la réserve sur les usage credits"
+      },
+      {
+       "affirmation": "Le tableau des rôles fixe un modèle par rôle et par tâche, par exemple claude-opus-5-5 en effort high pour une mission de code du dev-claude.",
+       "source": "contexte:methode.modeles-equipe",
+       "releve_le": "2026-12-07",
+       "caduc_si": "le tableau des modèles et efforts par rôle disparaît de CONTEXTE.md"
+      },
+      {
+       "affirmation": "Les limites et remises de chaque compte Claude servent à planifier le travail de l'équipe.",
+       "source": "contexte:config.claude-code",
+       "releve_le": "2026-12-07",
+       "caduc_si": "CONTEXTE.md ne rattache plus la planification aux limites des comptes"
+      }
+     ],
+     "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "commentée"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "optimisation.pistes": {
-     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
-     "pourquoi": "Priorité de veille : modèles, efforts et limites utiles à l'équipe."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Les limites de chaque compte servent à planifier le travail."
     },
     "methode.modeles-equipe": {
      "sha1": "3ee031d2eb1d883a40682640dc940948c8c28885",
-     "pourquoi": "Modèle fixé par rôle et par tâche : le choisir avant la session évite un changement de modèle en cours."
+     "pourquoi": "Le modèle est fixé par rôle et par tâche."
     },
-    "config.claude-code": {
-     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
-     "pourquoi": "Les limites et remises de chaque compte Claude servent à planifier le travail."
+    "optimisation.pistes": {
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Les limites utiles à l'équipe sont une priorité."
     }
    },
+   "impact_equipe": null,
    "provenance": [
     {
-     "affirmation": "Chaque modèle a son propre cache : changer de modèle avec `/model` fait relire toute la conversation sans cache, pour un tour plus lent et plus coûteux.",
+     "affirmation": "Sur un abonnement ou une clé API, changer l'effort garde le cache avec Fable 5.1 et suivants, Opus 5.5 et suivants, Sonnet 5.5 et suivants et Haiku 5.5.",
      "source": "https://code.claude.com/docs/en/prompt-caching",
-     "releve_le": "2026-12-07",
-     "caduc_si": "la page ne décrit plus le changement de modèle comme invalidant le cache"
+     "releve_le": "2026-12-22",
+     "caduc_si": "la page indique qu'un changement d'effort vide de nouveau le cache sur ces modèles"
     },
     {
-     "affirmation": "Avec un abonnement dans les limites du forfait, la conversation principale a un cache d'une heure ; quand Claude Code consomme des usage credits, elle passe à cinq minutes, et un `cacheTtl` `1h` de sous-agent est ignoré.",
+     "affirmation": "Au-delà de la limite du forfait, en usage credits, la conversation principale passe à un cache de cinq minutes.",
      "source": "https://code.claude.com/docs/en/prompt-caching",
-     "releve_le": "2026-12-07",
-     "caduc_si": "la page change les durées de cache par défaut ou la réserve sur les usage credits"
+     "releve_le": "2026-12-22",
+     "caduc_si": "la page retire ce passage au cache de cinq minutes"
     },
     {
-     "affirmation": "Le tableau des rôles fixe un modèle par rôle et par tâche, par exemple claude-opus-5-5 en effort high pour une mission de code du dev-claude.",
-     "source": "contexte:methode.modeles-equipe",
-     "releve_le": "2026-12-07",
-     "caduc_si": "le tableau des modèles et efforts par rôle disparaît de CONTEXTE.md"
-    },
-    {
-     "affirmation": "Les limites et remises de chaque compte Claude servent à planifier le travail de l'équipe.",
+     "affirmation": "Les limites de chaque compte Claude servent à planifier le travail de l'équipe.",
      "source": "contexte:config.claude-code",
-     "releve_le": "2026-12-07",
-     "caduc_si": "CONTEXTE.md ne rattache plus la planification aux limites des comptes"
+     "releve_le": "2026-12-22",
+     "caduc_si": "CONTEXTE.md ne décrit plus cette planification"
     }
-   ],
-   "impact_equipe": {
-    "roles": [
-     "dev-claude",
-     "chef-dev"
-    ],
-    "outil": "Claude Code (cache de prompt)",
-    "niveau": "agir",
-    "action": "Fixer le modèle prévu par le tableau des rôles au lancement de la session de mission et ne pas lancer `/model` en cours de mission.",
-    "commande": null,
-    "url": "https://code.claude.com/docs/en/prompt-caching"
-   }
+   ]
   },
   {
    "id": "claude-code-fonctionnalites-page-remote-control",
