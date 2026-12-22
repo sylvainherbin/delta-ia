@@ -1412,7 +1412,7 @@ def test_arret_propre_declare_comme_en_d68():
                                       ("supervision", "delta-supervision")])
 def test_commande_cle_exacte_et_repli_abonnement(nom, usage):
     cfg = orc.charger_config()
-    assert cfg["claude"]["mode"] == "cle"
+    cfg["claude"]["mode"] = "cle"
     e = cfg["etapes"][nom]
     prompt = orc.construire_prompt(e, RACINE)
     permissions = json.loads((RACINE / (e["settings"] if nom == "supervision" else ".claude/settings.json")).read_text())["permissions"]
@@ -1475,7 +1475,7 @@ def test_etapes_claude_sur_cle_creent_leurs_fichiers_avec_edit(nom):
     un refus et n'a pas créé docs/data/claude/2026-11-08.json. La commande sur clé dit donc de créer avec Edit et old_string
     vide, et les skills lues par les étapes ne demandent plus Write."""
     cfg = orc.charger_config()
-    assert cfg["claude"]["mode"] == "cle"
+    cfg["claude"]["mode"] = "cle"
     etapes = {x.nom: x for x in orc.construire_etapes(cfg, RACINE)}
     commande = etapes[nom].commande
     systeme = commande[commande.index("--append-system-prompt") + 1]
@@ -1500,6 +1500,16 @@ def test_etapes_claude_sur_cle_creent_leurs_fichiers_avec_edit(nom):
         assert "(commentaires, rapport)" in t
 
 
+def test_mode_livre_sur_abonnement_sans_cle_ni_codex():
+    """Clé API refusée (401) le 22/12/2026 et Codex local suspendu : la chaîne livrée n'appelle ni claude-cle ni codex."""
+    cfg = orc.charger_config()
+    assert cfg["claude"]["mode"] == "abonnement"
+    etapes = orc.etapes_a_lancer(cfg, orc.construire_etapes(cfg, RACINE))
+    assert [e.nom for e in etapes] == ["delta", "delta-kb", "supervision"]
+    assert {e.commande[0] for e in etapes} == {os.path.expanduser("~/.local/bin/claude")}
+    assert all(not e.env_extra and not e.commande_abonnement for e in etapes)
+
+
 def test_mode_claude_invalide_refuse():
     cfg = orc.charger_config()
     cfg["claude"]["mode"] = "clè"
@@ -1511,6 +1521,7 @@ def test_mode_claude_invalide_refuse():
                                   {"permissions": {"allow": "Bash(*)"}}, {"permissions": None}, []])
 def test_supervision_cle_refuse_de_perdre_un_reglage(tmp_path, extra):
     cfg = orc.charger_config()
+    cfg["claude"]["mode"] = "cle"
     (tmp_path / ".claude").mkdir()
     (tmp_path / ".claude/supervision.settings.json").write_text(json.dumps(extra))
     with pytest.raises(ValueError, match="permissions"):
@@ -1774,9 +1785,9 @@ def noms(cfg_modif=None, option=None):
     return [e.nom for e in orc.etapes_a_lancer(cfg, orc.construire_etapes(cfg, RACINE), option)]
 
 
-def test_paliers_2_et_3_actives_d_un_coup_le_02_10():
-    assert orc.charger_config()["chaine"]["etapes_actives"] == ["delta", "codex-delta", "delta-kb", "codex-delta-kb"]
-    assert noms() == TOUTES
+def test_etapes_codex_suspendues_dans_la_configuration_livree():
+    assert orc.charger_config()["chaine"]["etapes_actives"] == ["delta", "delta-kb"]
+    assert noms() == ["delta", "delta-kb", "supervision"]
     assert noms(["delta"]) == ["delta", "supervision"], "le palier 1 reste un retour arrière d'une ligne"
 
 
@@ -1810,7 +1821,7 @@ def test_etape_inconnue_ou_supervision_dans_la_liste_est_refusee():
 
 
 def test_orchestrateur_refuse_une_configuration_incorrecte_code_2(depot_sh):
-    toml = depot_sh.toml.read_text().replace('etapes_actives = ["delta", "codex-delta", "delta-kb", "codex-delta-kb"]', 'etapes_actives = ["delta", "nimporte"]')
+    toml = depot_sh.toml.read_text().replace('\netapes_actives = ["delta", "delta-kb"]', '\netapes_actives = ["delta", "nimporte"]')
     assert "nimporte" in toml
     depot_sh.toml.write_text(toml)
     r = subprocess.run([str(depot_sh / "scripts" / "passage-auto.sh"), "--config", str(depot_sh.toml), "--liste"], cwd=depot_sh,
@@ -1818,10 +1829,10 @@ def test_orchestrateur_refuse_une_configuration_incorrecte_code_2(depot_sh):
     assert r.returncode == 2 and "nimporte" in r.stderr
 
 
-def test_le_fichier_documente_le_deploiement_termine():
+def test_le_fichier_documente_le_deploiement_et_la_suspension_de_codex():
     t = (RACINE / "scripts" / "orchestrateur.toml").read_text(encoding="utf-8")
-    for attendu in ("Déploiement terminé le 02/10/2026 : les cinq étapes sont actives",
-                    'etapes_actives = ["delta", "codex-delta", "delta-kb", "codex-delta-kb"]', "TOUJOURS en dernier"):
+    for attendu in ("Déploiement terminé le 02/10/2026", "codex-delta et codex-delta-kb suspendues",
+                    'reprendre : etapes_actives = ["delta", "codex-delta", "delta-kb", "codex-delta-kb"]', "TOUJOURS en dernier"):
         assert attendu in t, attendu
 
 

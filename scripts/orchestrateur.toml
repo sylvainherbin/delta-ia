@@ -3,9 +3,11 @@
 
 [chaine]
 # Étapes actives de la chaîne, dans l'ordre de la section [etapes.*] ; la supervision tourne TOUJOURS en dernier, elle n'a pas
-# à figurer ici. Déploiement terminé le 02/10/2026 : les cinq étapes sont actives.
+# à figurer ici. Déploiement terminé le 02/10/2026 : quatre étapes, puis la supervision.
 # Vider la liste ne lance que la supervision.
-etapes_actives = ["delta", "codex-delta", "delta-kb", "codex-delta-kb"]
+# Depuis le 22/12/2026 : codex-delta et codex-delta-kb suspendues, aucun lancement local de Codex (décision du 21/12/2026).
+# Pour les reprendre : etapes_actives = ["delta", "codex-delta", "delta-kb", "codex-delta-kb"]
+etapes_actives = ["delta", "delta-kb"]
 verrou = ".git/delta-passage.lock"   # tenu par scripts/passage-auto.sh (flock) pendant toute la chaîne ; testé par la garde (code 14)
 arret_delai_s = 10                   # après SIGTERM, attente avant SIGKILL sur tout le groupe de processus de l'étape
 sortie_dossier = "rapports/auto"     # une sortie par étape et par jour ; rapports/ n'est jamais commité
@@ -22,7 +24,8 @@ capteur_x = { delai_s = 180 }
 path = ["~/.local/bin", "~/.nvm/current/bin", "/usr/local/sbin", "/usr/local/bin", "/usr/sbin", "/usr/bin", "/sbin", "/bin"]
 
 [claude]
-mode = "cle"                       # réversible : "abonnement" restaure les commandes précédentes
+# "abonnement" depuis le 22/12/2026 : la clé API a été refusée (401) au passage de 04 h 00. "cle" revient quand la clé est refaite.
+mode = "abonnement"                # réversible : "cle" passe par claude-cle
 bin = "~/.local/bin/claude"
 bin_cle = "~/.local/bin/claude-cle"
 # Sur clé : --bare imposé par le lanceur, CLAUDE.md et REGLES.md fournis explicitement ; skills lues par leur chemin.
