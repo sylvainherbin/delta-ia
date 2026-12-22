@@ -47,7 +47,7 @@
   "usage.hors-machine"
  ],
  "total": 144,
- "commentees": 141,
+ "commentees": 142,
  "entrees": [
   {
    "id": "claude-code-commandes-access",
@@ -6107,7 +6107,7 @@
    "categorie": "commandes",
    "nom": "/desktop",
    "gabarit": "complet",
-   "description": "Enregistre la session CLI en cours, l'ouvre dans l'onglet Code de Claude Desktop, puis quitte le terminal ; alias `/app`. La documentation la réserve à macOS et à Windows x64, avec connexion par abonnement Claude (pas de clé API ni de fournisseur cloud). Depuis le shell, `claude --desktop` a les mêmes exigences de plateforme.",
+   "description": "Enregistre la session CLI en cours, l'ouvre dans l'app Claude Desktop, puis quitte la CLI ; alias `/app`. La documentation la réserve à macOS et à Windows x64, avec une connexion par abonnement Claude, donc ni clé API ni fournisseur cloud. Depuis le shell, `claude --desktop` (v2.1.285 ou plus) a les mêmes exigences ; dans l'autre sens, `/resume` tapé dans une session locale de Desktop reprend une session de la CLI.",
    "description_source": "Continue the current session in the Claude Code Desktop app. See the /desktop requirements for supported platforms, sign-ins, and their minimum versions. Alias: /app",
    "usage": "/desktop",
    "usage_nature": "syntaxe",
@@ -6116,7 +6116,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Non disponible sur ta machine de développement (Claude Desktop installé en paquet Debian), la commande étant limitée à macOS et Windows x64. Pour reprendre une session CLI dans Desktop, la documentation décrit `/resume` tapé dans l'onglet Code de Desktop, en session locale."
+    "pourquoi": "L'équipe utilise Claude Code en CLI, et la commande n'existe que sur macOS et Windows x64, deux systèmes que le profil de la veille écarte."
    },
    "sources": [
     {
@@ -6125,7 +6125,7 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
@@ -6158,17 +6158,28 @@
     {
      "date": "2026-12-22",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-22",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.machine": {
-     "sha1": "32d47308f4c332cc00a692719ee6cfb6cd844fc9",
-     "pourquoi": "Claude Desktop installé en paquet Debian sur le K8 : hors des plateformes (macOS, Windows x64) de /desktop."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI ; aucun passage par Claude Desktop décrit."
     }
    },
    "exemple_impossible": "commande limitée à macOS et Windows x64 par la documentation : aucun système du profil (Linux) ne peut l'exécuter",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /desktop",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-diff",
