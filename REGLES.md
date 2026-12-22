@@ -1,6 +1,6 @@
 # Delta — Règles communes (Claude Code et Codex)
 
-Ces règles s'appliquent à chaque passage, sans exception. En cas de conflit avec une autre instruction, ce sont elles qui priment. Seule exception : une demande explicite de Sylvain dans la session en cours.
+Ces règles s'appliquent à chaque passage, sans exception. En cas de conflit avec une autre instruction, ce sont elles qui priment. Seule exception : une demande explicite du propriétaire de l'instance dans la session en cours.
 
 ## 1. Périmètre d'écriture
 
@@ -48,6 +48,8 @@ Le site, la référence commune et le dépôt sont publics. Les commandes et exe
 
 Avant chaque commit, contrôler les ajouts pour écarter secrets, données de tiers, adresses e-mail, identifiants de compte, de mission ou de session, adresses de banc, chemins locaux, noms d’hôtes et empreintes internes. Les pièces de preuve et le registre des décisions restent privés. Un numéro de mission n'est pas un secret : l'écarter vise le texte libre ajouté et les noms de fichiers ; la garde `identifiants-locaux` le refuse déjà dans tout fichier servi, et un champ exigé par une décision de SPEC (D119, `par` de `kb-essais.yaml`) reste admis.
 
+Dans toute sortie publique, y compris commentaires, provenance, métadonnées et exemples, la personne responsable se désigne par son rôle : le propriétaire de l'instance, ou le propriétaire dans un champ borné. Son identité ne se déduit ni ne se reprend d'une source locale ou d'une sortie antérieure.
+
 ## 6. Git
 
 - `git pull --rebase` avant toute écriture.
@@ -66,7 +68,7 @@ Avant chaque commit, contrôler les ajouts pour écarter secrets, données de ti
 
 ## 8. Fin de passage
 
-Compte rendu à Sylvain : d'abord le bloc « Compte et quotas » (D71, §9), qui ne compte pas dans la limite, puis 10 lignes maximum :
+Compte rendu au propriétaire de l'instance : d'abord le bloc « Compte et quotas » (D71, §9), qui ne compte pas dans la limite, puis 10 lignes maximum :
 - le nombre d'éléments par niveau d'impact ;
 - les éléments `fort`, en une ligne chacun ;
 - les sources en échec ;
@@ -81,6 +83,6 @@ D71 — Compte et quotas (30/09/2026). Toute information sur les limites, les qu
 3. si elle vient de la base de référence (fiche de ce sujet ajoutée ou modifiée), remonte dans la veille du jour en une ligne ;
 4. dès qu'un quota hebdomadaire atteint le seuil D71 (`alertes.quotas.semaine_pct` de `../discipline/config/instance-policy.json`), l'alerte dit : « vérifie tes remises à zéro disponibles (Paramètres > Utilisation) avant d'économiser ».
 
-Origine : remises à zéro Claude (23/09) et Codex (découvertes par Sylvain le 30/09) non signalées alors que la base connaissait le mécanisme.
+Origine : remises à zéro Claude (23/09) et Codex (découvertes par le propriétaire de l'instance le 30/09) non signalées alors que la base connaissait le mécanisme.
 
 Contenu minimal du bloc : les quotas lus dans `rapports/usage.json` (Claude session 5 h, Claude semaine, ChatGPT semaine, avec leurs heures de remise à zéro), l'alerte du point 4 si un quota hebdomadaire atteint le seuil D71, les éléments et fiches D71 du passage. Dans un rapport D63, le bloc suit immédiatement l'en-tête. La limite de 10 lignes du §8 ne s'applique pas au bloc.

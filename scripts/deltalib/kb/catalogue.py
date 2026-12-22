@@ -786,7 +786,7 @@ def adoptee_non_revue(e: dict) -> bool:
 def classer(e: dict, courantes: dict[str, str], deprecies_: set[str] = frozenset(),
             rejugements: dict | None = None) -> tuple[str, str] | None:
     """(catégorie a|adoption|rejugement, motif du journal) si l'entrée est à réévaluer, sinon None.
-    a) section citée modifiée, disparue ou dépréciée ; adoption) `ignorer` adopté par Sylvain (D67) ; demande D78.
+    a) section citée modifiée, disparue ou dépréciée ; adoption) `ignorer` adopté par le propriétaire de l'instance (D67) ; demande D78.
     Une entrée antérieure à D64 (null) ou sans section citée ({}) n'est jamais reprise pour un changement de CONTEXTE."""
     if not e.get("commentee") or e.get("retiree"):
         return None
@@ -805,7 +805,7 @@ def classer(e: dict, courantes: dict[str, str], deprecies_: set[str] = frozenset
 def perimees_detail(entrees: dict[str, dict], courantes: dict[str, str], deprecies_: set[str] = frozenset(),
                     maximum: int | None | Literal["auto"] = "auto", *, rejugements: dict | None = None) -> list[dict]:
     """D64-bis et D78 : lot `perimees`, ordonné `utiliser`, `tester`, adoption, puis `ignorer`
-    (une adoption déclarée par Sylvain est le signal le plus fiable) ; plafond effectif par défaut,
+    (une adoption déclarée par le propriétaire de l'instance est le signal le plus fiable) ; plafond effectif par défaut,
     `maximum=None` pour compter toutes les entrées dues."""
     if maximum == "auto":
         maximum = plafond_perimees(entrees, rejugements)

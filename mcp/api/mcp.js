@@ -1,6 +1,6 @@
 // Delta — serveur MCP distant, lecture seule (Streamable HTTP, sans état, sans dépendance).
-// Il lit uniquement les JSON publics du site Delta (GitHub Pages). Il n'a ni jeton, ni accès à la machine de
-// Sylvain, ni outil d'écriture : il ne peut pas lancer de passage /delta ni modifier quoi que ce soit.
+// Il lit uniquement les JSON publics du site Delta (GitHub Pages). Il n'a ni jeton, ni accès à la machine du
+// propriétaire de l'instance, ni outil d'écriture : il ne peut pas lancer de passage /delta ni modifier quoi que ce soit.
 // Deux couches (lot L3) : il lit l'ancienne route des données ou la génération commune (lib/couches.js), et répond en
 // anglais par défaut, en français sur demande (`?langue=fr` sur l'adresse du serveur, ou `langue` à chaque appel).
 // Il ne possède aucune donnée personnelle : sur la référence commune, avis, impacts, essais et versions installées sont
@@ -570,7 +570,7 @@ async function aTester({ limite = LIMITE_ESSAIS, curseur, id } = {}, ctx) {
   if (id !== undefined && curseur !== undefined) throw new ErreurParametre("param.exclusifs");
   const tete = await entete(ctx);
   if (estLocal(ctx)) return aTesterLocal({ limite, curseur, id }, ctx, tete);
-  // référence commune : aucun essai ni action personnels ; réponse vide explicite, sans copie de la liste de Sylvain
+  // référence commune : aucun essai ni action personnels ; réponse vide explicite, sans copie de la liste du propriétaire de l'instance
   if (ctx.source === "commun") {
     if (id !== undefined) throw new ErreurParametre("param.id_a_tester_inconnu");
     if (curseur !== undefined) throw new ErreurParametre("param.curseur_perime");
