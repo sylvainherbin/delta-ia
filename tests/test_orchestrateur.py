@@ -1849,6 +1849,21 @@ def test_supervision_connait_les_etapes_actives():
     assert "`etapes_actives` de `scripts/orchestrateur.toml`" in t and "une étape inactive n'a aucune ligne" in t
 
 
+def test_supervision_n_attend_rien_d_un_perimetre_suspendu():
+    # Codex suspendu le 22/12/2026 : chaque attente (commit, journal kb, fraîcheur, échéances, ligne passages) suit etapes_actives
+    t = (RACINE / "prompts" / "supervision.md").read_text(encoding="utf-8")
+    regle = next(l for l in t.splitlines() if l.startswith("Périmètres attendus :"))
+    for etape in orc.construire_etapes(orc.charger_config(), RACINE):
+        if etape.nom != "supervision":
+            assert f"`{etape.nom}` produit" in regle, etape.nom
+    assert "**suspendu**" in regle and t.index(regle) < t.index("1. Verrou")
+    attentes = {"2. Commits": "passage manquant d'un périmètre actif", "   c) Étapes kb": "est active et n'est pas à 129",
+                "5. Fraîcheur": "pour un périmètre actif", "7. Échéances": "si celui d'un périmètre actif a plus de 26 h",
+                "- puis une ligne passages": "ou « suspendu »"}
+    for debut, texte in attentes.items():
+        assert texte in next(l for l in t.splitlines() if l.startswith(debut)), debut
+
+
 # --- correctif du refus de 04:02 (02/10/2026) -----------------------------------------------------------------------
 
 def test_commits_attendus_declares_par_etape():
