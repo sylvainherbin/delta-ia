@@ -1769,7 +1769,7 @@ def test_passage_auto_pyc_sans_source_ignore_rien_n_est_lance(depot_sh):
 def test_passage_auto_option_liste_n_appelle_rien(depot_sh):
     r = subprocess.run([str(depot_sh / "scripts" / "passage-auto.sh"), "--config", str(depot_sh.toml), "--liste"], cwd=depot_sh,
                        capture_output=True, text=True)
-    assert r.returncode == 0 and r.stdout.count("\n") == 5 and "supervision" in r.stdout, "paliers 2 et 3 : quatre étapes et la supervision"
+    assert r.returncode == 0 and [l.split(" ", 1)[0] for l in r.stdout.splitlines()] == ["delta", "delta-kb", "supervision"], "étapes actives et la supervision, sans Codex"
     assert r.stdout.startswith("delta (délai 1 min)")  # la configuration de test raccourcit les délais
 
 
