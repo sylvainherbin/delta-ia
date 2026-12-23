@@ -47,7 +47,7 @@
   "usage.hors-machine"
  ],
  "total": 144,
- "commentees": 142,
+ "commentees": 143,
  "entrees": [
   {
    "id": "claude-code-commandes-access",
@@ -7216,7 +7216,7 @@
    "categorie": "commandes",
    "nom": "/goal",
    "gabarit": "complet",
-   "description": "`/goal` fixe une condition d'achèvement : Claude continue d'un tour à l'autre jusqu'à ce qu'un modèle rapide juge la condition remplie ou impossible, ou qu'une erreur à corriger lève l'objectif. Sans argument, la commande affiche l'objectif en cours ou le dernier atteint ; `clear`, `stop`, `off`, `reset`, `none` ou `cancel` retire un objectif actif. L'évaluateur ne lance aucune commande et ne juge que ce que Claude a montré dans la conversation ; ses jetons s'ajoutent à la consommation de la session.",
+   "description": "`/goal` fixe une condition d'achèvement : Claude continue d'un tour à l'autre jusqu'à ce qu'un modèle rapide juge la condition remplie ou impossible, ou qu'une erreur à corriger lève l'objectif. Sans argument, la commande affiche l'objectif en cours ou le dernier atteint ; `clear`, `stop`, `off`, `reset`, `none` ou `cancel` retire un objectif actif. L'évaluateur ne lance aucune commande et ne juge que ce que Claude a montré dans la conversation ; ses jetons sont facturés en plus des tours principaux.",
    "description_source": "Set a goal: Claude keeps working across turns until the condition is met or the goal clears for another reason. With no argument, shows the current or most recently met goal. clear, stop, off, reset, none, or cancel removes an active goal early",
    "usage": "/goal [condition|clear]",
    "usage_nature": "syntaxe",
@@ -7225,7 +7225,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "tester",
-    "pourquoi": "Une mission donne un but vérifiable et des critères de réception : un développeur Claude pourrait les poser en condition `/goal`, avec la contrainte « aucun fichier de test modifié » qu'exige la règle contre les tests affaiblis ; attendu : une entrée atteinte dans la transcription avant de livrer la branche. Les jetons de l'évaluateur comptent en plus dans les limites des comptes."
+    "pourquoi": "Une mission donne un but vérifiable et des critères de réception : un développeur Claude pourrait les poser en condition `/goal`, avec la contrainte « aucun fichier de test modifié » qu'exige la règle contre les tests affaiblis ; attendu : une entrée atteinte dans la transcription avant de livrer la branche. Les jetons de l'évaluateur s'ajoutent à la consommation des comptes."
    },
    "sources": [
     {
@@ -7234,11 +7234,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-12-22",
+   "maj_le": "2026-12-23",
    "historique": [
     {
      "date": "2026-09-23",
@@ -7374,6 +7374,10 @@
       }
      ],
      "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-23",
+     "changement": "commentée"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
@@ -7392,7 +7396,48 @@
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude"
+    ],
+    "outil": "Claude Code /goal",
+    "niveau": "surveiller",
+    "action": "Sur une mission de code, poser les critères de réception en condition /goal, avec aucun fichier de test modifié, et vérifier l'entrée atteinte dans la transcription avant de livrer la branche.",
+    "commande": "/goal [condition|clear]",
+    "url": "https://code.claude.com/docs/en/commands"
+   },
+   "provenance": [
+    {
+     "affirmation": "/goal [condition|clear] fait continuer Claude d'un tour à l'autre jusqu'à ce que la condition soit remplie ; clear, stop, off, reset, none ou cancel retire un objectif actif.",
+     "source": "https://code.claude.com/docs/en/commands",
+     "releve_le": "2026-12-23",
+     "caduc_si": "La commande /goal change de syntaxe ou disparaît de la documentation."
+    },
+    {
+     "affirmation": "L'évaluateur ne lance aucune commande et ne lit aucun fichier : il juge la condition d'après ce que Claude a montré dans la conversation.",
+     "source": "https://code.claude.com/docs/en/goal",
+     "releve_le": "2026-12-23",
+     "caduc_si": "L'évaluateur de /goal se met à exécuter des commandes ou à lire des fichiers."
+    },
+    {
+     "affirmation": "Les jetons d'évaluation de /goal sont facturés en plus de la consommation des tours principaux.",
+     "source": "https://code.claude.com/docs/en/goal",
+     "releve_le": "2026-12-23",
+     "caduc_si": "La documentation ne facture plus l'évaluation en plus des tours principaux."
+    },
+    {
+     "affirmation": "Une mission donne un but vérifiable et les critères de réception.",
+     "source": "contexte:config.claude-code.regles-globales",
+     "releve_le": "2026-12-23",
+     "caduc_si": "CONTEXTE.md ne demande plus de but vérifiable ni de critères de réception pour une mission."
+    },
+    {
+     "affirmation": "L'équipe interdit les rustines, les tests affaiblis et le contournement d'une garde.",
+     "source": "contexte:methode.travail",
+     "releve_le": "2026-12-23",
+     "caduc_si": "CONTEXTE.md n'interdit plus les tests affaiblis."
+    }
+   ]
   },
   {
    "id": "claude-code-commandes-heapdump",
