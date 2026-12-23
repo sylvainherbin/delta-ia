@@ -1,7 +1,7 @@
 {
  "perimetre": "claude",
  "categorie": "fonctionnalites",
- "maj_le": "2026-12-22",
+ "maj_le": "2026-12-23",
  "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
  "contexte_sections": {
   "profil": "501e0839110d0be8d5f0f0926c73a088dd0c1551",
@@ -5269,9 +5269,9 @@
    "categorie": "fonctionnalites",
    "nom": "Configure permissions",
    "gabarit": "complet",
-   "description": "Règles fines `allow`, `ask` et `deny` par outil et par motif (`Bash(git push *)`, domaines WebFetch…), dans les réglages utilisateur, projet ou locaux. Répondre « Yes, and don't ask again » à une commande Bash ou à un domaine enregistre la règle dans `.claude/settings.local.json` à la racine du dépôt, résolue vers le checkout principal depuis un worktree, et elle vaut ensuite pour tous les worktrees du dépôt.",
+   "description": "Règles fines `allow`, `ask` et `deny` par outil et par motif (`Bash(git push *)`, domaines WebFetch, outils MCP), dans les réglages utilisateur, projet ou locaux. Répondre « Yes, and don't ask again » à une commande Bash ou à un domaine enregistre la règle dans `.claude/settings.local.json` à la racine du dépôt, résolue vers le checkout principal depuis un worktree, et elle vaut ensuite pour tous les worktrees du dépôt.",
    "description_source": "Control what Claude Code can access and do with fine-grained permission rules, modes, and managed policies.",
-   "usage": "claude -p \"Use a subagent on Opus to list the test files\" --output-format stream-json --verbose",
+   "usage": "{\n  \"permissions\": {\n    \"deny\": [\"mcp__github__create_pull_request(repo:acme-private*)\"]\n  }\n}",
    "usage_nature": "syntaxe",
    "exemple": "{\n  \"permissions\": {\n    \"allow\": [\n      \"Bash(npm run *)\",\n      \"Bash(git commit *)\"\n    ],\n    \"deny\": [\n      \"Bash(git push *)\"\n    ]\n  }\n}",
    "disponibilite": null,
@@ -5291,7 +5291,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-12-06",
+   "maj_le": "2026-12-23",
    "historique": [
     {
      "date": "2026-09-23",
@@ -5433,6 +5433,14 @@
     {
      "date": "2026-12-06",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-23",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-23",
+     "changement": "commentée"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
@@ -5447,14 +5455,7 @@
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": {
-    "roles": [],
-    "outil": "permissions",
-    "niveau": "sans_objet",
-    "action": null,
-    "commande": null,
-    "url": "https://code.claude.com/docs/en/permissions"
-   }
+   "impact_equipe": null
   },
   {
    "id": "claude-code-fonctionnalites-page-prompt-caching",
@@ -13159,14 +13160,14 @@
    "gabarit": "complet",
    "description": "Un artefact reste privé jusqu'à son partage : bouton « Share », puis sur Pro, Max et Ultra « Only you » ou « Anyone with the link », avec invitation par courriel en bêta et trois niveaux d'accès (Can view, Commenter, Can edit). Les anciens artefacts de chat gardent « Publish » ; les réglages de partage ne se changent pas depuis les apps iOS et Android, seulement sur le web ou Claude Desktop.",
    "description_source": "This article explains how to share an artifact, who can open it, and what people see when they do. It covers every plan and every place you make artifacts: in a chat, from a template, and in Claude Code.",
-   "usage": "1. Open the artifact and click \"Share.\"\n2. On Team and Enterprise plans, add people from your organization, and choose each one's access level. Enterprise plans can also add groups.\n3. Under **Who has access**, choose who else can open the artifact.\n4. Copy the link and send it.",
+   "usage": "1. Open the artifact and click \"Share.\"\n2. On Team and Enterprise plans, add people from your organization, and choose each one's access level. Enterprise plans can also add groups.\n3. Under the list of people, open the menu that shows who can open the artifact (such as \"Only you\"), and choose who else can open it.\n4. Copy the link and send it.",
    "usage_nature": "etapes",
    "exemple": null,
    "disponibilite": "Pro, Max, Ultra, Team et Enterprise ; réglages de partage sur le web ou Claude Desktop, pas sur iOS ni Android",
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Tu utilises les artefacts, mais CONTEXTE.md ne décrit personne avec qui les partager ; si le besoin venait, le partage se réglerait depuis le web ou Claude Desktop, pas depuis l'iPhone."
+    "pourquoi": "CONTEXTE.md ne décrit aucun usage des artefacts ni destinataire avec qui les partager ; sans ce lien à nommer, la fonction n'a rien à faire avancer pour l'équipe."
    },
    "sources": [
     {
@@ -13179,7 +13180,7 @@
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-11-11",
+   "maj_le": "2026-12-23",
    "historique": [
     {
      "date": "2026-09-23",
@@ -13216,19 +13217,18 @@
     {
      "date": "2026-11-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-23",
+     "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-23",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
-   "contexte_sections": {
-    "profil": {
-     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
-     "pourquoi": "Développe seul ses projets ; aucun destinataire d'artefact décrit."
-    },
-    "usage.hors-machine": {
-     "sha1": "1a0e0264070c220124c8edb13e9e88ad701f1228",
-     "pourquoi": "Utilise les artefacts de Claude ; iPhone surtout pour piloter les sessions à distance."
-    }
-   },
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
+   "contexte_sections": {},
    "impact_equipe": null
   }
  ]
