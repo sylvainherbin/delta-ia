@@ -8027,7 +8027,7 @@
    "categorie": "commandes",
    "nom": "/install-github-app",
    "gabarit": "complet",
-   "description": "Installe l'app GitHub Claude sur un dépôt, avec en option la mise en place de workflows GitHub Actions et de leurs secrets. Ne fonctionne qu'avec des dépôts github.com ; sur gitlab.com ou bitbucket.org, la commande affiche un avis et s'arrête.",
+   "description": "Installe l'app GitHub Claude sur un dépôt, avec en option la mise en place de workflows GitHub Actions et de leurs secrets ; un assistant guide le choix du dépôt et la configuration. Ne fonctionne qu'avec des dépôts github.com ; sur gitlab.com ou bitbucket.org, la commande affiche un avis et s'arrête.",
    "description_source": "Install the Claude GitHub App for a repository, with an optional step to set up GitHub Actions workflows and secrets. Walks you through selecting a repo and configuring the integration. Works only with github.com repositories. When your repository's git remote is on gitlab.com or bitbucket.org, the command prints a notice and exits instead of starting setup. To run Claude Code from GitLab pipelines, see GitLab CI/CD",
    "usage": "/install-github-app",
    "usage_nature": "syntaxe",
@@ -8036,7 +8036,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "carnet n'a pas de CI et les revues de trading-sim passent par Codex ; ouvrir Claude aux PR et à GitHub Actions ajouterait un circuit parallèle au circuit OPÉRER, dev et OK de fusion du chef."
+    "pourquoi": "Chez l'équipe, une branche livrée passe par la preuve au banc, la relecture indépendante puis la fusion par le chef d'intégration ; ouvrir Claude aux PR par GitHub Actions ajouterait un circuit que CONTEXTE.md ne prévoit pas."
    },
    "sources": [
     {
@@ -8049,7 +8049,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-12",
+   "maj_le": "2026-12-23",
    "historique": [
     {
      "date": "2026-09-23",
@@ -8070,25 +8070,28 @@
     {
      "date": "2026-10-12",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-23",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "348415614e356a98053a789013951fce3ceb4a3f",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.carnet": {
-     "sha1": "fd08c925758ef0c7d719d220bc4e8c67d1442f19",
-     "pourquoi": "Pas de CI GitHub Actions."
-    },
-    "projet.chatgpt-trading-sim": {
-     "sha1": "b2d088d49e79f8b0e71fd1a93af7ae9b9cb79d73",
-     "pourquoi": "Revues par Codex, arbitrage par Work."
-    },
-    "methode.organisation": {
-     "sha1": "8eb4434e11ddfe2da3d10243b0daeecc3c704d90",
-     "pourquoi": "Missions remises par OPÉRER, relues par le chef avant fusion."
+    "methode.missions": {
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Branche livrée, preuve au banc, relecture puis fusion par le chef d'intégration : aucun circuit GitHub Actions décrit."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /install-github-app",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-keybindings",
@@ -9229,7 +9232,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Depuis le 06/10 tes sessions locales tournent en `bypassPermissions` (sauf trading) et la liste `allow` n'est plus déterminante : ce dialogue ne change plus rien hors de trading-sim, dont les réglages relèvent de Work."
+    "pourquoi": "CONTEXTE.md ne décrit ni règles d'autorisation ni mode de permission pour les sessions Claude Code de l'équipe : aucun réglage à revoir ne s'en déduit."
    },
    "sources": [
     {
@@ -9242,7 +9245,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-16",
+   "maj_le": "2026-12-23",
    "historique": [
     {
      "date": "2026-09-23",
@@ -9279,25 +9282,28 @@
     {
      "date": "2026-11-16",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-23",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.mode-auto": {
-     "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
-     "pourquoi": "Toutes les sessions locales en bypassPermissions depuis le 06/10, sauf trading."
-    },
-    "config.claude-code.interface": {
-     "sha1": "585bf9bde6f77d1a08b743563de158ea53fe1360",
-     "pourquoi": "La liste allow globale subsiste mais n'est plus déterminante depuis le 06/10."
-    },
-    "config.claude-code.mcp": {
-     "sha1": "7cc499ef610d54c29ebf1a8870cfbfdd6cbb54ce",
-     "pourquoi": "Dépôt trading-sim gouverné par Work ; session-mint n'y touche pas."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Usage de Claude Code en CLI, sans règle d'autorisation ni mode de permission décrits."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /permissions",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-plan",
@@ -9625,7 +9631,7 @@
    "categorie": "commandes",
    "nom": "/plugin-authoring",
    "gabarit": "complet",
-   "description": "Charge la référence dont Claude se sert pour écrire un mod. Claude peut la charger seul quand tu lui demandes un mod. C'est un skill d'un plugin intégré, désactivable dans `/plugin`. Demande Claude Code 2.1.287 ou plus.",
+   "description": "Charge la référence dont Claude se sert pour écrire un mod ; Claude peut la charger seul quand tu lui demandes un mod. C'est un skill d'un plugin intégré, désactivable dans `/plugin`. Demande Claude Code 2.1.287 ou plus.",
    "description_source": "Load the reference Claude works from to write a mod. Claude can load it on its own when you ask for a mod. This is a skill from a built-in plugin, which you can turn off in /plugin. Requires Claude Code v2.1.287 or later",
    "usage": "/plugin-authoring",
    "usage_nature": "syntaxe",
@@ -9634,7 +9640,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Aucun mod n'est en projet dans CONTEXTE.md ; elle servirait si la piste 3 (transformer des contrôles manuels en hooks, au-delà du seul `PermissionDenied`) passait par un mod."
+    "pourquoi": "Aucune priorité de veille ni aucun dépôt de l'équipe ne porte sur un mod de l'interface de Claude Code."
    },
    "sources": [
     {
@@ -9644,17 +9650,17 @@
     }
    ],
    "commentee": true,
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "optimisation.pistes": {
-     "sha1": "9630582fa9b3cce87e7aeaa271136c6e03c69ee9",
-     "pourquoi": "Piste 3 : contrôles répétés qui pourraient devenir des hooks ; un seul hook aujourd'hui."
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Priorités : files de fusion, bancs, coût du tic, modèles et limites, Univers 3D ; aucun mod de Claude Code."
     }
    },
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-23",
    "historique": [
     {
      "date": "2026-10-03",
@@ -9671,10 +9677,21 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-23",
+     "changement": "commentaire révisé"
     }
    ],
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /plugin-authoring",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-powerup",
@@ -11296,7 +11313,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Tes services de session reprennent leur conversation seuls (`claude --resume <id>`) ; `/resume` ne servirait qu'à retrouver une conversation laissée par le `/clear` qui vide chaque dev avant une mission remise par OPÉRER."
+    "pourquoi": "CONTEXTE.md ne décrit aucune reprise de conversation dans les sessions de l'équipe ni de session d'arrière-plan de Claude Code : aucun scénario d'essai concret ne s'en tire."
    },
    "sources": [
     {
@@ -11309,7 +11326,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-01",
+   "maj_le": "2026-12-23",
    "historique": [
     {
      "date": "2026-09-23",
@@ -11346,21 +11363,28 @@
     {
      "date": "2026-11-01",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-23",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Services lancés avec `claude --resume <id> --remote-control <nom>`."
-    },
-    "methode.organisation": {
-     "sha1": "8eb4434e11ddfe2da3d10243b0daeecc3c704d90",
-     "pourquoi": "Un dev est vidé avant chaque mission ; OPÉRER remet les missions."
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Sessions Claude et Codex coordonnées par les chefs, sans reprise de conversation ni session d'arrière-plan décrite."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /resume",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-review",
@@ -12644,7 +12668,7 @@
    "categorie": "commandes",
    "nom": "/status",
    "gabarit": "complet",
-   "description": "Ouvre les réglages sur l'onglet Status : version, modèle, compte et connectivité. Une ligne `Session kind` indique `background job · attached` ou `background job · unattended` dans une session d'arrière-plan (selon qu'un terminal y est attaché ou non), et `interactive` dans toute autre session. La commande s'exécute immédiatement, même pendant une réponse.",
+   "description": "Ouvre les réglages sur l'onglet Status : version, modèle, compte et connectivité. Une ligne `Session kind` indique `background job · attached` ou `background job · unattended` dans une session d'arrière-plan, selon qu'un terminal y est attaché, et `interactive` dans toute autre session. La commande s'exécute même pendant une réponse.",
    "description_source": "Open the Settings interface on the Status tab, showing version, model, account, and connectivity. A Session kind row reads background job · attached or background job · unattended in a background session, depending on whether a terminal is attached, and interactive in any other session. Works while Claude is responding",
    "usage": "/status",
    "usage_nature": "syntaxe",
@@ -12652,8 +12676,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "ignorer",
-    "pourquoi": "Tes sessions durables tournent sous tmux avec Remote Control et CONTEXTE ne mentionne aucune session d'arrière-plan de Claude Code : la ligne `Session kind` n'y apporterait rien, et `/usage` couvre les limites."
+    "verdict": "tester",
+    "pourquoi": "Plusieurs comptes Claude participent au développement et leurs limites servent à planifier : dans une session dev-claude, `/status` afficherait le compte connecté ; attendu : savoir sur quel compte imputer la mission avant de la répartir."
    },
    "sources": [
     {
@@ -12666,7 +12690,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-17",
+   "maj_le": "2026-12-23",
    "historique": [
     {
      "date": "2026-09-23",
@@ -12687,17 +12711,45 @@
     {
      "date": "2026-11-17",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-23",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables sous tmux (`claude --resume … --remote-control`), aucune session d'arrière-plan citée : la ligne Session kind n'apporte rien."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Plusieurs comptes Claude ; leurs limites et remises servent à planifier le travail."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [
+     "dev-claude",
+     "chef-dev"
+    ],
+    "outil": "Claude Code /status",
+    "niveau": "surveiller",
+    "action": "Dans une session dev-claude, lancer /status avant une mission et vérifier que la ligne du compte indique le compte Claude prévu pour cette mission.",
+    "commande": "/status",
+    "url": "https://code.claude.com/docs/en/commands"
+   },
+   "provenance": [
+    {
+     "affirmation": "/status ouvre l'onglet Status des réglages, qui affiche la version, le modèle, le compte et la connectivité ; la commande s'exécute même pendant une réponse.",
+     "source": "https://code.claude.com/docs/en/commands",
+     "releve_le": "2026-12-23",
+     "caduc_si": "La commande /status disparaît de la documentation ou n'affiche plus le compte."
+    },
+    {
+     "affirmation": "Plusieurs comptes Claude participent au développement ; les limites et remises de chaque compte servent à planifier le travail.",
+     "source": "contexte:config.claude-code",
+     "releve_le": "2026-12-23",
+     "caduc_si": "CONTEXTE.md ne décrit plus plusieurs comptes Claude ou ne planifie plus le travail selon leurs limites."
+    }
+   ]
   },
   {
    "id": "claude-code-commandes-statusline",
@@ -12818,7 +12870,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "CONTEXTE.md ne décrit aucune session d'arrière-plan de Claude Code : tes sessions durables sont des services `claude-session@<nom>` sous tmux, démarrés et arrêtés par systemd."
+    "pourquoi": "CONTEXTE.md ne décrit aucune session d'arrière-plan de Claude Code dans l'équipe."
    },
    "sources": [
     {
@@ -12831,7 +12883,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-02",
+   "maj_le": "2026-12-23",
    "historique": [
     {
      "date": "2026-09-23",
@@ -12860,17 +12912,28 @@
     {
      "date": "2026-11-02",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-23",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables en services systemd sous tmux, sans session d'arrière-plan de Claude Code décrite."
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Sessions Claude et Codex décrites, sans session d'arrière-plan de Claude Code."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /stop",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-subtask",
@@ -13395,7 +13458,7 @@
    "categorie": "commandes",
    "nom": "/terminal-setup",
    "gabarit": "complet",
-   "description": "Installe un raccourci Maj+Entrée pour les retours à la ligne dans VS Code, Cursor, Devin Desktop, Alacritty ou Zed. Dans Apple Terminal, coupe plutôt la sonnerie ; dans iTerm2, active l'accès au presse-papiers pour que /copy fonctionne. La commande se lance une fois, dans le terminal hôte et non dans tmux ou screen, car elle écrit dans la configuration de ce terminal.",
+   "description": "Installe un raccourci Maj+Entrée pour les retours à la ligne dans VS Code, Cursor, Devin Desktop, Alacritty ou Zed. Dans Apple Terminal, coupe plutôt la sonnerie ; dans iTerm2, active l'accès au presse-papiers pour que `/copy` fonctionne.",
    "description_source": "Install a Shift+Enter keybinding for newlines in VS Code, Cursor, Devin Desktop, Alacritty, or Zed. In Apple Terminal, turn off the audible bell instead. In iTerm2, turn on clipboard access so that /copy works",
    "usage": "/terminal-setup",
    "usage_nature": "syntaxe",
@@ -13404,7 +13467,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Tes sessions Claude Code tournent sous tmux et se pilotent depuis l'iPhone, sans aucun des terminaux pris en charge. Effet de bord : dans VS Code, Cursor et Devin Desktop, elle écrit aussi dans les réglages de l'éditeur (accélération GPU du terminal coupée, à remettre sur \"auto\" pour annuler)."
+    "pourquoi": "CONTEXTE.md dit seulement que l'équipe utilise Claude Code en CLI, sans nommer aucun des terminaux pris en charge."
    },
    "sources": [
     {
@@ -13417,7 +13480,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-22",
+   "maj_le": "2026-12-23",
    "historique": [
     {
      "date": "2026-09-23",
@@ -13438,21 +13501,28 @@
     {
      "date": "2026-11-22",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-23",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions Claude Code dans tmux dédié, alors que la commande doit tourner dans le terminal hôte, hors tmux."
-    },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Pilotage principal depuis l'iPhone par Remote Control : aucun des terminaux visés n'est cité."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI ; aucun terminal nommé."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /terminal-setup",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-theme",
@@ -13508,7 +13578,7 @@
    "categorie": "commandes",
    "nom": "/tui",
    "gabarit": "complet",
-   "description": "Choisit le moteur d'affichage du terminal et relance dessus en gardant la conversation : `fullscreen` active le rendu plein écran sans scintillement, `classic` (ou `default`) revient au rendu classique, `classic` demandant Claude Code 2.1.327 ou plus. Sans argument, la commande affiche le moteur actif.",
+   "description": "Choisit le moteur d'affichage du terminal et relance dessus : `fullscreen` active le rendu plein écran sans scintillement, `default` (ou `classic` depuis Claude Code 2.1.327) revient au rendu classique. Sans argument, la commande affiche le moteur actif.",
    "description_source": "Set the terminal UI renderer and relaunch into it. fullscreen enables the flicker-free alt-screen renderer. default, or classic on v2.1.327 or later, selects the classic renderer. With no argument, prints the active renderer",
    "usage": "/tui [classic|fullscreen]",
    "usage_nature": "syntaxe",
@@ -13517,7 +13587,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Rendu du terminal local, sans effet sur le pilotage depuis l'iPhone par Remote Control."
+    "pourquoi": "Le rendu du terminal ne touche ni les dépôts ni les priorités de veille de l'équipe, et CONTEXTE.md ne signale aucune gêne d'affichage."
    },
    "sources": [
     {
@@ -13530,7 +13600,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-19",
+   "maj_le": "2026-12-23",
    "historique": [
     {
      "date": "2026-09-23",
@@ -13559,17 +13629,28 @@
     {
      "date": "2026-11-19",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-23",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables sous tmux, pilotées depuis l'iPhone par Remote Control."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Claude Code utilisé en CLI, sans gêne d'affichage signalée."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /tui",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-ultraplan",
@@ -13960,16 +14041,16 @@
    "categorie": "commandes",
    "nom": "/upgrade",
    "gabarit": "complet",
-   "description": "Ouvre dans le navigateur la page qui fait passer à un forfait supérieur. Sans navigateur, par exemple en SSH, la commande affiche l'URL de la page au-dessus de l'invite de connexion (Claude Code v2.1.323 ou plus récent). Elle n'apparaît pas sur les forfaits Enterprise.",
+   "description": "Ouvre dans le navigateur la page qui fait passer à un forfait supérieur. Sans navigateur, par exemple en SSH, la commande affiche l'URL de la page au-dessus de l'invite de connexion (Claude Code 2.1.323 ou plus). Elle n'apparaît pas sur les forfaits Enterprise.",
    "description_source": "Open the upgrade page in your browser to switch to a higher plan tier. When no browser can open the page, for example over SSH, the command prints the page's URL above its sign-in prompt. Printing the URL requires Claude Code v2.1.323 or later",
    "usage": "/upgrade",
    "usage_nature": "syntaxe",
    "exemple": "/upgrade",
-   "disponibilite": "Absent des forfaits Enterprise",
+   "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "CONTEXTE ne prévoit aucune montée de forfait : tu es en Max (20x), pris le 07/10 à l'essai d'un mois (renouvellement le 07/11), et un changement de forfait est un geste de compte qui te revient. Avant tout changement, vérifie tes remises à zéro disponibles (Paramètres > Utilisation)."
+    "pourquoi": "Changer de forfait est un geste de compte du propriétaire de l'instance et CONTEXTE.md n'en prévoit aucun ; si une limite freine la livraison, il vérifie d'abord ses remises à zéro disponibles (Paramètres > Utilisation) avant d'envisager une montée."
    },
    "sources": [
     {
@@ -13982,7 +14063,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-16",
+   "maj_le": "2026-12-23",
    "historique": [
     {
      "date": "2026-09-23",
@@ -14003,17 +14084,28 @@
     {
      "date": "2026-11-16",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-23",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "profil": {
-     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
-     "pourquoi": "Abonnement Max (20x) à l'essai depuis le 07/10, renouvellement le 07/11."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Limites et remises de chaque compte Claude utilisées pour planifier ; aucun changement de forfait prévu."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /upgrade",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-usage",
@@ -14297,7 +14389,7 @@
    "categorie": "commandes",
    "nom": "/usage-credits",
    "gabarit": "complet",
-   "description": "Configure des crédits d'usage quand une limite est atteinte : la commande ouvre dans le navigateur les réglages de facturation des crédits d'usage ; sans navigateur (SSH), elle affiche l'URL (Claude Code v2.1.205 ou plus récent). Sur Team et Enterprise, un membre sans accès à la facturation envoie à la place une demande à son administrateur depuis la CLI. Ancien nom : `/extra-usage`.",
+   "description": "Configure des crédits d'usage quand une limite est atteinte : la commande ouvre dans le navigateur les réglages de facturation des crédits d'usage, ou affiche leur URL sans navigateur, par exemple en SSH (Claude Code 2.1.205 ou plus). Sur Team et Enterprise, un membre sans accès à la facturation envoie à la place une demande à son administrateur depuis la CLI. Ancien nom : `/extra-usage`.",
    "description_source": "Configure usage credits, or request them from your admin, when you hit a limit. Opens your usage-credits billing settings in the browser. Team and Enterprise members without billing access instead send a usage-credits request to their admin from the CLI. At a terminal where no browser can open the page, for example over SSH, the command prints the URL. Printing it requires Claude Code v2.1.205 or later. Previously /extra-usage",
    "usage": "/usage-credits",
    "usage_nature": "syntaxe",
@@ -14306,7 +14398,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Ces crédits se paient en plus de ton forfait Max (20x) et leur activation est un geste de paiement qui te revient. Si une limite hebdomadaire te bloque, vérifie d'abord tes remises à zéro disponibles (Paramètres > Utilisation) avant d'en acheter."
+    "pourquoi": "Ces crédits se paient en plus du forfait et leur activation est un geste de paiement du propriétaire de l'instance ; quand une limite bloque un compte, il vérifie d'abord ses remises à zéro disponibles (Paramètres > Utilisation) avant d'en acheter."
    },
    "sources": [
     {
@@ -14319,7 +14411,7 @@
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-11-16",
+   "maj_le": "2026-12-23",
    "historique": [
     {
      "date": "2026-09-23",
@@ -14340,25 +14432,28 @@
     {
      "date": "2026-11-16",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-23",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "profil": {
-     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
-     "pourquoi": "Abonnement Max (20x) en cours : les crédits d'usage s'ajoutent à ce forfait."
-    },
-    "config.claude-code.mode-auto": {
-     "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
-     "pourquoi": "Les gestes de paiement et d'abonnement restent au propriétaire de l'instance."
-    },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Limites d'usage hebdomadaires citées parmi les frictions récurrentes."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Limites et remises de chaque compte Claude utilisées pour planifier le travail."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /usage-credits",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-commandes-vim",
