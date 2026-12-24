@@ -267,7 +267,7 @@
    "categorie": "fonctionnalites",
    "nom": "Manage multiple agents with agent view",
    "gabarit": "complet",
-   "description": "`claude agents` ouvre un écran unique qui liste les sessions en arrière-plan : en cours, en attente d'une réponse, terminées ; on y lance une tâche par prompt, on jette un œil à une ligne pour répondre et on s'y attache pour la conversation complète. Aperçu de recherche : les sessions ouvertes dans d'autres terminaux n'y figurent qu'une fois passées en arrière-plan, et chaque session consomme le forfait comme une session interactive (dix agents en parallèle usent le quota environ dix fois plus vite).",
+   "description": "`claude agents` ouvre un écran unique qui liste les sessions en arrière-plan : en cours, en attente d'une réponse, terminées ; on y lance une tâche par prompt, on répond depuis une ligne ou on s'y attache pour la conversation complète. Aperçu de recherche : l'interface et les raccourcis peuvent changer. Chaque session consomme le quota du forfait indépendamment, et `--cwd <chemin>` limite la liste à un projet.",
    "description_source": "Dispatch and manage many Claude Code sessions from one screen. Agent view shows what every session is doing and which ones need your input.",
    "usage": "claude agents",
    "usage_nature": "syntaxe",
@@ -276,7 +276,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Tes sessions sont interactives sous tmux (services `claude-session@<nom>`) et n'apparaîtraient pas sans passage en arrière-plan ; OPÉRER (`operer etat`, `operer qui`) tient déjà la vue d'ensemble."
+    "pourquoi": "OPÉRER suit déjà les missions et leurs preuves de livraison, et CONTEXTE.md ne décrit aucune session d'arrière-plan de Claude Code : cet écran ferait un second suivi, sans lien avec Codex."
    },
    "sources": [
     {
@@ -289,7 +289,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-24",
+   "maj_le": "2026-12-24",
    "historique": [
     {
      "date": "2026-09-23",
@@ -314,21 +314,32 @@
     {
      "date": "2026-10-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-24",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables `claude-session@<nom>` sous tmux, interactives ; l'organisation réelle se lit dans OPÉRER."
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Sessions Claude et Codex coordonnées par les chefs ; aucune session d'arrière-plan de Claude Code décrite."
     },
     "methode.operer": {
-     "sha1": "425acd49cde7e0dfcd53b9c32b7bc485b64fa04f",
-     "pourquoi": "OPÉRER tient missions, incidents et remise directe aux sessions."
+     "sha1": "7b29e7bd04dfe2544a9c132ebcaff6c858ea1841",
+     "pourquoi": "Le moteur suit déjà les missions et les preuves de livraison."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code agent view",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/agent-view"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-agents",
@@ -336,7 +347,7 @@
    "categorie": "fonctionnalites",
    "nom": "Run agents in parallel",
    "gabarit": "complet",
-   "description": "Page de comparaison des cinq façons de mener plusieurs tâches à la fois : sous-agents, agent view, agent teams, dynamic workflows et projets, plus les outils d'appui (worktrees, messagerie entre sessions, `/batch`). Elle aide à choisir selon qui coordonne, si les agents doivent communiquer et s'ils modifient les mêmes fichiers ; chaque approche multiplie la consommation de jetons.",
+   "description": "Page de comparaison des cinq façons de mener plusieurs tâches à la fois : sous-agents, agent view, agent teams, dynamic workflows et projets, plus les outils d'appui (worktrees, messagerie entre sessions, `/batch`). Elle aide à choisir selon qui coordonne le travail et s'il s'exécute sur la machine ou dans le cloud. Lancer plusieurs sessions ou sous-agents à la fois multiplie la consommation de jetons.",
    "description_source": "Compare the ways Claude Code can take on multiple tasks at once: subagents, agent view, agent teams, dynamic workflows, and projects.",
    "usage": "claude agents",
    "usage_nature": "syntaxe",
@@ -345,7 +356,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Ton organisation est déjà arrêtée : sous-agents `Explore` pour lire les gros fichiers, un worktree par mission via OPÉRER, messagerie entre sessions, Workflow seulement sur ton accord ; la page ne servirait qu'à réexaminer ce choix."
+    "pourquoi": "La répartition de l'équipe est déjà fixée : explorateur et relecteur en sous-agents, un worktree par développeur, missions suivies par OPÉRER ; cette page de comparaison n'apporte aucun scénario d'essai précis."
    },
    "sources": [
     {
@@ -358,7 +369,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-24",
    "historique": [
     {
      "date": "2026-09-23",
@@ -379,21 +390,32 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-24",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code.sous-agents": {
-     "sha1": "5ee183a9303b683bb41985498260b10b233ebba0",
-     "pourquoi": "Sous-agents utilisés (31 appels au 04/10) ; `Explore` pour les gros fichiers ; Workflow seulement sur accord du propriétaire de l'instance."
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "Explorateur en lecture seule et relecteur indépendant déjà en place."
     },
     "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "Une branche et un worktree par mission, créés par `git worktree add` ou par OPÉRER."
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Chaque développeur livre une branche depuis son worktree."
     }
    },
-   "exemple_origine": "compose",
-   "impact_equipe": null
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code, agents en parallèle",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/agents"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-artifacts",
@@ -591,7 +613,7 @@
    "categorie": "fonctionnalites",
    "nom": "Configure auto mode",
    "gabarit": "complet",
-   "description": "Référence de configuration du mode auto : un point de contrôle humain avant `git push` et `gh pr create` par des règles `permissions.ask`, évaluées avant le classificateur (une forme comme `git -C <dir> push` n'est pas couverte ; un hook PreToolUse l'est), l'infrastructure de confiance dans `autoMode.environment` (brouillon possible par `/auto-mode-setup`), le remplacement des règles de blocage et d'autorisation, et l'inspection par les sous-commandes `claude auto-mode` (`defaults`, `config`, `critique`, `reset`). Par défaut, le classificateur ne fait confiance qu'au répertoire de travail et aux dépôts distants configurés.",
+   "description": "Référence de configuration du mode auto : point de contrôle humain avant `git push` et `gh pr create` par des règles `permissions.ask`, évaluées avant le classificateur (une forme comme `git -C <dir> push` n'est pas couverte), infrastructure de confiance dans `autoMode.environment` (brouillon possible par `/auto-mode-setup`) et inspection par `claude auto-mode` (`defaults`, `config`, `critique`, `reset`). Par défaut, le classificateur ne fait confiance qu'au répertoire de travail et aux dépôts distants configurés.",
    "description_source": "Tell the auto mode classifier which repos, buckets, and domains your organization trusts, set your own block and allow rules, and inspect your config.",
    "usage": "{\n  \"permissions\": {\n    \"ask\": [\n      \"Bash(git push *)\",\n      \"Bash(gh pr create *)\"\n    ]\n  }\n}",
    "usage_nature": "syntaxe",
@@ -600,7 +622,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Depuis le 06/10 tes sessions locales tournent en `bypassPermissions`, ce qui a levé les refus du classificateur du mode auto : sa configuration ne joue plus, sauf si une session revenait au mode auto."
+    "pourquoi": "CONTEXTE.md ne décrit aucun mode de permission pour les sessions Claude Code de l'équipe : rien n'indique que le classificateur du mode auto y joue un rôle à régler."
    },
    "sources": [
     {
@@ -613,7 +635,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-11-24",
+   "maj_le": "2026-12-24",
    "historique": [
     {
      "date": "2026-09-23",
@@ -638,21 +660,28 @@
     {
      "date": "2026-11-24",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-24",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.mode-auto": {
-     "sha1": "ed29ba0e2aa29f74ed5428d6823d8f94a812f74d",
-     "pourquoi": "Toutes les sessions locales en `bypassPermissions` depuis le 06/10, sauf trading."
-    },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Refus du classifieur du mode auto : friction levée le 06/10 par `bypassPermissions`."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Usage de Claude Code en CLI, sans mode de permission décrit."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code, mode auto",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/auto-mode-config"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-best-practices",
@@ -900,7 +929,7 @@
    "categorie": "fonctionnalites",
    "nom": "Push events into a running session with channels",
    "gabarit": "complet",
-   "description": "Un canal est un serveur MCP, installé comme plugin, qui pousse des événements (messages Telegram, Discord ou iMessage, alertes, webhooks) dans une session Claude Code déjà ouverte ; Claude peut répondre par le même canal. Aperçu de recherche, authentification claude.ai ou clé API Console requise, chaque plugin de canal exige Bun, et iMessage exige macOS.",
+   "description": "Un canal est un serveur MCP, installé comme plugin, qui pousse des événements (messages Telegram, Discord ou iMessage, alertes, webhooks) dans une session Claude Code déjà ouverte ; Claude peut répondre par le même canal. Aperçu de recherche : authentification claude.ai ou clé API Console requise, chaque plugin de canal exige Bun, et iMessage exige macOS. Les événements n'arrivent que tant que la session est ouverte.",
    "description_source": "Use channels to push messages, alerts, and webhooks into your Claude Code session from an MCP server. Forward CI results, chat messages, and monitoring events so Claude can react while you're away.",
    "usage": "/plugin install fakechat@claude-plugins-official",
    "usage_nature": "syntaxe",
@@ -909,7 +938,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Remote Control couvre déjà le pilotage des sessions depuis l'iPhone, OPÉRER remet les messages aux sessions, et aucune CI ne produit d'événements à pousser."
+    "pourquoi": "OPÉRER suit déjà les missions de l'équipe et CONTEXTE.md ne cite ni messagerie externe ni flux d'événements à pousser dans une session."
    },
    "sources": [
     {
@@ -922,7 +951,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-31",
+   "maj_le": "2026-12-24",
    "historique": [
     {
      "date": "2026-09-23",
@@ -947,17 +976,28 @@
     {
      "date": "2026-10-31",
      "changement": "commentée"
+    },
+    {
+     "date": "2026-12-24",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "methode.operer": {
-     "sha1": "425acd49cde7e0dfcd53b9c32b7bc485b64fa04f",
-     "pourquoi": "OPÉRER remet lui-même les messages aux sessions ; pas de canal d'événements externe."
+     "sha1": "7b29e7bd04dfe2544a9c132ebcaff6c858ea1841",
+     "pourquoi": "Le moteur suit les missions ; aucun canal d'événements externe décrit."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code channels",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/channels"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-checkpointing",
@@ -3357,7 +3397,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Tes choix sont arrêtés (scripts de `~/.local/bin` plutôt que commandes slash, un hook `PermissionDenied`, sous-agents `Explore`) ; la mise en œuvre passe par les fiches hooks, skills et sous-agents, pas par cette carte générale."
+    "pourquoi": "Carte générale sans action propre : l'équipe emploie déjà un connecteur MCP et des sous-agents, dont les fiches dédiées portent les réglages."
    },
    "sources": [
     {
@@ -3370,7 +3410,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-09",
+   "maj_le": "2026-12-24",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3387,21 +3427,32 @@
     {
      "date": "2026-10-09",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-24",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Aucune commande slash perso, scripts de `~/.local/bin` ; un seul hook `PermissionDenied` ; agent `executant` non adopté."
+    "config.claude-code.mcp": {
+     "sha1": "35c5e934f966725576a464e401d183436f9f9317",
+     "pourquoi": "Connecteur de référence déjà consulté par les sessions."
     },
     "config.claude-code.sous-agents": {
-     "sha1": "5ee183a9303b683bb41985498260b10b233ebba0",
-     "pourquoi": "Sous-agents utilisés, `Explore` pour les gros fichiers."
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "Explorateur et relecteur déjà employés."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code, extensions",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/features-overview"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-fullscreen",
@@ -4183,7 +4234,7 @@
    "categorie": "fonctionnalites",
    "nom": "Customize keyboard shortcuts",
    "gabarit": "complet",
-   "description": "`/keybindings` crée ou ouvre `~/.claude/keybindings.json`, où l'on associe des touches à des actions par contexte (Chat, etc.) ou en désactive (valeur `null`), avec un schéma JSON pour l'autocomplétion.",
+   "description": "`/keybindings` crée ou ouvre `~/.claude/keybindings.json`, où l'on associe des touches à des actions par contexte (Chat, etc.) ou en désactive (valeur `null`), avec un schéma JSON pour l'autocomplétion. Les changements du fichier s'appliquent sans redémarrer Claude Code.",
    "description_source": "Customize keyboard shortcuts in Claude Code with a keybindings configuration file.",
    "usage": "{\n  \"$schema\": \"https://www.schemastore.org/claude-code-keybindings.json\",\n  \"$docs\": \"https://code.claude.com/docs/en/keybindings\",\n  \"bindings\": [\n    {\n      \"context\": \"Chat\",\n      \"bindings\": {\n        \"ctrl+e\": \"chat:externalEditor\",\n        \"ctrl+s\": null\n      }\n    }\n  ]\n…",
    "usage_nature": "syntaxe",
@@ -4192,7 +4243,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Le pilotage passe surtout par l'iPhone (Remote Control), où les raccourcis clavier du terminal ne s'appliquent pas."
+    "pourquoi": "Aucune priorité de veille ni pratique décrite dans CONTEXTE.md ne dépend des raccourcis clavier du terminal."
    },
    "sources": [
     {
@@ -4205,7 +4256,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-24",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4230,17 +4281,28 @@
     {
      "date": "2026-10-11",
      "changement": "exemple ajouté"
+    },
+    {
+     "date": "2026-12-24",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "fc4b494e47c8da342d9864b55a7072fcee6e3a40",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Pilotage à distance : l'iPhone est l'interface principale."
+    "optimisation.pistes": {
+     "sha1": "e7a33324222ac4fb7fe83cf9f4fc5841c6568995",
+     "pourquoi": "Priorités : files de fusion, bancs, coût du tic, modèles et limites, Univers 3D ; aucun raccourci clavier."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /keybindings",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/keybindings"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-large-codebases",
@@ -4248,7 +4310,7 @@
    "categorie": "fonctionnalites",
    "nom": "Set up Claude Code in a monorepo or large codebase",
    "gabarit": "complet",
-   "description": "Guide pour les monodépôts et gros codes : CLAUDE.md par dossier, exclusion par `claudeMdExcludes`, règles `Read` refusées sur le code généré, plugin d'intelligence de code, worktrees clairsemés et skills par paquet.",
+   "description": "Guide pour les monodépôts et les gros codes : CLAUDE.md par dossier, exclusion par `claudeMdExcludes`, règles `Read` refusées sur le code généré, plugin d'intelligence de code, worktrees clairsemés (`worktree.sparsePaths`) et skills par paquet. Chaque réglage est indépendant et se combine avec les autres.",
    "description_source": "Configure Claude Code for monorepos and large single-tree codebases with nested CLAUDE.md files, sparse worktrees, code intelligence, and per-package skills so Claude stays focused on the code you're working in.",
    "usage": "monorepo/\n  CLAUDE.md                     # root instructions\n  packages/\n    api/\n      CLAUDE.md                 # API-specific instructions\n      .claude/skills/\n      src/\n    web/\n      CLAUDE.md                 # frontend-specific instructions\n      .claude/skills/\n      src/\n    shared/\n…",
    "usage_nature": "syntaxe",
@@ -4257,7 +4319,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Les dépôts du propriétaire de l'instance sont petits (31 fichiers .py pour trading-sim) et aucun n'est un monodépôt ; les worktrees clairsemés n'apportent rien à ce volume."
+    "pourquoi": "Le développement est réparti en cinq dépôts séparés et CONTEXTE.md ne décrit ni monodépôt ni dépôt trop volumineux pour une session."
    },
    "sources": [
     {
@@ -4270,7 +4332,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-24",
    "historique": [
     {
      "date": "2026-09-23",
@@ -4287,17 +4349,28 @@
     {
      "date": "2026-10-11",
      "changement": "exemple ajouté"
+    },
+    {
+     "date": "2026-12-24",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "31 fichiers .py au total"
+    "projet.vue-ensemble": {
+     "sha1": "ee88afb227c2d23fbaed38b44c15219be98e1e8b",
+     "pourquoi": "Cinq dépôts distincts suivis ; aucun monodépôt décrit."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code, gros dépôts",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/large-codebases"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-memory",
@@ -6457,7 +6530,7 @@
    "categorie": "fonctionnalites",
    "nom": "Catch security issues as Claude writes code",
    "gabarit": "complet",
-   "description": "Plugin qui fait relire à Claude ses propres modifications pour les vulnérabilités courantes (injection, etc.) et les corriger dans la même session, automatiquement, sans commande. Au premier lancement, il crée un environnement virtuel dans `~/.claude/security/` et y installe le Claude Agent SDK.",
+   "description": "Plugin qui fait relire à Claude ses propres modifications pour les vulnérabilités courantes (injection, désérialisation dangereuse, etc.) et les corriger dans la même session, automatiquement : contrôle par motifs à chaque édition, sans appel de modèle, puis revue par un modèle en fin de tour et au commit. Ces deux revues comptent dans les limites d'usage et tournent par défaut sur un modèle Opus. Au premier lancement, il installe le Claude Agent SDK dans un environnement virtuel sous `~/.claude/security/`.",
    "description_source": "Install the security-guidance plugin to have Claude review its own code changes for vulnerabilities and fix them in the same session.",
    "usage": "/plugin install security-guidance@claude-plugins-official",
    "usage_nature": "syntaxe",
@@ -6466,7 +6539,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Actif à chaque modification dans toutes les sessions où il est activé, il pèserait probablement sur les limites hebdomadaires, déjà une friction ; l'analyse ponctuelle du plugin Claude Security sur carnet suffit."
+    "pourquoi": "L'équipe fait déjà relire chaque diff par un relecteur indépendant, et les revues Opus de fin de tour et de commit consommeraient des limites qui servent à planifier le travail."
    },
    "sources": [
     {
@@ -6479,7 +6552,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-24",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6492,20 +6565,32 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-24",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "limites d'usage parmi les frictions récurrentes"
+    "config.claude-code.sous-agents": {
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "Relecteur indépendant sur un diff borné, déjà en place."
     },
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "plugins : un seul essai, non adopté"
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Les limites de chaque compte servent à planifier le travail."
     }
    },
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Plugin security-guidance",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/security-guidance"
+   },
+   "exemple_origine": "source"
   },
   {
    "id": "claude-code-fonctionnalites-page-sessions",
@@ -6716,11 +6801,11 @@
    "usage": "@Claude",
    "usage_nature": "syntaxe",
    "exemple": null,
-   "disponibilite": "Team et Enterprise (Claude Tag) ; Pro, Max et Ultra : Projets ou sessions cloud",
+   "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "CONTEXTE.md ne cite aucun usage de Slack et tu as décidé de ne prendre aucun crédit Claude Code cloud ; tes missions cloud passent par OPÉRER (exécutant `claude-cloud`), pas par une mention dans un canal."
+    "pourquoi": "Intégration retirée, et CONTEXTE.md ne cite aucun usage de Slack : les missions de l'équipe passent par OPÉRER."
    },
    "sources": [
     {
@@ -6733,7 +6818,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-11-25",
+   "maj_le": "2026-12-24",
    "historique": [
     {
      "date": "2026-09-23",
@@ -6786,21 +6871,28 @@
     {
      "date": "2026-11-25",
      "changement": "exemple impossible"
+    },
+    {
+     "date": "2026-12-24",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "profil": {
-     "sha1": "37456ad86c155768635db6e2fb147cd6af8949d6",
-     "pourquoi": "Décision du 21/10 : aucun crédit Claude Code cloud."
-    },
     "methode.operer": {
-     "sha1": "425acd49cde7e0dfcd53b9c32b7bc485b64fa04f",
-     "pourquoi": "Missions cloud confiées par OPÉRER à l'exécutant claude-cloud."
+     "sha1": "7b29e7bd04dfe2544a9c132ebcaff6c858ea1841",
+     "pourquoi": "Les missions sont suivies par le moteur, sans messagerie Slack décrite."
     }
    },
    "exemple_impossible": "Intégration retirée : sans Claude Tag (Team, Enterprise), `@Claude` répond seulement que l'espace n'est pas configuré ; rien d'exécutable sur Max.",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code in Slack",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/slack"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-statusline",
@@ -7795,7 +7887,7 @@
    "categorie": "fonctionnalites",
    "nom": "Voice dictation",
    "gabarit": "complet",
-   "description": "`/voice` active la dictée dans le CLI : la parole est transcrite en direct dans la saisie, en maintenant ou en touchant une touche, et la langue de dictée se change par `/config`. L'audio part vers les serveurs d'Anthropic, la transcription ne compte pas dans les limites, et il faut un micro local : pas de dictée en session cloud ni en SSH.",
+   "description": "`/voice` active la dictée dans le CLI : la parole est transcrite en direct dans la saisie, en maintenant ou en touchant une touche, et la langue de dictée se change par `/config`. L'audio part vers les serveurs d'Anthropic, la transcription ne compte pas dans les limites, et il faut un compte claude.ai et un micro local : pas de dictée en session cloud ni en SSH.",
    "description_source": "Speak your prompts in the Claude Code CLI with hold-to-record or tap-to-record voice dictation.",
    "usage": "/voice\nTurned on voice mode (hold). Hold space to record. Dictation language: en (/config to change).",
    "usage_nature": "syntaxe",
@@ -7804,7 +7896,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Les sessions sont pilotées depuis l'iPhone par Remote Control, pas devant le micro du PC."
+    "pourquoi": "CONTEXTE.md décrit des sessions coordonnées par des chefs et des missions écrites, sans saisie vocale ni besoin de dictée."
    },
    "sources": [
     {
@@ -7817,7 +7909,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-11-19",
+   "maj_le": "2026-12-24",
    "historique": [
     {
      "date": "2026-09-23",
@@ -7838,17 +7930,28 @@
     {
      "date": "2026-11-19",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-24",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions pilotées depuis l'iPhone par Remote Control, sans micro local."
+     "sha1": "b803059b49c17cde71dd81c6b5ed87021708eb48",
+     "pourquoi": "Sessions coordonnées par les chefs ; aucune saisie vocale décrite."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /voice",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/voice-dictation"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-vs-code",
