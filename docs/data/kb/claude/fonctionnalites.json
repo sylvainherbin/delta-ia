@@ -47,7 +47,7 @@
   "usage.hors-machine"
  ],
  "total": 105,
- "commentees": 103,
+ "commentees": 105,
  "entrees": [
   {
    "id": "claude-code-fonctionnalites-page-advisor",
@@ -198,7 +198,7 @@
    "categorie": "fonctionnalites",
    "nom": "Orchestrate teams of Claude Code sessions",
    "gabarit": "complet",
-   "description": "Fait travailler plusieurs instances Claude Code en équipe : une session cheffe distribue les tâches d'une liste partagée, les coéquipiers travaillent chacun dans leur contexte et s'envoient des messages. Expérimental et désactivé par défaut, activé par la variable `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` ; la documentation prévient que le coût en jetons est nettement supérieur à celui d'une session seule.",
+   "description": "Fait travailler plusieurs instances Claude Code en équipe : une session cheffe distribue les tâches d'une liste partagée, les coéquipiers travaillent chacun dans leur contexte et s'envoient des messages. Expérimental et désactivé par défaut, activé par la variable `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` ; la documentation annonce nettement plus de jetons qu'une session seule et des limites connues sur la reprise, la coordination et l'arrêt.",
    "description_source": "Coordinate multiple Claude Code instances working together as a team, with inter-agent messaging and centralized management.",
    "usage": "{\n  \"env\": {\n    \"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS\": \"1\"\n  }\n}",
    "usage_nature": "syntaxe",
@@ -207,7 +207,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Ton organisation par chefs et devs, avec missions, remise des messages et clôture par preuves dans OPÉRER, joue déjà ce rôle ; une équipe d'agents en plus multiplierait les jetons alors que les limites hebdomadaires sont une friction récurrente."
+    "pourquoi": "Les rôles de l'équipe et OPÉRER coordonnent déjà les missions et leurs preuves ; une équipe d'agents expérimentale ajouterait des jetons sur des limites qui servent à planifier le travail."
    },
    "sources": [
     {
@@ -216,11 +216,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-12-22",
+   "maj_le": "2026-12-24",
    "historique": [
     {
      "date": "2026-09-23",
@@ -241,25 +241,36 @@
     {
      "date": "2026-12-22",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-24",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "methode.operer": {
-     "sha1": "425acd49cde7e0dfcd53b9c32b7bc485b64fa04f",
-     "pourquoi": "OPÉRER tient missions, remise directe des messages et clôture par preuves entre les sessions."
+     "sha1": "7b29e7bd04dfe2544a9c132ebcaff6c858ea1841",
+     "pourquoi": "Le moteur suit déjà les missions et les preuves de livraison."
     },
     "methode.organisation": {
-     "sha1": "8eb4434e11ddfe2da3d10243b0daeecc3c704d90",
-     "pourquoi": "Organisation par chefs qui relisent et devs qui commitent, déjà en place."
+     "sha1": "aff5097cd7c7946dca950f40b056c798ccca1bc6",
+     "pourquoi": "Rôles déjà répartis entre chefs, développeurs, relecteurs et intégrateur."
     },
-    "methode.travail": {
-     "sha1": "00921a0f2d4368fe1c1f738fa069d1245041ac6d",
-     "pourquoi": "Limites d'usage hebdomadaires : friction récurrente."
+    "config.claude-code": {
+     "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
+     "pourquoi": "Les limites de chaque compte servent à planifier le travail."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code agent teams",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/agent-teams"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-agent-view",
@@ -2419,16 +2430,16 @@
    "categorie": "fonctionnalites",
    "nom": "Let Claude use your computer from the CLI",
    "gabarit": "complet",
-   "description": "Serveur MCP intégré `computer-use` qui laisse Claude ouvrir des applications, cliquer, taper et voir l'écran depuis le CLI, pour les outils sans API ni CLI. Aperçu de recherche sur macOS, forfait Pro ou Max, session interactive seulement (pas avec `-p`).",
+   "description": "Serveur MCP intégré `computer-use`, activé par `/mcp`, qui laisse Claude ouvrir des applications, cliquer, taper et voir l'écran depuis le CLI, pour les outils sans API ni CLI. Dans le CLI, il demande macOS 14 ou plus et une session interactive (pas avec `-p`) ; sur Team et Enterprise, c'est une bêta publique qui exige la v2.1.336 et l'activation par un Owner.",
    "description_source": "Enable computer use in the Claude Code CLI so Claude can open apps, click, type, and see your screen on macOS.",
    "usage": "/mcp",
    "usage_nature": "syntaxe",
    "exemple": null,
-   "disponibilite": "macOS ; Pro ou Max",
+   "disponibilite": "macOS ; Pro, Max et Ultra, bêta publique sur Team et Enterprise",
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Réservé à macOS, alors que tes apps de bureau sont installées en paquets Debian."
+    "pourquoi": "Le CLI réserve cette fonction à macOS, système exclu du profil de l'équipe : elle ne peut pas servir aux preuves visuelles du Bureau."
    },
    "sources": [
     {
@@ -2437,11 +2448,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-12-22",
+   "maj_le": "2026-12-24",
    "historique": [
     {
      "date": "2026-09-23",
@@ -2466,17 +2477,28 @@
     {
      "date": "2026-12-22",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-24",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
-    "env.machine": {
-     "sha1": "32d47308f4c332cc00a692719ee6cfb6cd844fc9",
-     "pourquoi": "Claude Desktop et ChatGPT Desktop installés en paquets Debian."
+    "projet.delta-desktop": {
+     "sha1": "8f504cb798db7c8cdd5d126fc2cdd0f429d20969",
+     "pourquoi": "Les nouveautés de rendu du Bureau s'évaluent par une preuve au banc."
     }
    },
    "exemple_impossible": "Fonction réservée à macOS, système exclu du profil (Linux) : aucun exemple exécutable sur la machine servie.",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code computer use",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/computer-use"
+   }
   },
   {
    "id": "claude-code-fonctionnalites-page-context-window",
