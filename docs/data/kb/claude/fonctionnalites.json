@@ -8261,16 +8261,16 @@
    "categorie": "fonctionnalites",
    "nom": "Run parallel sessions with worktrees",
    "gabarit": "complet",
-   "description": "`claude --worktree <nom>` (ou `-w`) crée un worktree git isolé sous `.claude/worktrees/<nom>/`, sur une nouvelle branche, et y lance Claude, pour que des sessions parallèles sur le même dépôt ne se marchent pas dessus. Un sous-agent peut aussi travailler dans son propre worktree avec `isolation: worktree`.",
+   "description": "`claude --worktree <nom>` (ou `-w`) crée un worktree git sous `.claude/worktrees/<nom>/`, sur une nouvelle branche `worktree-<nom>`, et y lance Claude, pour que des sessions parallèles sur un même dépôt ne modifient pas les mêmes fichiers. À la sortie d'une session interactive, un worktree propre et sans nom de session est supprimé avec sa branche ; les fichiers ignorés par git (`.env`) ne comptent pas comme du travail et peuvent être perdus. Avec `-p`, rien n'est nettoyé : il faut `git worktree remove`.",
    "description_source": "Isolate parallel Claude Code sessions in separate git worktrees so changes don't collide. Covers the --worktree flag, subagent isolation, .worktreeinclude, cleanup, and non-git VCS hooks.",
    "usage": "claude --worktree feature-auth",
    "usage_nature": "syntaxe",
-   "exemple": "---\nname: refactorer\ndescription: Applies mechanical refactors across many files\nisolation: worktree\n---\n\nApply the requested refactor across every affected file, then run the tests\nand report the results.",
+   "exemple": "claude --worktree feature-auth",
    "disponibilite": null,
-   "statut_usage": "non_utilise",
+   "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Tes worktrees sont créés par `git worktree add` ou par OPÉRER sous `~/projets/.worktrees/<projet>/<mission>`, et l'option `--worktree` n'est pas utilisée ; elle ouvrirait un second emplacement, `.claude/worktrees/`, que le ménage d'OPÉRER ne suivrait pas forcément."
+    "pourquoi": "Chaque développeur livre déjà une branche depuis son worktree : l'isolation est en place, et cette option ajouterait un second emplacement, `.claude/worktrees/`, avec un nettoyage qui peut effacer des fichiers ignorés par git."
    },
    "sources": [
     {
@@ -8283,7 +8283,7 @@
    "retiree": false,
    "origine": "cc-fonctionnalites",
    "groupe": null,
-   "maj_le": "2026-10-11",
+   "maj_le": "2026-12-25",
    "historique": [
     {
      "date": "2026-09-23",
@@ -8304,17 +8304,28 @@
     {
      "date": "2026-10-11",
      "changement": "commentaire révisé"
+    },
+    {
+     "date": "2026-12-25",
+     "changement": "commentaire révisé"
     }
    ],
-   "contexte_empreinte": "4bdfe79cc5e05a5be02e629b9a1df2c6845434b9",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "Worktrees par `git worktree add` ou OPÉRER ; ni `--worktree` ni hooks `WorktreeCreate`/`WorktreeRemove` utilisés."
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Un développeur livre une branche depuis son worktree : isolation déjà pratiquée."
     }
    },
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code --worktree",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/worktrees"
+   }
   },
   {
    "id": "claude-fonctionnalites-page-10065433-install-claude-desktop",
