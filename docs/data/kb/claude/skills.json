@@ -47,7 +47,7 @@
   "usage.hors-machine"
  ],
  "total": 30,
- "commentees": 26,
+ "commentees": 30,
  "entrees": [
   {
    "id": "claude-code-skills-artifact-capabilities",
@@ -1107,16 +1107,16 @@
    "categorie": "skills",
    "nom": "/design-sync",
    "gabarit": "complet",
-   "description": "Skill qui publie les composants du design system React d'un dépôt sur claude.ai sous forme d'artefact Design System, pour que les maquettes utilisent les vrais composants ; un nom peut être passé en argument (`/design-sync Acme DS`). La publication en artefact exige Claude Code v2.1.329 ou plus et une session locale qui remplit les conditions de la page artifacts ; sinon la synchronisation s'arrête ou part vers le site autonome claude.ai/design, qui ferme au plus tard le 14/12/2026. Le lien de l'artefact est enregistré dans `.design-sync/artifact.json`, à commiter pour que les synchronisations suivantes mettent à jour le même artefact.",
+   "description": "Skill qui publie les composants du design system React d'un dépôt sur claude.ai sous forme d'artefact Design System, pour que les maquettes utilisent les vrais composants ; un nom peut être passé en argument. La publication exige Claude Code v2.1.329 ou plus et une session qui remplit les conditions de la page artifacts, sinon la synchronisation s'arrête ; la première vérifie chaque composant et peut durer quelques heures sur un gros dépôt. Le lien de l'artefact est enregistré dans `.design-sync/artifact.json`, à commiter pour que les synchronisations suivantes visent le même artefact, dont la page devient en lecture seule.",
    "description_source": "Skill. Publish your repo's React design system to claude.ai as a Design System artifact. Optionally name the design system, for example /design-sync Acme DS. Publishing an artifact requires Claude Code v2.1.329 or later and a session that meets the requirements. Otherwise, the sync stops. The command is unavailable on third-party providers and through a Claude apps gateway",
    "usage": "/design-sync [hint]",
    "usage_nature": "syntaxe",
-   "exemple": "/design-sync Console Delta",
+   "exemple": "/design-sync Acme DS",
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Essai dans `carnet-console` (React avec Vite) : `/design-sync Console Delta` en session locale devrait rendre le lien d'un artefact et créer `.design-sync/artifact.json`. Défavorable : première synchronisation de plusieurs heures, aucun artefact depuis une session cloud ou servie par `claude remote-control` (sessions tmux en `--remote-control` : à vérifier), design system de claude.ai/design à déplacer avant le 14/12/2026."
+    "verdict": "ignorer",
+    "pourquoi": "CONTEXTE.md ne décrit ni design system React dans `delta-desktop` ni maquettes faites sur claude.ai : les critères visuels du Bureau se préparent avec les équipes Design et se prouvent au banc."
    },
    "sources": [
     {
@@ -1125,11 +1125,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-12-15",
+   "maj_le": "2026-12-25",
    "historique": [
     {
      "date": "2026-09-23",
@@ -1316,25 +1316,32 @@
       }
      ],
      "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-25",
+     "changement": "commentée"
     }
    ],
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "projet.delta-desktop": {
-     "sha1": "bcdecc74bfe1927a9a93fd72ed85838462d80929",
-     "pourquoi": "Console de pilotage `carnet-console`, dépôt privé en React avec Vite : dépôt cible de l'essai."
+     "sha1": "8f504cb798db7c8cdd5d126fc2cdd0f429d20969",
+     "pourquoi": "Rendu évalué par un critère visible et une preuve au banc ; aucune technologie React ni design system décrit."
     },
-    "config.claude-code.skills": {
-     "sha1": "ea1c593e91f0effefae69579902550750c762b86",
-     "pourquoi": "Claude Design utilisé intensivement, `/design-sync` à recommander et expliquer (consigne du 29/09)."
-    },
-    "env.multi-sessions": {
-     "sha1": "1445352f2d778113bda87569f2ede546f23b6acb",
-     "pourquoi": "Sessions durables lancées avec `claude --resume <id> --remote-control <nom>` : possible limite de publication à vérifier."
+    "methode.juger-design": {
+     "sha1": "adb514acbb67917045bb3ba63e4ddf050035a1d6",
+     "pourquoi": "Les équipes Design définissent les effets attendus avant la réception visuelle."
     }
    },
-   "exemple_origine": "compose",
-   "impact_equipe": null
+   "exemple_origine": "source",
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /design-sync",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-skills-doctor",
@@ -2300,7 +2307,7 @@
    "categorie": "skills",
    "nom": "/ship",
    "gabarit": "complet",
-   "description": "Skill livré avec Claude Code : il commite et pousse ton travail là où il le peut, ouvre une pull request GitHub pour ta branche si elle n'en a pas, puis relit le changement. Claude surveille ensuite la pull request dans la session et pousse des correctifs pour les retours de revue et les vérifications en échec ; `/ship stop` met fin à la surveillance. Arguments facultatifs : un niveau, un numéro de pull request et `+bot`.",
+   "description": "Skill livré avec Claude Code : il commite et pousse le travail là où il le peut, ouvre une pull request GitHub, GitLab, Bitbucket ou Azure DevOps si la branche n'en a pas, puis relit le changement. Claude surveille ensuite la pull request dans la session et pousse des correctifs pour les retours de revue et les vérifications en échec ; `/ship stop` met fin à la surveillance. Arguments facultatifs : un niveau, une pull request et `+bot`.",
    "description_source": "Skill. Commit and push your work where /ship can, open a GitHub, GitLab, Bitbucket, or Azure DevOps pull request if your branch has none, then review the change. Claude then watches the pull request in this session and pushes fixes for review feedback and failing checks. /ship stop ends the watch. See Get a pull request ready with /ship. If the command is missing, see Troubleshooting",
    "usage": "/ship [level] [pr] [+bot]",
    "usage_nature": "syntaxe",
@@ -2308,8 +2315,8 @@
    "disponibilite": null,
    "statut_usage": "inconnu",
    "recommandation": {
-    "verdict": "tester",
-    "pourquoi": "Essai sur une branche de mission de `~/projets/delta-ia`, après l'OK du chef puisque `/ship` pousse avant sa propre revue : résultat attendu, une pull request ouverte et relue, que le flux actuel (fusion en avance rapide, sans pull request) n'a pas. La surveillance occupe la session jusqu'à `/ship stop`."
+    "verdict": "ignorer",
+    "pourquoi": "La livraison de l'équipe suit un autre circuit : branche, preuve au banc sur la révision livrée, relecteur indépendant, puis fusion par le chef d'intégration. `/ship` pousse avant sa propre revue, puis pousse d'autres correctifs : la révision prouvée au banc changerait."
    },
    "sources": [
     {
@@ -2318,26 +2325,22 @@
      "officielle": true
     }
    ],
-   "commentee": false,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "Une branche et un worktree par mission, fusion en avance rapide sans pull request : `/ship` ajoute une pull request et une revue."
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Le banc et le relecteur vérifient la révision livrée ; le chef d'intégration traite la fusion."
     },
-    "methode.organisation": {
-     "sha1": "8eb4434e11ddfe2da3d10243b0daeecc3c704d90",
-     "pourquoi": "Les devs commitent et poussent après l'OK du chef : `/ship` pousse d'emblée, d'où l'essai après cet OK."
-    },
-    "projet.trading-sim": {
-     "sha1": "2ef5ba22f29bae31c7271df516e385b8a8abe342",
-     "pourquoi": "Seul dépôt dont les commits passent par une PR, gouverné par Work : pas le terrain de l'essai."
+    "config.claude-code.sous-agents": {
+     "sha1": "a5779c91484048197dafff993f48a8a982194069",
+     "pourquoi": "Relecture d'un diff borné par un relecteur indépendant, déjà en place."
     }
    },
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-12-17",
+   "maj_le": "2026-12-25",
    "historique": [
     {
      "date": "2026-11-24",
@@ -2414,10 +2417,21 @@
       }
      ],
      "raison": "documentation modifiée : provenance à refaire"
+    },
+    {
+     "date": "2026-12-25",
+     "changement": "commentée"
     }
    ],
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /ship",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-skills-simplify",
@@ -2606,7 +2620,7 @@
    "categorie": "skills",
    "nom": "/steward",
    "gabarit": "complet",
-   "description": "Skill livrée avec Claude Code : elle surveille la pull request GitHub ouverte dans la session et pousse des correctifs pour les retours de revue et les vérifications en échec, sans la revue que `/ship` lance d'abord. `/steward stop` met fin à la surveillance ; alias `/ship:steward`. Les arguments facultatifs sont un numéro de pull request et `+bot`.",
+   "description": "Skill livré avec Claude Code : il surveille dans la session la pull request ouverte sur GitHub, GitLab, Bitbucket ou Azure DevOps et pousse des correctifs pour les retours de revue et les vérifications en échec, sans la revue que `/ship` lance d'abord. `/steward stop` met fin à la surveillance ; alias `/ship:steward`. Arguments facultatifs : une pull request et `+bot`.",
    "description_source": "Skill. Watch your open pull request on GitHub, GitLab, Bitbucket, or Azure DevOps in this session and push fixes for review feedback and failing checks. Skips the review that /ship runs first. /steward stop ends the watch. See Watch without a review using /steward. If the command is missing, see Troubleshooting. Alias: /ship:steward",
    "usage": "/steward [pr] [+bot]",
    "usage_nature": "syntaxe",
@@ -2615,7 +2629,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Elle suppose une pull request ouverte à surveiller ; les missions de `delta-ia` et de `discipline` fusionnent en avance rapide sans pull request, et l'essai de `/ship` couvre déjà ce cas."
+    "pourquoi": "Le circuit décrit passe par une branche, une preuve au banc et le chef d'intégration, sans pull request à surveiller ; des correctifs poussés d'office changeraient la révision déjà vérifiée."
    },
    "sources": [
     {
@@ -2624,18 +2638,18 @@
      "officielle": true
     }
    ],
-   "commentee": false,
-   "contexte_empreinte": "abb92beeff351d9ba4bf8891e4f210ac2bee97a6",
+   "commentee": true,
+   "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "methode.missions": {
-     "sha1": "9a5c68bdac7e029b9075c5b29db83a366d1b66b0",
-     "pourquoi": "Fusion en avance rapide, sans pull request à surveiller."
+     "sha1": "89c92f3629f92f09474f9ddda7eae963f8ecbac1",
+     "pourquoi": "Branche livrée, preuve sur la révision livrée, fusion par le chef d'intégration ; aucune pull request décrite."
     }
    },
    "retiree": false,
    "origine": "cc-commandes",
    "groupe": "All commands",
-   "maj_le": "2026-12-17",
+   "maj_le": "2026-12-25",
    "historique": [
     {
      "date": "2026-11-24",
@@ -2652,10 +2666,21 @@
     {
      "date": "2026-12-17",
      "changement": "description d'origine modifiée dans la documentation"
+    },
+    {
+     "date": "2026-12-25",
+     "changement": "commentée"
     }
    ],
    "exemple_origine": "source",
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Claude Code /steward",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://code.claude.com/docs/en/commands"
+   }
   },
   {
    "id": "claude-code-skills-update-config",
@@ -3245,7 +3270,7 @@
    "categorie": "skills",
    "nom": "Use skills in Claude",
    "gabarit": "complet",
-   "description": "Mode d'emploi des skills dans l'app Claude : sur Free, Pro, Max et Ultra, activer « Code execution and file creation » (« Create and edit files » dans la nouvelle disposition) dans Settings > Capabilities, puis activer ou désactiver chaque skill dans Customize > Skills. Sur Team et Enterprise, l'activation passe par Organization settings > Plugins & skills.",
+   "description": "Mode d'emploi des skills dans l'app Claude : sur Free, Pro, Max et Ultra, activer « Code execution and file creation » (« Create and edit files » dans la nouvelle disposition) dans Settings > Capabilities, puis activer ou désactiver chaque skill dans sa liste, claude.ai/customize/skills/yours. Sur Team et Enterprise, l'activation passe par l'onglet « Policy » d'Organization settings > Plugins & skills. Un skill personnel s'ajoute en ZIP depuis la page Plugins.",
    "description_source": "Skills extend Claude's capabilities by giving it access to specialized knowledge and workflows. This guide shows you how to enable, discover, and use skills in Claude.",
    "usage": "1. For Team / Enterprise plans: Navigate to **[Organization settings > Plugins & skills](https://claude.ai/admin-settings/skills)**, click the “Policy” tab, and ensure that both **Cloud code execution and file creation** and **Skills** are enabled.\n2. For individual Free, Pro, Max, and Ultra plans: Navigate to **Settings > Capabilities** and ensure that **Code execution and file creation** (called **Create and edit files** in the updated Settings layout) is enabled.\n3. Go to **[your skills](https://claude.ai/customize/skills/yours)**.\n4. Toggle individual skills on or off as needed.",
    "usage_nature": "etapes",
@@ -3254,7 +3279,7 @@
    "statut_usage": "inconnu",
    "recommandation": {
     "verdict": "ignorer",
-    "pourquoi": "Réglages des skills de l'app Claude ; CONTEXTE.md ne décrit aucun usage de skills dans l'app."
+    "pourquoi": "La page règle les skills de l'app Claude, alors que l'équipe utilise Claude Code en CLI ; CONTEXTE.md ne décrit aucun usage de skills dans l'app."
    },
    "sources": [
     {
@@ -3263,11 +3288,11 @@
      "officielle": true
     }
    ],
-   "commentee": false,
+   "commentee": true,
    "retiree": false,
    "origine": "claude-apps",
    "groupe": null,
-   "maj_le": "2026-12-15",
+   "maj_le": "2026-12-25",
    "historique": [
     {
      "date": "2026-09-23",
@@ -3418,16 +3443,27 @@
     {
      "date": "2026-12-15",
      "changement": "usage modifié dans la documentation"
+    },
+    {
+     "date": "2026-12-25",
+     "changement": "commentée"
     }
    ],
    "contexte_empreinte": "f31885a4b115df67c61b82e0b5344f4125f03f7e",
    "contexte_sections": {
     "config.claude-code": {
      "sha1": "5378bec3d82ae7154eb4f0a2ec81bfb6eca402e2",
-     "pourquoi": "L'équipe utilise Claude Code en CLI ; aucun skill de l'app Claude n'est décrit."
+     "pourquoi": "L'équipe utilise Claude Code en CLI ; aucun skill de l'app Claude décrit."
     }
    },
-   "impact_equipe": null
+   "impact_equipe": {
+    "roles": [],
+    "outil": "Skills de l'app Claude",
+    "niveau": "sans_objet",
+    "action": null,
+    "commande": null,
+    "url": "https://support.claude.com/en/articles/12512180-use-skills-in-claude"
+   }
   },
   {
    "id": "claude-skills-page-12512198-how-to-create-custom-skills",
